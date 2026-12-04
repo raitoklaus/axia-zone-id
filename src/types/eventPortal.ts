@@ -33,6 +33,10 @@ export type EditionHeroLayout = "split" | "centerpiece";
 
 export type EditionHeroArtStyle = "render" | "medallion" | "fullbleed";
 
+export type EditionHeaderBrandDisplay = "logo" | "both" | "title";
+
+export type EditionHeroTitleDisplay = "logo" | "text";
+
 export type EventPortalAnnouncement = {
 	date: string;
 	category: string;
@@ -270,6 +274,10 @@ export type EventEditionData = {
 	secondaryColor: string;
 	surfaceTint: string;
 	logoImage: string;
+	favicon: string;
+	headerBrandDisplay: EditionHeaderBrandDisplay;
+	heroTitleDisplay: EditionHeroTitleDisplay;
+	heroLogoImage: string;
 	heroLayout: EditionHeroLayout;
 	heroArtStyle: EditionHeroArtStyle;
 	heroImage: string;

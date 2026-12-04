@@ -40,6 +40,10 @@ primaryColor: '#0c6fc4'
 secondaryColor: '#c22774'
 surfaceTint: ''
 logoImage: /uploads/Logo.webp
+favicon: ''
+headerBrandDisplay: logo
+heroTitleDisplay: logo
+heroLogoImage: ''
 heroLayout: split
 heroArtStyle: render
 heroImage: /uploads/Hero.webp

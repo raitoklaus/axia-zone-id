@@ -30,6 +30,7 @@ interface Props {
 	accentColor?: string;
 	secondaryColor?: string;
 	surfaceTint?: string;
+	favicon?: string;
 	lang?: string;
 }
 
@@ -41,6 +42,7 @@ const {
 	accentColor = "#0c6fc4",
 	secondaryColor = "#c22774",
 	surfaceTint = "",
+	favicon = "",
 	lang = "id",
 } = Astro.props;
 
@@ -59,6 +61,22 @@ const favicons: Favicon[] =
 	siteConfig.favicon.length > 0 ? siteConfig.favicon : defaultFavicons;
 const appleTouchIcon =
 	favicons.find((f) => f.src.toLowerCase().endsWith(".png")) ?? favicons[0];
+const customFaviconRaw = favicon.trim();
+const resolvedCustomFavicon = customFaviconRaw
+	? customFaviconRaw.startsWith("/")
+		? url(customFaviconRaw)
+		: customFaviconRaw
+	: "";
+const customFaviconExt = resolvedCustomFavicon.split("?")[0].toLowerCase();
+const customFaviconType = customFaviconExt.endsWith(".svg")
+	? "image/svg+xml"
+	: customFaviconExt.endsWith(".png")
+		? "image/png"
+		: customFaviconExt.endsWith(".webp")
+			? "image/webp"
+			: customFaviconExt.endsWith(".ico")
+				? "image/x-icon"
+				: undefined;
 ---
 
 <!doctype html>
@@ -116,20 +134,33 @@ const appleTouchIcon =
 		<meta name="twitter:image" content={ogImageUrl} />
 		<meta name="twitter:image:alt" content={title} />
 
-		{favicons.map((favicon) => (
-			<link
-				rel="icon"
-				href={favicon.src.startsWith("/") ? url(favicon.src) : favicon.src}
-				sizes={favicon.sizes}
-			/>
-		))}
-		{appleTouchIcon && (
-			<link
-				rel="apple-touch-icon"
-				href={appleTouchIcon.src.startsWith("/") ? url(appleTouchIcon.src) : appleTouchIcon.src}
-				type="image/png"
-				sizes={appleTouchIcon.sizes}
-			/>
+		{resolvedCustomFavicon ? (
+			<>
+				<link
+					rel="icon"
+					href={resolvedCustomFavicon}
+					type={customFaviconType}
+				/>
+				<link rel="apple-touch-icon" href={resolvedCustomFavicon} />
+			</>
+		) : (
+			<>
+				{favicons.map((favicon) => (
+					<link
+						rel="icon"
+						href={favicon.src.startsWith("/") ? url(favicon.src) : favicon.src}
+						sizes={favicon.sizes}
+					/>
+				))}
+				{appleTouchIcon && (
+					<link
+						rel="apple-touch-icon"
+						href={appleTouchIcon.src.startsWith("/") ? url(appleTouchIcon.src) : appleTouchIcon.src}
+						type="image/png"
+						sizes={appleTouchIcon.sizes}
+					/>
+				)}
+			</>
 		)}
 
 		{analyticsConfig?.googleAnalyticsId && (

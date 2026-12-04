@@ -403,6 +403,22 @@ content:
       - name: logoImage
         label: Edition Logo
         type: image
+      - name: favicon
+        label: Custom Event Favicon (Square PNG/SVG/ICO)
+        type: image
+      - name: headerBrandDisplay
+        label: Header Brand Display
+        type: select
+        options:
+          values: [both, logo, title]
+      - name: heroTitleDisplay
+        label: Hero Headline Display
+        type: select
+        options:
+          values: [text, logo]
+      - name: heroLogoImage
+        label: Hero Logo Image Override (optional)
+        type: image
       - name: heroLayout
         label: Hero Layout
         type: select

@@ -123,6 +123,8 @@ const serializedEditions: PortalEditionCardItem[] = editions.map((ed) => {
 				heroPosition={featuredEdition?.data.heroPosition || "50% 25%"}
 				illustratorCredit={featuredEdition?.data.illustratorCredit || ""}
 				title={featuredEdition ? featuredEdition.data.title : eventPortalConfig.brandName}
+				heroLogoImage={featuredEdition?.data.heroLogoImage || featuredEdition?.data.logoImage || ""}
+				heroTitleDisplay={featuredEdition?.data.heroTitleDisplay || "text"}
 				subtitle={featuredEdition ? featuredEdition.data.subtitle || featuredEdition.data.description : eventPortalConfig.tagline}
 				dateRange={featuredEdition ? formatEventDateRange(featuredEdition.data.startDate, featuredEdition.data.endDate) : "Event Portal"}
 				venueLine={featuredEdition ? `${featuredEdition.data.venue}, ${featuredEdition.data.city}` : eventPortalConfig.brandSubtitle}

@@ -94,6 +94,25 @@ collections:
       - { label: "Secondary Accent Color", name: "secondaryColor", widget: "color", allowInput: true, default: "#ff6b9d", required: false }
       - { label: "Custom Background Tint (optional)", name: "surfaceTint", widget: "color", allowInput: true, required: false }
       - { label: "Edition Logo Image", name: "logoImage", widget: "image", required: false }
+      - { label: "Custom Event Favicon (Square PNG/SVG/ICO)", name: "favicon", widget: "image", required: false, hint: "Optional square browser tab icon for this event. Leave blank to use the default Axia Zone ID favicon." }
+      - label: "Header Brand Display"
+        name: "headerBrandDisplay"
+        widget: "select"
+        options:
+          - { label: "Logo + Title", value: "both" }
+          - { label: "Logo Only", value: "logo" }
+          - { label: "Title Only", value: "title" }
+        default: "both"
+        required: false
+      - label: "Hero Headline Display"
+        name: "heroTitleDisplay"
+        widget: "select"
+        options:
+          - { label: "Text Title", value: "text" }
+          - { label: "Logo Image", value: "logo" }
+        default: "text"
+        required: false
+      - { label: "Hero Logo Image Override (optional)", name: "heroLogoImage", widget: "image", required: false, hint: "Optional separate logo for the hero section. When blank, uses Edition Logo Image." }
       - label: "Hero Layout"
         name: "heroLayout"
         widget: "select"

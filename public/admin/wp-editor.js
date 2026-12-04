@@ -1811,6 +1811,8 @@
 			const primaryColor = d.primaryColor || "#38bdf8";
 			const secondaryColor = d.secondaryColor || "#ff6b9d";
 			const logoSrc = resolveAssetUrl(getAsset, d.logoImage);
+			const heroLogoSrc = resolveAssetUrl(getAsset, d.heroLogoImage || d.logoImage);
+			const useHeroLogo = d.heroTitleDisplay === "logo" && Boolean(heroLogoSrc);
 			const heroSrc = resolveAssetUrl(getAsset, d.heroImage);
 			const sections = d.sections || {};
 			const activeModules = Object.entries(sections)
@@ -1854,7 +1856,7 @@
 						h(
 							"div",
 							{ className: "axia-edition-hero-content" },
-							logoSrc
+							logoSrc && !useHeroLogo
 								? h("img", {
 										src: logoSrc,
 										alt: d.editionCode || d.title || "Logo",
@@ -1864,7 +1866,14 @@
 							d.editionCode
 								? h("span", { className: "axia-edition-code" }, d.editionCode)
 								: null,
-							h("h1", { className: "axia-title" }, d.title || "Untitled Edition"),
+							useHeroLogo
+								? h("img", {
+										src: heroLogoSrc,
+										alt: d.title || "Edition Logo",
+										className: "axia-edition-logo",
+										style: { maxHeight: "72px", maxWidth: "280px" },
+									})
+								: h("h1", { className: "axia-title" }, d.title || "Untitled Edition"),
 							d.subtitle
 								? h("p", { className: "axia-lead" }, d.subtitle)
 								: null,

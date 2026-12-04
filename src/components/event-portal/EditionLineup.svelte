@@ -82,11 +82,11 @@ function handlePointerUp(e: PointerEvent): void {
 		</div>
 	{/if}
 
-	<!-- 4-Column Vertical Poster Grid (Chibicon Hover Animation x Axia SEKAI Card) -->
-	<div class="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+	<!-- 4-Column Vertical Poster Grid (2-Column on Mobile) -->
+	<div class="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
 		{#each filteredMembers as member}
 			<article class="axia-sekai-card ep-guest-card flex flex-col min-w-0">
-				<div class="axia-split-bar">
+				<div class="axia-split-bar text-[0.65rem] sm:text-xs">
 					<span class="axia-split-date truncate">{member.tier}</span>
 					<span class="axia-split-type" data-cat-tone={member.isHeadliner ? "expo" : "blog"}>
 						<span class="truncate">{member.day || "Lineup"}</span>
@@ -145,7 +145,7 @@ function handlePointerUp(e: PointerEvent): void {
 					</div>
 				{/if}
 
-				<div class="p-4 pt-3 flex-1 flex flex-col gap-2 min-w-0" class:pt-8={Boolean(member.photo && member.logo && member.nameDisplay !== "logo")}>
+				<div class="p-3 sm:p-4 pt-2.5 sm:pt-3 flex-1 flex flex-col gap-1.5 sm:gap-2 min-w-0" class:pt-8={Boolean(member.photo && member.logo && member.nameDisplay !== "logo")}>
 					{#if member.photo && member.logo && member.nameDisplay === "logo"}
 						<div class="ep-guest-logo-wrap">
 							<img
@@ -158,7 +158,7 @@ function handlePointerUp(e: PointerEvent): void {
 						</div>
 						<h3 class="sr-only">{member.name}</h3>
 					{:else}
-						<h3 class="ep-guest-title text-base md:text-lg font-extrabold text-(--ep-ink) m-0 leading-snug ep-heading-font">
+						<h3 class="ep-guest-title text-sm sm:text-base md:text-lg font-extrabold text-(--ep-ink) m-0 leading-snug ep-heading-font">
 							{member.name}
 						</h3>
 					{/if}

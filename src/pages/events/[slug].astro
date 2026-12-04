@@ -245,6 +245,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 	accentColor={d.primaryColor}
 	secondaryColor={d.secondaryColor}
 	surfaceTint={d.surfaceTint}
+	favicon={d.favicon}
 >
 	<script
 		is:inline
@@ -258,6 +259,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 			brandTitle={d.editionCode || d.title}
 			brandSubtitle={d.title}
 			logoImage={d.logoImage || eventPortalConfig.logoImage}
+			brandDisplay={d.headerBrandDisplay}
 			brandHref="#top"
 			navLinks={primaryNavLinks}
 			drawerLinks={drawerNavLinks}
@@ -278,6 +280,8 @@ const secondaryHeroCtas: HeroActionLink[] = [
 				heroPosition={d.heroPosition}
 				illustratorCredit={d.illustratorCredit}
 				title={d.title}
+				heroLogoImage={d.heroLogoImage || d.logoImage}
+				heroTitleDisplay={d.heroTitleDisplay}
 				subtitle={d.subtitle || d.description}
 				dateRange={dateRange}
 				venueLine={`${d.venue}, ${d.city}`}

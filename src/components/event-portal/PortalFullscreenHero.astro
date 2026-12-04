@@ -3,6 +3,7 @@ import { Icon } from "astro-icon/components";
 import type {
 	EditionHeroArtStyle,
 	EditionHeroLayout,
+	EditionHeroTitleDisplay,
 } from "@/types/eventPortal";
 import { url } from "@/utils/url-utils";
 
@@ -22,6 +23,8 @@ interface Props {
 	heroPosition?: string;
 	illustratorCredit?: string;
 	title: string;
+	heroLogoImage?: string;
+	heroTitleDisplay?: EditionHeroTitleDisplay;
 	subtitle?: string;
 	dateRange: string;
 	venueLine: string;
@@ -45,6 +48,8 @@ const {
 	heroPosition = "50% 25%",
 	illustratorCredit = "",
 	title,
+	heroLogoImage = "",
+	heroTitleDisplay = "text",
 	subtitle = "",
 	dateRange,
 	venueLine,
@@ -67,6 +72,8 @@ const resolveSrc = (src: string): string => {
 const resolvedHero = resolveSrc(heroImage);
 const resolvedMobileHero = resolveSrc(heroMobileImage);
 const resolvedBackdrop = resolveSrc(heroBackdropImage);
+const resolvedHeroLogo = resolveSrc(heroLogoImage);
+const useHeroLogo = heroTitleDisplay === "logo" && Boolean(resolvedHeroLogo);
 const isFullBleed = heroArtStyle === "fullbleed";
 const marqueeItems =
 	ribbonItems.length > 0 ? [...ribbonItems, ...ribbonItems] : [];
@@ -124,13 +131,13 @@ const marqueeItems =
 	{heroLayout === "split" ? (
 		<div class="ep-container ep-hero-inner-split">
 			<div class="ep-hero-copy-col">
-				<div class="axia-split-bar rounded-full overflow-hidden shadow-sm max-w-full self-start">
+				<div class="axia-split-bar ep-hero-date-pill shadow-sm max-w-full">
 					<span class="axia-split-date">
-						<Icon name="material-symbols:calendar-today-outline-rounded" class="text-sm" aria-hidden="true" />
+						<Icon name="material-symbols:calendar-today-outline-rounded" class="text-sm shrink-0" aria-hidden="true" />
 						<span>{dateRange}</span>
 					</span>
-					<span class="axia-split-type" data-cat-tone="expo">
-						<span class="truncate">{venueLine}</span>
+					<span class="axia-split-type ep-hero-venue-seg" data-cat-tone="expo">
+						<span>{venueLine}</span>
 						{countdownStart && (
 							<span
 								data-ep-countdown-start={!isEditionHero ? countdownStart : undefined}
@@ -143,17 +150,37 @@ const marqueeItems =
 					</span>
 				</div>
 
-				<h1
-					data-pagefind-weight="10"
-					data-pagefind-meta={pagefindMetaTitle ? "title" : undefined}
-					class="ep-heading-font ep-hero-title"
-				>
-					{title}
-				</h1>
+				{useHeroLogo ? (
+					<div class="ep-hero-logo-wrap">
+						<h1
+							data-pagefind-weight="10"
+							data-pagefind-meta={pagefindMetaTitle ? "title" : undefined}
+							class="sr-only"
+						>
+							{title}
+						</h1>
+						<img
+							src={resolvedHeroLogo}
+							alt={title}
+							loading="eager"
+							decoding="async"
+							fetchpriority="high"
+							class="ep-hero-logo-img"
+						/>
+					</div>
+				) : (
+					<h1
+						data-pagefind-weight="10"
+						data-pagefind-meta={pagefindMetaTitle ? "title" : undefined}
+						class="ep-heading-font ep-hero-title"
+					>
+						{title}
+					</h1>
+				)}
 
 				{(subtitle || metaChips.length > 0) && (
 					<div class="ep-hero-glass-strip">
-						<span class="axia-prism-bar mt-0.5 shrink-0" aria-hidden="true"></span>
+						<span class="axia-prism-bar ep-hero-strip-accent shrink-0" aria-hidden="true"></span>
 						<div class="min-w-0 flex flex-col gap-1.5">
 							{subtitle && (
 								<p class="ep-hero-subtitle m-0">
@@ -172,33 +199,36 @@ const marqueeItems =
 				)}
 
 				{(primaryCta || secondaryCtas.length > 0) && (
-					<div class="flex flex-col gap-2.5 pt-1" data-pagefind-ignore>
+					<div class="ep-hero-cta-group pt-1" data-pagefind-ignore>
 						{primaryCta && (
 							<a
 								href={primaryCta.href}
 								target={primaryCta.external ? "_blank" : undefined}
 								rel={primaryCta.external ? "noopener noreferrer" : undefined}
-								class="axia-stage-btn axia-stage-btn-cyan w-full sm:w-auto self-start justify-center"
+								class="ep-hero-primary-btn"
 							>
 								<span>{primaryCta.label}</span>
 								<Icon
 									name={primaryCta.icon || "material-symbols:arrow-forward-rounded"}
-									class="text-lg"
+									class="text-lg shrink-0"
 									aria-hidden="true"
 								/>
 							</a>
 						)}
 
 						{secondaryCtas.length > 0 && (
-							<div class="flex flex-wrap gap-2.5">
-								{secondaryCtas.map((cta) => (
+							<div class="ep-hero-secondary-row">
+								{secondaryCtas.map((cta, idx) => (
 									<a
 										href={cta.href}
 										target={cta.external ? "_blank" : undefined}
 										rel={cta.external ? "noopener noreferrer" : undefined}
-										class="ep-hero-secondary-btn"
+										class:list={[
+											"ep-hero-secondary-btn",
+											{ "ep-hero-secondary-btn-alt": idx > 0 },
+										]}
 									>
-										{cta.icon && <Icon name={cta.icon} class="text-base" aria-hidden="true" />}
+										{cta.icon && <Icon name={cta.icon} class="text-base shrink-0" aria-hidden="true" />}
 										<span>{cta.label}</span>
 									</a>
 								))}
@@ -281,13 +311,13 @@ const marqueeItems =
 			)}
 
 			<div class="ep-hero-center-overlay">
-				<div class="axia-split-bar rounded-full overflow-hidden shadow-sm max-w-full">
+				<div class="axia-split-bar ep-hero-date-pill shadow-sm max-w-full">
 					<span class="axia-split-date">
-						<Icon name="material-symbols:calendar-today-outline-rounded" class="text-sm" aria-hidden="true" />
+						<Icon name="material-symbols:calendar-today-outline-rounded" class="text-sm shrink-0" aria-hidden="true" />
 						<span>{dateRange}</span>
 					</span>
-					<span class="axia-split-type" data-cat-tone="expo">
-						<span class="truncate">{venueLine}</span>
+					<span class="axia-split-type ep-hero-venue-seg" data-cat-tone="expo">
+						<span>{venueLine}</span>
 						{countdownStart && (
 							<span
 								data-ep-countdown-start={!isEditionHero ? countdownStart : undefined}
@@ -300,13 +330,33 @@ const marqueeItems =
 					</span>
 				</div>
 
-				<h1
-					data-pagefind-weight="10"
-					data-pagefind-meta={pagefindMetaTitle ? "title" : undefined}
-					class="ep-heading-font ep-hero-title ep-hero-title-center"
-				>
-					{title}
-				</h1>
+				{useHeroLogo ? (
+					<div class="ep-hero-logo-wrap ep-hero-logo-center">
+						<h1
+							data-pagefind-weight="10"
+							data-pagefind-meta={pagefindMetaTitle ? "title" : undefined}
+							class="sr-only"
+						>
+							{title}
+						</h1>
+						<img
+							src={resolvedHeroLogo}
+							alt={title}
+							loading="eager"
+							decoding="async"
+							fetchpriority="high"
+							class="ep-hero-logo-img ep-hero-logo-img-center"
+						/>
+					</div>
+				) : (
+					<h1
+						data-pagefind-weight="10"
+						data-pagefind-meta={pagefindMetaTitle ? "title" : undefined}
+						class="ep-heading-font ep-hero-title ep-hero-title-center"
+					>
+						{title}
+					</h1>
+				)}
 
 				{subtitle && (
 					<p class="ep-hero-subtitle ep-hero-subtitle-center m-0">
@@ -315,33 +365,38 @@ const marqueeItems =
 				)}
 
 				{(primaryCta || secondaryCtas.length > 0) && (
-					<div class="flex flex-wrap items-center justify-center gap-2.5 pt-2" data-pagefind-ignore>
+					<div class="ep-hero-cta-group ep-hero-cta-group-center pt-2" data-pagefind-ignore>
 						{primaryCta && (
 							<a
 								href={primaryCta.href}
 								target={primaryCta.external ? "_blank" : undefined}
 								rel={primaryCta.external ? "noopener noreferrer" : undefined}
-								class="axia-stage-btn axia-stage-btn-cyan justify-center"
+								class="ep-hero-primary-btn"
 							>
 								<span>{primaryCta.label}</span>
 								<Icon
 									name={primaryCta.icon || "material-symbols:arrow-forward-rounded"}
-									class="text-lg"
+									class="text-lg shrink-0"
 									aria-hidden="true"
 								/>
 							</a>
 						)}
-						{secondaryCtas.map((cta) => (
-							<a
-								href={cta.href}
-								target={cta.external ? "_blank" : undefined}
-								rel={cta.external ? "noopener noreferrer" : undefined}
-								class="ep-hero-secondary-btn"
-							>
-								{cta.icon && <Icon name={cta.icon} class="text-base" aria-hidden="true" />}
-								<span>{cta.label}</span>
-							</a>
-						))}
+						<div class="ep-hero-secondary-row">
+							{secondaryCtas.map((cta, idx) => (
+								<a
+									href={cta.href}
+									target={cta.external ? "_blank" : undefined}
+									rel={cta.external ? "noopener noreferrer" : undefined}
+									class:list={[
+										"ep-hero-secondary-btn",
+										{ "ep-hero-secondary-btn-alt": idx > 0 },
+									]}
+								>
+									{cta.icon && <Icon name={cta.icon} class="text-base shrink-0" aria-hidden="true" />}
+									<span>{cta.label}</span>
+								</a>
+							))}
+						</div>
 					</div>
 				)}
 
@@ -520,28 +575,134 @@ const marqueeItems =
 		z-index: 2;
 		flex: 1;
 		display: grid;
-		gap: 2rem;
+		gap: 1.25rem;
 		align-items: center;
-		padding-block: 1.5rem 2.25rem;
+		padding-block: 0.75rem 0.5rem;
 	}
 
 	@media (min-width: 1024px) {
 		.ep-hero-inner-split {
 			grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
 			gap: 2.5rem;
+			padding-block: 1.5rem 2.25rem;
 		}
 	}
 
 	.ep-hero-copy-col {
 		display: flex;
 		flex-direction: column;
-		gap: 1.1rem;
+		align-items: center;
+		text-align: center;
+		gap: 0.95rem;
 		min-width: 0;
+	}
+
+	@media (min-width: 1024px) {
+		.ep-hero-copy-col {
+			align-items: flex-start;
+			text-align: left;
+			gap: 1.1rem;
+		}
+	}
+
+	/* Responsive Non-Truncating Date + Venue Pill */
+	.ep-hero-date-pill {
+		display: inline-flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		border-radius: 0.9rem;
+		overflow: hidden;
+		max-width: 100%;
+		align-self: center;
+	}
+
+	.ep-hero-date-pill .axia-split-date {
+		justify-content: center;
+	}
+
+	.ep-hero-venue-seg {
+		white-space: normal;
+		text-align: center;
+		justify-content: center;
+		line-height: 1.3;
+	}
+
+	@media (max-width: 639px) {
+		.ep-hero-date-pill {
+			width: 100%;
+			border-radius: 0.85rem;
+		}
+		.ep-hero-date-pill .axia-split-date,
+		.ep-hero-date-pill .ep-hero-venue-seg {
+			flex: 1 1 auto;
+			padding-block: 0.45rem;
+			font-size: 0.72rem;
+		}
+	}
+
+	@media (min-width: 640px) {
+		.ep-hero-date-pill {
+			flex-wrap: nowrap;
+			border-radius: 9999px;
+			width: auto;
+		}
+		.ep-hero-venue-seg {
+			text-align: left;
+			justify-content: flex-start;
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.ep-hero-copy-col .ep-hero-date-pill {
+			align-self: flex-start;
+		}
+	}
+
+	/* Hero Logo Replacement */
+	.ep-hero-logo-wrap {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+	}
+
+	@media (min-width: 1024px) {
+		.ep-hero-logo-wrap:not(.ep-hero-logo-center) {
+			justify-content: flex-start;
+		}
+	}
+
+	.ep-hero-logo-img {
+		max-height: 88px;
+		max-width: min(86vw, 340px);
+		width: auto;
+		height: auto;
+		object-fit: contain;
+		display: block;
+		filter: drop-shadow(0 8px 20px rgba(15, 23, 42, 0.14));
+	}
+
+	@media (min-width: 640px) {
+		.ep-hero-logo-img {
+			max-height: 112px;
+			max-width: min(80vw, 420px);
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.ep-hero-logo-img {
+			max-height: 128px;
+			max-width: 460px;
+		}
+		.ep-hero-logo-img-center {
+			max-height: 140px;
+			max-width: 500px;
+		}
 	}
 
 	.ep-hero-title {
 		margin: 0;
-		font-size: clamp(2.25rem, 5vw, 4.25rem);
+		font-size: clamp(2.15rem, 5vw, 4.25rem);
 		font-weight: 900;
 		line-height: 1.04;
 		letter-spacing: -0.02em;
@@ -556,17 +717,43 @@ const marqueeItems =
 
 	.ep-hero-glass-strip {
 		display: flex;
-		align-items: flex-start;
-		gap: 0.75rem;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.55rem;
 		padding: 0.85rem 1.05rem;
 		border-radius: 0.9rem;
-		background: rgba(255, 255, 255, 0.76);
+		background: rgba(255, 255, 255, 0.82);
 		border: 1px solid var(--ep-border);
 		max-width: 36rem;
+		width: 100%;
+	}
+
+	.ep-hero-strip-accent {
+		width: 3.5rem;
+		height: 4px;
+		margin-top: 0;
+		transform: none;
+		border-radius: 9999px;
+	}
+
+	@media (min-width: 1024px) {
+		.ep-hero-glass-strip {
+			flex-direction: row;
+			align-items: flex-start;
+			gap: 0.75rem;
+		}
+		.ep-hero-strip-accent {
+			width: 4px;
+			height: auto;
+			min-height: 2.25rem;
+			margin-top: 0.15rem;
+			transform: skewX(-16deg);
+			border-radius: 2px;
+		}
 	}
 
 	:global(.dark) .ep-hero-glass-strip {
-		background: rgba(20, 27, 48, 0.78);
+		background: rgba(20, 27, 48, 0.8);
 	}
 
 	.ep-hero-fullbleed .ep-hero-glass-strip {
@@ -575,7 +762,7 @@ const marqueeItems =
 	}
 
 	.ep-hero-subtitle {
-		font-size: 0.96rem;
+		font-size: 0.94rem;
 		line-height: 1.55;
 		font-weight: 500;
 		color: var(--ep-ink);
@@ -588,14 +775,85 @@ const marqueeItems =
 	.ep-hero-meta-row {
 		display: flex;
 		flex-wrap: wrap;
+		justify-content: center;
 		gap: 0.35rem 1rem;
 		font-size: 0.78rem;
 		font-weight: 600;
 		color: var(--ep-muted);
 	}
 
+	@media (min-width: 1024px) {
+		.ep-hero-meta-row {
+			justify-content: flex-start;
+		}
+	}
+
 	.ep-hero-fullbleed .ep-hero-meta-row {
 		color: rgba(226, 232, 240, 0.9);
+	}
+
+	/* CTA Stack & Accessible Contrast */
+	.ep-hero-cta-group {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.65rem;
+		width: 100%;
+	}
+
+	.ep-hero-secondary-row {
+		display: flex;
+		flex-direction: column;
+		gap: 0.65rem;
+		width: 100%;
+	}
+
+	@media (min-width: 640px) {
+		.ep-hero-cta-group {
+			align-items: center;
+			width: auto;
+		}
+		.ep-hero-secondary-row {
+			flex-direction: row;
+			flex-wrap: wrap;
+			justify-content: center;
+			width: auto;
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.ep-hero-cta-group:not(.ep-hero-cta-group-center) {
+			align-items: flex-start;
+		}
+		.ep-hero-cta-group:not(.ep-hero-cta-group-center) .ep-hero-secondary-row {
+			justify-content: flex-start;
+		}
+	}
+
+	.ep-hero-primary-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		min-height: 48px;
+		padding: 0.65rem 1.55rem;
+		border-radius: 9999px;
+		font-family: var(--font-montserrat, "Montserrat", sans-serif);
+		font-size: 0.82rem;
+		font-weight: 800;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		text-decoration: none;
+		background-color: var(--ep-accent);
+		color: var(--ep-on-accent);
+		border: 2px solid transparent;
+		box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--ep-accent) 55%, transparent);
+		transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+	}
+
+	.ep-hero-primary-btn:hover {
+		filter: brightness(0.92);
+		transform: translateY(-1px);
 	}
 
 	.ep-hero-secondary-btn {
@@ -603,9 +861,9 @@ const marqueeItems =
 		align-items: center;
 		justify-content: center;
 		gap: 0.45rem;
-		min-height: 44px;
-		padding: 0.55rem 1.15rem;
-		border-radius: 0.65rem;
+		min-height: 48px;
+		padding: 0.55rem 1.2rem;
+		border-radius: 0.75rem;
 		font-family: var(--font-montserrat, "Montserrat", sans-serif);
 		font-size: 0.78rem;
 		font-weight: 700;
@@ -613,13 +871,38 @@ const marqueeItems =
 		text-transform: uppercase;
 		text-decoration: none;
 		color: var(--ep-ink);
-		background: rgba(255, 255, 255, 0.85);
+		background: rgba(255, 255, 255, 0.9);
 		border: 1.5px solid var(--ep-border);
-		transition: border-color 0.16s ease, transform 0.16s ease;
+		transition: border-color 0.16s ease, transform 0.16s ease, background-color 0.16s ease;
+	}
+
+	.ep-hero-secondary-btn-alt {
+		color: #ffffff;
+		background: #1e293b;
+		border-color: #1e293b;
+	}
+
+	.ep-hero-secondary-btn-alt:hover {
+		background: #0f172a;
+		border-color: var(--ep-accent);
 	}
 
 	:global(.dark) .ep-hero-secondary-btn {
-		background: rgba(25, 32, 54, 0.85);
+		background: rgba(25, 32, 54, 0.88);
+	}
+
+	:global(.dark) .ep-hero-secondary-btn-alt {
+		color: #0f172a;
+		background: #f1f5f9;
+		border-color: #f1f5f9;
+	}
+
+	@media (min-width: 640px) {
+		.ep-hero-primary-btn,
+		.ep-hero-secondary-btn {
+			min-height: 44px;
+			width: auto;
+		}
 	}
 
 	.ep-hero-fullbleed .ep-hero-secondary-btn {
@@ -644,11 +927,17 @@ const marqueeItems =
 	}
 
 	.ep-hero-render-img {
-		max-height: 70svh;
+		max-height: 46svh;
 		width: auto;
 		max-width: 100%;
 		object-fit: contain;
 		filter: drop-shadow(0 24px 36px rgba(15, 23, 42, 0.24));
+	}
+
+	@media (min-width: 1024px) {
+		.ep-hero-render-img {
+			max-height: 70svh;
+		}
 	}
 
 	.ep-hero-medallion-wrap {
@@ -682,8 +971,8 @@ const marqueeItems =
 	}
 
 	.ep-hero-credit-pill {
-		align-self: flex-end;
-		margin-top: 0.75rem;
+		align-self: center;
+		margin-top: 0.5rem;
 		padding: 0.3rem 0.75rem;
 		border-radius: 9999px;
 		font-size: 0.72rem;
@@ -691,6 +980,13 @@ const marqueeItems =
 		color: var(--ep-muted);
 		background: rgba(255, 255, 255, 0.78);
 		border: 1px solid var(--ep-border);
+	}
+
+	@media (min-width: 1024px) {
+		.ep-hero-credit-pill {
+			align-self: flex-end;
+			margin-top: 0.75rem;
+		}
 	}
 
 	:global(.dark) .ep-hero-credit-pill {
