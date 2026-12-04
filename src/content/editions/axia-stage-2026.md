@@ -215,11 +215,11 @@ tenants:
     link: https://www.instagram.com/hayu_utaodo/
 merch: []
 access:
-  address: Jl. Aceh No.66, Merdeka, Kec. Sumur Bandung, Kota Bandung, Jawa Barat
-  mapsUrl: https://maps.google.com/?q=Graha+Manggala+Siliwangi+Bandung
+  address: Jl. Dr. Djunjunan No.126-128, Sukagalih, Kec. Sukajadi, Kota Bandung, Jawa Barat 40173
+  mapsUrl: https://maps.app.goo.gl/e6QjdhntoLJQswtM9
   transportTips:
-    - Sekitar 10 menit dari Stasiun Bandung menggunakan transportasi daring atau angkot.
-    - Tersedia area parkir kendaraan roda dua dan roda empat di dalam kompleks venue.
+    - Sangat dekat dengan banyak Travel di area pasteur.
+    - Tersedia area parkir kendaraan roda dua dan roda empat di dalam kompleks venue. Parkir hanya Rp.2000 dan flat sepanjang hari.
   rules:
     - Dilarang membawa senjata tajam asli, replika logam berat, atau bahan mudah terbakar.
     - Patuhi area foto khusus dan selalu minta izin sebelum memotret cosplayer.
@@ -247,4 +247,4 @@ faq:
 draft: false
 ---
 
-**Axia Stage 2026: Prism Resonance** adalah starter template microsite edisi event mandiri. Gunakan konten ini sebagai kerangka awal, lalu ubah judul, key visual, palet warna tema, dan modul yang ingin ditampilkan langsung melalui CMS.
+**2.5D Fan Stage** adalah starter template microsite edisi event mandiri. Gunakan konten ini sebagai kerangka awal, lalu ubah judul, key visual, palet warna tema, dan modul yang ingin ditampilkan langsung melalui CMS.
