@@ -52,7 +52,7 @@ heroBackdropImage: /uploads/Background.webp
 heroPosition: 62% 28%
 illustratorCredit: Axia Visual Team (Placeholder Key Visual)
 sections:
-  news: true
+  news: false
   mascot: false
   lineup: true
   rundown: false
@@ -86,17 +86,7 @@ mascot:
   themeSongTitle: ''
   themeSongArtist: ''
   themeSongUrl: ''
-news:
-  - date: 2026-12-03
-    category: Template
-    title: Halaman microsite Axia Stage 2026 aktif sebagai starter template
-    summary: Ganti teks, gambar key visual, dan jadwal di file ini atau melalui CMS saat data resmi acara sudah siap.
-    url: ''
-  - date: 2026-12-01
-    category: Registration
-    title: Contoh pengumuman pembukaan pendaftaran tenant dan performer
-    summary: Atur status pendaftaran di bagian Registration menjadi open, closing-soon, closed, atau tba.
-    url: ''
+news: []
 wikiLineup: []
 guests:
   - name: Tracen Top Stars
@@ -113,7 +103,7 @@ guests:
   - name: UltraFlow
     role: Vivid Bad Squad Cover Performer
     tier: Performer
-    day: '2'
+    day: Day 2
     photo: /uploads/Untitled2_20260820221130.webp
     logo: /uploads/ultra flow logo (1).webp
     nameDisplay: both
@@ -124,7 +114,7 @@ guests:
   - name: 'Climax: Mellow Affection'
     role: Ensemble Stars Cover Performer
     tier: Performer
-    day: '1'
+    day: Day 1
     photo: /uploads/Untitled83_20261129195829.webp
     logo: /uploads/mellow affection logo.webp
     nameDisplay: both
@@ -135,7 +125,7 @@ guests:
   - name: Kuru Kuru
     role: K-Pop Demon Hunter Band Performer
     tier: Performer
-    day: '1'
+    day: Day 1
     photo: /uploads/Foto Kuru-Kuru.webp
     logo: /uploads/Logo Kuru-Kuru.webp
     nameDisplay: both
@@ -146,7 +136,7 @@ guests:
   - name: Hyper Twinnie
     role: Vocaloid Cover Performer
     tier: Performer
-    day: '2'
+    day: Day 2
     photo: ''
     logo: /uploads/Hyper Twinnie Logo.webp
     nameDisplay: both
@@ -193,7 +183,7 @@ tickets:
     perks:
       - Akses seluruh area event selama 1 hari
     buyUrl: https://script.google.com/macros/s/AKfycbxWzDKVw0OWdQAzkEJ-vRJROtNBeaHlpe8UhXqBos2wtTthfz1akkTNqd6oFb5l4vzF/exec
-    note: Tambahkan URL tiket resmi saat penjualan dibuka.
+    note: ''
   - name: 2-Day Bundle
     price: Rp 35.000
     badge: Bundle
@@ -212,7 +202,7 @@ registrations:
     description: Lomba Cover Sing
     formUrl: ''
     rulesUrl: ''
-  - title: Cover Dance Competitioin
+  - title: Cover Dance Competition
     category: Competition
     status: open
     deadline: ''
@@ -298,9 +288,6 @@ faq:
   - category: Cosplay
     question: Apakah tersedia ruang ganti dan penitipan barang untuk cosplayer?
     answer: Ruang ganti terpisah dan loker penitipan barang tersedia di Zona C sesuai jam operasional acara.
-  - category: CMS
-    question: Bagaimana cara menyembunyikan modul yang datanya belum siap?
-    answer: Matikan toggle bagian tersebut di objek sections pada CMS. Jika toggle tetap aktif namun datanya kosong, halaman otomatis menampilkan kartu Coming Soon / TBA.
 draft: false
 ---
 

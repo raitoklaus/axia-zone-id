@@ -109,6 +109,8 @@ function handlePointerUp(e: PointerEvent): void {
 							<img
 								src={resolveUploadThumbUrl(member.logo)}
 								alt={member.name}
+								width="160"
+								height="80"
 								loading="lazy"
 								decoding="async"
 								class="ep-guest-photo max-h-full max-w-full w-auto h-auto object-contain block drop-shadow-md"
@@ -126,35 +128,34 @@ function handlePointerUp(e: PointerEvent): void {
 					{/if}
 				</div>
 
-				<!-- Floating Seam Emblem: Performer Logo (when photo + logo + not logo-only) or Star Badge -->
+				<!-- Floating Seam Emblem: Performer Logo (when photo + logo + not logo-only) -->
 				{#if member.photo && member.logo && member.nameDisplay !== "logo"}
 					<div class="ep-guest-badge-row" aria-hidden="true">
 						<span class="ep-guest-logo-badge">
 							<img
 								src={resolveUploadThumbUrl(member.logo)}
 								alt=""
+								width="160"
+								height="80"
 								loading="lazy"
 								decoding="async"
 								class="w-full h-full object-contain block"
 							/>
 						</span>
 					</div>
-				{:else if member.photo && !member.logo}
-					<div class="ep-guest-badge-row" aria-hidden="true">
-						<span class="ep-guest-star-badge">★</span>
-					</div>
 				{/if}
 
 				<div
 					class="ep-guest-body flex-1 flex flex-col gap-1.5 sm:gap-2 min-w-0"
 					class:has-logo-badge={Boolean(member.photo && member.logo && member.nameDisplay !== "logo")}
-					class:has-star-badge={Boolean(member.photo && !member.logo)}
 				>
 					{#if member.photo && member.logo && member.nameDisplay === "logo"}
 						<div class="ep-guest-logo-wrap">
 							<img
 								src={resolveUploadThumbUrl(member.logo)}
 								alt={member.name}
+								width="160"
+								height="80"
 								loading="lazy"
 								decoding="async"
 								class="ep-guest-logo-img"
@@ -180,7 +181,7 @@ function handlePointerUp(e: PointerEvent): void {
 						<button
 							type="button"
 							on:click={() => openGuestModal(member)}
-							class="axia-stage-btn axia-stage-btn-cyan ep-guest-cta w-full justify-center text-xs"
+							class="ep-btn-primary w-full justify-center text-xs"
 						>
 							<span>Read More</span>
 						</button>
@@ -217,6 +218,8 @@ function handlePointerUp(e: PointerEvent): void {
 						<img
 							src={selectedMember.logo}
 							alt={selectedMember.name}
+							width="220"
+							height="140"
 							class="max-h-full max-w-full w-auto h-auto object-contain block"
 						/>
 					</div>

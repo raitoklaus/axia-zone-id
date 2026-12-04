@@ -99,6 +99,8 @@ const marqueeItems =
 				<img
 					src={resolvedHero}
 					alt=""
+					width="1920"
+					height="1080"
 					loading="eager"
 					decoding="async"
 					fetchpriority="high"
@@ -114,16 +116,14 @@ const marqueeItems =
 				<img
 					src={resolvedBackdrop}
 					alt=""
+					width="1920"
+					height="1080"
 					loading="eager"
 					decoding="async"
 					class="ep-hero-backdrop-img"
 				/>
 			)}
-			<div class="ep-hero-grid-pattern" />
-			<div class="ep-hero-prism-glow ep-hero-prism-glow-1" />
-			<div class="ep-hero-prism-glow ep-hero-prism-glow-2" />
-			<span class="ep-hero-geo ep-hero-geo-circle" />
-			<span class="ep-hero-geo ep-hero-geo-diamond" />
+			<div class="ep-hero-canvas-wash" />
 		</div>
 	)}
 
@@ -162,6 +162,8 @@ const marqueeItems =
 						<img
 							src={resolvedHeroLogo}
 							alt={title}
+							width="460"
+							height="128"
 							loading="eager"
 							decoding="async"
 							fetchpriority="high"
@@ -180,7 +182,6 @@ const marqueeItems =
 
 				{(subtitle || metaChips.length > 0) && (
 					<div class="ep-hero-glass-strip">
-						<span class="axia-prism-bar ep-hero-strip-accent shrink-0" aria-hidden="true"></span>
 						<div class="min-w-0 flex flex-col gap-1.5">
 							{subtitle && (
 								<p class="ep-hero-subtitle m-0">
@@ -243,6 +244,8 @@ const marqueeItems =
 					<img
 						src={resolvedHero}
 						alt={`${title} character visual`}
+						width="640"
+						height="800"
 						loading="eager"
 						decoding="async"
 						fetchpriority="high"
@@ -256,6 +259,8 @@ const marqueeItems =
 							<img
 								src={resolvedHero}
 								alt={`${title} key visual`}
+								width="420"
+								height="420"
 								loading="eager"
 								decoding="async"
 								fetchpriority="high"
@@ -287,6 +292,8 @@ const marqueeItems =
 						<img
 							src={resolvedHero}
 							alt={`${title} character visual`}
+							width="640"
+							height="800"
 							loading="eager"
 							decoding="async"
 							fetchpriority="high"
@@ -298,6 +305,8 @@ const marqueeItems =
 								<img
 									src={resolvedHero}
 									alt={`${title} key visual`}
+									width="420"
+									height="420"
 									loading="eager"
 									decoding="async"
 									fetchpriority="high"
@@ -342,6 +351,8 @@ const marqueeItems =
 						<img
 							src={resolvedHeroLogo}
 							alt={title}
+							width="500"
+							height="140"
 							loading="eager"
 							decoding="async"
 							fetchpriority="high"
@@ -411,18 +422,48 @@ const marqueeItems =
 
 	{/* Full-Bleed Bottom Marquee / Highlight Ribbon anchored to 100svh bottom */}
 	{marqueeItems.length > 0 && (
-		<div class="ep-highlight-ribbon shrink-0 overflow-hidden" aria-label="Event highlights">
-			<div class="ep-marquee-track">
-				{marqueeItems.map((item) => (
-					<span class="ep-marquee-item">
-						<span class="text-(--axia-mint,#3ee6d0)" aria-hidden="true">★</span>
-						<span>{item}</span>
-					</span>
-				))}
+		<div class="ep-highlight-ribbon shrink-0 overflow-hidden flex items-center" aria-label="Event highlights">
+			<div class="flex-1 min-w-0 overflow-hidden">
+				<div id="ep-marquee-track" class="ep-marquee-track">
+					{marqueeItems.map((item) => (
+						<span class="ep-marquee-item">
+							<span class="text-white/45" aria-hidden="true">/</span>
+							<span>{item}</span>
+						</span>
+					))}
+				</div>
 			</div>
+			<button
+				type="button"
+				id="ep-marquee-toggle"
+				aria-pressed="false"
+				aria-label="Pause highlights ticker"
+				class="ep-marquee-pause-btn shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-2.5 text-white/90 hover:text-white bg-black/25 hover:bg-black/40 border-l border-white/15 transition-colors"
+			>
+				<Icon name="material-symbols:pause-rounded" class="text-lg ep-icon-pause" aria-hidden="true" />
+				<Icon name="material-symbols:play-arrow-rounded" class="text-lg ep-icon-play hidden" aria-hidden="true" />
+			</button>
 		</div>
 	)}
 </section>
+
+<script is:inline>
+	(function () {
+		var btn = document.getElementById("ep-marquee-toggle");
+		var track = document.getElementById("ep-marquee-track");
+		if (btn && track) {
+			btn.addEventListener("click", function () {
+				var paused = track.classList.toggle("is-paused");
+				btn.setAttribute("aria-pressed", paused ? "true" : "false");
+				btn.setAttribute("aria-label", paused ? "Play highlights ticker" : "Pause highlights ticker");
+				var pauseIcon = btn.querySelector(".ep-icon-pause");
+				var playIcon = btn.querySelector(".ep-icon-play");
+				if (pauseIcon) pauseIcon.classList.toggle("hidden", paused);
+				if (playIcon) playIcon.classList.toggle("hidden", !paused);
+			});
+		}
+	})();
+</script>
 
 <style>
 	.ep-hero-stage {
@@ -504,69 +545,27 @@ const marqueeItems =
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		opacity: 0.24;
+		opacity: 0.28;
 	}
 
-	.ep-hero-grid-pattern {
+	.ep-hero-canvas-wash {
 		position: absolute;
 		inset: 0;
-		background-image:
-			linear-gradient(to right, rgba(47, 53, 80, 0.06) 1px, transparent 1px),
-			linear-gradient(to bottom, rgba(47, 53, 80, 0.06) 1px, transparent 1px);
-		background-size: 64px 64px;
+		background: linear-gradient(
+			180deg,
+			rgba(255, 255, 255, 0.25) 0%,
+			rgba(255, 255, 255, 0.1) 50%,
+			rgba(255, 255, 255, 0.35) 100%
+		);
 	}
 
-	:global(.dark) .ep-hero-grid-pattern {
-		background-image:
-			linear-gradient(to right, rgba(148, 197, 255, 0.07) 1px, transparent 1px),
-			linear-gradient(to bottom, rgba(148, 197, 255, 0.07) 1px, transparent 1px);
-	}
-
-	.ep-hero-prism-glow {
-		position: absolute;
-		border-radius: 9999px;
-		filter: blur(72px);
-		opacity: 0.36;
-	}
-
-	.ep-hero-prism-glow-1 {
-		width: 440px;
-		height: 440px;
-		top: -100px;
-		right: -80px;
-		background: radial-gradient(circle, rgba(0, 200, 248, 0.45), transparent 70%);
-	}
-
-	.ep-hero-prism-glow-2 {
-		width: 380px;
-		height: 380px;
-		bottom: 40px;
-		left: -90px;
-		background: radial-gradient(circle, rgba(255, 68, 153, 0.28), transparent 70%);
-	}
-
-	.ep-hero-geo {
-		position: absolute;
-		opacity: 0.22;
-	}
-
-	.ep-hero-geo-circle {
-		width: 56px;
-		height: 56px;
-		top: 16%;
-		left: 4%;
-		border-radius: 9999px;
-		border: 3px solid var(--ep-accent);
-	}
-
-	.ep-hero-geo-diamond {
-		width: 46px;
-		height: 46px;
-		bottom: 18%;
-		right: 4%;
-		border-radius: 0.5rem;
-		border: 3px solid var(--ep-secondary);
-		transform: rotate(16deg);
+	:global(.dark) .ep-hero-canvas-wash {
+		background: linear-gradient(
+			180deg,
+			rgba(15, 23, 42, 0.45) 0%,
+			rgba(15, 23, 42, 0.25) 50%,
+			rgba(15, 23, 42, 0.55) 100%
+		);
 	}
 
 	/* Split Layout */
@@ -725,47 +724,28 @@ const marqueeItems =
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 1.2rem 1.25rem;
+		gap: 0.55rem;
+		padding: 1.15rem 1.25rem;
 		border-radius: 0.9rem;
-		background: rgba(255, 255, 255, 0.74);
-		backdrop-filter: blur(6px);
+		background: rgba(255, 255, 255, 0.94);
 		border: 1px solid var(--ep-border);
 		max-width: 36rem;
 		width: 100%;
 	}
 
-	.ep-hero-strip-accent {
-		width: 3.5rem;
-		height: 4px;
-		margin-top: 0;
-		transform: none;
-		border-radius: 9999px;
-	}
-
 	@media (min-width: 1024px) {
 		.ep-hero-glass-strip {
-			flex-direction: row;
 			align-items: flex-start;
-			gap: 0.75rem;
-			padding: 0.9rem 1.1rem;
-		}
-		.ep-hero-strip-accent {
-			width: 4px;
-			height: auto;
-			min-height: 2.25rem;
-			margin-top: 0.15rem;
-			transform: skewX(-16deg);
-			border-radius: 2px;
+			padding: 0.95rem 1.15rem;
 		}
 	}
 
 	:global(.dark) .ep-hero-glass-strip {
-		background: rgba(20, 27, 48, 0.8);
+		background: rgba(20, 27, 48, 0.92);
 	}
 
 	.ep-hero-fullbleed .ep-hero-glass-strip {
-		background: rgba(12, 18, 36, 0.62);
+		background: rgba(12, 18, 36, 0.84);
 		border-color: rgba(255, 255, 255, 0.22);
 	}
 
@@ -1089,6 +1069,12 @@ const marqueeItems =
 		padding-block: 0.7rem;
 		padding-inline: 1rem;
 		animation: ep-marquee-scroll 34s linear infinite;
+	}
+
+	.ep-highlight-ribbon:hover .ep-marquee-track,
+	.ep-highlight-ribbon:focus-within .ep-marquee-track,
+	.ep-marquee-track.is-paused {
+		animation-play-state: paused;
 	}
 
 	.ep-marquee-item {
