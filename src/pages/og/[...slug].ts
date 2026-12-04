@@ -424,7 +424,7 @@ const detectImageFormat = (buffer: Buffer): string | null => {
 	return null;
 };
 
-// Formats natively supported — no conversion needed
+// Formats natively supported (no conversion needed)
 const SUPPORTED_FORMATS = new Set([
 	"image/png",
 	"image/jpeg",
@@ -441,7 +441,7 @@ function getSharp() {
 	return sharpPromise;
 }
 
-// Minimal 1×1 transparent PNG, hardcoded — no sharp call needed for fallback,
+// Minimal 1x1 transparent PNG fallback without invoking sharp,
 // so it still works even if sharp itself failed to load.
 const TRANSPARENT_PNG_BASE64 =
 	"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";

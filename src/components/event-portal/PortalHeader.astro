@@ -166,7 +166,7 @@ const showTitleOnly = brandDisplay === "title" || !resolvedLogoImage;
 				href={url("/events/")}
 				class="flex items-center gap-2 min-h-[44px] px-3.5 rounded-lg text-sm font-semibold text-(--ep-ink) hover:bg-(--ep-surface-alt) no-underline"
 			>
-				<Icon name="material-symbols:grid-view-rounded" class="text-lg text-(--ep-accent)" aria-hidden="true" />
+				<Icon name="material-symbols:grid-view-rounded" class="text-lg text-(--ep-accent-text)" aria-hidden="true" />
 				<span>All Event Editions</span>
 			</a>
 		)}
@@ -174,7 +174,7 @@ const showTitleOnly = brandDisplay === "title" || !resolvedLogoImage;
 			href={url("/eventcalendar/")}
 			class="flex items-center gap-2 min-h-[44px] px-3.5 rounded-lg text-sm font-semibold text-(--ep-ink) hover:bg-(--ep-surface-alt) no-underline"
 		>
-			<Icon name="material-symbols:calendar-month-rounded" class="text-lg text-(--ep-accent)" aria-hidden="true" />
+			<Icon name="material-symbols:calendar-month-rounded" class="text-lg text-(--ep-accent-text)" aria-hidden="true" />
 			<span>Event Calendar</span>
 		</a>
 		<a
@@ -192,8 +192,8 @@ const showTitleOnly = brandDisplay === "title" || !resolvedLogoImage;
 			class="flex items-center justify-between min-h-[44px] px-3.5 rounded-lg text-sm font-semibold text-(--ep-ink) hover:bg-(--ep-surface-alt) bg-transparent border border-(--ep-border) mt-1"
 		>
 			<span class="flex items-center gap-2">
-				<Icon name="material-symbols:dark-mode-outline-rounded" class="text-lg text-(--ep-accent) dark:hidden" aria-hidden="true" />
-				<Icon name="material-symbols:light-mode-outline-rounded" class="text-lg text-(--ep-accent) hidden dark:block" aria-hidden="true" />
+				<Icon name="material-symbols:dark-mode-outline-rounded" class="text-lg text-(--ep-accent-text) dark:hidden" aria-hidden="true" />
+				<Icon name="material-symbols:light-mode-outline-rounded" class="text-lg text-(--ep-accent-text) hidden dark:block" aria-hidden="true" />
 				<span>Appearance</span>
 			</span>
 			<span class="text-xs font-bold uppercase tracking-wider text-(--ep-muted)">

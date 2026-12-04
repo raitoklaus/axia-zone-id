@@ -72,9 +72,9 @@ const zones = floorMap.zones || [];
 							class="ep-dialog w-full"
 						>
 							<div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-(--ep-border)">
-								<h1 id={dialogHeadingId} class="text-base font-bold m-0 text-(--ep-ink) ep-heading-font">
+								<h2 id={dialogHeadingId} class="text-base font-bold m-0 text-(--ep-ink) ep-heading-font">
 									{m.label || "Floor Map"}
-								</h1>
+								</h2>
 								<form method="dialog">
 									<button
 										type="submit"
@@ -112,7 +112,7 @@ const zones = floorMap.zones || [];
 			<div class="flex items-center gap-2.5">
 				<span class="axia-prism-bar" aria-hidden="true"></span>
 				<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
-					Find Your Favorite Booth!
+					Venue Floor Plan
 				</h2>
 			</div>
 
@@ -148,6 +148,7 @@ const zones = floorMap.zones || [];
 				<div class="pt-1">
 					<button
 						type="button"
+						id="ep-map-active-zoom"
 						data-ep-open-map-dialog="ep-map-lightbox-0"
 						class="axia-stage-btn axia-stage-btn-cyan"
 					>
@@ -189,10 +190,17 @@ const zones = floorMap.zones || [];
 			});
 		});
 
+		var activeZoomBtn = document.getElementById("ep-map-active-zoom");
 		var tabBtns = document.querySelectorAll("[data-ep-map-tab]");
 		tabBtns.forEach(function (btn) {
 			btn.addEventListener("click", function () {
 				var target = btn.getAttribute("data-ep-map-tab");
+				if (activeZoomBtn && target !== null) {
+					activeZoomBtn.setAttribute(
+						"data-ep-open-map-dialog",
+						"ep-map-lightbox-" + target,
+					);
+				}
 				tabBtns.forEach(function (other) {
 					other.setAttribute(
 						"aria-selected",

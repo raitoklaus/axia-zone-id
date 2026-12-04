@@ -31,7 +31,7 @@ heroImage: "/gallery/axia-showcase/02-axia-keyvisual-prism.webp"
 heroMobileImage: ""
 heroPosition: "50% 30%"
 illustratorCredit: "Axia Visual Team"
-description: "Arsip dokumentasi edisi perdana Axia Stage dengan tema terang (light mode) dan modul operasional yang diringkas untuk keperluan arsip pasca-acara."
+description: "Arsip dokumentasi edisi perdana Axia Stage di Bandung Creative Hub bersama penampil anisong dan komunitas lokal."
 tags: ["Archive", "Bandung", "Anisong", "2025"]
 highlights:
   - "Community Stage Showcase"
@@ -103,4 +103,4 @@ partners:
 draft: false
 ---
 
-Arsip resmi **Axia Stage 2025: Prelude Showcase**. Edisi ini menampilkan mode tampilan terang (`light`) dengan modul tiket, registrasi, dan tenant dinonaktifkan karena acara sudah selesai.
+Arsip resmi **Axia Stage 2025: Prelude Showcase** yang diselenggarakan di Bandung Creative Hub bersama Wibu_Baleendah dan Hayu UtaOdo.

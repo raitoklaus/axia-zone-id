@@ -52,7 +52,7 @@ heroImage: /uploads/Hero.webp
 heroMobileImage: /uploads/Hero.webp
 heroBackdropImage: /uploads/Background.webp
 heroPosition: 62% 28%
-illustratorCredit: Axia Visual Team (Placeholder Key Visual)
+illustratorCredit: Axia Visual Team
 sections:
   news: false
   mascot: false

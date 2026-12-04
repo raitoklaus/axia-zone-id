@@ -122,7 +122,7 @@ function resetFilters(): void {
 						</div>
 
 						<h3 class="text-xl font-extrabold m-0 ep-heading-font">
-							<a href={ed.href} class="text-(--ep-ink) hover:text-(--ep-accent) no-underline transition-colors">
+							<a href={ed.href} class="text-(--ep-ink) hover:text-(--ep-accent-text) no-underline transition-colors">
 								{ed.title}
 							</a>
 						</h3>
@@ -188,7 +188,7 @@ function resetFilters(): void {
 		border-color: var(--ep-border);
 	}
 	.ep-pill-idle:hover {
-		border-color: var(--ep-accent);
-		color: var(--ep-accent);
+		border-color: var(--ep-accent-text);
+		color: var(--ep-accent-text);
 	}
 </style>

@@ -1,5 +1,5 @@
 /**
- * remark-wiki-link — Obsidian 风格 Wiki Link 插件
+ * remark-wiki-link: Obsidian-style Wiki Link plugin
  * Extended to resolve links across posts, performers, and events collections.
  * @author CuteLeaf <xiaye@msn.com>
  */
@@ -259,7 +259,7 @@ function resolveWikiTarget(parsed) {
 		metas: collectCollectionMetas(collection.dir),
 	}));
 
-	// 1. frontmatter.slug match
+	// frontmatter.slug match
 	for (const { collection, metas } of collectionEntries) {
 		const bySlug = findMetaBySlug(metas, parsed.subPath);
 		if (bySlug) {
@@ -267,7 +267,7 @@ function resolveWikiTarget(parsed) {
 		}
 	}
 
-	// 2. Exact relative file path match
+	// Exact relative file path match
 	for (const { collection } of collectionEntries) {
 		const byPath = findMetaByExactPath(collection.dir, parsed.subPath);
 		if (byPath) {
@@ -275,7 +275,7 @@ function resolveWikiTarget(parsed) {
 		}
 	}
 
-	// 3. Unique bare basename match
+	// Unique bare basename match
 	if (parsed.subPath.includes("/")) {
 		return null;
 	}

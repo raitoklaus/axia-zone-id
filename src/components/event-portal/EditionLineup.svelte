@@ -168,9 +168,11 @@ function handlePointerUp(e: PointerEvent): void {
 						</h3>
 					{/if}
 
-					<p class="text-xs font-bold text-(--ep-accent) m-0">
-						{member.role}
-					</p>
+					{#if member.role}
+						<p class="text-xs font-bold text-(--ep-accent-text) m-0">
+							{member.role}
+						</p>
+					{/if}
 					{#if member.bio}
 						<p class="text-xs sm:text-sm text-(--ep-muted) m-0 line-clamp-2">
 							{member.bio}
@@ -184,6 +186,7 @@ function handlePointerUp(e: PointerEvent): void {
 							class="ep-btn-primary w-full justify-center text-xs"
 						>
 							<span>Read More</span>
+							<span class="sr-only"> about {member.name}</span>
 						</button>
 					</div>
 				</div>
@@ -247,9 +250,22 @@ function handlePointerUp(e: PointerEvent): void {
 						type="button"
 						on:click={closeGuestModal}
 						aria-label="Close guest details"
-						class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full border border-(--ep-border) bg-(--ep-surface-alt) text-(--ep-ink) hover:border-(--ep-accent) shrink-0 font-bold text-base"
+						class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full border border-(--ep-border) bg-(--ep-surface-alt) text-(--ep-ink) hover:border-(--ep-accent) shrink-0"
 					>
-						X
+						<svg
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<path d="M18 6 6 18" />
+							<path d="m6 6 12 12" />
+						</svg>
 					</button>
 				</div>
 
@@ -259,22 +275,28 @@ function handlePointerUp(e: PointerEvent): void {
 							<img
 								src={selectedMember.logo}
 								alt={selectedMember.name}
+								width="160"
+								height="64"
+								loading="lazy"
+								decoding="async"
 								class="max-h-16 w-auto max-w-full object-contain block"
 							/>
 						</div>
 					{/if}
 					{#if !selectedMember.logo || selectedMember.nameDisplay !== "logo"}
-						<h1 id="ep-guest-modal-title" class="ep-heading-font text-2xl font-extrabold text-(--ep-ink) m-0">
+						<h2 id="ep-guest-modal-title" class="ep-heading-font text-2xl font-extrabold text-(--ep-ink) m-0">
 							{selectedMember.name}
-						</h1>
+						</h2>
 					{:else}
-						<h1 id="ep-guest-modal-title" class="sr-only">
+						<h2 id="ep-guest-modal-title" class="sr-only">
 							{selectedMember.name}
-						</h1>
+						</h2>
 					{/if}
-					<p class="text-sm font-bold text-(--ep-accent) mt-1 mb-0">
-						{selectedMember.role}
-					</p>
+					{#if selectedMember.role}
+						<p class="text-sm font-bold text-(--ep-accent-text) mt-1 mb-0">
+							{selectedMember.role}
+						</p>
+					{/if}
 				</div>
 
 				{#if selectedMember.bio}
@@ -331,8 +353,8 @@ function handlePointerUp(e: PointerEvent): void {
 		border-color: var(--ep-border);
 	}
 	.ep-filter-idle:hover {
-		border-color: var(--ep-accent);
-		color: var(--ep-accent);
+		border-color: var(--ep-accent-text);
+		color: var(--ep-accent-text);
 	}
 
 	/* Chibicon-inspired Hover Animation in Axia Project SEKAI Style */
@@ -402,10 +424,6 @@ function handlePointerUp(e: PointerEvent): void {
 		padding-top: 2.75rem;
 	}
 
-	.ep-guest-body.has-star-badge {
-		padding-top: 1.55rem;
-	}
-
 	@media (min-width: 640px) {
 		.ep-guest-body {
 			padding: 1rem;
@@ -413,35 +431,11 @@ function handlePointerUp(e: PointerEvent): void {
 		.ep-guest-body.has-logo-badge {
 			padding-top: 3.5rem;
 		}
-		.ep-guest-body.has-star-badge {
-			padding-top: 1.55rem;
-		}
 	}
 
 	.ep-guest-card:hover .ep-guest-logo-badge {
 		transform: translateY(-5px) scale(1.08);
 		box-shadow: 0 14px 26px rgba(12, 111, 196, 0.32);
-	}
-
-	.ep-guest-star-badge {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 2.15rem;
-		height: 2.15rem;
-		margin-top: -1.075rem;
-		border-radius: 9999px;
-		font-size: 0.95rem;
-		line-height: 1;
-		color: #ffffff;
-		background: linear-gradient(135deg, var(--ep-secondary, #c22774), #ff4499);
-		border: 2.5px solid var(--ep-surface, #ffffff);
-		box-shadow: 0 4px 12px rgba(194, 39, 116, 0.32);
-		transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-	}
-
-	.ep-guest-card:hover .ep-guest-star-badge {
-		transform: rotate(18deg) scale(1.12);
 	}
 
 	.ep-guest-logo-wrap {
@@ -464,21 +458,18 @@ function handlePointerUp(e: PointerEvent): void {
 	}
 
 	.ep-guest-card:hover .ep-guest-title {
-		color: var(--ep-accent);
+		color: var(--ep-accent-text);
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.ep-guest-card,
 		.ep-guest-photo,
-		.ep-guest-hover-banner,
-		.ep-guest-logo-badge,
-		.ep-guest-star-badge {
+		.ep-guest-logo-badge {
 			transition: none;
 		}
 		.ep-guest-card:hover,
 		.ep-guest-card:hover .ep-guest-photo,
-		.ep-guest-card:hover .ep-guest-logo-badge,
-		.ep-guest-card:hover .ep-guest-star-badge {
+		.ep-guest-card:hover .ep-guest-logo-badge {
 			transform: none;
 		}
 	}

@@ -286,7 +286,7 @@
 			`<div class="wp-preview-block"><div class="wp-preview-badge">Mermaid Diagram</div><pre>${escapeHtml(data.code || "")}</pre></div>`,
 	});
 
-	/* ================= Firefly Markdown/MDX/KaTeX/Mermaid Engine ================= */
+	/* Firefly Markdown/MDX/KaTeX/Mermaid Engine */
 	const formatSlugLabel = (slug) => {
 		const clean = String(slug || "")
 			.replace(/^.*\//, "")
@@ -404,7 +404,7 @@
 
 		let text = String(rawBody || "").replace(/\r\n/g, "\n");
 
-		// 1. Extract fenced code blocks (including indented MDX blocks inside TabGroup)
+		// Extract fenced code blocks (including indented MDX blocks inside TabGroup)
 		text = text.replace(
 			/^[ \t]*```([a-zA-Z0-9_-]*)([^\n]*)\n([\s\S]*?)^[ \t]*```[ \t]*$/gm,
 			(_m, lang, meta, code) => {
@@ -425,13 +425,13 @@
 			},
 		);
 
-		// 2. Strip top-level ESM import lines (outside fenced code blocks)
+		// Strip top-level ESM import lines (outside fenced code blocks)
 		text = text.replace(
 			/^\s*import\s+[\s\S]*?\s+from\s+["'][^"']+["'];?\s*$/gm,
 			"",
 		);
 
-		// 3. Block KaTeX $$...$$
+		// Block KaTeX $$...$$
 		if (window.katex && typeof window.katex.renderToString === "function") {
 			text = text.replace(/\$\$\n?([\s\S]*?)\n?\$\$/g, (_m, expr) => {
 				try {
@@ -450,7 +450,7 @@
 			});
 		}
 
-		// 4. MDX <TabGroup labels={[...]}>...</TabGroup>
+		// MDX <TabGroup labels={[...]}>...</TabGroup>
 		text = text.replace(
 			/<TabGroup\s+labels=\{\[([^\]]+)\]\}\s*[^>]*>([\s\S]*?)<\/TabGroup>/gi,
 			(_m, labelsRaw, inner) => {
@@ -487,7 +487,7 @@
 			},
 		);
 
-		// 5. MDX <Steps>...</Steps>
+		// MDX <Steps>...</Steps>
 		text = text.replace(/<Steps[^>]*>([\s\S]*?)<\/Steps>/gi, (_m, inner) => {
 			let stepIndex = 0;
 			const items = [];
@@ -506,7 +506,7 @@
 			return pushPlaceholder(`<div class="axia-steps">${items.join("")}</div>`);
 		});
 
-		// 6. MDX <Timeline>...</Timeline>
+		// MDX <Timeline>...</Timeline>
 		text = text.replace(
 			/<Timeline[^>]*>([\s\S]*?)<\/Timeline>/gi,
 			(_m, inner) => {
@@ -529,7 +529,7 @@
 			},
 		);
 
-		// 7. Firefly [grid]...[/grid]
+		// Firefly [grid]...[/grid]
 		text = text.replace(/\[grid\]\n([\s\S]*?)\n\[\/grid\]/g, (_m, inner) => {
 			const imgs = [];
 			const imgRegex = /!\[([^\]]*)\]\(([^)]+)\)/g;
@@ -546,7 +546,7 @@
 			);
 		});
 
-		// 8. Firefly ::github{repo="owner/repo"}
+		// Firefly ::github{repo="owner/repo"}
 		text = text.replace(
 			/^::github\{repo=["']([^"']+)["']\}\s*$/gm,
 			(_m, repo) =>
@@ -555,7 +555,7 @@
 				),
 		);
 
-		// 9. Standalone Obsidian [[Wiki Link]] Card lines
+		// Standalone Obsidian [[Wiki Link]] Card lines
 		text = text.replace(
 			/^\s*\[\[([^\]|]+?)(?:\|([^\]]+))?\]\]\s*$/gm,
 			(_m, target, label) => {
@@ -572,7 +572,7 @@
 			},
 		);
 
-		// 10. GitHub Callouts (> [!TYPE]\n> ...)
+		// GitHub Callouts (> [!TYPE]\n> ...)
 		text = text.replace(
 			/^> \[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*\n((?:>.*(?:\n|$))+)/gm,
 			(_m, type, bodyLines) => {
@@ -589,10 +589,10 @@
 			},
 		);
 
-		// 11. Parse remaining Markdown + inline transforms
+		// Parse remaining Markdown + inline transforms
 		let html = parseMarkdownSimple(renderInlineTransforms(text));
 
-		// 12. Restore placeholders recursively (TabGroup/Steps may wrap fenced blocks)
+		// Restore placeholders recursively (TabGroup/Steps may wrap fenced blocks)
 		for (let pass = 0; pass < 3; pass += 1) {
 			html = html.replace(
 				/(?:<p>\s*)?@@AXIA_BLOCK_(\d+)@@(?:\s*<\/p>)?/g,
@@ -600,7 +600,7 @@
 			);
 		}
 
-		// 13. Sanitize final HTML safely
+		// Sanitize final HTML safely
 		if (window.DOMPurify && typeof window.DOMPurify.sanitize === "function") {
 			html = window.DOMPurify.sanitize(html, {
 				ADD_TAGS: [
@@ -639,7 +639,7 @@
 		return html;
 	};
 
-	/* ================= Firefly Live Preview React Templates ================= */
+	/* Firefly Live Preview React Templates */
 	const React = cms.React;
 	if (React && typeof cms.registerPreviewTemplate === "function") {
 		const h = React.createElement;
@@ -2371,7 +2371,7 @@
 		);
 	}
 
-	/* ================= Axia Studio Editor Section Navigator ================= */
+	/* Axia Studio Editor Section Navigator */
 	const SECTION_MAPS = {
 		editions: [
 			{ id: "core", label: "Identity", sub: "Title, code, dates & status", firstField: "title" },

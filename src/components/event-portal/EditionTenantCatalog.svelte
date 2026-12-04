@@ -83,7 +83,7 @@ function resetFilters(): void {
 						{tenant.name}
 					</h3>
 					{#if tenant.category}
-						<p class="text-xs font-semibold text-(--ep-accent) m-0">
+						<p class="text-xs font-semibold text-(--ep-accent-text) m-0">
 							{tenant.category}
 						</p>
 					{/if}
@@ -98,7 +98,7 @@ function resetFilters(): void {
 								href={tenant.link}
 								target="_blank"
 								rel="noopener noreferrer"
-								class="inline-flex items-center min-h-[44px] sm:min-h-[32px] text-xs font-bold text-(--ep-accent) hover:underline no-underline"
+								class="inline-flex items-center min-h-[44px] sm:min-h-[32px] text-xs font-bold text-(--ep-accent-text) hover:underline no-underline"
 							>
 								View Catalog
 							</a>
@@ -108,7 +108,7 @@ function resetFilters(): void {
 			{/each}
 		</div>
 	{:else}
-		<div class="ep-surface-card p-6 text-center">
+		<div class="axia-sekai-card p-6 text-center">
 			<p class="text-sm text-(--ep-muted) m-0">
 				Tidak ada booth atau kreator yang cocok dengan pencarian tersebut.
 			</p>
@@ -140,7 +140,7 @@ function resetFilters(): void {
 		border-color: var(--ep-border);
 	}
 	.ep-tenant-idle:hover {
-		border-color: var(--ep-accent);
-		color: var(--ep-accent);
+		border-color: var(--ep-accent-text);
+		color: var(--ep-accent-text);
 	}
 </style>

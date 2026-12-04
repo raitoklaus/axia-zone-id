@@ -52,7 +52,7 @@ body {
 			transparent 92px
 		),
 		linear-gradient(112deg, #cff7ff 0%, #e6eeff 52%, #f7e8fc 100%);
-	background-attachment: fixed;
+	background-attachment: scroll;
 }
 
 :root.dark body {
@@ -72,7 +72,14 @@ body {
 			transparent 68%
 		),
 		linear-gradient(125deg, #111626 0%, #161d35 52%, #1d1a33 100%);
-	background-attachment: fixed;
+	background-attachment: scroll;
+}
+
+@media (min-width: 1024px) and (hover: hover) {
+	body,
+	:root.dark body {
+		background-attachment: fixed;
+	}
 }
 
 /* Floating Firefly Navbar + Project SEKAI Prism Hairline & Colorful Stage Underline */
@@ -158,7 +165,7 @@ html[data-wallpaper-mode="none"] #navbar > div {
 	box-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.45) !important;
 }
 
-/* Firefly Banner Hero Overlay — Project SEKAI / Colorful Stage Typography & Contrast */
+/* Firefly Banner Hero Overlay: Project SEKAI / Colorful Stage Typography & Contrast */
 .banner-title {
 	font-family: var(--font-montserrat, var(--font-banner-title, inherit));
 	letter-spacing: 0.04em;
@@ -196,7 +203,7 @@ html[data-wallpaper-mode="none"] #navbar > div {
 	box-shadow: 0 8px 22px -6px rgba(62, 230, 208, 0.35);
 }
 
-/* Firefly .card-base & Sidebar Widgets — Project SEKAI Polish */
+/* Firefly .card-base & Sidebar Widgets: Project SEKAI Polish */
 .enable-card-border .card-base {
 	border-color: rgba(47, 53, 80, 0.09);
 	box-shadow: var(--axia-card-shadow);
@@ -425,8 +432,6 @@ widget-layout .widget-name {
 body.wallpaper-transparent .axia-sekai-card,
 body.wallpaper-transparent .axia-split-card {
 	background-color: var(--card-bg-transparent);
-	backdrop-filter: blur(var(--overlay-blur, 10px));
-	-webkit-backdrop-filter: blur(var(--overlay-blur, 10px));
 }
 
 .axia-sekai-card:hover,

@@ -185,7 +185,7 @@ const serializedEditions: PortalEditionCardItem[] = editions.map((ed) => {
 								{eventPortalConfig.announcements.map((item) => (
 									<li class="p-4 md:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
 										<div class="flex flex-wrap items-center gap-2.5 min-w-0">
-											<time class="text-xs font-extrabold text-(--ep-accent) ep-heading-font shrink-0">
+											<time class="text-xs font-extrabold text-(--ep-accent-text) ep-heading-font shrink-0">
 												{item.date}
 											</time>
 											{item.category && (
@@ -200,7 +200,7 @@ const serializedEditions: PortalEditionCardItem[] = editions.map((ed) => {
 										{item.url && (
 											<a
 												href={item.url.startsWith("/") ? url(item.url) : item.url}
-												class="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[34px] text-xs font-bold uppercase tracking-wider text-(--ep-accent) hover:underline no-underline shrink-0 ep-heading-font"
+												class="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[34px] text-xs font-bold uppercase tracking-wider text-(--ep-accent-text) hover:underline no-underline shrink-0 ep-heading-font"
 											>
 												<span>Details</span>
 												<Icon name="material-symbols:chevron-right-rounded" class="text-base" aria-hidden="true" />

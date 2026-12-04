@@ -3,8 +3,10 @@
 
 :root {
 	--ep-accent: #0c6fc4;
+	--ep-accent-text: var(--ep-accent);
 	--ep-on-accent: #ffffff;
 	--ep-secondary: #c22774;
+	--ep-secondary-text: var(--ep-secondary);
 	--ep-on-secondary: #ffffff;
 	--ep-surface: var(--card-bg, #ffffff);
 	--ep-surface-alt: #f0f6fc;
@@ -15,6 +17,8 @@
 }
 
 :root.dark {
+	--ep-accent-text: color-mix(in srgb, var(--ep-accent) 42%, #ffffff);
+	--ep-secondary-text: color-mix(in srgb, var(--ep-secondary) 46%, #ffffff);
 	--ep-surface: var(--card-bg, #192036);
 	--ep-surface-alt: #1f2842;
 	--ep-ink: var(--axia-ink, #f1f5f9);
@@ -41,7 +45,7 @@ body.ep-body {
 }
 
 .ep-body :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
-	outline: 2px solid var(--ep-accent);
+	outline: 2px solid var(--ep-accent-text);
 	outline-offset: 2px;
 }
 
@@ -183,12 +187,12 @@ body.ep-body {
 }
 
 .ep-nav-link:hover {
-	color: var(--ep-accent);
+	color: var(--ep-accent-text);
 }
 
 .ep-nav-link[aria-current="page"] {
-	color: var(--ep-accent);
-	border-bottom-color: var(--ep-accent);
+	color: var(--ep-accent-text);
+	border-bottom-color: var(--ep-accent-text);
 }
 
 /* Axia Slate Highlight Ribbon below Split Hero */
@@ -247,8 +251,8 @@ body.ep-body {
 }
 
 .ep-btn-outline:hover {
-	border-color: var(--ep-accent);
-	color: var(--ep-accent);
+	border-color: var(--ep-accent-text);
+	color: var(--ep-accent-text);
 	transform: translateY(-1px);
 }
 
@@ -332,8 +336,8 @@ dialog.ep-guest-dialog {
 	inline-size: 0.65rem;
 	block-size: 0.65rem;
 	flex-shrink: 0;
-	border-right: 2px solid var(--ep-accent);
-	border-bottom: 2px solid var(--ep-accent);
+	border-right: 2px solid var(--ep-accent-text);
+	border-bottom: 2px solid var(--ep-accent-text);
 	transform: rotate(-45deg);
 	transition: transform 0.2s ease;
 }

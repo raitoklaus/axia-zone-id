@@ -13,8 +13,8 @@
 	--sui-textbox-border-radius: 7px;
 	--sui-focus-ring-width: 2px;
 	--sui-focus-ring-offset: 1px;
-	--axia-accent: #0284c7;
-	--axia-accent-hover: #0369a1;
+	--axia-accent: #0369a1;
+	--axia-accent-hover: #075985;
 	--axia-accent-tint: #38bdf8;
 	--axia-pink: #ec4899;
 	--axia-sidebar-bg: #0f172a;
@@ -25,9 +25,9 @@
 :root[data-theme="light"],
 :host[data-theme="light"] {
 	color-scheme: light;
-	--sui-primary-accent-color: #0284c7;
-	--sui-primary-accent-color-light: #0ea5e9;
-	--sui-primary-accent-color-dark: #0369a1;
+	--sui-primary-accent-color: #0369a1;
+	--sui-primary-accent-color-light: #0284c7;
+	--sui-primary-accent-color-dark: #075985;
 	--sui-primary-accent-color-text: #0369a1;
 	--sui-primary-accent-color-inverted: #ffffff;
 	--sui-content-background-color: #ffffff;
@@ -43,18 +43,18 @@
 	--sui-textbox-background-color: #ffffff;
 	--sui-textbox-border-color: #cbd5e1;
 	--sui-textbox-foreground-color: #0f172a;
-	--sui-button-primary-background-color: #0284c7;
-	--sui-button-primary-background-color-active: #0369a1;
-	--sui-button-primary-background-color-focus: #0369a1;
+	--sui-button-primary-background-color: #0369a1;
+	--sui-button-primary-background-color-active: #075985;
+	--sui-button-primary-background-color-focus: #075985;
 	--sui-button-primary-foreground-color: #ffffff;
 	--sui-button-secondary-background-color: #f8fafc;
-	--sui-button-secondary-border-color: #0284c7;
+	--sui-button-secondary-border-color: #0369a1;
 	--sui-button-secondary-foreground-color: #0369a1;
-	--sui-focus-ring-color: #0284c7;
+	--sui-focus-ring-color: #0369a1;
 	--axia-jumpbar-bg: rgba(255, 255, 255, 0.94);
 	--axia-pill-bg: #f1f5f9;
 	--axia-pill-hover: #e0f2fe;
-	--axia-pill-active-bg: #0284c7;
+	--axia-pill-active-bg: #0369a1;
 	--axia-pill-active-fg: #ffffff;
 	--axia-section-bg: #f8fafc;
 }

@@ -124,7 +124,7 @@ body {
 }
 
 .axia-preview-shell {
-	min-height: 100vh;
+	min-height: 100dvh;
 	background-color: var(--page-bg);
 	color: var(--text-main);
 	padding: 14px;
@@ -388,7 +388,7 @@ body {
 
 .axia-live-iframe {
 	width: 100%;
-	height: calc(100vh - 140px);
+	height: calc(100dvh - 140px);
 	min-height: 620px;
 	border: 1px solid var(--line-divider);
 	border-radius: var(--radius-large);

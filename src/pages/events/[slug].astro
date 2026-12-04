@@ -209,7 +209,7 @@ const primaryHeroCta: HeroActionLink | undefined = d.ticketUrl
 			}
 		: d.sections.lineup
 			? {
-					label: "Explore Lineup",
+					label: "View Lineup",
 					href: "#lineup",
 					icon: "material-symbols:arrow-downward-rounded",
 				}
@@ -300,14 +300,14 @@ const secondaryHeroCtas: HeroActionLink[] = [
 				pagefindMetaTitle={true}
 			/>
 
-			<!-- 1. Open Calls & Registration (#registration) -->
+			<!-- Open Calls & Registration (#registration) -->
 			{d.sections.registration && (
 				<section id="registration" class="ep-section">
 					<div class="ep-container">
 						<div class="axia-sekai-card overflow-hidden">
 							<div class="p-5 md:p-7 border-b border-(--ep-border) flex flex-col sm:flex-row sm:items-end justify-between gap-2">
 								<div>
-									<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent) m-0">
+									<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent-text) m-0">
 										Open Calls &amp; Submissions
 									</p>
 									<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide mt-1 mb-0 text-(--ep-ink)">
@@ -345,7 +345,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 													{ "opacity-75": isClosed },
 												]}>
 													<div class="flex items-center justify-between gap-2">
-														<p class="text-[0.7rem] font-extrabold uppercase tracking-wider text-(--ep-accent) m-0 ep-heading-font">
+														<p class="text-[0.7rem] font-extrabold uppercase tracking-wider text-(--ep-accent-text) m-0 ep-heading-font">
 															{reg.category || "Registration"}
 														</p>
 														<span class={`px-2.5 py-0.5 rounded-full text-[0.6875rem] font-extrabold uppercase tracking-wider border ${badgeClass}`}>
@@ -401,7 +401,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 																href={reg.rulesUrl}
 																target="_blank"
 																rel="noopener noreferrer"
-																class="text-center text-xs font-bold text-(--ep-accent) hover:underline py-1 no-underline"
+																class="text-center text-xs font-bold text-(--ep-accent-text) hover:underline py-1 no-underline"
 															>
 																View Rulebook
 															</a>
@@ -420,13 +420,13 @@ const secondaryHeroCtas: HeroActionLink[] = [
 				</section>
 			)}
 
-			<!-- 2. Guest Stars & Performers (#lineup) - Open Editorial Header -->
+			<!-- Guest Stars & Performers (#lineup) - Open Editorial Header -->
 			{d.sections.lineup && (
 				<section id="lineup" class="ep-section pt-0">
 					<div class="ep-container flex flex-col gap-5">
 						<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-(--ep-border)">
 							<div>
-								<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent) m-0">
+								<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent-text) m-0">
 									Stage Lineup
 								</p>
 								<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide mt-1 mb-0 text-(--ep-ink)">
@@ -460,7 +460,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 				</section>
 			)}
 
-			<!-- 4. Character & Theme Song Showcase (#mascot) -->
+			<!-- Character & Theme Song Showcase (#mascot) -->
 			{d.sections.mascot && (
 				<section id="mascot" class="ep-section pt-0">
 					<div class="ep-container">
@@ -504,7 +504,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 										)}
 										{themeSongEmbed && (
 											<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3.5 flex flex-col gap-2 mt-1">
-												<span class="text-xs font-extrabold uppercase tracking-wider text-(--ep-accent) ep-heading-font">
+												<span class="text-xs font-extrabold uppercase tracking-wider text-(--ep-accent-text) ep-heading-font">
 													Official Theme Song{d.mascot.themeSongTitle ? `: ${d.mascot.themeSongTitle}` : ""}
 												</span>
 												<div class="relative w-full aspect-video rounded-lg overflow-hidden bg-black">
@@ -531,7 +531,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 				</section>
 			)}
 
-			<!-- 5. Stage Rundown (#rundown) -->
+			<!-- Stage Rundown (#rundown) -->
 			{d.sections.rundown && (
 				<section id="rundown" class="ep-section pt-0">
 					<div class="ep-container flex flex-col gap-5">
@@ -553,12 +553,12 @@ const secondaryHeroCtas: HeroActionLink[] = [
 				</section>
 			)}
 
-			<!-- 6. Tickets & Passes (#tickets) -->
+			<!-- Tickets & Passes (#tickets) -->
 			{d.sections.tickets && (
 				<section id="tickets" class="ep-section pt-0">
 					<div class="ep-container flex flex-col gap-5">
 						<div class="pb-2 border-b border-(--ep-border)">
-							<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent) m-0">
+							<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent-text) m-0">
 								Admission
 							</p>
 							<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide mt-1 mb-0 text-(--ep-ink)">
@@ -579,7 +579,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 											<h3 class="text-lg font-extrabold text-(--ep-ink) m-0 ep-heading-font">
 												{tier.name}
 											</h3>
-											<p class="ep-heading-font text-2xl font-extrabold text-(--ep-accent) m-0">
+											<p class="ep-heading-font text-2xl font-extrabold text-(--ep-accent-text) m-0">
 												{tier.price}
 											</p>
 											{tier.perks.length > 0 && (
@@ -615,7 +615,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 				</section>
 			)}
 
-			<!-- 7. Tenant & Creator Catalog (#tenants) -->
+			<!-- Tenant & Creator Catalog (#tenants) -->
 			{d.sections.tenants && (
 				<section id="tenants" class="ep-section pt-0">
 					<div class="ep-container flex flex-col gap-5">
@@ -637,7 +637,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 				</section>
 			)}
 
-			<!-- 8. Official Goods (#merch) -->
+			<!-- Official Goods (#merch) -->
 			{d.sections.merch && (
 				<section id="merch" class="ep-section pt-0">
 					<div class="ep-container flex flex-col gap-5">
@@ -669,7 +669,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 										)}
 										<div class="p-4 flex-1 flex flex-col gap-2">
 											<div class="flex items-center justify-between gap-2">
-												<span class="ep-heading-font font-extrabold text-sm text-(--ep-accent)">
+												<span class="ep-heading-font font-extrabold text-sm text-(--ep-accent-text)">
 													{item.price}
 												</span>
 												<span class="text-[0.6875rem] font-bold uppercase tracking-wider text-(--ep-muted)">
@@ -705,7 +705,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 				</section>
 			)}
 
-			<!-- 9. Official Updates (#news) -->
+			<!-- Official Updates (#news) -->
 			{d.sections.news && (
 				<section id="news" class="ep-section pt-0">
 					<div class="ep-container">
@@ -725,7 +725,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 										<li class="p-4 md:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
 											<div class="min-w-0">
 												<div class="flex flex-wrap items-center gap-2">
-													<time class="text-xs font-extrabold text-(--ep-accent) ep-heading-font">{item.date}</time>
+													<time class="text-xs font-extrabold text-(--ep-accent-text) ep-heading-font">{item.date}</time>
 													<span class="px-2 py-0.5 rounded-full text-[0.6875rem] font-bold uppercase tracking-wider bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-muted)">
 														{item.category || "Update"}
 													</span>
@@ -760,12 +760,12 @@ const secondaryHeroCtas: HeroActionLink[] = [
 				</section>
 			)}
 
-			<!-- 10. Venue Access & Guidelines (#access) -->
+			<!-- Venue Access & Guidelines (#access) -->
 			{d.sections.access && (
 				<section id="access" class="ep-section pt-0">
 					<div class="ep-container flex flex-col gap-5">
 						<div class="pb-2 border-b border-(--ep-border)">
-							<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent) m-0">
+							<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent-text) m-0">
 								Venue &amp; Rules
 							</p>
 							<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide mt-1 mb-0 text-(--ep-ink)">
@@ -777,7 +777,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 							<div class="grid gap-5 md:grid-cols-2">
 								<div class="axia-sekai-card p-5 md:p-6 flex flex-col gap-4">
 									<div>
-										<h3 class="ep-heading-font text-sm font-extrabold uppercase tracking-wider text-(--ep-accent) mt-0 mb-2">
+										<h3 class="ep-heading-font text-sm font-extrabold uppercase tracking-wider text-(--ep-accent-text) mt-0 mb-2">
 											Location &amp; Transport
 										</h3>
 										<p class="text-base font-bold text-(--ep-ink) m-0">{d.venue}</p>
@@ -808,7 +808,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 								</div>
 
 								<div class="axia-sekai-card p-5 md:p-6 flex flex-col gap-3">
-									<h3 class="ep-heading-font text-sm font-extrabold uppercase tracking-wider text-(--ep-accent) mt-0 mb-1">
+									<h3 class="ep-heading-font text-sm font-extrabold uppercase tracking-wider text-(--ep-accent-text) mt-0 mb-1">
 										Event &amp; Cosplay Rules
 									</h3>
 									{d.access.rules.length > 0 ? (
@@ -831,12 +831,12 @@ const secondaryHeroCtas: HeroActionLink[] = [
 				</section>
 			)}
 
-			<!-- 11. Sponsors & Media Partners (#partners) -->
+			<!-- Sponsors & Media Partners (#partners) -->
 			{d.sections.partners && (
 				<section id="partners" class="ep-section pt-0">
 					<div class="ep-container flex flex-col gap-5">
 						<div class="text-center">
-							<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent) m-0">
+							<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent-text) m-0">
 								Collaborations
 							</p>
 							<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide mt-1 mb-0 text-(--ep-ink)">
@@ -910,13 +910,13 @@ const secondaryHeroCtas: HeroActionLink[] = [
 				</section>
 			)}
 
-			<!-- 12. FAQ (#faq) & Editorial Notes - Narrow Measure -->
+			<!-- FAQ (#faq) & Editorial Notes - Narrow Measure -->
 			{d.sections.faq && (
 				<section id="faq" class="ep-section pt-0">
 					<div class="ep-container">
 						<div class="max-w-3xl mx-auto flex flex-col gap-5">
 							<div class="text-center">
-								<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent) m-0">
+								<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent-text) m-0">
 									Visitor Guide
 								</p>
 								<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide mt-1 mb-0 text-(--ep-ink)">

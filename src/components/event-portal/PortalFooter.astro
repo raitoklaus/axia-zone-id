@@ -41,16 +41,16 @@ const currentYear = new Date().getFullYear();
 			</div>
 
 			<nav aria-label="Event portal footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-bold uppercase tracking-wider ep-heading-font">
-				<a href={url("/events/")} class="min-h-[44px] inline-flex items-center text-(--ep-ink) hover:text-(--ep-accent) no-underline">
+				<a href={url("/events/")} class="min-h-[44px] inline-flex items-center text-(--ep-ink) hover:text-(--ep-accent-text) no-underline">
 					Event Portal
 				</a>
-				<a href={url("/eventcalendar/")} class="min-h-[44px] inline-flex items-center text-(--ep-ink) hover:text-(--ep-accent) no-underline">
+				<a href={url("/eventcalendar/")} class="min-h-[44px] inline-flex items-center text-(--ep-ink) hover:text-(--ep-accent-text) no-underline">
 					Event Calendar
 				</a>
-				<a href={url("/wiki/performers/")} class="min-h-[44px] inline-flex items-center text-(--ep-ink) hover:text-(--ep-accent) no-underline">
+				<a href={url("/wiki/performers/")} class="min-h-[44px] inline-flex items-center text-(--ep-ink) hover:text-(--ep-accent-text) no-underline">
 					Performers Wiki
 				</a>
-				<a href={url("/")} class="min-h-[44px] inline-flex items-center text-(--ep-muted) hover:text-(--ep-accent) no-underline">
+				<a href={url("/")} class="min-h-[44px] inline-flex items-center text-(--ep-muted) hover:text-(--ep-accent-text) no-underline">
 					Axia Zone ID
 				</a>
 				{extraLinks.map((item) => (
@@ -58,7 +58,7 @@ const currentYear = new Date().getFullYear();
 						href={item.href}
 						target={item.external ? "_blank" : undefined}
 						rel={item.external ? "noopener noreferrer" : undefined}
-						class="min-h-[44px] inline-flex items-center text-(--ep-muted) hover:text-(--ep-accent) no-underline"
+						class="min-h-[44px] inline-flex items-center text-(--ep-muted) hover:text-(--ep-accent-text) no-underline"
 					>
 						{item.label}
 					</a>

@@ -18,9 +18,7 @@ media_libraries:
           quality: 80
 
 collections:
-  # =========================================================================
-  # 1. EVENTS
-  # =========================================================================
+  # Events
   - name: editions
     label: Event Portal Editions
     label_singular: Edition
@@ -564,9 +562,7 @@ collections:
 
   - divider: true
 
-  # =========================================================================
-  # 2. EDITORIAL
-  # =========================================================================
+  # Editorial
   - name: posts
     label: Posts
     label_singular: Post
@@ -791,9 +787,7 @@ collections:
 
   - divider: true
 
-  # =========================================================================
-  # 3. WIKI
-  # =========================================================================
+  # Wiki
   - name: performers
     label: Performer Wiki
     label_singular: Performer
@@ -1039,9 +1033,7 @@ collections:
 
   - divider: true
 
-  # =========================================================================
-  # 4. SITE & SETTINGS
-  # =========================================================================
+  # Site & Settings
   - name: pages
     label: Pages
     description: "Static About and Guestbook markdown pages."

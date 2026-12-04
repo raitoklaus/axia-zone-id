@@ -82,13 +82,13 @@ $: visibleItems =
 				{#each visibleItems as item}
 					<li class="p-4 md:px-6 md:py-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5">
 						<div class="sm:w-36 shrink-0 flex items-center gap-2">
-							<span class="ep-heading-font font-extrabold text-sm md:text-base text-(--ep-accent)">
+							<span class="ep-heading-font font-extrabold text-sm md:text-base text-(--ep-accent-text)">
 								{item.time}
 							</span>
 						</div>
 						<div class="flex-1 min-w-0">
 							<div class="flex flex-wrap items-center gap-2">
-								<h3 class="text-sm md:text-base font-bold text-(--ep-text) m-0">
+								<h3 class="text-sm md:text-base font-bold text-(--ep-ink) m-0">
 									{item.title}
 								</h3>
 								{#if item.stage}
@@ -131,7 +131,7 @@ $: visibleItems =
 		border-color: var(--ep-border);
 	}
 	.ep-tab-idle:hover {
-		border-color: var(--ep-accent);
-		color: var(--ep-accent);
+		border-color: var(--ep-accent-text);
+		color: var(--ep-accent-text);
 	}
 </style>

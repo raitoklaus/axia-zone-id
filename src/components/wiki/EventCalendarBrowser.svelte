@@ -628,7 +628,7 @@ function selectDayCell(cell: CalendarCell): void {
 				No events have been added yet.
 			</p>
 			<p class="text-sm text-neutral-600 dark:text-neutral-300 mt-1">
-				Add Markdown entries under <code>src/content/events/</code> or via the online CMS.
+				Belum ada jadwal event yang terdaftar saat ini.
 			</p>
 		</div>
 	{:else if filteredEvents.length === 0}
