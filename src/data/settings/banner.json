@@ -1,0 +1,64 @@
+{
+	"banner": {
+		"mode": "banner",
+		"homeTextEnable": true,
+		"title": "Axia Zone ID",
+		"subtitles": [
+			"Zona kecil penikmat ACG di Bandung & Indonesia, sekaligus situs base Axia",
+			"Jadwal event Kota Bandung & big event Jabodetabek, wiki event, serta profil performer",
+			"Ulasan, catatan, dan pembahasan skena Jejepangan dan ACG lokal",
+			"Bagian dari @wibu_baleendah & @hayu_utaodo"
+		],
+		"typewriterEnable": true,
+		"dimOpacity": 0.24,
+		"desktopImages": [
+			"assets/images/DesktopWallpaper/axia-d01-prism-sky.webp",
+			"assets/images/DesktopWallpaper/axia-d02-stage-shards.webp",
+			"assets/images/DesktopWallpaper/axia-d03-twilight-rooftop.webp",
+			"assets/images/DesktopWallpaper/axia-d04-cerulean-sky.webp",
+			"assets/images/DesktopWallpaper/axia-d05-ocean-boardwalk.webp",
+			"assets/images/DesktopWallpaper/axia-d06-sakura-sky.webp",
+			"assets/images/DesktopWallpaper/axia-d07-daisy-meadow.webp",
+			"assets/images/DesktopWallpaper/axia-d08-pastel-sofa.webp",
+			"assets/images/DesktopWallpaper/axia-d09-twilight-dock.webp",
+			"assets/images/DesktopWallpaper/axia-d10-cloud-balcony.webp",
+			"assets/images/DesktopWallpaper/axia-d11-aquarium-jellyfish.webp",
+			"assets/images/DesktopWallpaper/axia-d12-lantern-festival.webp",
+			"assets/images/DesktopWallpaper/axia-d13-prism-reach.webp",
+			"assets/images/DesktopWallpaper/axia-d14-sunset-rail.webp",
+			"assets/images/DesktopWallpaper/axia-d15-azure-beams.webp",
+			"assets/images/DesktopWallpaper/axia-d16-dark-prism-stage.webp",
+			"assets/images/DesktopWallpaper/axia-d17-sunlit-shore.webp",
+			"assets/images/DesktopWallpaper/axia-d18-pop-cyan-clouds.webp",
+			"assets/images/DesktopWallpaper/axia-d19-sky-breeze.webp",
+			"assets/images/DesktopWallpaper/axia-d20-summer-seaside.webp",
+			"assets/images/DesktopWallpaper/axia-d21-cerulean-horizon.webp",
+			"assets/images/DesktopWallpaper/axia-d22-neon-rim-night.webp",
+			"assets/images/DesktopWallpaper/axia-d23-rooftop-cityline.webp"
+		],
+		"mobileImages": [
+			"assets/images/MobileWallpaper/axia-m01-blue-sky.webp",
+			"assets/images/MobileWallpaper/axia-m02-prism-peace.webp",
+			"assets/images/MobileWallpaper/axia-m03-prism-sparkle.webp",
+			"assets/images/MobileWallpaper/axia-m04-starry-night.webp",
+			"assets/images/MobileWallpaper/axia-m05-dusk-dock.webp",
+			"assets/images/MobileWallpaper/axia-m06-rainy-window.webp",
+			"assets/images/MobileWallpaper/axia-m07-concert-night.webp",
+			"assets/images/MobileWallpaper/axia-m08-rainy-gaze.webp"
+		],
+		"position": "50% 20%",
+		"wavesEnable": true,
+		"carouselEnable": false,
+		"carouselInterval": 5000,
+		"carouselEffect": "zoom"
+	},
+	"announcement": {
+		"title": "",
+		"content": "Selamat datang di Axia Zone ID! Pantau jadwal event ACG Kota Bandung & big event Jabodetabek, wiki performer, serta pembahasan skena Jejepangan terbaru.",
+		"closable": true,
+		"linkEnable": true,
+		"linkText": "Buka Event Calendar",
+		"linkUrl": "/eventcalendar/",
+		"linkExternal": false
+	}
+}

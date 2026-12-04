@@ -1,8 +1,7 @@
 import type { EventPortalConfig } from "@/types/eventPortal";
-import siteSettings from "../data/siteSettings.json";
+import eventPortalSettings from "../data/settings/event-portal.json";
 
-const rawPortal = (siteSettings as { eventPortal?: Partial<EventPortalConfig> })
-	.eventPortal;
+const rawPortal = eventPortalSettings as Partial<EventPortalConfig>;
 
 export const eventPortalConfig: EventPortalConfig = {
 	brandName: rawPortal?.brandName || "Axia Stage",

@@ -1,5 +1,5 @@
 import type { LIGHT_DARK_MODE, SiteConfig } from "@/types/siteConfig";
-import siteSettings from "../data/siteSettings.json";
+import siteSettings from "../data/settings/site.json";
 import { resolvePageToggles } from "../utils/page-toggle-utils";
 import { resolveSiteLang } from "../utils/site-config-utils";
 

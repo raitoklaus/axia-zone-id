@@ -1,0 +1,48 @@
+{
+	"brandName": "Axia Stage",
+	"brandSubtitle": "Official Event Project Portal",
+	"tagline": "Perayaan musik anisong, panggung kreator, dan budaya ACG dari Bandung untuk komunitas Indonesia.",
+	"description": "Portal resmi proyek event utama dari Axia Zone ID bersama @wibu_baleendah dan @hayu_utaodo. Temukan edisi terbaru, arsip edisi terdahulu, lineup guest star, rundown panggung, tiket, hingga katalog kreator.",
+	"logoImage": "/favicon/axia-192.png",
+	"mascotName": "Axia",
+	"mascotTitle": "Official Stage Navigator",
+	"mascotImage": "/gallery/axia-showcase/02-axia-keyvisual-prism.webp",
+	"mascotBio": "Axia hadir sebagai maskot sekaligus pemandu utama setiap edisi panggung dan festival komunitas di bawah naungan Axia Zone ID, menghubungkan penampil anisong, kreator lokal, dan penikmat skena ACG.",
+	"themeMode": "light",
+	"accentColor": "#0c6fc4",
+	"secondaryColor": "#c22774",
+	"featuredEditionSlug": "",
+	"heroFallbackImage": "/gallery/axia-wallpapers/01-desktop-stage-shards.webp",
+	"announcements": [
+		{
+			"date": "2026-12-01",
+			"category": "Edition",
+			"title": "Microsite edisi perdana 2.5D Fan Stage kini aktif dan siap dikustomisasi lewat CMS.",
+			"url": "/events/2.5D-Fanstage/"
+		},
+		{
+			"date": "2026-11-28",
+			"category": "Calendar",
+			"title": "Jadwal event komunitas Bandung & Jabodetabek tetap tersedia di halaman Event Calendar.",
+			"url": "/eventcalendar/"
+		}
+	],
+	"socials": [
+		{
+			"label": "Instagram @hayu_utaodo",
+			"url": "https://www.instagram.com/hayu_utaodo/",
+			"icon": "fa7-brands:instagram"
+		},
+		{
+			"label": "Instagram @wibu_baleendah",
+			"url": "https://www.instagram.com/wibu_baleendah/",
+			"icon": "fa7-brands:instagram"
+		},
+		{
+			"label": "GitHub",
+			"url": "https://github.com/raitoklaus/axia-zone-id",
+			"icon": "fa7-brands:github"
+		}
+	],
+	"footerNote": "Axia Stage Portal dikelola bersama Axia Zone ID, Wibu_Baleendah, dan Hayu UtaOdo."
+}

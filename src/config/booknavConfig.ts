@@ -1,4 +1,4 @@
-import siteSettings from "../data/siteSettings.json";
+import booknavSettings from "../data/settings/booknav.json";
 import type { BooknavGroup, BooknavPageConfig } from "../types/booknavConfig";
 
 export const booknavPageConfig: BooknavPageConfig = {
@@ -10,4 +10,4 @@ export const booknavPageConfig: BooknavPageConfig = {
 	},
 };
 
-export const booknavConfig: BooknavGroup[] = siteSettings.booknav;
+export const booknavConfig: BooknavGroup[] = booknavSettings.booknav;

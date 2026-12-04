@@ -1,0 +1,54 @@
+{
+	"site": {
+		"title": "Axia Zone ID",
+		"subtitle": "Zona kecil penikmat ACG Bandung & Indonesia sekaligus situs base Axia",
+		"description": "Web yang membahas skena Jejepangan dan Anime, Comic, Game (ACG) di Bandung dan Indonesia, sekaligus situs base bagi komunitas grup maupun karakter Axia. Berisi jadwal event, wiki event dan performer, serta ulasan dan pembahasan seputar skena ACG.",
+		"keywords": [
+			"Axia Zone ID",
+			"Axia",
+			"ACG Bandung",
+			"Event Jejepangan Bandung",
+			"Event ACG Indonesia",
+			"Performer Wiki",
+			"Wibu_Baleendah",
+			"Hayu UtaOdo",
+			"Raitoklaus"
+		],
+		"themeHue": 244,
+		"defaultMode": "light",
+		"pageWidth": 100,
+		"navbarTitle": "Axia Zone ID",
+		"siteStartDate": "2025-01-01",
+		"timezone": "Asia/Jakarta",
+		"uiLang": "en",
+		"postsPerPage": 10,
+		"defaultPostLayout": "list",
+		"categoryBar": true,
+		"showLastModified": true,
+		"shareButtons": true,
+		"relatedPosts": true,
+		"showHomeSchedule": true,
+		"showHomeWikiSpotlight": false,
+		"showLoadingScreen": true,
+		"devGateEnabled": true
+	},
+	"pages": {
+		"friends": true,
+		"guestbook": true,
+		"dynamic": true,
+		"projects": true,
+		"gallery": true,
+		"booknav": true,
+		"sponsor": false,
+		"bilibili": false,
+		"bangumi": false,
+		"vndb": false,
+		"mal": false
+	},
+	"analytics": {
+		"umamiWebsiteId": "",
+		"umamiScriptUrl": "https://cloud.umami.is/script.js",
+		"trackOutboundLinks": true,
+		"collectWebVitals": true
+	}
+}

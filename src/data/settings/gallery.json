@@ -1,0 +1,21 @@
+{
+	"columnWidth": 240,
+	"albums": [
+		{
+			"id": "axia-showcase",
+			"name": "Axia Character & Artwork Showcase",
+			"description": "Koleksi ilustrasi karakter, key visual, flat-design graphic art, dan chibi resmi Axia Zone ID.",
+			"date": "2026-11-28",
+			"location": "Kota Bandung",
+			"tags": ["Axia", "Showcase", "Artwork"]
+		},
+		{
+			"id": "axia-wallpapers",
+			"name": "Axia Wallpaper Collection",
+			"description": "Koleksi wallpaper desktop (16:9) dan mobile (9:16) bertema Axia, termasuk seri flat-design grafis baru, untuk latar situs maupun koleksi pribadi.",
+			"date": "2026-11-28",
+			"location": "Kota Bandung",
+			"tags": ["Axia", "Wallpaper", "Desktop", "Mobile"]
+		}
+	]
+}

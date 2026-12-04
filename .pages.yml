@@ -830,10 +830,10 @@ content:
         options:
           language: markdown
 
-  - name: site_settings
-    label: Site Settings
+  - name: settings_site
+    label: "Settings: Site, Theme & Pages"
     type: file
-    path: src/data/siteSettings.json
+    path: src/data/settings/site.json
     format: json
     fields:
       - name: site
@@ -877,9 +877,9 @@ content:
           - name: uiLang
             label: UI Language
             type: select
-            default: en
             options:
               values: [en, id]
+            default: en
           - name: postsPerPage
             label: Posts Per Page
             type: number
@@ -953,6 +953,33 @@ content:
           - name: mal
             label: MyAnimeList Page
             type: boolean
+      - name: analytics
+        label: Analytics (Umami)
+        type: object
+        fields:
+          - name: umamiWebsiteId
+            label: Umami Website ID
+            type: string
+            description: Leave blank to disable analytics. Cookie-free privacy analytics powered by Umami.
+          - name: umamiScriptUrl
+            label: Umami Script URL
+            type: string
+            default: https://cloud.umami.is/script.js
+          - name: trackOutboundLinks
+            label: Track Outbound Links
+            type: boolean
+            default: true
+          - name: collectWebVitals
+            label: Collect Core Web Vitals
+            type: boolean
+            default: true
+
+  - name: settings_banner
+    label: "Settings: Banner & Announcement"
+    type: file
+    path: src/data/settings/banner.json
+    format: json
+    fields:
       - name: banner
         label: Hero Banner
         type: object
@@ -1004,81 +1031,6 @@ content:
             type: select
             options:
               values: [fade, zoom, slide, kenburns]
-      - name: music
-        label: Music Player
-        type: object
-        fields:
-          - name: showInNavbar
-            label: Show in Navbar
-            type: boolean
-          - name: showInSidebar
-            label: Show in Sidebar
-            type: boolean
-          - name: mode
-            label: Player Source Mode
-            type: select
-            options:
-              values: [local, meting]
-          - name: volume
-            label: Default Volume (0 - 1)
-            type: number
-          - name: playMode
-            label: Default Play Mode
-            type: select
-            options:
-              values: [list, one, random]
-          - name: showLyrics
-            label: Enable Lyrics Drawer
-            type: boolean
-          - name: showFloatingLyrics
-            label: Enable Floating Lyrics
-            type: boolean
-          - name: playlist
-            label: Local Playlist Tracks
-            type: object
-            list: true
-            fields:
-              - name: name
-                label: Track Title
-                type: string
-                required: true
-              - name: artist
-                label: Artist
-                type: string
-                required: true
-              - name: url
-                label: Audio File / URL (.mp3, .ogg, .flac)
-                type: file
-                required: true
-              - name: cover
-                label: Cover Image
-                type: image
-              - name: lrc
-                label: Lyrics (LRC Text or Path)
-                type: text
-          - name: meting
-            label: Meting API Settings (when Mode = meting)
-            type: object
-            fields:
-              - name: server
-                label: Music Platform
-                type: select
-                options:
-                  values: [netease, tencent, kugou, xiami, baidu]
-              - name: type
-                label: Source Type
-                type: select
-                options:
-                  values: [playlist, song, album, search, artist]
-              - name: id
-                label: Playlist / Song / Album ID
-                type: string
-              - name: api
-                label: Meting API URL
-                type: string
-              - name: auth
-                label: Auth Token (optional)
-                type: string
       - name: announcement
         label: Announcement Bar
         type: object
@@ -1104,6 +1056,130 @@ content:
           - name: linkExternal
             label: Open External Tab
             type: boolean
+
+  - name: settings_event_portal
+    label: "Settings: Event Portal (/events/)"
+    type: file
+    path: src/data/settings/event-portal.json
+    format: json
+    fields:
+      - { name: brandName, label: Brand Name, type: string, default: Axia Stage }
+      - { name: brandSubtitle, label: Brand Subtitle, type: string }
+      - { name: tagline, label: Tagline, type: text }
+      - { name: description, label: Description, type: text }
+      - { name: logoImage, label: Brand Logo, type: image }
+      - { name: mascotName, label: Mascot Name, type: string }
+      - { name: mascotTitle, label: Mascot Title, type: string }
+      - { name: mascotImage, label: Mascot Artwork, type: image }
+      - { name: mascotBio, label: Mascot Bio, type: text }
+      - { name: themeMode, label: Portal Theme Mode, type: select, options: { values: [dark, light] }, default: dark }
+      - { name: accentColor, label: Accent Color (Hex), type: string, default: "#38bdf8" }
+      - { name: secondaryColor, label: Secondary Color (Hex), type: string, default: "#ff6b9d" }
+      - { name: featuredEditionSlug, label: Featured Edition Slug Override, type: string }
+      - { name: heroFallbackImage, label: Hero Fallback Image, type: image }
+      - name: announcements
+        label: Portal Announcements
+        type: object
+        list: true
+        fields:
+          - { name: date, label: Date, type: string, required: true }
+          - { name: category, label: Category, type: string }
+          - { name: title, label: Headline, type: string, required: true }
+          - { name: url, label: Link URL, type: string }
+      - name: socials
+        label: Portal Social Links
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Label, type: string, required: true }
+          - { name: url, label: URL, type: string, required: true }
+          - { name: icon, label: Iconify Icon, type: string }
+      - { name: footerNote, label: Footer Note, type: string }
+
+  - name: settings_music
+    label: "Settings: Music Player"
+    type: file
+    path: src/data/settings/music.json
+    format: json
+    fields:
+      - name: showInNavbar
+        label: Show in Navbar
+        type: boolean
+      - name: showInSidebar
+        label: Show in Sidebar
+        type: boolean
+      - name: mode
+        label: Player Source Mode
+        type: select
+        options:
+          values: [local, meting]
+      - name: volume
+        label: Default Volume (0 - 1)
+        type: number
+      - name: playMode
+        label: Default Play Mode
+        type: select
+        options:
+          values: [list, one, random]
+      - name: showLyrics
+        label: Enable Lyrics Drawer
+        type: boolean
+      - name: showFloatingLyrics
+        label: Enable Floating Lyrics
+        type: boolean
+      - name: playlist
+        label: Local Playlist Tracks
+        type: object
+        list: true
+        fields:
+          - name: name
+            label: Track Title
+            type: string
+            required: true
+          - name: artist
+            label: Artist
+            type: string
+            required: true
+          - name: url
+            label: Audio File / URL (.mp3, .ogg, .flac)
+            type: file
+            required: true
+          - name: cover
+            label: Cover Image
+            type: image
+          - name: lrc
+            label: Lyrics (LRC Text or Path)
+            type: text
+      - name: meting
+        label: Meting API Settings (when Mode = meting)
+        type: object
+        fields:
+          - name: server
+            label: Music Platform
+            type: select
+            options:
+              values: [netease, tencent, kugou, xiami, baidu]
+          - name: type
+            label: Source Type
+            type: select
+            options:
+              values: [playlist, song, album, search, artist]
+          - name: id
+            label: Playlist / Song / Album ID
+            type: string
+          - name: api
+            label: Meting API URL
+            type: string
+          - name: auth
+            label: Auth Token (optional)
+            type: string
+
+  - name: settings_profile_sponsor
+    label: "Settings: Profile & Sponsor"
+    type: file
+    path: src/data/settings/profile-sponsor.json
+    format: json
+    fields:
       - name: profile
         label: Author Profile Sidebar
         type: object
@@ -1137,6 +1213,35 @@ content:
               - name: showName
                 label: Show Text Label
                 type: boolean
+      - name: sponsor
+        label: Sponsor Page
+        type: object
+        fields:
+          - name: title
+            label: Page Title
+            type: string
+          - name: description
+            label: Page Description
+            type: text
+          - name: usage
+            label: Fund Usage Note
+            type: text
+          - name: showSponsorsList
+            label: Show Sponsors List
+            type: boolean
+          - name: showComment
+            label: Show Comments
+            type: boolean
+          - name: showButtonInPost
+            label: Show Support Button in Posts
+            type: boolean
+
+  - name: settings_friends
+    label: "Settings: Friends Directory"
+    type: file
+    path: src/data/settings/friends.json
+    format: json
+    fields:
       - name: friends
         label: Friends Directory
         type: object
@@ -1170,6 +1275,13 @@ content:
             label: Enabled
             type: boolean
             required: true
+
+  - name: settings_booknav
+    label: "Settings: Bookmarks Directory"
+    type: file
+    path: src/data/settings/booknav.json
+    format: json
+    fields:
       - name: booknav
         label: Bookmarks Groups
         type: object
@@ -1220,106 +1332,48 @@ content:
               - name: enabled
                 label: Enabled
                 type: boolean
-      - name: gallery
-        label: Gallery Settings
+
+  - name: settings_gallery
+    label: "Settings: Gallery Albums"
+    type: file
+    path: src/data/settings/gallery.json
+    format: json
+    fields:
+      - name: columnWidth
+        label: Column Width (px)
+        type: number
+      - name: albums
+        label: Albums
         type: object
+        list: true
         fields:
-          - name: columnWidth
-            label: Column Width (px)
-            type: number
-          - name: albums
-            label: Albums
-            type: object
-            list: true
-            fields:
-              - name: id
-                label: Album ID / Folder
-                type: string
-                required: true
-              - name: name
-                label: Album Title
-                type: string
-                required: true
-              - name: description
-                label: Description
-                type: text
-              - name: date
-                label: Date
-                type: string
-              - name: location
-                label: Location
-                type: string
-              - name: tags
-                label: Tags
-                type: string
-                list: true
-              - name: cover
-                label: Cover Image
-                type: string
-              - name: password
-                label: Album Password
-                type: string
-              - name: passwordHint
-                label: Password Hint
-                type: string
-      - name: sponsor
-        label: Sponsor Page
-        type: object
-        fields:
-          - name: title
-            label: Page Title
+          - name: id
+            label: Album ID / Folder
             type: string
+            required: true
+          - name: name
+            label: Album Title
+            type: string
+            required: true
           - name: description
-            label: Page Description
+            label: Description
             type: text
-          - name: usage
-            label: Fund Usage Note
-            type: text
-          - name: showSponsorsList
-            label: Show Sponsors List
-            type: boolean
-          - name: showComment
-            label: Show Comments
-            type: boolean
-          - name: showButtonInPost
-            label: Show Support Button in Posts
-            type: boolean
-      - name: analytics
-        label: Analytics (Umami)
-        type: object
-        fields:
-          - name: umamiWebsiteId
-            label: Umami Website ID
+          - name: date
+            label: Date
             type: string
-            description: Leave blank to disable analytics. Cookie-free privacy analytics powered by Umami.
-          - name: umamiScriptUrl
-            label: Umami Script URL
+          - name: location
+            label: Location
             type: string
-            default: https://cloud.umami.is/script.js
-          - name: trackOutboundLinks
-            label: Track Outbound Links
-            type: boolean
-            default: true
-          - name: collectWebVitals
-            label: Collect Core Web Vitals
-            type: boolean
-            default: true
-      - name: eventPortal
-        label: Event Project Portal (/events/)
-        type: object
-        fields:
-          - { name: brandName, label: Brand Name, type: string, default: Axia Stage }
-          - { name: brandSubtitle, label: Brand Subtitle, type: string }
-          - { name: tagline, label: Tagline, type: text }
-          - { name: description, label: Description, type: text }
-          - { name: logoImage, label: Brand Logo, type: image }
-          - { name: mascotName, label: Mascot Name, type: string }
-          - { name: mascotTitle, label: Mascot Title, type: string }
-          - { name: mascotImage, label: Mascot Artwork, type: image }
-          - { name: mascotBio, label: Mascot Bio, type: text }
-          - { name: themeMode, label: Portal Theme Mode, type: select, options: { values: [dark, light] }, default: dark }
-          - { name: accentColor, label: Accent Color (Hex), type: string, default: "#38bdf8" }
-          - { name: secondaryColor, label: Secondary Color (Hex), type: string, default: "#ff6b9d" }
-          - { name: featuredEditionSlug, label: Featured Edition Slug Override, type: string }
-          - { name: heroFallbackImage, label: Hero Fallback Image, type: image }
-          - { name: footerNote, label: Footer Note, type: string }
+          - name: tags
+            label: Tags
+            type: string
+            list: true
+          - name: cover
+            label: Cover Image
+            type: string
+          - name: password
+            label: Album Password
+            type: string
+          - name: passwordHint
+            label: Password Hint
+            type: string

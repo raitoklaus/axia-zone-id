@@ -1,4 +1,4 @@
-import siteSettings from "../data/siteSettings.json";
+import siteSettings from "../data/settings/site.json";
 import type { AnalyticsConfig } from "../types/analyticsConfig";
 
 const umamiWebsiteId = siteSettings.analytics?.umamiWebsiteId?.trim() || "";

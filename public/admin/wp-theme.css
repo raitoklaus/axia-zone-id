@@ -1,130 +1,141 @@
-/* WordPress-inspired Admin & Block Editor theme for Sveltia CMS */
+/* Axia Zone ID Studio Theme for Sveltia CMS */
 
 :root,
 :host {
-	--sui-base-hue: 207;
-	--sui-font-family-default: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	--sui-base-hue: 204;
+	--sui-font-family-default: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
 	--sui-control-font-family: var(--sui-font-family-default);
 	--sui-textbox-font-family: var(--sui-font-family-default);
-	--sui-button-medium-border-radius: 3px;
-	--sui-button-small-border-radius: 3px;
-	--sui-control-medium-border-radius: 4px;
-	--sui-control-small-border-radius: 3px;
-	--sui-textbox-border-radius: 4px;
+	--sui-button-medium-border-radius: 7px;
+	--sui-button-small-border-radius: 6px;
+	--sui-control-medium-border-radius: 8px;
+	--sui-control-small-border-radius: 6px;
+	--sui-textbox-border-radius: 7px;
 	--sui-focus-ring-width: 2px;
 	--sui-focus-ring-offset: 1px;
-	--wp-admin-dark: #1d2327;
-	--wp-admin-dark-hover: #2c3338;
-	--wp-blue: #2271b1;
-	--wp-blue-hover: #135e96;
-	--wp-blue-tint: #72aee6;
-	--wp-canvas-light: #f0f0f1;
-	--wp-border-light: #c3c4c7;
-	--wp-border-subtle: #dcdcde;
+	--axia-accent: #0284c7;
+	--axia-accent-hover: #0369a1;
+	--axia-accent-tint: #38bdf8;
+	--axia-pink: #ec4899;
+	--axia-sidebar-bg: #0f172a;
+	--axia-sidebar-hover: #1e293b;
+	--axia-sidebar-border: #1e293b;
 }
 
 :root[data-theme="light"],
 :host[data-theme="light"] {
 	color-scheme: light;
-	--sui-primary-accent-color: #2271b1;
-	--sui-primary-accent-color-light: #3582c4;
-	--sui-primary-accent-color-dark: #135e96;
-	--sui-primary-accent-color-text: #135e96;
+	--sui-primary-accent-color: #0284c7;
+	--sui-primary-accent-color-light: #0ea5e9;
+	--sui-primary-accent-color-dark: #0369a1;
+	--sui-primary-accent-color-text: #0369a1;
 	--sui-primary-accent-color-inverted: #ffffff;
 	--sui-content-background-color: #ffffff;
 	--sui-primary-background-color: #ffffff;
-	--sui-secondary-background-color: #f0f0f1;
-	--sui-tertiary-background-color: #f6f7f7;
-	--sui-primary-foreground-color: #1d2327;
-	--sui-highlight-foreground-color: #1d2327;
-	--sui-secondary-foreground-color: #3c434a;
-	--sui-tertiary-foreground-color: #50575e;
-	--sui-primary-border-color: #8c8f94;
-	--sui-secondary-border-color: #c3c4c7;
+	--sui-secondary-background-color: #f4f7fb;
+	--sui-tertiary-background-color: #eef3f8;
+	--sui-primary-foreground-color: #0f172a;
+	--sui-highlight-foreground-color: #0f172a;
+	--sui-secondary-foreground-color: #334155;
+	--sui-tertiary-foreground-color: #64748b;
+	--sui-primary-border-color: #cbd5e1;
+	--sui-secondary-border-color: #e2e8f0;
 	--sui-textbox-background-color: #ffffff;
-	--sui-textbox-border-color: #8c8f94;
-	--sui-textbox-foreground-color: #1d2327;
-	--sui-button-primary-background-color: #2271b1;
-	--sui-button-primary-background-color-active: #135e96;
-	--sui-button-primary-background-color-focus: #135e96;
+	--sui-textbox-border-color: #cbd5e1;
+	--sui-textbox-foreground-color: #0f172a;
+	--sui-button-primary-background-color: #0284c7;
+	--sui-button-primary-background-color-active: #0369a1;
+	--sui-button-primary-background-color-focus: #0369a1;
 	--sui-button-primary-foreground-color: #ffffff;
-	--sui-button-secondary-background-color: #f6f7f7;
-	--sui-button-secondary-border-color: #2271b1;
-	--sui-button-secondary-foreground-color: #2271b1;
-	--sui-focus-ring-color: #2271b1;
+	--sui-button-secondary-background-color: #f8fafc;
+	--sui-button-secondary-border-color: #0284c7;
+	--sui-button-secondary-foreground-color: #0369a1;
+	--sui-focus-ring-color: #0284c7;
+	--axia-jumpbar-bg: rgba(255, 255, 255, 0.94);
+	--axia-pill-bg: #f1f5f9;
+	--axia-pill-hover: #e0f2fe;
+	--axia-pill-active-bg: #0284c7;
+	--axia-pill-active-fg: #ffffff;
+	--axia-section-bg: #f8fafc;
 }
 
 :root[data-theme="dark"],
 :host[data-theme="dark"] {
 	color-scheme: dark;
-	--sui-primary-accent-color: #3582c4;
-	--sui-primary-accent-color-light: #72aee6;
-	--sui-primary-accent-color-dark: #2271b1;
-	--sui-primary-accent-color-text: #72aee6;
-	--sui-primary-accent-color-inverted: #ffffff;
-	--sui-content-background-color: #1d2327;
-	--sui-primary-background-color: #23282d;
-	--sui-secondary-background-color: #191e23;
-	--sui-tertiary-background-color: #2c3338;
-	--sui-primary-foreground-color: #f0f0f1;
+	--sui-primary-accent-color: #38bdf8;
+	--sui-primary-accent-color-light: #7dd3fc;
+	--sui-primary-accent-color-dark: #0284c7;
+	--sui-primary-accent-color-text: #7dd3fc;
+	--sui-primary-accent-color-inverted: #0f172a;
+	--sui-content-background-color: #0f172a;
+	--sui-primary-background-color: #131c2e;
+	--sui-secondary-background-color: #0b1120;
+	--sui-tertiary-background-color: #1e293b;
+	--sui-primary-foreground-color: #f1f5f9;
 	--sui-highlight-foreground-color: #ffffff;
-	--sui-secondary-foreground-color: #dcdcde;
-	--sui-tertiary-foreground-color: #a7aaad;
-	--sui-primary-border-color: #50575e;
-	--sui-secondary-border-color: #3c434a;
-	--sui-textbox-background-color: #1d2327;
-	--sui-textbox-border-color: #646970;
-	--sui-textbox-foreground-color: #f0f0f1;
-	--sui-button-primary-background-color: #2271b1;
-	--sui-button-primary-background-color-active: #135e96;
-	--sui-button-primary-background-color-focus: #3582c4;
+	--sui-secondary-foreground-color: #cbd5e1;
+	--sui-tertiary-foreground-color: #94a3b8;
+	--sui-primary-border-color: #334155;
+	--sui-secondary-border-color: #1e293b;
+	--sui-textbox-background-color: #0f172a;
+	--sui-textbox-border-color: #334155;
+	--sui-textbox-foreground-color: #f8fafc;
+	--sui-button-primary-background-color: #0284c7;
+	--sui-button-primary-background-color-active: #0369a1;
+	--sui-button-primary-background-color-focus: #38bdf8;
 	--sui-button-primary-foreground-color: #ffffff;
-	--sui-focus-ring-color: #72aee6;
+	--sui-focus-ring-color: #38bdf8;
+	--axia-jumpbar-bg: rgba(15, 23, 42, 0.94);
+	--axia-pill-bg: #1e293b;
+	--axia-pill-hover: rgba(56, 189, 248, 0.16);
+	--axia-pill-active-bg: #0284c7;
+	--axia-pill-active-fg: #ffffff;
+	--axia-section-bg: #172136;
 }
 
-/* Iconic dark WordPress Admin left sidebar (#wpadminmenu) */
+/* Crisp Left Collection Sidebar */
 .primary-sidebar {
-	background-color: var(--wp-admin-dark);
-	color: #f0f0f1;
-	border-inline-end: 1px solid #2c3338;
-	min-width: 210px;
+	background-color: var(--axia-sidebar-bg);
+	color: #e2e8f0;
+	border-inline-end: 1px solid var(--axia-sidebar-border);
+	min-width: 224px;
 }
 
 .primary-sidebar :where(button, a) {
-	color: #f0f0f1;
-	border-radius: 0;
+	color: #cbd5e1;
+	border-radius: 7px;
+	margin-inline: 6px;
+	transition: background-color 140ms ease, color 140ms ease;
 }
 
 .primary-sidebar :where(button, a):hover {
-	background-color: var(--wp-admin-dark-hover);
-	color: var(--wp-blue-tint);
+	background-color: var(--axia-sidebar-hover);
+	color: var(--axia-accent-tint);
 }
 
 .primary-sidebar :where([aria-current="page"], [aria-selected="true"], .selected) {
-	background-color: var(--wp-blue);
+	background: linear-gradient(90deg, rgba(2, 132, 199, 0.92), rgba(14, 165, 233, 0.85));
 	color: #ffffff;
-	box-shadow: inset 4px 0 0 var(--wp-blue-tint);
+	box-shadow: inset 3px 0 0 #bae6fd;
 	font-weight: 600;
 }
 
-/* Top Admin Bar (#wpadminbar) in list & dashboard views */
+.primary-sidebar hr,
+.primary-sidebar [role="separator"] {
+	border-color: rgba(148, 163, 184, 0.18);
+	margin: 8px 12px;
+}
+
+/* Top Toolbar in List & Dashboard Views */
 .sui.app-shell > .toolbar-wrapper > .sui.toolbar,
 main > .toolbar-wrapper > .sui.toolbar {
-	background-color: var(--wp-admin-dark);
-	color: #f0f0f1;
-	border-bottom: 1px solid #2c3338;
-	min-height: 44px;
+	background-color: var(--sui-primary-background-color);
+	color: var(--sui-primary-foreground-color);
+	border-bottom: 1px solid var(--sui-secondary-border-color);
+	min-height: 48px;
 }
 
-main > .toolbar-wrapper > .sui.toolbar :where(button, a) {
-	color: #f0f0f1;
-}
-
-main > .toolbar-wrapper > .sui.toolbar :where(button, a):hover {
-	color: var(--wp-blue-tint);
-}
-
-/* WordPress Post/Page Editor Workspace & Metaboxes */
+/* Editor Workspace - Compact, Non-Bloated Field Layout */
 .wrapper.content-editor {
 	background-color: var(--sui-secondary-background-color);
 }
@@ -133,22 +144,162 @@ main > .toolbar-wrapper > .sui.toolbar :where(button, a):hover {
 	background-color: var(--sui-primary-background-color);
 	color: var(--sui-primary-foreground-color);
 	border-bottom: 1px solid var(--sui-secondary-border-color);
-	min-height: 56px;
+	min-height: 54px;
 	padding-inline: 16px;
 }
 
-.content-editor [data-key-path] {
+/* Style only top-level field containers cleanly; prevent nested card-box inflation */
+.content-editor .main > [data-key-path]:not([data-key-path] [data-key-path]),
+.content-editor .fields > [data-key-path]:not([data-key-path] [data-key-path]) {
 	background-color: var(--sui-primary-background-color);
 	border: 1px solid var(--sui-secondary-border-color);
-	border-radius: 3px;
-	padding: 14px 16px;
-	margin-bottom: 12px;
+	border-radius: 10px;
+	padding: 12px 14px;
+	margin-bottom: 10px;
 }
 
-/* WordPress-style Editor Formatting Toolbar */
+.content-editor [data-key-path] [data-key-path] {
+	background-color: transparent;
+	border: 0;
+	border-radius: 0;
+	padding: 4px 0;
+	margin-bottom: 4px;
+}
+
+/* Sticky Jump-to-Section Navigator Bar */
+.axia-cms-jumpbar {
+	position: sticky;
+	top: 0;
+	z-index: 25;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
+	margin: 0 0 12px;
+	background-color: var(--axia-jumpbar-bg);
+	backdrop-filter: blur(10px);
+	border: 1px solid var(--sui-secondary-border-color);
+	border-radius: 10px;
+	box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.axia-cms-jumpbar-pills {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow-x: auto;
+	scrollbar-width: thin;
+	padding-bottom: 2px;
+}
+
+.axia-cms-jump-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	white-space: nowrap;
+	flex-shrink: 0;
+	padding: 5px 11px;
+	min-height: 30px;
+	border-radius: 999px;
+	border: 1px solid var(--sui-secondary-border-color);
+	background-color: var(--axia-pill-bg);
+	color: var(--sui-secondary-foreground-color);
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.axia-cms-jump-pill:hover {
+	background-color: var(--axia-pill-hover);
+	color: var(--sui-primary-accent-color-text);
+	border-color: var(--sui-primary-accent-color);
+}
+
+.axia-cms-jump-pill.is-active {
+	background-color: var(--axia-pill-active-bg);
+	color: var(--axia-pill-active-fg);
+	border-color: var(--axia-pill-active-bg);
+}
+
+.axia-cms-jumpbar-actions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-shrink: 0;
+}
+
+.axia-cms-toggle-all {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	white-space: nowrap;
+	padding: 5px 10px;
+	min-height: 30px;
+	border-radius: 7px;
+	border: 1px solid var(--sui-primary-border-color);
+	background-color: var(--sui-primary-background-color);
+	color: var(--sui-primary-foreground-color);
+	font-size: 11px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.axia-cms-toggle-all:hover {
+	border-color: var(--sui-primary-accent-color);
+	color: var(--sui-primary-accent-color-text);
+}
+
+.axia-cms-kbd-hint {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	font-size: 10px;
+	font-weight: 600;
+	padding: 2px 6px;
+	border-radius: 5px;
+	border: 1px solid var(--sui-secondary-border-color);
+	background-color: var(--axia-pill-bg);
+	color: var(--sui-tertiary-foreground-color);
+}
+
+/* Visual Section Group Banners inside Editor */
+.axia-cms-section-banner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 8px 12px;
+	margin: 16px 0 8px;
+	border-radius: 8px;
+	background-color: var(--axia-section-bg);
+	border: 1px solid var(--sui-secondary-border-color);
+	border-inline-start: 4px solid var(--sui-primary-accent-color);
+	scroll-margin-top: 64px;
+}
+
+.axia-cms-section-banner:first-of-type {
+	margin-top: 4px;
+}
+
+.axia-cms-section-title {
+	margin: 0;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: var(--sui-primary-foreground-color);
+}
+
+.axia-cms-section-sub {
+	font-size: 11px;
+	color: var(--sui-tertiary-foreground-color);
+}
+
+/* Editor Formatting Toolbar */
 .sui.text-editor {
 	border: 1px solid var(--sui-secondary-border-color);
-	border-radius: 4px;
+	border-radius: 8px;
 	overflow: visible;
 	background-color: var(--sui-content-background-color);
 }
@@ -162,7 +313,7 @@ main > .toolbar-wrapper > .sui.toolbar :where(button, a):hover {
 }
 
 .sui.text-editor [role="toolbar"] button {
-	border-radius: 3px;
+	border-radius: 5px;
 	border: 1px solid transparent;
 	min-height: 32px;
 	cursor: pointer;
@@ -174,15 +325,15 @@ main > .toolbar-wrapper > .sui.toolbar :where(button, a):hover {
 }
 
 .sui.text-editor [role="toolbar"] button[aria-pressed="true"] {
-	background-color: #e7f2fa;
-	border-color: var(--wp-blue);
-	color: var(--wp-blue-hover);
+	background-color: #e0f2fe;
+	border-color: var(--axia-accent);
+	color: var(--axia-accent-hover);
 	font-weight: 600;
 }
 
 :root[data-theme="dark"] .sui.text-editor [role="toolbar"] button[aria-pressed="true"] {
-	background-color: #135e96;
-	border-color: #72aee6;
+	background-color: #0369a1;
+	border-color: #38bdf8;
 	color: #ffffff;
 }
 
@@ -199,14 +350,25 @@ main > .toolbar-wrapper > .sui.toolbar :where(button, a):hover {
 		min-height: 44px;
 		min-width: 44px;
 	}
+	.axia-cms-jump-pill,
+	.axia-cms-toggle-all {
+		min-height: 38px;
+		padding: 6px 12px;
+	}
+	.axia-cms-kbd-hint {
+		display: none;
+	}
 }
 
 /* High contrast / Forced Colors fallback */
 @media (forced-colors: active) {
-	.primary-sidebar :where([aria-current="page"], [aria-selected="true"], .selected) {
+	.primary-sidebar :where([aria-current="page"], [aria-selected="true"], .selected),
+	.axia-cms-jump-pill.is-active {
 		outline: 2px solid Highlight;
 	}
-	.content-editor [data-key-path],
+	.content-editor .main > [data-key-path],
+	.axia-cms-jumpbar,
+	.axia-cms-section-banner,
 	.sui.text-editor {
 		border: 1px solid CanvasText;
 	}

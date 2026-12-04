@@ -1,13 +1,13 @@
-import siteSettings from "../data/siteSettings.json";
+import profileSponsorSettings from "../data/settings/profile-sponsor.json";
 import type { SponsorConfig } from "../types/sponsorConfig";
 
 export const sponsorConfig: SponsorConfig = {
-	title: siteSettings.sponsor.title,
-	description: siteSettings.sponsor.description,
-	usage: siteSettings.sponsor.usage,
-	showSponsorsList: siteSettings.sponsor.showSponsorsList,
-	showComment: siteSettings.sponsor.showComment,
-	showButtonInPost: siteSettings.sponsor.showButtonInPost,
+	title: profileSponsorSettings.sponsor.title,
+	description: profileSponsorSettings.sponsor.description,
+	usage: profileSponsorSettings.sponsor.usage,
+	showSponsorsList: profileSponsorSettings.sponsor.showSponsorsList,
+	showComment: profileSponsorSettings.sponsor.showComment,
+	showButtonInPost: profileSponsorSettings.sponsor.showButtonInPost,
 	methods: [],
 	sponsors: [],
 };

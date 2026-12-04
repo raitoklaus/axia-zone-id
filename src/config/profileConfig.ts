@@ -1,9 +1,9 @@
-import siteSettings from "../data/siteSettings.json";
+import profileSponsorSettings from "../data/settings/profile-sponsor.json";
 import type { ProfileConfig } from "../types/profileConfig";
 
 export const profileConfig: ProfileConfig = {
-	avatar: siteSettings.profile.avatar,
-	name: siteSettings.profile.name,
-	bio: siteSettings.profile.bio,
-	links: siteSettings.profile.links,
+	avatar: profileSponsorSettings.profile.avatar,
+	name: profileSponsorSettings.profile.name,
+	bio: profileSponsorSettings.profile.bio,
+	links: profileSponsorSettings.profile.links,
 };

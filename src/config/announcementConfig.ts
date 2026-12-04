@@ -1,14 +1,14 @@
-import siteSettings from "../data/siteSettings.json";
+import bannerSettings from "../data/settings/banner.json";
 import type { AnnouncementConfig } from "../types/announcementConfig";
 
 export const announcementConfig: AnnouncementConfig = {
-	title: siteSettings.announcement.title,
-	content: siteSettings.announcement.content,
-	closable: siteSettings.announcement.closable,
+	title: bannerSettings.announcement.title,
+	content: bannerSettings.announcement.content,
+	closable: bannerSettings.announcement.closable,
 	link: {
-		enable: siteSettings.announcement.linkEnable,
-		text: siteSettings.announcement.linkText,
-		url: siteSettings.announcement.linkUrl,
-		external: siteSettings.announcement.linkExternal,
+		enable: bannerSettings.announcement.linkEnable,
+		text: bannerSettings.announcement.linkText,
+		url: bannerSettings.announcement.linkUrl,
+		external: bannerSettings.announcement.linkExternal,
 	},
 };

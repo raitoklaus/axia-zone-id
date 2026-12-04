@@ -1390,6 +1390,65 @@ body {
 	font-size: 13px;
 }
 
+/* Event Portal Edition Preview Hero */
+.axia-edition-hero {
+	position: relative;
+	overflow: hidden;
+	border-radius: var(--radius-large);
+	padding: 24px 22px;
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--ep-primary, #38bdf8) 28%, #0f172a) 0%,
+		color-mix(in srgb, var(--ep-secondary, #ff6b9d) 24%, #0f172a) 100%
+	);
+	color: #f8fafc;
+	border: 1px solid var(--line-divider);
+}
+
+.axia-edition-hero-bg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	opacity: 0.28;
+	pointer-events: none;
+}
+
+.axia-edition-hero-content {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.axia-edition-hero-content .axia-title,
+.axia-edition-hero-content .axia-lead {
+	color: #ffffff;
+}
+
+.axia-edition-logo {
+	max-height: 48px;
+	max-width: 180px;
+	object-fit: contain;
+	align-self: flex-start;
+}
+
+.axia-edition-code {
+	display: inline-block;
+	align-self: flex-start;
+	padding: 3px 9px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	background-color: rgba(255, 255, 255, 0.16);
+	border: 1px solid rgba(255, 255, 255, 0.25);
+	color: #ffffff;
+}
+
 /* Focus & Forced Colors & Reduced Motion */
 :where(button, a, [tabindex]):focus-visible {
 	outline: 2px solid var(--primary);

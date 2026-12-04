@@ -1,4 +1,4 @@
-import siteSettings from "../data/siteSettings.json";
+import sidebarSettings from "../data/settings/sidebar.json";
 import type {
 	SidebarLayoutConfig,
 	WidgetComponentConfig,
@@ -138,7 +138,6 @@ function buildWidgetList(
 	return resolved;
 }
 
-const sidebarSettings = siteSettings.sidebar;
 const sidebarPosition: SidebarLayoutConfig["position"] =
 	sidebarSettings?.position === "left" ||
 	sidebarSettings?.position === "right" ||
@@ -149,7 +148,7 @@ const tabletSidebar: "left" | "right" =
 	sidebarSettings?.tabletSidebar === "right" ? "right" : "left";
 
 /**
- * 侧边栏布局配置（由 src/data/siteSettings.json 的 sidebar 字段驱动，保留默认 widget 参数）
+ * 侧边栏布局配置（由 src/data/settings/sidebar.json 驱动，保留默认 widget 参数）
  */
 export const sidebarLayoutConfig: SidebarLayoutConfig = {
 	enable: sidebarSettings?.enable !== false,

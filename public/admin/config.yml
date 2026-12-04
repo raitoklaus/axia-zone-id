@@ -18,68 +18,343 @@ media_libraries:
           quality: 80
 
 collections:
-  - name: posts
-    label: Posts
-    label_singular: Post
-    icon: article
-    folder: src/content/posts
-    extension: mdx
-    format: yaml-frontmatter
+  # =========================================================================
+  # 1. EVENTS
+  # =========================================================================
+  - name: editions
+    label: Event Portal Editions
+    label_singular: Edition
+    description: "Flagship Axia Stage microsites (/events/<slug>/) with theme colors, lineup, rundown, tickets, floor map, and FAQ."
+    icon: festival
+    folder: src/content/editions
     create: true
     slug: "{{slug}}"
-    summary: "{{title}} ({{published}})"
+    summary: "{{editionCode}} - {{title}} ({{startDate}})"
+    thumbnail: [heroImage, logoImage]
+    sortable_fields:
+      fields: [startDate, title, status, city]
+      default:
+        field: startDate
+        direction: descending
+    view_filters:
+      - label: Upcoming
+        field: status
+        pattern: "^upcoming$"
+      - label: Ongoing
+        field: status
+        pattern: "^ongoing$"
+      - label: Completed
+        field: status
+        pattern: "^completed$"
+      - label: Featured on Hero
+        field: featured
+        pattern: true
+      - label: Drafts
+        field: draft
+        pattern: true
+    view_groups:
+      - label: Status
+        field: status
+      - label: Region
+        field: region
     fields:
-      - { label: "Title", name: "title", widget: "string", required: true }
-      - {
-          label: "Published Date",
-          name: "published",
-          widget: "datetime",
-          format: "YYYY-MM-DD",
-          date_format: "YYYY-MM-DD",
-          time_format: false,
-          required: true,
-        }
-      - {
-          label: "Updated Date",
-          name: "updated",
-          widget: "datetime",
-          format: "YYYY-MM-DD",
-          date_format: "YYYY-MM-DD",
-          time_format: false,
-          default: "",
-          required: false,
-        }
-      - { label: "Excerpt / Description", name: "description", widget: "text", required: false }
-      - {
-          label: "Featured Cover Image",
-          name: "image",
-          widget: "image",
-          required: false,
-          hint: "Optional cover image. Leave blank and enable Use Random Cover below for Firefly's random cover API.",
-        }
-      - {
-          label: "Use Random Cover (when image is blank)",
-          name: "useRandomCover",
-          widget: "boolean",
-          default: false,
-          required: false,
-        }
-      - { label: "Category", name: "category", widget: "string", required: false }
-      - { label: "Tags", name: "tags", widget: "list", required: false }
-      - { label: "Series", name: "series", widget: "string", required: false }
-      - { label: "Series Order", name: "seriesOrder", widget: "number", value_type: "int", required: false }
-      - { label: "Author", name: "author", widget: "string", required: false }
-      - { label: "Source URL", name: "sourceLink", widget: "string", required: false }
-      - { label: "License Name", name: "licenseName", widget: "string", required: false }
-      - { label: "License URL", name: "licenseUrl", widget: "string", required: false }
+      # --- Core Identity & Schedule ---
+      - { label: "Edition Title", name: "title", widget: "string", required: true }
+      - { label: "Edition Code / Lockup", name: "editionCode", widget: "string", required: false, hint: "e.g. AXIA STAGE 2026" }
+      - { label: "Custom URL Slug (optional)", name: "urlSlug", widget: "string", required: false, hint: "e.g. 2.5D-Fanstage -> /events/2.5D-Fanstage/. Leave blank to use filename." }
+      - { label: "Theme Subtitle", name: "subtitle", widget: "string", required: false }
+      - { label: "Start Date", name: "startDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, required: true }
+      - { label: "End Date", name: "endDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, default: "", required: false }
+      - { label: "Status", name: "status", widget: "select", options: ["upcoming", "ongoing", "completed", "postponed", "cancelled"], default: "upcoming", required: false }
       - { label: "Draft", name: "draft", widget: "boolean", default: false, required: false }
-      - { label: "Language", name: "lang", widget: "string", default: "en", required: false }
-      - { label: "Sticky (Pin to Top)", name: "pinned", widget: "boolean", default: false, required: false }
-      - { label: "Allow Comments", name: "comment", widget: "boolean", default: true, required: false }
-      - { label: "Post Password", name: "password", widget: "string", required: false }
-      - { label: "Password Hint", name: "passwordHint", widget: "string", required: false }
+
+      # --- Venue, Admission & Organizer ---
+      - { label: "Venue", name: "venue", widget: "string", required: true }
+      - { label: "City", name: "city", widget: "string", required: true }
+      - { label: "Region", name: "region", widget: "select", options: ["Jabodetabek", "Jawa Barat", "Jawa Tengah & DIY", "Jawa Timur", "Bali & Nusa Tenggara", "Sumatera", "Kalimantan", "Sulawesi", "Maluku & Papua", "Online"], required: false }
+      - { label: "Event Type", name: "eventType", widget: "select", options: ["Convention / Expo", "Matsuri / Bunkasai", "Idol / Anisong Live", "Anikura / DJ Night", "Cosplay Event", "Doujin / Creator Market", "Community Gathering"], required: false }
+      - { label: "Admission Type", name: "entryType", widget: "select", options: [{ label: "Free Entry", value: "free" }, { label: "Paid HTM", value: "paid" }, { label: "TBA", value: "tba" }], default: "tba", required: false }
+      - { label: "HTM / Price Label", name: "htm", widget: "string", required: false }
+      - { label: "Open Gate / Hours", name: "time", widget: "string", required: false }
+      - { label: "Timezone", name: "timezone", widget: "select", options: ["WIB", "WITA", "WIT"], default: "WIB", required: false }
+      - { label: "Organizer", name: "organizer", widget: "string", required: false }
+      - { label: "Official Instagram", name: "instagram", widget: "string", required: false }
+      - { label: "Official URL", name: "officialUrl", widget: "string", required: false }
+      - { label: "Ticket URL", name: "ticketUrl", widget: "string", required: false }
+      - { label: "Featured on Portal Hero", name: "featured", widget: "boolean", default: false, required: false }
+      - { label: "Sync to Event Calendar & Home Schedule", name: "syncToCalendar", widget: "boolean", default: true, required: false }
+      - { label: "Major Event Priority", name: "majorEvent", widget: "boolean", default: true, required: false }
+      - { label: "Short Summary", name: "description", widget: "text", required: false }
+      - { label: "Highlights", name: "highlights", widget: "list", required: false }
+      - { label: "Tags", name: "tags", widget: "list", required: false }
+
+      # --- Theme & Hero Visuals ---
+      - { label: "Theme Mode", name: "themeMode", widget: "select", options: ["dark", "light"], default: "dark", required: false }
+      - { label: "Primary Accent Color", name: "primaryColor", widget: "color", allowInput: true, default: "#38bdf8", required: false }
+      - { label: "Secondary Accent Color", name: "secondaryColor", widget: "color", allowInput: true, default: "#ff6b9d", required: false }
+      - { label: "Custom Background Tint (optional)", name: "surfaceTint", widget: "color", allowInput: true, required: false }
+      - { label: "Edition Logo Image", name: "logoImage", widget: "image", required: false }
+      - label: "Hero Layout"
+        name: "heroLayout"
+        widget: "select"
+        options:
+          - { label: "Split Stage (Chibicon-style)", value: "split" }
+          - { label: "Centerpiece Showcase (Miku Expo-style)", value: "centerpiece" }
+        default: "split"
+        required: false
+      - label: "Hero Artwork Mode"
+        name: "heroArtStyle"
+        widget: "select"
+        options:
+          - { label: "Full-Bleed Key Visual", value: "fullbleed" }
+          - { label: "Transparent Character Render", value: "render" }
+          - { label: "Circular Graphic Medallion", value: "medallion" }
+        default: "fullbleed"
+        required: false
+      - { label: "Hero Key Visual (Desktop)", name: "heroImage", widget: "image", required: false }
+      - { label: "Hero Key Visual (Mobile)", name: "heroMobileImage", widget: "image", required: false }
+      - { label: "Hero Backdrop Image (Optional behind Render/Medallion)", name: "heroBackdropImage", widget: "image", required: false }
+      - { label: "Hero Focal Position", name: "heroPosition", widget: "string", default: "50% 25%", required: false }
+      - { label: "Key Visual Illustrator Credit", name: "illustratorCredit", widget: "string", required: false }
+
+      # --- Module Toggles & TBA Notes ---
+      - label: "Section Toggles (Enable / Disable Modules)"
+        name: "sections"
+        widget: "object"
+        collapsed: true
+        fields:
+          - { label: "Official Updates", name: "news", widget: "boolean", default: true }
+          - { label: "Character & Theme PV", name: "mascot", widget: "boolean", default: true }
+          - { label: "Guest & Performer Lineup", name: "lineup", widget: "boolean", default: true }
+          - { label: "Stage Rundown", name: "rundown", widget: "boolean", default: true }
+          - { label: "Tickets & Passes", name: "tickets", widget: "boolean", default: true }
+          - { label: "Registration & Open Calls", name: "registration", widget: "boolean", default: true }
+          - { label: "Floor Map", name: "floorMap", widget: "boolean", default: true }
+          - { label: "Tenant & Creator Catalog", name: "tenants", widget: "boolean", default: false }
+          - { label: "Official Goods / Merch", name: "merch", widget: "boolean", default: false }
+          - { label: "Venue Access & Rules", name: "access", widget: "boolean", default: true }
+          - { label: "Sponsors & Media Partners", name: "partners", widget: "boolean", default: true }
+          - { label: "FAQ", name: "faq", widget: "boolean", default: true }
+      - label: "Custom Coming Soon / TBA Notes"
+        name: "tbaNotes"
+        widget: "object"
+        collapsed: true
+        fields:
+          - { label: "Updates TBA Note", name: "news", widget: "string", required: false }
+          - { label: "Character TBA Note", name: "mascot", widget: "string", required: false }
+          - { label: "Lineup TBA Note", name: "lineup", widget: "string", required: false }
+          - { label: "Rundown TBA Note", name: "rundown", widget: "string", required: false }
+          - { label: "Tickets TBA Note", name: "tickets", widget: "string", required: false }
+          - { label: "Registration TBA Note", name: "registration", widget: "string", required: false }
+          - { label: "Floor Map TBA Note", name: "floorMap", widget: "string", required: false }
+          - { label: "Tenants TBA Note", name: "tenants", widget: "string", required: false }
+          - { label: "Merch TBA Note", name: "merch", widget: "string", required: false }
+          - { label: "Access TBA Note", name: "access", widget: "string", required: false }
+          - { label: "Partners TBA Note", name: "partners", widget: "string", required: false }
+          - { label: "FAQ TBA Note", name: "faq", widget: "string", required: false }
+
+      # --- Lineup, Rundown & Updates ---
       - {
-          label: "Content",
+          label: "Wiki Performer Lineup",
+          name: "wikiLineup",
+          widget: "relation",
+          collection: "performers",
+          value_field: "{{slug}}",
+          display_fields: ["name", "role"],
+          search_fields: ["name", "role", "tags"],
+          multiple: true,
+          required: false,
+        }
+      - label: "Edition Guest & Performer Cards"
+        name: "guests"
+        widget: "list"
+        collapsed: true
+        required: false
+        summary: "{{fields.name}} - {{fields.tier}} ({{fields.day}})"
+        fields:
+          - { label: "Name", name: "name", widget: "string", required: true }
+          - { label: "Role", name: "role", widget: "string", required: false }
+          - { label: "Tier", name: "tier", widget: "select", options: ["Guest Star", "Special Performer", "Performer", "DJ / Anikura", "Cosplay Judge", "MC / Host"], default: "Performer" }
+          - { label: "Day", name: "day", widget: "string", required: false }
+          - { label: "Photo", name: "photo", widget: "image", required: false }
+          - { label: "Performer Logo (optional)", name: "logo", widget: "image", required: false }
+          - label: "Name Display Style"
+            name: "nameDisplay"
+            widget: "select"
+            options:
+              - { label: "Title Only", value: "title" }
+              - { label: "Logo Only", value: "logo" }
+              - { label: "Logo + Title", value: "both" }
+            default: "title"
+            required: false
+          - { label: "Bio", name: "bio", widget: "text", required: false }
+          - {
+              label: "Linked Wiki Performer (optional)",
+              name: "wikiSlug",
+              widget: "relation",
+              collection: "performers",
+              value_field: "{{slug}}",
+              display_fields: ["name", "role"],
+              search_fields: ["name", "role", "tags"],
+              required: false,
+            }
+          - { label: "Social Label", name: "socialLabel", widget: "string", required: false }
+          - { label: "Social URL", name: "socialUrl", widget: "string", required: false }
+      - label: "Stage Rundown"
+        name: "rundown"
+        widget: "list"
+        collapsed: true
+        required: false
+        summary: "{{fields.day}} {{fields.time}} | {{fields.title}} ({{fields.stage}})"
+        fields:
+          - { label: "Day", name: "day", widget: "string", default: "Day 1", required: false }
+          - { label: "Time", name: "time", widget: "string", required: true }
+          - { label: "Stage", name: "stage", widget: "string", default: "Main Stage", required: false }
+          - { label: "Segment Title", name: "title", widget: "string", required: true }
+          - { label: "Performer", name: "performer", widget: "string", required: false }
+          - { label: "Note", name: "note", widget: "string", required: false }
+      - label: "Official Updates"
+        name: "news"
+        widget: "list"
+        collapsed: true
+        required: false
+        summary: "{{fields.date}} [{{fields.category}}] {{fields.title}}"
+        fields:
+          - { label: "Date (YYYY-MM-DD)", name: "date", widget: "string", required: true }
+          - { label: "Category", name: "category", widget: "string", default: "Update", required: false }
+          - { label: "Headline", name: "title", widget: "string", required: true }
+          - { label: "Summary", name: "summary", widget: "text", required: false }
+          - { label: "Link URL", name: "url", widget: "string", required: false }
+      - label: "Character & Theme Song Showcase"
+        name: "mascot"
+        widget: "object"
+        collapsed: true
+        fields:
+          - { label: "Character Name", name: "name", widget: "string", required: false }
+          - { label: "Showcase Subtitle", name: "title", widget: "string", required: false }
+          - { label: "Character Artwork", name: "artwork", widget: "image", required: false }
+          - { label: "Illustrator", name: "illustrator", widget: "string", required: false }
+          - { label: "Concept Note", name: "conceptNote", widget: "text", required: false }
+          - { label: "Theme Song Title", name: "themeSongTitle", widget: "string", required: false }
+          - { label: "Theme Song Artist", name: "themeSongArtist", widget: "string", required: false }
+          - { label: "Theme Song YouTube URL", name: "themeSongUrl", widget: "string", required: false }
+
+      # --- Tickets, Registrations & Merch ---
+      - label: "Tickets & Passes"
+        name: "tickets"
+        widget: "list"
+        collapsed: true
+        required: false
+        summary: "{{fields.name}} - {{fields.price}} ({{fields.status}})"
+        fields:
+          - { label: "Tier Name", name: "name", widget: "string", required: true }
+          - { label: "Price", name: "price", widget: "string", required: true }
+          - { label: "Badge", name: "badge", widget: "string", required: false }
+          - { label: "Status", name: "status", widget: "select", options: ["available", "limited", "sold-out", "tba"], default: "available" }
+          - { label: "Perks", name: "perks", widget: "list", required: false }
+          - { label: "Buy URL", name: "buyUrl", widget: "string", required: false }
+          - { label: "Note", name: "note", widget: "string", required: false }
+      - label: "Registrations & Open Calls"
+        name: "registrations"
+        widget: "list"
+        collapsed: true
+        required: false
+        summary: "{{fields.title}} ({{fields.status}})"
+        fields:
+          - { label: "Title", name: "title", widget: "string", required: true }
+          - { label: "Category", name: "category", widget: "string", default: "Competition", required: false }
+          - { label: "Status", name: "status", widget: "select", options: ["open", "closing-soon", "closed", "tba"], default: "open" }
+          - { label: "Deadline", name: "deadline", widget: "string", required: false }
+          - { label: "Fee", name: "fee", widget: "string", required: false }
+          - { label: "Prize Pool", name: "prizePool", widget: "string", required: false }
+          - { label: "Description", name: "description", widget: "text", required: false }
+          - { label: "Registration Form URL", name: "formUrl", widget: "string", required: false }
+          - { label: "Rulebook URL", name: "rulesUrl", widget: "string", required: false }
+      - label: "Official Goods / Merch"
+        name: "merch"
+        widget: "list"
+        collapsed: true
+        required: false
+        summary: "{{fields.name}} - {{fields.price}} ({{fields.status}})"
+        fields:
+          - { label: "Item Name", name: "name", widget: "string", required: true }
+          - { label: "Price", name: "price", widget: "string", required: true }
+          - { label: "Image", name: "image", widget: "image", required: false }
+          - { label: "Status", name: "status", widget: "select", options: ["available", "preorder", "sold-out", "tba"], default: "available" }
+          - { label: "Description", name: "description", widget: "text", required: false }
+          - { label: "Order URL", name: "buyUrl", widget: "string", required: false }
+
+      # --- Floor Map, Tenants, Access, Partners & FAQ ---
+      - label: "Floor Map"
+        name: "floorMap"
+        widget: "object"
+        collapsed: true
+        fields:
+          - label: "Map Images"
+            name: "maps"
+            widget: "list"
+            required: false
+            summary: "{{fields.label}}"
+            fields:
+              - { label: "Label", name: "label", widget: "string", default: "Main Hall" }
+              - { label: "Map Image", name: "image", widget: "image", required: true }
+              - { label: "Caption", name: "caption", widget: "string", required: false }
+          - label: "Zone Legend"
+            name: "zones"
+            widget: "list"
+            required: false
+            summary: "{{fields.code}} - {{fields.name}}"
+            fields:
+              - { label: "Zone Code", name: "code", widget: "string", required: true }
+              - { label: "Zone Name", name: "name", widget: "string", required: true }
+              - { label: "Description", name: "description", widget: "string", required: false }
+      - label: "Tenant & Creator Catalog"
+        name: "tenants"
+        widget: "list"
+        collapsed: true
+        required: false
+        summary: "[{{fields.boothCode}}] {{fields.name}} ({{fields.category}})"
+        fields:
+          - { label: "Booth Code", name: "boothCode", widget: "string", required: true }
+          - { label: "Booth / Circle Name", name: "name", widget: "string", required: true }
+          - { label: "Category", name: "category", widget: "string", default: "Creator Booth", required: false }
+          - { label: "Day", name: "day", widget: "string", required: false }
+          - { label: "Summary", name: "summary", widget: "string", required: false }
+          - { label: "Catalog / Social URL", name: "link", widget: "string", required: false }
+      - label: "Venue Access & Rules"
+        name: "access"
+        widget: "object"
+        collapsed: true
+        fields:
+          - { label: "Full Address", name: "address", widget: "text", required: false }
+          - { label: "Google Maps URL", name: "mapsUrl", widget: "string", required: false }
+          - { label: "Transport Tips", name: "transportTips", widget: "list", required: false }
+          - { label: "Event & Cosplay Rules", name: "rules", widget: "list", required: false }
+      - label: "Sponsors & Media Partners"
+        name: "partners"
+        widget: "list"
+        collapsed: true
+        required: false
+        summary: "{{fields.name}} ({{fields.tier}})"
+        fields:
+          - { label: "Partner Name", name: "name", widget: "string", required: true }
+          - { label: "Tier", name: "tier", widget: "select", options: ["Main Sponsor", "Official Partner", "Media Partner", "Community Partner"], default: "Media Partner" }
+          - { label: "Logo", name: "logo", widget: "image", required: false }
+          - { label: "Website / Social URL", name: "url", widget: "string", required: false }
+      - label: "FAQ"
+        name: "faq"
+        widget: "list"
+        collapsed: true
+        required: false
+        summary: "[{{fields.category}}] {{fields.question}}"
+        fields:
+          - { label: "Category", name: "category", widget: "string", default: "General", required: false }
+          - { label: "Question", name: "question", widget: "string", required: true }
+          - { label: "Answer", name: "answer", widget: "text", required: true }
+
+      # --- Editorial Body ---
+      - {
+          label: "Edition Editorial Body",
           name: "body",
           widget: "markdown",
           modes: ["rich_text", "raw"],
@@ -109,38 +384,59 @@ collections:
               "youtube-embed",
               "mermaid-diagram",
             ],
-          hint: "Use the toolbar or + menu for Wiki Links, Callouts, Spoilers, Grids, GitHub Cards, YouTube, and Mermaid, or switch to Raw Markdown mode (especially when editing MDX tags like <Badge>, <TabGroup>, <Steps>, or <Timeline>).",
+          required: false,
         }
 
   - name: events
     label: Event Calendar
     label_singular: Calendar Event
+    description: "Bandung & Jabodetabek ACG community event schedule (/eventcalendar/)."
     icon: event
     folder: src/content/events
     create: true
     slug: "{{slug}}"
     summary: "{{title}} - {{startDate}} ({{city}})"
+    thumbnail: image
+    sortable_fields:
+      fields: [startDate, title, city, status]
+      default:
+        field: startDate
+        direction: descending
+    view_filters:
+      - label: Upcoming
+        field: status
+        pattern: "^upcoming$"
+      - label: Bandung / Jawa Barat
+        field: region
+        pattern: "^Jawa Barat$"
+      - label: Jabodetabek
+        field: region
+        pattern: "^Jabodetabek$"
+      - label: Major Events
+        field: majorEvent
+        pattern: true
+      - label: Free Entry
+        field: entryType
+        pattern: "^free$"
+      - label: Drafts
+        field: draft
+        pattern: true
+    view_groups:
+      - label: Region
+        field: region
+      - label: Status
+        field: status
+      - label: Event Type
+        field: eventType
     fields:
+      # --- Essentials ---
       - { label: "Event Title", name: "title", widget: "string", required: true }
-      - {
-          label: "Start Date",
-          name: "startDate",
-          widget: "datetime",
-          format: "YYYY-MM-DD",
-          date_format: "YYYY-MM-DD",
-          time_format: false,
-          required: true,
-        }
-      - {
-          label: "End Date",
-          name: "endDate",
-          widget: "datetime",
-          format: "YYYY-MM-DD",
-          date_format: "YYYY-MM-DD",
-          time_format: false,
-          default: "",
-          required: false,
-        }
+      - { label: "Start Date", name: "startDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, required: true }
+      - { label: "End Date", name: "endDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, default: "", required: false }
+      - { label: "Status", name: "status", widget: "select", options: ["upcoming", "ongoing", "completed", "postponed", "cancelled"], default: "upcoming", required: false }
+      - { label: "Draft", name: "draft", widget: "boolean", default: false, required: false }
+
+      # --- Location & Schedule ---
       - { label: "Venue", name: "venue", widget: "string", required: true }
       - { label: "City", name: "city", widget: "string", required: true }
       - {
@@ -178,75 +474,14 @@ collections:
             ],
           required: false,
         }
-      - {
-          label: "Admission Type",
-          name: "entryType",
-          widget: "select",
-          options:
-            [
-              { label: "Free Entry", value: "free" },
-              { label: "Paid HTM", value: "paid" },
-              { label: "TBA", value: "tba" },
-            ],
-          default: "tba",
-          required: false,
-        }
-      - {
-          label: "HTM / Ticket Price Label",
-          name: "htm",
-          widget: "string",
-          required: false,
-          hint: "e.g. Free Entry, Rp 50.000, or Presale Rp 75.000 / OTS Rp 100.000",
-        }
-      - {
-          label: "Open Gate / Hours",
-          name: "time",
-          widget: "string",
-          required: false,
-          hint: "e.g. 10:00 - 21:00",
-        }
-      - {
-          label: "Timezone",
-          name: "timezone",
-          widget: "select",
-          options: ["WIB", "WITA", "WIT"],
-          default: "WIB",
-          required: false,
-        }
-      - { label: "Organizer (EO)", name: "organizer", widget: "string", required: false }
-      - {
-          label: "Official Instagram",
-          name: "instagram",
-          widget: "string",
-          required: false,
-          hint: "@handle or full https://instagram.com/... URL",
-        }
-      - { label: "Official Link", name: "officialUrl", widget: "string", required: false }
-      - { label: "Google Maps URL", name: "mapsUrl", widget: "string", required: false }
-      - {
-          label: "Activity Highlights",
-          name: "highlights",
-          widget: "list",
-          required: false,
-          hint: "e.g. Coswalk, Artist Alley, Idol Stage, Anikura / DJ",
-        }
-      - {
-          label: "Status",
-          name: "status",
-          widget: "select",
-          options: ["upcoming", "ongoing", "completed", "postponed", "cancelled"],
-          default: "upcoming",
-          required: false,
-        }
-      - {
-          label: "Big / Major Event",
-          name: "majorEvent",
-          widget: "boolean",
-          default: false,
-          required: false,
-          hint: "Highlight major conventions or concerts on the homepage schedule (used for big Jabodetabek events).",
-        }
-      - { label: "Ticket URL", name: "ticketUrl", widget: "string", required: false }
+      - { label: "Open Gate / Hours", name: "time", widget: "string", required: false, hint: "e.g. 10:00 - 21:00" }
+      - { label: "Timezone", name: "timezone", widget: "select", options: ["WIB", "WITA", "WIT"], default: "WIB", required: false }
+      - { label: "Admission Type", name: "entryType", widget: "select", options: [{ label: "Free Entry", value: "free" }, { label: "Paid HTM", value: "paid" }, { label: "TBA", value: "tba" }], default: "tba", required: false }
+      - { label: "HTM / Ticket Price Label", name: "htm", widget: "string", required: false, hint: "e.g. Free Entry, Rp 50.000, or Presale Rp 75.000 / OTS Rp 100.000" }
+
+      # --- Summary, Banner & Lineup ---
+      - { label: "Summary", name: "description", widget: "text", required: false }
+      - { label: "Event Banner Image", name: "image", widget: "image", required: false }
       - {
           label: "Performer Lineup",
           name: "lineup",
@@ -258,10 +493,8 @@ collections:
           multiple: true,
           required: false,
         }
-      - { label: "Summary", name: "description", widget: "text", required: false }
+      - { label: "Activity Highlights", name: "highlights", widget: "list", required: false, hint: "e.g. Coswalk, Artist Alley, Idol Stage, Anikura / DJ" }
       - { label: "Tags", name: "tags", widget: "list", required: false }
-      - { label: "Event Banner Image", name: "image", widget: "image", required: false }
-      - { label: "Draft", name: "draft", widget: "boolean", default: false, required: false }
       - {
           label: "Event Notes",
           name: "body",
@@ -295,286 +528,288 @@ collections:
             ],
         }
 
-  - name: editions
-    label: Event Portal Editions
-    label_singular: Edition
-    icon: festival
-    folder: src/content/editions
+      # --- Organizer & Links ---
+      - { label: "Organizer (EO)", name: "organizer", widget: "string", required: false }
+      - { label: "Official Instagram", name: "instagram", widget: "string", required: false, hint: "@handle or full https://instagram.com/... URL" }
+      - { label: "Official Link", name: "officialUrl", widget: "string", required: false }
+      - { label: "Ticket URL", name: "ticketUrl", widget: "string", required: false }
+      - { label: "Google Maps URL", name: "mapsUrl", widget: "string", required: false }
+      - {
+          label: "Big / Major Event",
+          name: "majorEvent",
+          widget: "boolean",
+          default: false,
+          required: false,
+          hint: "Highlight major conventions or concerts on the homepage schedule (used for big Jabodetabek events).",
+        }
+
+  - divider: true
+
+  # =========================================================================
+  # 2. EDITORIAL
+  # =========================================================================
+  - name: posts
+    label: Posts
+    label_singular: Post
+    description: "Blog articles, ACG scene reviews, event recaps, and feature guides (/posts/)."
+    icon: article
+    folder: src/content/posts
+    extension: mdx
+    format: yaml-frontmatter
     create: true
     slug: "{{slug}}"
-    summary: "{{editionCode}} - {{title}} ({{startDate}})"
+    summary: "{{title}} ({{published}})"
+    thumbnail: image
+    sortable_fields:
+      fields: [published, updated, title, category]
+      default:
+        field: published
+        direction: descending
+    view_filters:
+      - label: Drafts
+        field: draft
+        pattern: true
+      - label: Pinned
+        field: pinned
+        pattern: true
+    view_groups:
+      - label: Category
+        field: category
+      - label: Series
+        field: series
     fields:
-      - { label: "Edition Title", name: "title", widget: "string", required: true }
-      - { label: "Edition Code / Lockup", name: "editionCode", widget: "string", required: false, hint: "e.g. AXIA STAGE 2026" }
-      - { label: "Custom URL Slug (optional)", name: "urlSlug", widget: "string", required: false, hint: "e.g. 2.5D-Fanstage -> /events/2.5D-Fanstage/. Leave blank to use filename." }
-      - { label: "Theme Subtitle", name: "subtitle", widget: "string", required: false }
-      - { label: "Start Date", name: "startDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, required: true }
-      - { label: "End Date", name: "endDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, default: "", required: false }
-      - { label: "Venue", name: "venue", widget: "string", required: true }
-      - { label: "City", name: "city", widget: "string", required: true }
-      - { label: "Region", name: "region", widget: "select", options: ["Jabodetabek", "Jawa Barat", "Jawa Tengah & DIY", "Jawa Timur", "Bali & Nusa Tenggara", "Sumatera", "Kalimantan", "Sulawesi", "Maluku & Papua", "Online"], required: false }
-      - { label: "Event Type", name: "eventType", widget: "select", options: ["Convention / Expo", "Matsuri / Bunkasai", "Idol / Anisong Live", "Anikura / DJ Night", "Cosplay Event", "Doujin / Creator Market", "Community Gathering"], required: false }
-      - { label: "Admission Type", name: "entryType", widget: "select", options: [{ label: "Free Entry", value: "free" }, { label: "Paid HTM", value: "paid" }, { label: "TBA", value: "tba" }], default: "tba", required: false }
-      - { label: "HTM / Price Label", name: "htm", widget: "string", required: false }
-      - { label: "Open Gate / Hours", name: "time", widget: "string", required: false }
-      - { label: "Timezone", name: "timezone", widget: "select", options: ["WIB", "WITA", "WIT"], default: "WIB", required: false }
-      - { label: "Organizer", name: "organizer", widget: "string", required: false }
-      - { label: "Official Instagram", name: "instagram", widget: "string", required: false }
-      - { label: "Official URL", name: "officialUrl", widget: "string", required: false }
-      - { label: "Ticket URL", name: "ticketUrl", widget: "string", required: false }
-      - { label: "Status", name: "status", widget: "select", options: ["upcoming", "ongoing", "completed", "postponed", "cancelled"], default: "upcoming", required: false }
-      - { label: "Featured on Portal Hero", name: "featured", widget: "boolean", default: false, required: false }
-      - { label: "Sync to Event Calendar & Home Schedule", name: "syncToCalendar", widget: "boolean", default: true, required: false }
-      - { label: "Major Event Priority", name: "majorEvent", widget: "boolean", default: true, required: false }
-      - { label: "Short Summary", name: "description", widget: "text", required: false }
-      - { label: "Highlights", name: "highlights", widget: "list", required: false }
-      - { label: "Tags", name: "tags", widget: "list", required: false }
-      - { label: "Theme Mode", name: "themeMode", widget: "select", options: ["dark", "light"], default: "dark", required: false }
-      - { label: "Primary Accent Color (Hex)", name: "primaryColor", widget: "string", default: "#38bdf8", required: false }
-      - { label: "Secondary Accent Color (Hex)", name: "secondaryColor", widget: "string", default: "#ff6b9d", required: false }
-      - { label: "Custom Background Tint (Hex, optional)", name: "surfaceTint", widget: "string", required: false }
-      - { label: "Edition Logo Image", name: "logoImage", widget: "image", required: false }
-      - label: "Hero Layout"
-        name: "heroLayout"
-        widget: "select"
-        options:
-          - { label: "Split Stage (Chibicon-style)", value: "split" }
-          - { label: "Centerpiece Showcase (Miku Expo-style)", value: "centerpiece" }
-        default: "split"
-        required: false
-      - label: "Hero Artwork Mode"
-        name: "heroArtStyle"
-        widget: "select"
-        options:
-          - { label: "Full-Bleed Key Visual", value: "fullbleed" }
-          - { label: "Transparent Character Render", value: "render" }
-          - { label: "Circular Graphic Medallion", value: "medallion" }
-        default: "fullbleed"
-        required: false
-      - { label: "Hero Key Visual (Desktop)", name: "heroImage", widget: "image", required: false }
-      - { label: "Hero Key Visual (Mobile)", name: "heroMobileImage", widget: "image", required: false }
-      - { label: "Hero Backdrop Image (Optional behind Render/Medallion)", name: "heroBackdropImage", widget: "image", required: false }
-      - { label: "Hero Focal Position", name: "heroPosition", widget: "string", default: "50% 25%", required: false }
-      - { label: "Key Visual Illustrator Credit", name: "illustratorCredit", widget: "string", required: false }
-      - label: "Section Toggles (Enable / Disable Modules)"
-        name: "sections"
-        widget: "object"
-        collapsed: true
-        fields:
-          - { label: "Official Updates", name: "news", widget: "boolean", default: true }
-          - { label: "Character & Theme PV", name: "mascot", widget: "boolean", default: true }
-          - { label: "Guest & Performer Lineup", name: "lineup", widget: "boolean", default: true }
-          - { label: "Stage Rundown", name: "rundown", widget: "boolean", default: true }
-          - { label: "Tickets & Passes", name: "tickets", widget: "boolean", default: true }
-          - { label: "Registration & Open Calls", name: "registration", widget: "boolean", default: true }
-          - { label: "Floor Map", name: "floorMap", widget: "boolean", default: true }
-          - { label: "Tenant & Creator Catalog", name: "tenants", widget: "boolean", default: false }
-          - { label: "Official Goods / Merch", name: "merch", widget: "boolean", default: false }
-          - { label: "Venue Access & Rules", name: "access", widget: "boolean", default: true }
-          - { label: "Sponsors & Media Partners", name: "partners", widget: "boolean", default: true }
-          - { label: "FAQ", name: "faq", widget: "boolean", default: true }
-      - label: "Custom Coming Soon / TBA Notes"
-        name: "tbaNotes"
-        widget: "object"
-        collapsed: true
-        fields:
-          - { label: "Updates TBA Note", name: "news", widget: "string", required: false }
-          - { label: "Character TBA Note", name: "mascot", widget: "string", required: false }
-          - { label: "Lineup TBA Note", name: "lineup", widget: "string", required: false }
-          - { label: "Rundown TBA Note", name: "rundown", widget: "string", required: false }
-          - { label: "Tickets TBA Note", name: "tickets", widget: "string", required: false }
-          - { label: "Registration TBA Note", name: "registration", widget: "string", required: false }
-          - { label: "Floor Map TBA Note", name: "floorMap", widget: "string", required: false }
-          - { label: "Tenants TBA Note", name: "tenants", widget: "string", required: false }
-          - { label: "Merch TBA Note", name: "merch", widget: "string", required: false }
-          - { label: "Access TBA Note", name: "access", widget: "string", required: false }
-          - { label: "Partners TBA Note", name: "partners", widget: "string", required: false }
-          - { label: "FAQ TBA Note", name: "faq", widget: "string", required: false }
-      - label: "Character & Theme Song Showcase"
-        name: "mascot"
-        widget: "object"
-        collapsed: true
-        fields:
-          - { label: "Character Name", name: "name", widget: "string", required: false }
-          - { label: "Showcase Subtitle", name: "title", widget: "string", required: false }
-          - { label: "Character Artwork", name: "artwork", widget: "image", required: false }
-          - { label: "Illustrator", name: "illustrator", widget: "string", required: false }
-          - { label: "Concept Note", name: "conceptNote", widget: "text", required: false }
-          - { label: "Theme Song Title", name: "themeSongTitle", widget: "string", required: false }
-          - { label: "Theme Song Artist", name: "themeSongArtist", widget: "string", required: false }
-          - { label: "Theme Song YouTube URL", name: "themeSongUrl", widget: "string", required: false }
-      - label: "Official Updates"
-        name: "news"
-        widget: "list"
-        collapsed: true
-        required: false
-        fields:
-          - { label: "Date (YYYY-MM-DD)", name: "date", widget: "string", required: true }
-          - { label: "Category", name: "category", widget: "string", default: "Update", required: false }
-          - { label: "Headline", name: "title", widget: "string", required: true }
-          - { label: "Summary", name: "summary", widget: "text", required: false }
-          - { label: "Link URL", name: "url", widget: "string", required: false }
-      - {
-          label: "Wiki Performer Lineup",
-          name: "wikiLineup",
-          widget: "relation",
-          collection: "performers",
-          value_field: "{{slug}}",
-          display_fields: ["name", "role"],
-          search_fields: ["name", "role", "tags"],
-          multiple: true,
-          required: false,
-        }
-      - label: "Edition Guest & Performer Cards"
-        name: "guests"
-        widget: "list"
-        collapsed: true
-        required: false
-        fields:
-          - { label: "Name", name: "name", widget: "string", required: true }
-          - { label: "Role", name: "role", widget: "string", required: false }
-          - { label: "Tier", name: "tier", widget: "select", options: ["Guest Star", "Special Performer", "Performer", "DJ / Anikura", "Cosplay Judge", "MC / Host"], default: "Performer" }
-          - { label: "Day", name: "day", widget: "string", required: false }
-          - { label: "Photo", name: "photo", widget: "image", required: false }
-          - { label: "Performer Logo (optional)", name: "logo", widget: "image", required: false }
-          - label: "Name Display Style"
-            name: "nameDisplay"
-            widget: "select"
-            options:
-              - { label: "Title Only", value: "title" }
-              - { label: "Logo Only", value: "logo" }
-              - { label: "Logo + Title", value: "both" }
-            default: "title"
-            required: false
-          - { label: "Bio", name: "bio", widget: "text", required: false }
-          - { label: "Linked Wiki Performer Slug (optional)", name: "wikiSlug", widget: "string", required: false }
-          - { label: "Social Label", name: "socialLabel", widget: "string", required: false }
-          - { label: "Social URL", name: "socialUrl", widget: "string", required: false }
-      - label: "Stage Rundown"
-        name: "rundown"
-        widget: "list"
-        collapsed: true
-        required: false
-        fields:
-          - { label: "Day", name: "day", widget: "string", default: "Day 1", required: false }
-          - { label: "Time", name: "time", widget: "string", required: true }
-          - { label: "Stage", name: "stage", widget: "string", default: "Main Stage", required: false }
-          - { label: "Segment Title", name: "title", widget: "string", required: true }
-          - { label: "Performer", name: "performer", widget: "string", required: false }
-          - { label: "Note", name: "note", widget: "string", required: false }
-      - label: "Tickets & Passes"
-        name: "tickets"
-        widget: "list"
-        collapsed: true
-        required: false
-        fields:
-          - { label: "Tier Name", name: "name", widget: "string", required: true }
-          - { label: "Price", name: "price", widget: "string", required: true }
-          - { label: "Badge", name: "badge", widget: "string", required: false }
-          - { label: "Status", name: "status", widget: "select", options: ["available", "limited", "sold-out", "tba"], default: "available" }
-          - { label: "Perks", name: "perks", widget: "list", required: false }
-          - { label: "Buy URL", name: "buyUrl", widget: "string", required: false }
-          - { label: "Note", name: "note", widget: "string", required: false }
-      - label: "Registrations & Open Calls"
-        name: "registrations"
-        widget: "list"
-        collapsed: true
-        required: false
-        fields:
-          - { label: "Title", name: "title", widget: "string", required: true }
-          - { label: "Category", name: "category", widget: "string", default: "Competition", required: false }
-          - { label: "Status", name: "status", widget: "select", options: ["open", "closing-soon", "closed", "tba"], default: "open" }
-          - { label: "Deadline", name: "deadline", widget: "string", required: false }
-          - { label: "Fee", name: "fee", widget: "string", required: false }
-          - { label: "Prize Pool", name: "prizePool", widget: "string", required: false }
-          - { label: "Description", name: "description", widget: "text", required: false }
-          - { label: "Registration Form URL", name: "formUrl", widget: "string", required: false }
-          - { label: "Rulebook URL", name: "rulesUrl", widget: "string", required: false }
-      - label: "Floor Map"
-        name: "floorMap"
-        widget: "object"
-        collapsed: true
-        fields:
-          - label: "Map Images"
-            name: "maps"
-            widget: "list"
-            required: false
-            fields:
-              - { label: "Label", name: "label", widget: "string", default: "Main Hall" }
-              - { label: "Map Image", name: "image", widget: "image", required: true }
-              - { label: "Caption", name: "caption", widget: "string", required: false }
-          - label: "Zone Legend"
-            name: "zones"
-            widget: "list"
-            required: false
-            fields:
-              - { label: "Zone Code", name: "code", widget: "string", required: true }
-              - { label: "Zone Name", name: "name", widget: "string", required: true }
-              - { label: "Description", name: "description", widget: "string", required: false }
-      - label: "Tenant & Creator Catalog"
-        name: "tenants"
-        widget: "list"
-        collapsed: true
-        required: false
-        fields:
-          - { label: "Booth Code", name: "boothCode", widget: "string", required: true }
-          - { label: "Booth / Circle Name", name: "name", widget: "string", required: true }
-          - { label: "Category", name: "category", widget: "string", default: "Creator Booth", required: false }
-          - { label: "Day", name: "day", widget: "string", required: false }
-          - { label: "Summary", name: "summary", widget: "string", required: false }
-          - { label: "Catalog / Social URL", name: "link", widget: "string", required: false }
-      - label: "Official Goods / Merch"
-        name: "merch"
-        widget: "list"
-        collapsed: true
-        required: false
-        fields:
-          - { label: "Item Name", name: "name", widget: "string", required: true }
-          - { label: "Price", name: "price", widget: "string", required: true }
-          - { label: "Image", name: "image", widget: "image", required: false }
-          - { label: "Status", name: "status", widget: "select", options: ["available", "preorder", "sold-out", "tba"], default: "available" }
-          - { label: "Description", name: "description", widget: "text", required: false }
-          - { label: "Order URL", name: "buyUrl", widget: "string", required: false }
-      - label: "Venue Access & Rules"
-        name: "access"
-        widget: "object"
-        collapsed: true
-        fields:
-          - { label: "Full Address", name: "address", widget: "text", required: false }
-          - { label: "Google Maps URL", name: "mapsUrl", widget: "string", required: false }
-          - { label: "Transport Tips", name: "transportTips", widget: "list", required: false }
-          - { label: "Event & Cosplay Rules", name: "rules", widget: "list", required: false }
-      - label: "Sponsors & Media Partners"
-        name: "partners"
-        widget: "list"
-        collapsed: true
-        required: false
-        fields:
-          - { label: "Partner Name", name: "name", widget: "string", required: true }
-          - { label: "Tier", name: "tier", widget: "select", options: ["Main Sponsor", "Official Partner", "Media Partner", "Community Partner"], default: "Media Partner" }
-          - { label: "Logo", name: "logo", widget: "image", required: false }
-          - { label: "Website / Social URL", name: "url", widget: "string", required: false }
-      - label: "FAQ"
-        name: "faq"
-        widget: "list"
-        collapsed: true
-        required: false
-        fields:
-          - { label: "Category", name: "category", widget: "string", default: "General", required: false }
-          - { label: "Question", name: "question", widget: "string", required: true }
-          - { label: "Answer", name: "answer", widget: "text", required: true }
+      # --- Essentials & Writing ---
+      - { label: "Title", name: "title", widget: "string", required: true }
+      - { label: "Published Date", name: "published", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, required: true }
       - { label: "Draft", name: "draft", widget: "boolean", default: false, required: false }
-      - { label: "Edition Editorial Body", name: "body", widget: "markdown", modes: ["rich_text", "raw"], required: false }
+      - { label: "Sticky (Pin to Top)", name: "pinned", widget: "boolean", default: false, required: false }
+      - { label: "Excerpt / Description", name: "description", widget: "text", required: false }
+      - {
+          label: "Featured Cover Image",
+          name: "image",
+          widget: "image",
+          required: false,
+          hint: "Optional cover image. Leave blank and enable Use Random Cover below for Firefly's random cover API.",
+        }
+      - { label: "Category", name: "category", widget: "string", required: false }
+      - { label: "Tags", name: "tags", widget: "list", required: false }
+      - {
+          label: "Content",
+          name: "body",
+          widget: "markdown",
+          modes: ["rich_text", "raw"],
+          buttons:
+            [
+              "heading-two",
+              "heading-three",
+              "heading-four",
+              "bold",
+              "italic",
+              "strikethrough",
+              "code",
+              "link",
+              "bulleted-list",
+              "numbered-list",
+              "quote",
+            ],
+          editor_components:
+            [
+              "image",
+              "code-block",
+              "wiki-link-card",
+              "callout",
+              "spoiler",
+              "image-grid",
+              "github-card",
+              "youtube-embed",
+              "mermaid-diagram",
+            ],
+          hint: "Use the toolbar or + menu for Wiki Links, Callouts, Spoilers, Grids, GitHub Cards, YouTube, and Mermaid, or switch to Raw Markdown mode (especially when editing MDX tags like <Badge>, <TabGroup>, <Steps>, or <Timeline>).",
+        }
 
+      # --- Secondary Metadata & Options ---
+      - { label: "Updated Date", name: "updated", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, default: "", required: false }
+      - { label: "Use Random Cover (when image is blank)", name: "useRandomCover", widget: "boolean", default: false, required: false }
+      - { label: "Series", name: "series", widget: "string", required: false }
+      - { label: "Series Order", name: "seriesOrder", widget: "number", value_type: "int", required: false }
+      - { label: "Author", name: "author", widget: "string", required: false }
+      - { label: "Source URL", name: "sourceLink", widget: "string", required: false }
+      - { label: "License Name", name: "licenseName", widget: "string", required: false }
+      - { label: "License URL", name: "licenseUrl", widget: "string", required: false }
+      - { label: "Language", name: "lang", widget: "string", default: "en", required: false }
+      - { label: "Allow Comments", name: "comment", widget: "boolean", default: true, required: false }
+      - { label: "Post Password", name: "password", widget: "string", required: false }
+      - { label: "Password Hint", name: "passwordHint", widget: "string", required: false }
+
+  - name: dynamic
+    label: Moments
+    label_singular: Moment
+    description: "Short status updates and community notes (/dynamic/)."
+    icon: forum
+    folder: src/content/dynamic
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{hour}}{{minute}}"
+    summary: "{{published}} - {{location}}"
+    sortable_fields:
+      fields: [published, location]
+      default:
+        field: published
+        direction: descending
+    view_filters:
+      - label: Pinned
+        field: pinned
+        pattern: true
+    fields:
+      - { label: "Published Date", name: "published", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, required: true }
+      - { label: "Pinned", name: "pinned", widget: "boolean", default: false, required: false }
+      - { label: "Location", name: "location", widget: "string", required: false }
+      - {
+          label: "Moment Text",
+          name: "body",
+          widget: "markdown",
+          modes: ["rich_text", "raw"],
+          buttons:
+            [
+              "bold",
+              "italic",
+              "strikethrough",
+              "code",
+              "link",
+              "bulleted-list",
+              "numbered-list",
+              "quote",
+            ],
+          editor_components:
+            [
+              "image",
+              "wiki-link-card",
+              "callout",
+              "spoiler",
+            ],
+        }
+
+  - name: projects
+    label: Projects
+    label_singular: Project
+    description: "Community tools, open-source projects, and Axia initiatives (/projects/)."
+    icon: rocket_launch
+    folder: src/content/projects
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}} ({{status}})"
+    thumbnail: image
+    sortable_fields:
+      fields: [order, published, title, status]
+      default:
+        field: order
+        direction: ascending
+    view_filters:
+      - label: Active
+        field: status
+        pattern: "^active$"
+      - label: Drafts
+        field: draft
+        pattern: true
+    view_groups:
+      - label: Status
+        field: status
+    fields:
+      - { label: "Project Title", name: "title", widget: "string", required: true }
+      - { label: "Published Date", name: "published", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, required: true }
+      - { label: "Status", name: "status", widget: "select", options: ["active", "completed", "archived", "planned"], default: "active", required: false }
+      - { label: "Sort Order", name: "order", widget: "number", value_type: "int", required: false }
+      - { label: "Draft", name: "draft", widget: "boolean", default: false, required: false }
+      - { label: "Description", name: "description", widget: "text", required: false }
+      - { label: "Cover Image", name: "image", widget: "image", required: false }
+      - { label: "Use Random Cover", name: "useRandomCover", widget: "boolean", default: false, required: false }
+      - { label: "Tags", name: "tags", widget: "list", required: false }
+      - { label: "Language", name: "lang", widget: "string", default: "en", required: false }
+      - {
+          label: "Project Links",
+          name: "link",
+          widget: "list",
+          required: false,
+          summary: "{{fields.label}} ({{fields.value}})",
+          fields:
+            [
+              { label: "Label", name: "label", widget: "string", required: true },
+              { label: "Iconify Icon", name: "icon", widget: "string", required: false },
+              { label: "URL", name: "value", widget: "string", required: true },
+            ],
+        }
+      - {
+          label: "Details",
+          name: "body",
+          widget: "markdown",
+          modes: ["rich_text", "raw"],
+          buttons:
+            [
+              "heading-two",
+              "heading-three",
+              "heading-four",
+              "bold",
+              "italic",
+              "strikethrough",
+              "code",
+              "link",
+              "bulleted-list",
+              "numbered-list",
+              "quote",
+            ],
+          editor_components:
+            [
+              "image",
+              "code-block",
+              "wiki-link-card",
+              "callout",
+              "spoiler",
+              "image-grid",
+              "github-card",
+              "youtube-embed",
+              "mermaid-diagram",
+            ],
+        }
+
+  - divider: true
+
+  # =========================================================================
+  # 3. WIKI
+  # =========================================================================
   - name: performers
     label: Performer Wiki
     label_singular: Performer
+    description: "Vocalists, idols, bands, DJs, cosplayers, and collectives (/wiki/performers/)."
     icon: groups
     folder: src/content/performers
     create: true
     slug: "{{slug}}"
     summary: "{{name}} ({{category}}) - {{role}}"
+    thumbnail: avatar
+    sortable_fields:
+      fields: [name, category, city, status]
+      default:
+        field: name
+        direction: ascending
+    view_filters:
+      - label: Idols
+        field: category
+        pattern: "Idol"
+      - label: Anisong / Band
+        field: category
+        pattern: "Anisong|Band"
+      - label: Anikura DJ
+        field: category
+        pattern: "Anikura"
+      - label: Drafts
+        field: draft
+        pattern: true
+    view_groups:
+      - label: Category
+        field: category
+      - label: City
+        field: city
     fields:
+      # --- Profile Basics ---
       - { label: "Performer Name", name: "name", widget: "string", required: true }
       - { label: "Primary Role", name: "role", widget: "string", required: true }
       - {
@@ -594,18 +829,23 @@ collections:
             ],
           required: false,
         }
+      - { label: "Avatar Image", name: "avatar", widget: "image", required: false }
+      - { label: "Short Bio", name: "bio", widget: "text", required: false }
+      - { label: "Draft", name: "draft", widget: "boolean", default: false, required: false }
+
+      # --- Infobox & Links ---
       - { label: "Aliases / Stage Names", name: "aliases", widget: "list", required: false }
       - { label: "Base City", name: "city", widget: "string", required: false }
       - { label: "Active Years", name: "activeYears", widget: "string", required: false }
       - { label: "Group / Collective / Community Affiliation", name: "affiliation", widget: "string", required: false }
       - { label: "Status", name: "status", widget: "string", default: "Active", required: false }
-      - { label: "Short Bio", name: "bio", widget: "text", required: false }
-      - { label: "Avatar Image", name: "avatar", widget: "image", required: false }
       - {
           label: "Extra Infobox Rows",
           name: "infobox",
           widget: "list",
+          collapsed: true,
           required: false,
+          summary: "{{fields.label}}: {{fields.value}}",
           fields:
             [
               { label: "Label", name: "label", widget: "string", required: true },
@@ -617,7 +857,9 @@ collections:
           label: "Social Links",
           name: "socials",
           widget: "list",
+          collapsed: true,
           required: false,
+          summary: "{{fields.label}} - {{fields.url}}",
           fields:
             [
               { label: "Label", name: "label", widget: "string", required: true },
@@ -625,7 +867,8 @@ collections:
               { label: "Iconify Icon", name: "icon", widget: "string", required: false },
             ],
         }
-      - { label: "Draft", name: "draft", widget: "boolean", default: false, required: false }
+
+      # --- Biography & Article Body ---
       - {
           label: "Wiki Content",
           name: "body",
@@ -662,12 +905,30 @@ collections:
   - name: wiki
     label: Wiki Hub Articles
     label_singular: Wiki Article
+    description: "Event series, Axia lore, scene guides, and community circles (/wiki/)."
     icon: menu_book
     folder: src/content/wiki
     create: true
     slug: "{{slug}}"
     summary: "{{title}} ({{category}})"
+    thumbnail: image
+    sortable_fields:
+      fields: [title, category, updated, city]
+      default:
+        field: title
+        direction: ascending
+    view_filters:
+      - label: Featured
+        field: featured
+        pattern: true
+      - label: Drafts
+        field: draft
+        pattern: true
+    view_groups:
+      - label: Category
+        field: category
     fields:
+      # --- Article Basics ---
       - { label: "Article Title", name: "title", widget: "string", required: true }
       - {
           label: "Wiki Category",
@@ -684,26 +945,23 @@ collections:
           required: true,
         }
       - { label: "Summary", name: "summary", widget: "text", required: false }
+      - { label: "Emblem / Cover Image", name: "image", widget: "image", required: false }
+      - { label: "Feature on Wiki Hub", name: "featured", widget: "boolean", default: false, required: false }
+      - { label: "Draft", name: "draft", widget: "boolean", default: false, required: false }
+
+      # --- Infobox & Metadata ---
       - { label: "Aliases / Alternate Names", name: "aliases", widget: "list", required: false }
       - { label: "City / Scope", name: "city", widget: "string", required: false }
       - { label: "Status", name: "status", widget: "string", default: "Active", required: false }
       - { label: "Founded / Era", name: "founded", widget: "string", required: false }
-      - {
-          label: "Last Updated",
-          name: "updated",
-          widget: "datetime",
-          format: "YYYY-MM-DD",
-          date_format: "YYYY-MM-DD",
-          time_format: false,
-          required: false,
-        }
-      - { label: "Feature on Wiki Hub", name: "featured", widget: "boolean", default: false, required: false }
-      - { label: "Emblem / Cover Image", name: "image", widget: "image", required: false }
+      - { label: "Last Updated", name: "updated", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, required: false }
       - {
           label: "Infobox Rows",
           name: "infobox",
           widget: "list",
+          collapsed: true,
           required: false,
+          summary: "{{fields.label}}: {{fields.value}}",
           fields:
             [
               { label: "Label", name: "label", widget: "string", required: true },
@@ -714,7 +972,9 @@ collections:
           label: "External Links",
           name: "links",
           widget: "list",
+          collapsed: true,
           required: false,
+          summary: "{{fields.label}} - {{fields.url}}",
           fields:
             [
               { label: "Label", name: "label", widget: "string", required: true },
@@ -723,7 +983,8 @@ collections:
             ],
         }
       - { label: "Tags", name: "tags", widget: "list", required: false }
-      - { label: "Draft", name: "draft", widget: "boolean", default: false, required: false }
+
+      # --- Article Content ---
       - {
           label: "Wiki Content",
           name: "body",
@@ -757,8 +1018,14 @@ collections:
             ],
         }
 
+  - divider: true
+
+  # =========================================================================
+  # 4. SITE & SETTINGS
+  # =========================================================================
   - name: pages
     label: Pages
+    description: "Static About and Guestbook markdown pages."
     icon: description
     files:
       - name: about
@@ -838,137 +1105,14 @@ collections:
                 ],
             }
 
-  - name: dynamic
-    label: Moments
-    label_singular: Moment
-    icon: forum
-    folder: src/content/dynamic
-    create: true
-    slug: "{{year}}-{{month}}-{{day}}-{{hour}}{{minute}}"
-    summary: "{{published}} - {{location}}"
-    fields:
-      - {
-          label: "Published Date",
-          name: "published",
-          widget: "datetime",
-          format: "YYYY-MM-DD",
-          date_format: "YYYY-MM-DD",
-          time_format: false,
-          required: true,
-        }
-      - { label: "Pinned", name: "pinned", widget: "boolean", default: false, required: false }
-      - { label: "Location", name: "location", widget: "string", required: false }
-      - {
-          label: "Moment Text",
-          name: "body",
-          widget: "markdown",
-          modes: ["rich_text", "raw"],
-          buttons:
-            [
-              "bold",
-              "italic",
-              "strikethrough",
-              "code",
-              "link",
-              "bulleted-list",
-              "numbered-list",
-              "quote",
-            ],
-          editor_components:
-            [
-              "image",
-              "wiki-link-card",
-              "callout",
-              "spoiler",
-            ],
-        }
-
-  - name: projects
-    label: Projects
-    label_singular: Project
-    icon: rocket_launch
-    folder: src/content/projects
-    create: true
-    slug: "{{slug}}"
-    summary: "{{title}} ({{status}})"
-    fields:
-      - { label: "Project Title", name: "title", widget: "string", required: true }
-      - {
-          label: "Published Date",
-          name: "published",
-          widget: "datetime",
-          format: "YYYY-MM-DD",
-          date_format: "YYYY-MM-DD",
-          time_format: false,
-          required: true,
-        }
-      - { label: "Draft", name: "draft", widget: "boolean", default: false, required: false }
-      - { label: "Sort Order", name: "order", widget: "number", value_type: "int", required: false }
-      - {
-          label: "Status",
-          name: "status",
-          widget: "select",
-          options: ["active", "completed", "archived", "planned"],
-          default: "active",
-          required: false,
-        }
-      - { label: "Description", name: "description", widget: "text", required: false }
-      - { label: "Cover Image", name: "image", widget: "image", required: false }
-      - { label: "Use Random Cover", name: "useRandomCover", widget: "boolean", default: false, required: false }
-      - { label: "Tags", name: "tags", widget: "list", required: false }
-      - { label: "Language", name: "lang", widget: "string", default: "en", required: false }
-      - {
-          label: "Project Links",
-          name: "link",
-          widget: "list",
-          required: false,
-          fields:
-            [
-              { label: "Label", name: "label", widget: "string", required: true },
-              { label: "Iconify Icon", name: "icon", widget: "string", required: false },
-              { label: "URL", name: "value", widget: "string", required: true },
-            ],
-        }
-      - {
-          label: "Details",
-          name: "body",
-          widget: "markdown",
-          modes: ["rich_text", "raw"],
-          buttons:
-            [
-              "heading-two",
-              "heading-three",
-              "heading-four",
-              "bold",
-              "italic",
-              "strikethrough",
-              "code",
-              "link",
-              "bulleted-list",
-              "numbered-list",
-              "quote",
-            ],
-          editor_components:
-            [
-              "image",
-              "code-block",
-              "wiki-link-card",
-              "callout",
-              "spoiler",
-              "image-grid",
-              "github-card",
-              "youtube-embed",
-              "mermaid-diagram",
-            ],
-        }
-
   - name: settings
-    label: Settings
+    label: Site Settings
+    description: "Modular configuration files under src/data/settings/."
     icon: tune
     files:
-      - name: site_settings
-        label: Site Settings
-        file: src/data/siteSettings.json
+      - name: settings_site
+        label: Site, Theme & Pages
+        file: src/data/settings/site.json
         format: json
         fields:
           - label: "Site Identity & Theme"
@@ -986,14 +1130,7 @@ collections:
               - { label: "Navbar Title", name: "navbarTitle", widget: "string" }
               - { label: "Site Start Date (YYYY-MM-DD)", name: "siteStartDate", widget: "string" }
               - { label: "Site Timezone (IANA)", name: "timezone", widget: "string" }
-              - {
-                  label: "UI Language",
-                  name: "uiLang",
-                  widget: "select",
-                  options: ["en", "id"],
-                  default: "en",
-                  required: false,
-                }
+              - { label: "UI Language", name: "uiLang", widget: "select", options: ["en", "id"], default: "en", required: false }
               - { label: "Posts Per Page", name: "postsPerPage", widget: "number", value_type: "int", min: 1 }
               - { label: "Default Post List Layout", name: "defaultPostLayout", widget: "select", options: ["list", "grid"] }
               - { label: "Show Category Bar", name: "categoryBar", widget: "boolean" }
@@ -1020,10 +1157,25 @@ collections:
               - { label: "Bangumi Page", name: "bangumi", widget: "boolean" }
               - { label: "VNDB Page", name: "vndb", widget: "boolean" }
               - { label: "MyAnimeList Page", name: "mal", widget: "boolean" }
+          - label: "Analytics (Umami)"
+            name: "analytics"
+            widget: "object"
+            collapsed: true
+            fields:
+              - { label: "Umami Website ID", name: "umamiWebsiteId", widget: "string", default: "", required: false, hint: "Leave blank to disable analytics. Cookie-free privacy analytics powered by Umami." }
+              - { label: "Umami Script URL", name: "umamiScriptUrl", widget: "string", default: "https://cloud.umami.is/script.js", required: false }
+              - { label: "Track Outbound Links", name: "trackOutboundLinks", widget: "boolean", default: true, required: false }
+              - { label: "Collect Core Web Vitals", name: "collectWebVitals", widget: "boolean", default: true, required: false }
+
+      - name: settings_banner
+        label: Banner & Announcement
+        file: src/data/settings/banner.json
+        format: json
+        fields:
           - label: "Hero Banner"
             name: "banner"
             widget: "object"
-            collapsed: true
+            collapsed: false
             fields:
               - { label: "Wallpaper Mode", name: "mode", widget: "select", options: ["banner", "fullscreen", "overlay", "none"] }
               - { label: "Show Home Banner Text", name: "homeTextEnable", widget: "boolean" }
@@ -1043,73 +1195,15 @@ collections:
                 required: false
                 hint: "Upload mobile wallpapers or enter image paths/URLs."
                 field: { label: "Wallpaper Image", name: "image", widget: "image" }
-              - {
-                  label: "Wallpaper Focal Position",
-                  name: "position",
-                  widget: "string",
-                  default: "0% 20%",
-                  required: false,
-                  hint: "CSS object-position value such as '0% 20%', 'center', or 'top'.",
-                }
+              - { label: "Wallpaper Focal Position", name: "position", widget: "string", default: "0% 20%", required: false, hint: "CSS object-position value such as '0% 20%', 'center', or 'top'." }
               - { label: "Show Animated Waves", name: "wavesEnable", widget: "boolean", default: true }
               - { label: "Enable Wallpaper Carousel", name: "carouselEnable", widget: "boolean", default: false }
               - { label: "Carousel Interval (ms)", name: "carouselInterval", widget: "number", value_type: "int", min: 1000, default: 5000 }
-              - {
-                  label: "Carousel Transition Effect",
-                  name: "carouselEffect",
-                  widget: "select",
-                  options: ["fade", "zoom", "slide", "kenburns"],
-                  default: "zoom",
-                }
-          - label: "Music Player"
-            name: "music"
-            widget: "object"
-            collapsed: true
-            fields:
-              - { label: "Show in Navbar", name: "showInNavbar", widget: "boolean", default: true }
-              - { label: "Show in Sidebar", name: "showInSidebar", widget: "boolean", default: true }
-              - {
-                  label: "Player Source Mode",
-                  name: "mode",
-                  widget: "select",
-                  options: ["local", "meting"],
-                  default: "local",
-                }
-              - { label: "Default Volume (0 - 1)", name: "volume", widget: "number", value_type: "float", min: 0, max: 1, step: 0.05, default: 0.7 }
-              - {
-                  label: "Default Play Mode",
-                  name: "playMode",
-                  widget: "select",
-                  options: ["list", "one", "random"],
-                  default: "list",
-                }
-              - { label: "Enable Lyrics Drawer", name: "showLyrics", widget: "boolean", default: false }
-              - { label: "Enable Floating Lyrics", name: "showFloatingLyrics", widget: "boolean", default: true }
-              - label: "Local Playlist Tracks"
-                name: "playlist"
-                widget: "list"
-                required: false
-                summary: "{{fields.name}} - {{fields.artist}}"
-                fields:
-                  - { label: "Track Title", name: "name", widget: "string", required: true }
-                  - { label: "Artist", name: "artist", widget: "string", required: true }
-                  - { label: "Audio File / URL", name: "url", widget: "file", required: true, hint: "Upload an MP3/audio file or paste a /assets/music/... path or URL." }
-                  - { label: "Cover Image", name: "cover", widget: "image", required: false }
-                  - { label: "Lyrics (LRC Text or Path)", name: "lrc", widget: "text", required: false }
-              - label: "Meting API Settings"
-                name: "meting"
-                widget: "object"
-                collapsed: true
-                fields:
-                  - { label: "Music Platform", name: "server", widget: "select", options: ["netease", "tencent", "kugou", "xiami", "baidu"], default: "netease" }
-                  - { label: "Source Type", name: "type", widget: "select", options: ["playlist", "song", "album", "search", "artist"], default: "playlist" }
-                  - { label: "Playlist / Song / Album ID", name: "id", widget: "string", required: false }
-                  - { label: "Meting API URL", name: "api", widget: "string", required: false }
-                  - { label: "Auth Token", name: "auth", widget: "string", required: false }
+              - { label: "Carousel Transition Effect", name: "carouselEffect", widget: "select", options: ["fade", "zoom", "slide", "kenburns"], default: "zoom" }
           - label: "Announcement Bar"
             name: "announcement"
             widget: "object"
-            collapsed: true
+            collapsed: false
             fields:
               - { label: "Announcement Title", name: "title", widget: "string", required: false }
               - { label: "Announcement Text", name: "content", widget: "text", required: false }
@@ -1118,10 +1212,90 @@ collections:
               - { label: "Action Link Label", name: "linkText", widget: "string", required: false }
               - { label: "Action Link URL", name: "linkUrl", widget: "string", required: false }
               - { label: "Open in New Tab", name: "linkExternal", widget: "boolean" }
+
+      - name: settings_event_portal
+        label: Event Portal (/events/)
+        file: src/data/settings/event-portal.json
+        format: json
+        fields:
+          - { label: "Brand Name", name: "brandName", widget: "string", default: "Axia Stage" }
+          - { label: "Brand Subtitle", name: "brandSubtitle", widget: "string", default: "Official Event Project Portal" }
+          - { label: "Tagline", name: "tagline", widget: "text", required: false }
+          - { label: "Description", name: "description", widget: "text", required: false }
+          - { label: "Brand Logo Image", name: "logoImage", widget: "image", required: false }
+          - { label: "Mascot Name", name: "mascotName", widget: "string", required: false }
+          - { label: "Mascot Title", name: "mascotTitle", widget: "string", required: false }
+          - { label: "Mascot Artwork", name: "mascotImage", widget: "image", required: false }
+          - { label: "Mascot Bio", name: "mascotBio", widget: "text", required: false }
+          - { label: "Portal Theme Mode", name: "themeMode", widget: "select", options: ["dark", "light"], default: "dark" }
+          - { label: "Accent Color", name: "accentColor", widget: "color", allowInput: true, default: "#38bdf8" }
+          - { label: "Secondary Color", name: "secondaryColor", widget: "color", allowInput: true, default: "#ff6b9d" }
+          - { label: "Featured Edition Slug Override", name: "featuredEditionSlug", widget: "string", required: false }
+          - { label: "Hero Fallback Image", name: "heroFallbackImage", widget: "image", required: false }
+          - label: "Portal Announcements"
+            name: "announcements"
+            widget: "list"
+            required: false
+            summary: "{{fields.date}} [{{fields.category}}] {{fields.title}}"
+            fields:
+              - { label: "Date", name: "date", widget: "string", required: true }
+              - { label: "Category", name: "category", widget: "string", required: false }
+              - { label: "Headline", name: "title", widget: "string", required: true }
+              - { label: "Link URL", name: "url", widget: "string", required: false }
+          - label: "Portal Social Links"
+            name: "socials"
+            widget: "list"
+            required: false
+            summary: "{{fields.label}} - {{fields.url}}"
+            fields:
+              - { label: "Label", name: "label", widget: "string", required: true }
+              - { label: "URL", name: "url", widget: "string", required: true }
+              - { label: "Iconify Icon", name: "icon", widget: "string", required: false }
+          - { label: "Footer Note", name: "footerNote", widget: "string", required: false }
+
+      - name: settings_music
+        label: Music Player
+        file: src/data/settings/music.json
+        format: json
+        fields:
+          - { label: "Show in Navbar", name: "showInNavbar", widget: "boolean", default: true }
+          - { label: "Show in Sidebar", name: "showInSidebar", widget: "boolean", default: true }
+          - { label: "Player Source Mode", name: "mode", widget: "select", options: ["local", "meting"], default: "local" }
+          - { label: "Default Volume (0 - 1)", name: "volume", widget: "number", value_type: "float", min: 0, max: 1, step: 0.05, default: 0.7 }
+          - { label: "Default Play Mode", name: "playMode", widget: "select", options: ["list", "one", "random"], default: "list" }
+          - { label: "Enable Lyrics Drawer", name: "showLyrics", widget: "boolean", default: false }
+          - { label: "Enable Floating Lyrics", name: "showFloatingLyrics", widget: "boolean", default: true }
+          - label: "Local Playlist Tracks"
+            name: "playlist"
+            widget: "list"
+            required: false
+            summary: "{{fields.name}} - {{fields.artist}}"
+            fields:
+              - { label: "Track Title", name: "name", widget: "string", required: true }
+              - { label: "Artist", name: "artist", widget: "string", required: true }
+              - { label: "Audio File / URL", name: "url", widget: "file", required: true, hint: "Upload an MP3/audio file or paste a /assets/music/... path or URL." }
+              - { label: "Cover Image", name: "cover", widget: "image", required: false }
+              - { label: "Lyrics (LRC Text or Path)", name: "lrc", widget: "text", required: false }
+          - label: "Meting API Settings"
+            name: "meting"
+            widget: "object"
+            collapsed: true
+            fields:
+              - { label: "Music Platform", name: "server", widget: "select", options: ["netease", "tencent", "kugou", "xiami", "baidu"], default: "netease" }
+              - { label: "Source Type", name: "type", widget: "select", options: ["playlist", "song", "album", "search", "artist"], default: "playlist" }
+              - { label: "Playlist / Song / Album ID", name: "id", widget: "string", required: false }
+              - { label: "Meting API URL", name: "api", widget: "string", required: false }
+              - { label: "Auth Token", name: "auth", widget: "string", required: false }
+
+      - name: settings_profile_sponsor
+        label: Profile & Sponsor
+        file: src/data/settings/profile-sponsor.json
+        format: json
+        fields:
           - label: "Author Profile Sidebar"
             name: "profile"
             widget: "object"
-            collapsed: true
+            collapsed: false
             fields:
               - { label: "Profile Name", name: "name", widget: "string" }
               - { label: "Profile Bio", name: "bio", widget: "text", required: false }
@@ -1130,16 +1304,34 @@ collections:
                 name: "links"
                 widget: "list"
                 required: false
+                summary: "{{fields.name}} - {{fields.url}}"
                 fields:
                   - { label: "Label", name: "name", widget: "string", required: true }
                   - { label: "Iconify Icon", name: "icon", widget: "string", required: true }
                   - { label: "URL", name: "url", widget: "string", required: true }
                   - { label: "Show Text Label", name: "showName", widget: "boolean", default: false }
+          - label: "Sponsor Page"
+            name: "sponsor"
+            widget: "object"
+            collapsed: false
+            fields:
+              - { label: "Page Title", name: "title", widget: "string", required: false }
+              - { label: "Page Description", name: "description", widget: "text", required: false }
+              - { label: "Fund Usage Note", name: "usage", widget: "text", required: false }
+              - { label: "Show Sponsors List", name: "showSponsorsList", widget: "boolean" }
+              - { label: "Show Comments", name: "showComment", widget: "boolean" }
+              - { label: "Show Support Button in Posts", name: "showButtonInPost", widget: "boolean" }
+
+      - name: settings_friends
+        label: Friends Directory
+        file: src/data/settings/friends.json
+        format: json
+        fields:
           - label: "Friends Directory"
             name: "friends"
             widget: "list"
-            collapsed: true
             required: false
+            summary: "{{fields.title}} ({{fields.siteurl}})"
             fields:
               - { label: "Site Name", name: "title", widget: "string", required: true }
               - { label: "Avatar Image URL", name: "imgurl", widget: "string", required: true }
@@ -1148,11 +1340,17 @@ collections:
               - { label: "Tags", name: "tags", widget: "list", required: false }
               - { label: "Weight", name: "weight", widget: "number", value_type: "int", default: 10 }
               - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+
+      - name: settings_booknav
+        label: Bookmarks Directory
+        file: src/data/settings/booknav.json
+        format: json
+        fields:
           - label: "Bookmarks Groups"
             name: "booknav"
             widget: "list"
-            collapsed: true
             required: false
+            summary: "{{fields.name}} (#{{fields.id}})"
             fields:
               - { label: "Group ID", name: "id", widget: "string", required: true }
               - { label: "Group Name", name: "name", widget: "string", required: true }
@@ -1164,6 +1362,7 @@ collections:
                 name: "items"
                 widget: "list"
                 required: false
+                summary: "{{fields.title}} - {{fields.url}}"
                 fields:
                   - { label: "Title", name: "title", widget: "string", required: true }
                   - { label: "URL", name: "url", widget: "string", required: true }
@@ -1171,105 +1370,25 @@ collections:
                   - { label: "Icon", name: "icon", widget: "string", required: false }
                   - { label: "Weight", name: "weight", widget: "number", value_type: "int", default: 10 }
                   - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
-          - label: "Gallery Settings"
-            name: "gallery"
-            widget: "object"
-            collapsed: true
+
+      - name: settings_gallery
+        label: Gallery Albums
+        file: src/data/settings/gallery.json
+        format: json
+        fields:
+          - { label: "Column Width (px)", name: "columnWidth", widget: "number", value_type: "int", default: 240 }
+          - label: "Albums"
+            name: "albums"
+            widget: "list"
+            required: false
+            summary: "{{fields.name}} (/gallery/{{fields.id}}/)"
             fields:
-              - { label: "Column Width (px)", name: "columnWidth", widget: "number", value_type: "int", default: 240 }
-              - label: "Albums"
-                name: "albums"
-                widget: "list"
-                required: false
-                fields:
-                  - { label: "Album ID / Folder", name: "id", widget: "string", required: true }
-                  - { label: "Album Title", name: "name", widget: "string", required: true }
-                  - { label: "Description", name: "description", widget: "text", required: false }
-                  - { label: "Date", name: "date", widget: "string", required: false }
-                  - { label: "Location", name: "location", widget: "string", required: false }
-                  - { label: "Tags", name: "tags", widget: "list", required: false }
-                  - { label: "Cover Image", name: "cover", widget: "string", required: false }
-                  - { label: "Album Password", name: "password", widget: "string", required: false }
-                  - { label: "Password Hint", name: "passwordHint", widget: "string", required: false }
-          - label: "Sponsor Page"
-            name: "sponsor"
-            widget: "object"
-            collapsed: true
-            fields:
-              - { label: "Page Title", name: "title", widget: "string", required: false }
-              - { label: "Page Description", name: "description", widget: "text", required: false }
-              - { label: "Fund Usage Note", name: "usage", widget: "text", required: false }
-              - { label: "Show Sponsors List", name: "showSponsorsList", widget: "boolean" }
-              - { label: "Show Comments", name: "showComment", widget: "boolean" }
-              - { label: "Show Support Button in Posts", name: "showButtonInPost", widget: "boolean" }
-          - label: "Analytics (Umami)"
-            name: "analytics"
-            widget: "object"
-            collapsed: true
-            fields:
-              - {
-                  label: "Umami Website ID",
-                  name: "umamiWebsiteId",
-                  widget: "string",
-                  default: "",
-                  required: false,
-                  hint: "Leave blank to disable analytics. Cookie-free privacy analytics powered by Umami.",
-                }
-              - {
-                  label: "Umami Script URL",
-                  name: "umamiScriptUrl",
-                  widget: "string",
-                  default: "https://cloud.umami.is/script.js",
-                  required: false,
-                }
-              - {
-                  label: "Track Outbound Links",
-                  name: "trackOutboundLinks",
-                  widget: "boolean",
-                  default: true,
-                  required: false,
-                }
-              - {
-                  label: "Collect Core Web Vitals",
-                  name: "collectWebVitals",
-                  widget: "boolean",
-                  default: true,
-                  required: false,
-                }
-          - label: "Event Project Portal (/events/)"
-            name: "eventPortal"
-            widget: "object"
-            collapsed: true
-            fields:
-              - { label: "Brand Name", name: "brandName", widget: "string", default: "Axia Stage" }
-              - { label: "Brand Subtitle", name: "brandSubtitle", widget: "string", default: "Official Event Project Portal" }
-              - { label: "Tagline", name: "tagline", widget: "text", required: false }
+              - { label: "Album ID / Folder", name: "id", widget: "string", required: true }
+              - { label: "Album Title", name: "name", widget: "string", required: true }
               - { label: "Description", name: "description", widget: "text", required: false }
-              - { label: "Brand Logo Image", name: "logoImage", widget: "image", required: false }
-              - { label: "Mascot Name", name: "mascotName", widget: "string", required: false }
-              - { label: "Mascot Title", name: "mascotTitle", widget: "string", required: false }
-              - { label: "Mascot Artwork", name: "mascotImage", widget: "image", required: false }
-              - { label: "Mascot Bio", name: "mascotBio", widget: "text", required: false }
-              - { label: "Portal Theme Mode", name: "themeMode", widget: "select", options: ["dark", "light"], default: "dark" }
-              - { label: "Accent Color (Hex)", name: "accentColor", widget: "string", default: "#38bdf8" }
-              - { label: "Secondary Color (Hex)", name: "secondaryColor", widget: "string", default: "#ff6b9d" }
-              - { label: "Featured Edition Slug Override", name: "featuredEditionSlug", widget: "string", required: false }
-              - { label: "Hero Fallback Image", name: "heroFallbackImage", widget: "image", required: false }
-              - label: "Portal Announcements"
-                name: "announcements"
-                widget: "list"
-                required: false
-                fields:
-                  - { label: "Date", name: "date", widget: "string", required: true }
-                  - { label: "Category", name: "category", widget: "string", required: false }
-                  - { label: "Headline", name: "title", widget: "string", required: true }
-                  - { label: "Link URL", name: "url", widget: "string", required: false }
-              - label: "Portal Social Links"
-                name: "socials"
-                widget: "list"
-                required: false
-                fields:
-                  - { label: "Label", name: "label", widget: "string", required: true }
-                  - { label: "URL", name: "url", widget: "string", required: true }
-                  - { label: "Iconify Icon", name: "icon", widget: "string", required: false }
-              - { label: "Footer Note", name: "footerNote", widget: "string", required: false }
+              - { label: "Date", name: "date", widget: "string", required: false }
+              - { label: "Location", name: "location", widget: "string", required: false }
+              - { label: "Tags", name: "tags", widget: "list", required: false }
+              - { label: "Cover Image", name: "cover", widget: "string", required: false }
+              - { label: "Album Password", name: "password", widget: "string", required: false }
+              - { label: "Password Hint", name: "passwordHint", widget: "string", required: false }

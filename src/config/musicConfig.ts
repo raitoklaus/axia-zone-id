@@ -1,4 +1,4 @@
-import siteSettings from "../data/siteSettings.json";
+import musicSettings from "../data/settings/music.json";
 import type { MusicPlayerConfig } from "../types/musicConfig";
 
 const resolveMusicMode = (mode: string | undefined): "local" | "meting" => {
@@ -48,8 +48,6 @@ const clampVolume = (volume: number | undefined): number => {
 	}
 	return Math.min(1, Math.max(0, volume));
 };
-
-const musicSettings = siteSettings.music;
 
 // 音乐播放器配置
 export const musicPlayerConfig: MusicPlayerConfig = {

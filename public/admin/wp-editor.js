@@ -31,7 +31,7 @@
 				name: "collection",
 				label: "Collection",
 				widget: "select",
-				options: ["performers", "events", "editions", "posts"],
+				options: ["performers", "wiki", "events", "editions", "posts"],
 				default: "performers",
 			},
 			{
@@ -48,7 +48,7 @@
 			},
 		],
 		pattern:
-			/^\[\[(performers|events|editions|posts)\/([^\]|]+?)(?:\|([^\]]+))?\]\]$/,
+			/^\[\[(performers|wiki|events|editions|posts)\/([^\]|]+?)(?:\|([^\]]+))?\]\]$/,
 		fromBlock: (match) => ({
 			collection: match[1] || "performers",
 			slug: (match[2] || "").trim(),
@@ -1804,20 +1804,291 @@
 			);
 		};
 
-		const SiteSettingsPreview = ({ entry, document: iframeDoc }) => {
+		const EditionsPreview = ({ entry, widgetFor, getAsset, document: iframeDoc }) => {
 			const d = getEntryData(entry);
-			const site = d.site || {};
-			const banner = d.banner || {};
-			const announcement = d.announcement || {};
-			const profile = d.profile || {};
-			const pages = d.pages || {};
-			const hue = site.themeHue ?? 244;
-			const subtitles = asArray(banner.subtitles);
+			const slug = getEntrySlug(entry);
+			const routeSlug = (d.urlSlug || slug || "edition").trim();
+			const primaryColor = d.primaryColor || "#38bdf8";
+			const secondaryColor = d.secondaryColor || "#ff6b9d";
+			const logoSrc = resolveAssetUrl(getAsset, d.logoImage);
+			const heroSrc = resolveAssetUrl(getAsset, d.heroImage);
+			const sections = d.sections || {};
+			const activeModules = Object.entries(sections)
+				.filter(([, on]) => Boolean(on))
+				.map(([key]) => key);
+			const guests = asArray(d.guests);
+			const wikiLineup = asArray(d.wikiLineup);
+			const rundown = asArray(d.rundown);
+			const tickets = asArray(d.tickets);
+			const tenants = asArray(d.tenants);
+			const faq = asArray(d.faq);
+			const status = d.status || "upcoming";
+			const dateText = formatDateRange(d.startDate, d.endDate);
 
 			return h(
 				PreviewLayout,
 				{
-					routeLabel: "/ (Site Settings)",
+					routeLabel: `/events/${routeSlug}/`,
+					liveUrl: `${SITE_BASE}/events/${encodeURIComponent(routeSlug)}/`,
+					iframeDoc,
+				},
+				h(
+					"div",
+					{ className: "axia-card" },
+					h(
+						"div",
+						{
+							className: "axia-edition-hero",
+							style: {
+								"--ep-primary": primaryColor,
+								"--ep-secondary": secondaryColor,
+							},
+						},
+						heroSrc
+							? h("img", {
+									src: heroSrc,
+									alt: d.title || "Edition Hero",
+									className: "axia-edition-hero-bg",
+								})
+							: null,
+						h(
+							"div",
+							{ className: "axia-edition-hero-content" },
+							logoSrc
+								? h("img", {
+										src: logoSrc,
+										alt: d.editionCode || d.title || "Logo",
+										className: "axia-edition-logo",
+									})
+								: null,
+							d.editionCode
+								? h("span", { className: "axia-edition-code" }, d.editionCode)
+								: null,
+							h("h1", { className: "axia-title" }, d.title || "Untitled Edition"),
+							d.subtitle
+								? h("p", { className: "axia-lead" }, d.subtitle)
+								: null,
+							h(
+								"div",
+								{ className: "axia-badges" },
+								h(
+									"span",
+									{ className: `axia-badge axia-badge-status-${status}` },
+									status,
+								),
+								h("span", { className: "axia-badge axia-badge-tag" }, dateText),
+								d.city
+									? h("span", { className: "axia-badge axia-badge-type" }, d.city)
+									: null,
+								d.draft
+									? h("span", { className: "axia-badge axia-badge-draft" }, "Draft")
+									: null,
+							),
+						),
+					),
+					h(
+						"dl",
+						{ className: "axia-info-grid" },
+						h(
+							"div",
+							{ className: "axia-info-item" },
+							h("dt", null, "Venue & City"),
+							h("dd", null, [d.venue, d.city].filter(Boolean).join(", ") || "TBA"),
+						),
+						h(
+							"div",
+							{ className: "axia-info-item" },
+							h("dt", null, "Admission / Hours"),
+							h(
+								"dd",
+								null,
+								[d.htm || d.entryType || "TBA", d.time ? `${d.time} ${d.timezone || "WIB"}` : ""]
+									.filter(Boolean)
+									.join(" - "),
+							),
+						),
+						h(
+							"div",
+							{ className: "axia-info-item" },
+							h("dt", null, "Content Counts"),
+							h(
+								"dd",
+								null,
+								`${guests.length + wikiLineup.length} Lineup | ${rundown.length} Rundown | ${tickets.length} Tickets | ${tenants.length} Tenants | ${faq.length} FAQ`,
+							),
+						),
+						h(
+							"div",
+							{ className: "axia-info-item" },
+							h("dt", null, "Hero Layout"),
+							h(
+								"dd",
+								null,
+								`${d.heroLayout || "split"} / ${d.heroArtStyle || "fullbleed"} (${d.themeMode || "dark"})`,
+							),
+						),
+					),
+					activeModules.length > 0
+						? h(
+								"div",
+								{ className: "axia-section" },
+								h("div", { className: "axia-section-title" }, "Enabled Modules"),
+								h(
+									"div",
+									{ className: "axia-badges" },
+									activeModules.map((mod) =>
+										h("span", { key: mod, className: "axia-badge axia-badge-tag" }, mod),
+									),
+								),
+							)
+						: null,
+					h(FireflyProse, {
+						body: d.body,
+						getAsset,
+						fallbackWidget: widgetFor("body"),
+					}),
+				),
+			);
+		};
+
+		const WikiPreview = ({ entry, widgetFor, getAsset, document: iframeDoc }) => {
+			const d = getEntryData(entry);
+			const slug = getEntrySlug(entry);
+			const imgSrc = resolveAssetUrl(getAsset, d.image);
+			const infobox = asArray(d.infobox);
+			const links = asArray(d.links);
+			const tags = asArray(d.tags);
+			const aliases = asArray(d.aliases);
+
+			return h(
+				PreviewLayout,
+				{
+					routeLabel: `/wiki/${slug || "article"}/`,
+					liveUrl: slug ? `${SITE_BASE}/wiki/${encodeURIComponent(slug)}/` : "",
+					iframeDoc,
+				},
+				h(
+					"div",
+					{ className: "axia-card" },
+					h(
+						"div",
+						{ className: "axia-header" },
+						h(
+							"div",
+							{ className: "axia-badges" },
+							h(
+								"span",
+								{ className: "axia-badge axia-badge-tag" },
+								d.category || "Wiki Article",
+							),
+							d.status
+								? h("span", { className: "axia-badge axia-badge-type" }, d.status)
+								: null,
+							d.featured
+								? h(
+										"span",
+										{ className: "axia-badge axia-badge-countdown" },
+										"Featured",
+									)
+								: null,
+							d.draft
+								? h("span", { className: "axia-badge axia-badge-draft" }, "Draft")
+								: null,
+						),
+						h("h1", { className: "axia-title" }, d.title || "Untitled Wiki Article"),
+						d.summary ? h("p", { className: "axia-lead" }, d.summary) : null,
+						aliases.length > 0
+							? h(
+									"div",
+									{ className: "axia-info-sub" },
+									`Also known as: ${aliases.join(", ")}`,
+								)
+							: null,
+					),
+					imgSrc
+						? h(
+								"div",
+								{ className: "axia-cover-wrap" },
+								h("img", {
+									src: imgSrc,
+									alt: d.title || "Wiki emblem",
+									className: "axia-cover-img",
+								}),
+							)
+						: null,
+					h(
+						"dl",
+						{ className: "axia-info-grid" },
+						d.city
+							? h(
+									"div",
+									{ className: "axia-info-item" },
+									h("dt", null, "City / Scope"),
+									h("dd", null, d.city),
+								)
+							: null,
+						d.founded
+							? h(
+									"div",
+									{ className: "axia-info-item" },
+									h("dt", null, "Founded / Era"),
+									h("dd", null, d.founded),
+								)
+							: null,
+						infobox.map((row, idx) =>
+							h(
+								"div",
+								{ key: idx, className: "axia-info-item" },
+								h("dt", null, row.label || "Info"),
+								h("dd", null, row.value || "-"),
+							),
+						),
+					),
+					links.length > 0
+						? h(
+								"div",
+								{ className: "axia-actions" },
+								links.map((item, idx) =>
+									h(
+										"span",
+										{ key: idx, className: "axia-btn axia-btn-regular" },
+										item.label || item.url || "External Link",
+									),
+								),
+							)
+						: null,
+					tags.length > 0
+						? h(
+								"div",
+								{ className: "axia-badges" },
+								tags.map((tag, idx) =>
+									h(
+										"span",
+										{ key: idx, className: "axia-badge axia-badge-type" },
+										`#${tag}`,
+									),
+								),
+							)
+						: null,
+					h(FireflyProse, {
+						body: d.body,
+						getAsset,
+						fallbackWidget: widgetFor("body"),
+					}),
+				),
+			);
+		};
+
+		const SettingsSitePreview = ({ entry, document: iframeDoc }) => {
+			const d = getEntryData(entry);
+			const site = d.site || {};
+			const pages = d.pages || {};
+			const hue = site.themeHue ?? 244;
+
+			return h(
+				PreviewLayout,
+				{
+					routeLabel: "/ (Site, Theme & Pages)",
 					liveUrl: `${SITE_BASE}/`,
 					iframeDoc,
 					hue,
@@ -1828,20 +2099,16 @@
 					h(
 						"div",
 						{ className: "axia-settings-hero" },
-						h("h2", null, banner.title || site.title || "Axia Zone ID"),
+						h("h2", null, site.title || "Axia Zone ID"),
 						h(
 							"p",
 							{ style: { margin: 0, opacity: 0.9 } },
-							subtitles[0] || site.subtitle || "",
+							site.subtitle || "",
 						),
 						h(
 							"div",
 							{ className: "axia-badges" },
-							h(
-								"span",
-								{ className: "axia-badge axia-badge-tag" },
-								`Hue: ${hue}`,
-							),
+							h("span", { className: "axia-badge axia-badge-tag" }, `Hue: ${hue}`),
 							h(
 								"span",
 								{ className: "axia-badge axia-badge-tag" },
@@ -1852,35 +2119,9 @@
 								{ className: "axia-badge axia-badge-tag" },
 								`Layout: ${site.defaultPostLayout || "list"}`,
 							),
-						),
-					),
-					announcement.content
-						? h(
-								"div",
-								{ className: "wp-preview-block" },
-								h("div", { className: "wp-preview-badge" }, "Announcement Bar"),
-								h("div", null, announcement.content),
-							)
-						: null,
-					h(
-						"div",
-						{ className: "axia-info-grid" },
-						h(
-							"div",
-							{ className: "axia-info-item" },
-							h("dt", null, "Profile Card"),
-							h("dd", null, profile.name || "Axia Zone ID"),
-							profile.bio
-								? h("span", { className: "axia-info-sub" }, profile.bio)
-								: null,
-						),
-						h(
-							"div",
-							{ className: "axia-info-item" },
-							h("dt", null, "Pagination & Timezone"),
 							h(
-								"dd",
-								null,
+								"span",
+								{ className: "axia-badge axia-badge-tag" },
 								`${site.postsPerPage || 10} posts / page (${site.timezone || "Asia/Jakarta"})`,
 							),
 						),
@@ -1912,8 +2153,182 @@
 			);
 		};
 
+		const SettingsBannerPreview = ({ entry, document: iframeDoc }) => {
+			const d = getEntryData(entry);
+			const banner = d.banner || {};
+			const announcement = d.announcement || {};
+			const subtitles = asArray(banner.subtitles);
+			const desktopImages = asArray(banner.desktopImages);
+			const mobileImages = asArray(banner.mobileImages);
+
+			return h(
+				PreviewLayout,
+				{
+					routeLabel: "/ (Banner & Announcement)",
+					liveUrl: `${SITE_BASE}/`,
+					iframeDoc,
+				},
+				h(
+					"div",
+					{ className: "axia-card" },
+					h(
+						"div",
+						{ className: "axia-settings-hero" },
+						h("h2", null, banner.title || "Axia Zone ID"),
+						h("p", { style: { margin: 0, opacity: 0.9 } }, subtitles[0] || ""),
+						h(
+							"div",
+							{ className: "axia-badges" },
+							h(
+								"span",
+								{ className: "axia-badge axia-badge-tag" },
+								`Mode: ${banner.mode || "banner"}`,
+							),
+							h(
+								"span",
+								{ className: "axia-badge axia-badge-tag" },
+								`Desktop: ${desktopImages.length} | Mobile: ${mobileImages.length}`,
+							),
+						),
+					),
+					announcement.content
+						? h(
+								"div",
+								{ className: "wp-preview-block" },
+								h("div", { className: "wp-preview-badge" }, "Announcement Bar"),
+								h("div", null, announcement.content),
+							)
+						: null,
+				),
+			);
+		};
+
+		const SettingsEventPortalPreview = ({ entry, document: iframeDoc }) => {
+			const d = getEntryData(entry);
+			const announcements = asArray(d.announcements);
+			const socials = asArray(d.socials);
+			return h(
+				PreviewLayout,
+				{
+					routeLabel: "/events/ (Event Portal Settings)",
+					liveUrl: `${SITE_BASE}/events/`,
+					iframeDoc,
+				},
+				h(
+					"div",
+					{ className: "axia-card" },
+					h(
+						"div",
+						{
+							className: "axia-edition-hero",
+							style: {
+								"--ep-primary": d.accentColor || "#38bdf8",
+								"--ep-secondary": d.secondaryColor || "#ff6b9d",
+							},
+						},
+						h(
+							"div",
+							{ className: "axia-edition-hero-content" },
+							h("h1", { className: "axia-title" }, d.brandName || "Axia Stage"),
+							h("p", { className: "axia-lead" }, d.brandSubtitle || d.tagline || ""),
+							h(
+								"div",
+								{ className: "axia-badges" },
+								h(
+									"span",
+									{ className: "axia-badge axia-badge-tag" },
+									`Theme: ${d.themeMode || "dark"}`,
+								),
+								h(
+									"span",
+									{ className: "axia-badge axia-badge-type" },
+									`${announcements.length} Announcements | ${socials.length} Socials`,
+								),
+							),
+						),
+					),
+				),
+			);
+		};
+
+		const SettingsListSummaryPreview = (routePath, heading, arrayKey, itemTitleKey, itemSubKey) =>
+			({ entry, document: iframeDoc }) => {
+				const d = getEntryData(entry);
+				const items = arrayKey ? asArray(d[arrayKey]) : [];
+				return h(
+					PreviewLayout,
+					{
+						routeLabel: routePath,
+						liveUrl: `${SITE_BASE}${routePath}`,
+						iframeDoc,
+					},
+					h(
+						"div",
+						{ className: "axia-card" },
+						h("h1", { className: "axia-title" }, heading),
+						h(
+							"div",
+							{ className: "axia-badges" },
+							h(
+								"span",
+								{ className: "axia-badge axia-badge-tag" },
+								`${items.length} item(s)`,
+							),
+						),
+						h(
+							"div",
+							{ className: "axia-settings-grid" },
+							items.map((item, idx) =>
+								h(
+									"div",
+									{ key: idx, className: "axia-toggle-chip" },
+									h("span", null, item?.[itemTitleKey] || `Item ${idx + 1}`),
+									itemSubKey && item?.[itemSubKey]
+										? h(
+												"span",
+												{ className: "axia-info-sub" },
+												String(item[itemSubKey]),
+											)
+										: null,
+								),
+							),
+						),
+					),
+				);
+			};
+
+		const SettingsProfileSponsorPreview = ({ entry, document: iframeDoc }) => {
+			const d = getEntryData(entry);
+			const profile = d.profile || {};
+			const sponsor = d.sponsor || {};
+			return h(
+				PreviewLayout,
+				{
+					routeLabel: "/ (Profile & Sponsor)",
+					liveUrl: `${SITE_BASE}/`,
+					iframeDoc,
+				},
+				h(
+					"div",
+					{ className: "axia-card" },
+					h("h1", { className: "axia-title" }, profile.name || "Author Profile"),
+					profile.bio ? h("p", { className: "axia-lead" }, profile.bio) : null,
+					sponsor.usage
+						? h(
+								"div",
+								{ className: "wp-preview-block" },
+								h("div", { className: "wp-preview-badge" }, "Sponsor Usage Note"),
+								h("div", null, sponsor.usage),
+							)
+						: null,
+				),
+			);
+		};
+
+		cms.registerPreviewTemplate("editions", EditionsPreview);
 		cms.registerPreviewTemplate("events", EventsPreview);
 		cms.registerPreviewTemplate("performers", PerformersPreview);
+		cms.registerPreviewTemplate("wiki", WikiPreview);
 		cms.registerPreviewTemplate("posts", PostsPreview);
 		cms.registerPreviewTemplate(
 			"about",
@@ -1925,8 +2340,292 @@
 		);
 		cms.registerPreviewTemplate("dynamic", MomentsPreview);
 		cms.registerPreviewTemplate("projects", ProjectsPreview);
-		cms.registerPreviewTemplate("site_settings", SiteSettingsPreview);
+		cms.registerPreviewTemplate("settings_site", SettingsSitePreview);
+		cms.registerPreviewTemplate("settings_banner", SettingsBannerPreview);
+		cms.registerPreviewTemplate("settings_event_portal", SettingsEventPortalPreview);
+		cms.registerPreviewTemplate(
+			"settings_music",
+			SettingsListSummaryPreview("/", "Music Player Playlist", "playlist", "name", "artist"),
+		);
+		cms.registerPreviewTemplate("settings_profile_sponsor", SettingsProfileSponsorPreview);
+		cms.registerPreviewTemplate(
+			"settings_friends",
+			SettingsListSummaryPreview("/friends/", "Friends Directory", "friends", "title", "siteurl"),
+		);
+		cms.registerPreviewTemplate(
+			"settings_booknav",
+			SettingsListSummaryPreview("/booknav/", "Bookmarks Groups", "booknav", "name", "id"),
+		);
+		cms.registerPreviewTemplate(
+			"settings_gallery",
+			SettingsListSummaryPreview("/gallery/", "Gallery Albums", "albums", "name", "id"),
+		);
 	}
+
+	/* ================= Axia Studio Editor Section Navigator ================= */
+	const SECTION_MAPS = {
+		editions: [
+			{ id: "core", label: "Identity", sub: "Title, code, dates & status", firstField: "title" },
+			{ id: "venue", label: "Venue & Info", sub: "Location, admission & links", firstField: "venue" },
+			{ id: "visuals", label: "Theme & Hero", sub: "Colors, layout & key visual", firstField: "themeMode" },
+			{ id: "modules", label: "Modules", sub: "Section toggles & TBA notes", firstField: "sections" },
+			{ id: "lineup", label: "Lineup & Rundown", sub: "Performers, stage schedule & updates", firstField: "wikiLineup" },
+			{ id: "tickets", label: "Tickets & Merch", sub: "Passes, open calls & goods", firstField: "tickets" },
+			{ id: "venue-ops", label: "Map, Tenants & FAQ", sub: "Floor map, booths, access & partners", firstField: "floorMap" },
+			{ id: "body", label: "Editorial", sub: "Microsite markdown body", firstField: "body" },
+		],
+		events: [
+			{ id: "essentials", label: "Essentials", sub: "Title, dates & status", firstField: "title" },
+			{ id: "location", label: "Location & HTM", sub: "Venue, city, hours & admission", firstField: "venue" },
+			{ id: "media", label: "Banner & Lineup", sub: "Summary, image, lineup & notes", firstField: "description" },
+			{ id: "organizer", label: "Organizer & Links", sub: "EO, Instagram, tickets & maps", firstField: "organizer" },
+		],
+		posts: [
+			{ id: "writing", label: "Writing", sub: "Title, cover, tags & content", firstField: "title" },
+			{ id: "meta", label: "Metadata & Options", sub: "Series, author, license & lock", firstField: "updated" },
+		],
+		performers: [
+			{ id: "profile", label: "Profile", sub: "Name, role, category & avatar", firstField: "name" },
+			{ id: "infobox", label: "Infobox & Links", sub: "Aliases, city, socials & tags", firstField: "aliases" },
+			{ id: "bio", label: "Wiki Article", sub: "Full performer biography", firstField: "body" },
+		],
+		wiki: [
+			{ id: "basics", label: "Basics", sub: "Title, category, summary & emblem", firstField: "title" },
+			{ id: "infobox", label: "Infobox & Links", sub: "Metadata rows, links & tags", firstField: "aliases" },
+			{ id: "content", label: "Wiki Content", sub: "Full article markdown", firstField: "body" },
+		],
+		projects: [
+			{ id: "overview", label: "Overview", sub: "Title, status, cover & links", firstField: "title" },
+			{ id: "details", label: "Details", sub: "Project documentation body", firstField: "body" },
+		],
+		settings_site: [
+			{ id: "identity", label: "Site & Theme", sub: "Branding, hue, layout & gates", firstField: "site" },
+			{ id: "pages", label: "Page Toggles", sub: "Enable or hide site routes", firstField: "pages" },
+			{ id: "analytics", label: "Analytics", sub: "Umami tracking options", firstField: "analytics" },
+		],
+		settings_banner: [
+			{ id: "banner", label: "Hero Banner", sub: "Wallpapers, typewriter & waves", firstField: "banner" },
+			{ id: "announcement", label: "Announcement", sub: "Sidebar announcement bar", firstField: "announcement" },
+		],
+		settings_event_portal: [
+			{ id: "brand", label: "Portal Brand", sub: "Name, mascot & theme colors", firstField: "brandName" },
+			{ id: "feeds", label: "Feeds & Footer", sub: "Announcements, socials & footer", firstField: "announcements" },
+		],
+		settings_music: [
+			{ id: "player", label: "Player", sub: "Navbar/sidebar & playback mode", firstField: "showInNavbar" },
+			{ id: "sources", label: "Playlist & Meting", sub: "Local tracks or Meting API", firstField: "playlist" },
+		],
+		settings_profile_sponsor: [
+			{ id: "profile", label: "Author Profile", sub: "Sidebar avatar, bio & links", firstField: "profile" },
+			{ id: "sponsor", label: "Sponsor Page", sub: "Support page settings", firstField: "sponsor" },
+		],
+	};
+
+	const detectEditorKey = () => {
+		const hash = String(window.location.hash || "");
+		const fileMatch = hash.match(/\/collections\/settings\/entries\/([^/?#]+)/);
+		if (fileMatch) return fileMatch[1];
+		const colMatch = hash.match(/\/collections\/([^/?#]+)\/(?:entries\/|new)/);
+		if (colMatch) return colMatch[1];
+		return "";
+	};
+
+	let navSyncing = false;
+	let navRaf = 0;
+	let sectionObserver = null;
+
+	const findTopLevelField = (container, fieldName) => {
+		const all = container.querySelectorAll(`[data-key-path="${fieldName}"]`);
+		for (const el of all) {
+			const parentField = el.parentElement?.closest("[data-key-path]");
+			if (!parentField) return el;
+		}
+		return null;
+	};
+
+	const syncEditorNavigator = () => {
+		if (navSyncing) return;
+		navSyncing = true;
+		try {
+			const editorRoot = document.querySelector(".wrapper.content-editor");
+			if (!editorRoot) return;
+
+			const key = detectEditorKey();
+			const sections = SECTION_MAPS[key];
+			const existingBar = editorRoot.querySelector(".axia-cms-jumpbar");
+
+			if (!sections || sections.length === 0) {
+				if (sectionObserver) {
+					sectionObserver.disconnect();
+					sectionObserver = null;
+				}
+				if (existingBar) existingBar.remove();
+				editorRoot
+					.querySelectorAll(".axia-cms-section-banner")
+					.forEach((el) => el.remove());
+				return;
+			}
+
+			const firstFieldEl = findTopLevelField(editorRoot, sections[0].firstField);
+			if (!firstFieldEl || !firstFieldEl.parentElement) return;
+			const fieldsParent = firstFieldEl.parentElement;
+
+			// Remove stale section banners from any previous collection/file
+			const validIds = new Set(sections.map((s) => s.id));
+			fieldsParent
+				.querySelectorAll(".axia-cms-section-banner")
+				.forEach((el) => {
+					if (!validIds.has(el.getAttribute("data-axia-sec"))) {
+						el.remove();
+					}
+				});
+
+			// Inject section banners before each section's first top-level field
+			const anchors = [];
+			for (const sec of sections) {
+				const targetField = findTopLevelField(fieldsParent, sec.firstField);
+				if (!targetField) continue;
+				let banner = fieldsParent.querySelector(
+					`.axia-cms-section-banner[data-axia-sec="${sec.id}"]`,
+				);
+				if (!banner) {
+					banner = document.createElement("div");
+					banner.className = "axia-cms-section-banner";
+					banner.setAttribute("data-axia-sec", sec.id);
+					banner.innerHTML = `<h3 class="axia-cms-section-title">${escapeHtml(sec.label)}</h3><span class="axia-cms-section-sub">${escapeHtml(sec.sub)}</span>`;
+					targetField.parentNode.insertBefore(banner, targetField);
+				}
+				anchors.push({ sec, el: banner });
+			}
+
+			if (anchors.length === 0) return;
+
+			// Inject or refresh sticky Jump-to-Section bar
+			let bar = editorRoot.querySelector(".axia-cms-jumpbar");
+			const signature = `${key}:${anchors.map((a) => a.sec.id).join(",")}`;
+			if (!bar || bar.getAttribute("data-axia-sig") !== signature) {
+				if (sectionObserver) {
+					sectionObserver.disconnect();
+					sectionObserver = null;
+				}
+				if (bar) bar.remove();
+				bar = document.createElement("nav");
+				bar.className = "axia-cms-jumpbar";
+				bar.setAttribute("aria-label", "Form sections");
+				bar.setAttribute("data-axia-sig", signature);
+
+				const pillsWrap = document.createElement("div");
+				pillsWrap.className = "axia-cms-jumpbar-pills";
+
+				const setActivePill = (secId, scrollPill = false) => {
+					pillsWrap.querySelectorAll(".axia-cms-jump-pill").forEach((p) => {
+						const match = p.getAttribute("data-axia-jump") === secId;
+						p.classList.toggle("is-active", match);
+						if (match && scrollPill) {
+							p.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+						}
+					});
+				};
+
+				anchors.forEach(({ sec, el }, idx) => {
+					const pill = document.createElement("button");
+					pill.type = "button";
+					pill.className = `axia-cms-jump-pill${idx === 0 ? " is-active" : ""}`;
+					pill.setAttribute("data-axia-jump", sec.id);
+					pill.textContent = sec.label;
+					pill.addEventListener("click", () => {
+						setActivePill(sec.id, false);
+						el.scrollIntoView({ behavior: "smooth", block: "start" });
+					});
+					pillsWrap.appendChild(pill);
+				});
+
+				if (typeof IntersectionObserver === "function") {
+					sectionObserver = new IntersectionObserver(
+						(entries) => {
+							const visible = entries
+								.filter((entry) => entry.isIntersecting)
+								.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+							if (visible.length > 0) {
+								const secId = visible[0].target.getAttribute("data-axia-sec");
+								if (secId) setActivePill(secId, true);
+							}
+						},
+						{ rootMargin: "-15% 0px -70% 0px", threshold: 0 },
+					);
+					anchors.forEach(({ el }) => sectionObserver.observe(el));
+				}
+
+				const actions = document.createElement("div");
+				actions.className = "axia-cms-jumpbar-actions";
+
+				const toggleAllBtn = document.createElement("button");
+				toggleAllBtn.type = "button";
+				toggleAllBtn.className = "axia-cms-toggle-all";
+				toggleAllBtn.textContent = "Expand All";
+				toggleAllBtn.setAttribute("data-axia-expanded", "false");
+				toggleAllBtn.addEventListener("click", () => {
+					const wantExpand =
+						toggleAllBtn.getAttribute("data-axia-expanded") !== "true";
+					const collapsibles = fieldsParent.querySelectorAll(
+						'button[aria-expanded], [role="button"][aria-expanded]',
+					);
+					collapsibles.forEach((btn) => {
+						const isExpanded = btn.getAttribute("aria-expanded") === "true";
+						if (isExpanded !== wantExpand) {
+							btn.click();
+						}
+					});
+					toggleAllBtn.setAttribute(
+						"data-axia-expanded",
+						wantExpand ? "true" : "false",
+					);
+					toggleAllBtn.textContent = wantExpand ? "Collapse All" : "Expand All";
+				});
+
+				const kbdHint = document.createElement("span");
+				kbdHint.className = "axia-cms-kbd-hint";
+				kbdHint.textContent = "Alt+J";
+				kbdHint.title = "Press Alt+J to focus section navigator";
+
+				actions.appendChild(toggleAllBtn);
+				actions.appendChild(kbdHint);
+				bar.appendChild(pillsWrap);
+				bar.appendChild(actions);
+
+				fieldsParent.insertBefore(bar, fieldsParent.firstChild);
+			}
+		} finally {
+			navSyncing = false;
+		}
+	};
+
+	const scheduleNavigatorSync = () => {
+		if (navSyncing) return;
+		if (navRaf) cancelAnimationFrame(navRaf);
+		navRaf = requestAnimationFrame(() => {
+			navRaf = 0;
+			syncEditorNavigator();
+		});
+	};
+
+	const observer = new MutationObserver(() => {
+		if (!navSyncing) {
+			scheduleNavigatorSync();
+		}
+	});
+
+	observer.observe(document.body, { childList: true, subtree: true });
+	window.addEventListener("hashchange", scheduleNavigatorSync);
+	window.addEventListener("keydown", (ev) => {
+		if (ev.altKey && (ev.key === "j" || ev.key === "J")) {
+			const firstPill = document.querySelector(".axia-cms-jump-pill");
+			if (firstPill) {
+				ev.preventDefault();
+				firstPill.focus();
+			}
+		}
+	});
 
 	cms.init();
 })();

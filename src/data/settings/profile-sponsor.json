@@ -1,0 +1,41 @@
+{
+	"profile": {
+		"name": "Raitoklaus",
+		"bio": "Zona kecil penikmat ACG Bandung & Indonesia sekaligus situs base Axia. Bagian dari @wibu_baleendah & @hayu_utaodo.",
+		"avatar": "assets/images/axia-avatar.webp",
+		"links": [
+			{
+				"name": "GitHub",
+				"icon": "fa7-brands:github",
+				"url": "https://github.com/raitoklaus/axia-zone-id",
+				"showName": false
+			},
+			{
+				"name": "Wibu_Baleendah (@wibu_baleendah)",
+				"icon": "fa7-brands:instagram",
+				"url": "https://www.instagram.com/wibu_baleendah/",
+				"showName": false
+			},
+			{
+				"name": "Hayu UtaOdo (@hayu_utaodo)",
+				"icon": "fa7-brands:instagram",
+				"url": "https://www.instagram.com/hayu_utaodo/",
+				"showName": false
+			},
+			{
+				"name": "Event Calendar",
+				"icon": "material-symbols:calendar-month-rounded",
+				"url": "/eventcalendar/",
+				"showName": false
+			}
+		]
+	},
+	"sponsor": {
+		"title": "",
+		"description": "",
+		"usage": "Dukungan digunakan untuk biaya domain, perawatan situs, dan dokumentasi jadwal serta liputan event komunitas ACG.",
+		"showSponsorsList": false,
+		"showComment": false,
+		"showButtonInPost": false
+	}
+}
