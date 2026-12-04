@@ -974,6 +974,7 @@ collections:
               - { label: "Show Homepage Upcoming Schedule", name: "showHomeSchedule", widget: "boolean", default: true, required: false }
               - { label: "Show Homepage Wiki Spotlight", name: "showHomeWikiSpotlight", widget: "boolean", default: false, required: false }
               - { label: "Show Loading Screen", name: "showLoadingScreen", widget: "boolean", default: true, required: false }
+              - { label: "Under Development Password Gate", name: "devGateEnabled", widget: "boolean", default: true, required: false, hint: "When enabled, visitors see a password prompt (password: axiazone) after the loading screen." }
           - label: "Page Toggles"
             name: "pages"
             widget: "object"

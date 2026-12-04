@@ -882,6 +882,11 @@ content:
             label: Show Loading Screen
             type: boolean
             default: false
+          - name: devGateEnabled
+            label: Under Development Password Gate
+            type: boolean
+            default: true
+            description: When enabled, visitors see a password prompt (password axiazone) after the loading screen.
       - name: pages
         label: Page Toggles
         type: object

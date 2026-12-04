@@ -29,7 +29,8 @@
 		"relatedPosts": true,
 		"showHomeSchedule": true,
 		"showHomeWikiSpotlight": false,
-		"showLoadingScreen": true
+		"showLoadingScreen": true,
+		"devGateEnabled": true
 	},
 	"pages": {
 		"friends": true,

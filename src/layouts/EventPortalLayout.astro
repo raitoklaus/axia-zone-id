@@ -3,9 +3,12 @@ import GoogleAnalytics from "@components/analytics/GoogleAnalytics.astro";
 import La51Analytics from "@components/analytics/La51Analytics.astro";
 import MicrosoftClarity from "@components/analytics/MicrosoftClarity.astro";
 import UmamiAnalytics from "@components/analytics/UmamiAnalytics.astro";
+import AxiaLoadingScreen from "@components/features/AxiaLoadingScreen.astro";
+import AxiaPasswordGate from "@components/features/AxiaPasswordGate.astro";
 import FontSetup from "@components/features/FontSetup.astro";
 import { analyticsConfig, profileConfig, siteConfig } from "@/config";
 import { defaultFavicons } from "@/constants/icon";
+import siteSettings from "@/data/siteSettings.json";
 import type { Favicon } from "@/types/config";
 import type { EditionThemeMode } from "@/types/eventPortal";
 import {
@@ -160,6 +163,8 @@ const appleTouchIcon =
 		<slot name="head" />
 	</head>
 	<body class="ep-body">
+		{siteSettings.site.showLoadingScreen !== false && <AxiaLoadingScreen />}
+		{siteSettings.site.devGateEnabled === true && <AxiaPasswordGate />}
 		<a href="#main-content" class="ep-skip-link">Skip to content</a>
 		<slot />
 

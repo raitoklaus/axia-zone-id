@@ -4,6 +4,7 @@ import La51Analytics from "@components/analytics/La51Analytics.astro";
 import MicrosoftClarity from "@components/analytics/MicrosoftClarity.astro";
 import UmamiAnalytics from "@components/analytics/UmamiAnalytics.astro";
 import AxiaLoadingScreen from "@components/features/AxiaLoadingScreen.astro";
+import AxiaPasswordGate from "@components/features/AxiaPasswordGate.astro";
 import CodeGroupManager from "@components/features/CodeGroupManager.astro";
 import FancyboxManager from "@components/features/FancyboxManager.astro";
 import FloatingLyrics from "@components/features/FloatingLyrics.astro";
@@ -554,6 +555,7 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
   >
     <BrowserChrome />
     {siteSettings.site.showLoadingScreen !== false && <AxiaLoadingScreen />}
+    {siteSettings.site.devGateEnabled === true && <AxiaPasswordGate />}
     <!-- 首帧前按运行时壁纸模式翻转卡片透明类（布局已由 data-wallpaper-mode 属性规则接管） -->
     <script is:inline>
       (function () {
