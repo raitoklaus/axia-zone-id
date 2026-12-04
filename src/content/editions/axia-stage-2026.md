@@ -1,6 +1,7 @@
 ---
 title: 2.5D Fan Stage
 editionCode: 2.5D Fan Stage
+urlSlug: 2.5D-Fanstage
 subtitle: Event yang berfokus kepada penampilan 2.5D atau konten-konten yang memanjakan fandom di Kota Bandung.
 startDate: 2027-01-30
 endDate: 2027-01-31
@@ -40,7 +41,7 @@ secondaryColor: '#c22774'
 surfaceTint: ''
 logoImage: /uploads/Logo.webp
 heroLayout: split
-heroArtStyle: fullbleed
+heroArtStyle: render
 heroImage: /uploads/Hero.webp
 heroMobileImage: /uploads/Hero.webp
 heroBackdropImage: /uploads/Background.webp
@@ -297,7 +298,6 @@ faq:
     question: Bagaimana cara menyembunyikan modul yang datanya belum siap?
     answer: Matikan toggle bagian tersebut di objek sections pada CMS. Jika toggle tetap aktif namun datanya kosong, halaman otomatis menampilkan kartu Coming Soon / TBA.
 draft: false
-urlSlug: 2.5D-Fanstage
 ---
 
 **2.5D Fan Stage** adalah starter template microsite edisi event mandiri. Gunakan konten ini sebagai kerangka awal, lalu ubah judul, key visual, palet warna tema, dan modul yang ingin ditampilkan langsung melalui CMS.
