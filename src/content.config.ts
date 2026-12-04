@@ -245,6 +245,17 @@ const optionalDate = z.preprocess(
 	z.coerce.date().optional(),
 );
 
+const coerceDateString = (defaultVal = "") =>
+	z.preprocess((val) => {
+		if (val instanceof Date) {
+			return Number.isNaN(val.getTime())
+				? defaultVal
+				: val.toISOString().slice(0, 10);
+		}
+		if (val === null || val === undefined) return defaultVal;
+		return String(val);
+	}, z.string());
+
 const optionalNumber = z.preprocess(
 	(val) =>
 		val === "" || val === null || val === undefined ? undefined : Number(val),
@@ -594,7 +605,7 @@ const editionsCollection: ContentCollection<EventEditionData> =
 			news: z
 				.array(
 					z.object({
-						date: z.string(),
+						date: coerceDateString(),
 						category: z.string().optional().default("Update"),
 						title: z.string(),
 						summary: z.string().optional().default(""),
@@ -669,7 +680,7 @@ const editionsCollection: ContentCollection<EventEditionData> =
 							.enum(["open", "closing-soon", "closed", "tba"])
 							.optional()
 							.default("open"),
-						deadline: z.string().optional().default(""),
+						deadline: coerceDateString().optional().default(""),
 						fee: z.string().optional().default(""),
 						prizePool: z.string().optional().default(""),
 						description: z.string().optional().default(""),
