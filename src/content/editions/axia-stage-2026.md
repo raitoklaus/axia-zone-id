@@ -5,6 +5,8 @@ urlSlug: 2.5D-Fanstage
 subtitle: Event yang berfokus kepada penampilan 2.5D atau konten-konten yang memanjakan fandom di Kota Bandung.
 startDate: 2027-01-30
 endDate: 2027-01-31
+status: upcoming
+draft: false
 venue: Bhumi Kiwari
 city: Kota Bandung
 region: Jawa Barat
@@ -17,7 +19,6 @@ organizer: Wibu Baleendah
 instagram: '@wibu_baleendah'
 officialUrl: https://axia.zone.id/events/2.5D-Fanstage/
 ticketUrl: https://script.google.com/macros/s/AKfycbxWzDKVw0OWdQAzkEJ-vRJROtNBeaHlpe8UhXqBos2wtTthfz1akkTNqd6oFb5l4vzF/exec
-status: upcoming
 featured: true
 syncToCalendar: true
 majorEvent: true
@@ -35,6 +36,7 @@ highlights:
   - Bang Dream! MyGO!!!!!!
 tags:
   - 2.5D Fan Stage
+  - Wibu Baleendah
 themeMode: light
 primaryColor: '#0c6fc4'
 secondaryColor: '#c22774'
@@ -77,21 +79,11 @@ tbaNotes:
   access: ''
   partners: ''
   faq: ''
-mascot:
-  name: Axia (Prism Resonance Ver.)
-  title: Edition Key Visual & Theme Concept
-  artwork: /gallery/axia-showcase/02-axia-keyvisual-prism.webp
-  illustrator: Axia Visual Team (Placeholder)
-  conceptNote: Mengusung konsep Prism Resonance yang memadukan panggung musik anisong, energi komunitas utaite dan odottemita Bandung, serta ruang temu kreator lokal dalam satu festival dua hari.
-  themeSongTitle: ''
-  themeSongArtist: ''
-  themeSongUrl: ''
-news: []
 wikiLineup: []
 guests:
   - name: Tracen Top Stars
-    role: 'Umamusume: Pretty Derby Cover Performance'
-    tier: Guest Star
+    role: 'Umamusume: Pretty Derby Cover Performer'
+    tier: Performer
     day: Day 2
     photo: /uploads/ZEL_4311 (2).webp
     logo: /uploads/Logo TTS.webp
@@ -144,6 +136,94 @@ guests:
     wikiSlug: ''
     socialLabel: ''
     socialUrl: ''
+  - name: The LOST
+    role: MyGO!!!!! Cover Band
+    tier: Performer
+    day: Day 1
+    photo: ''
+    logo: /uploads/936770456_1856782392192704_865332643091924452_n.webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
+  - name: Mirakuru
+    role: ''
+    tier: Performer
+    day: Day 2
+    photo: ''
+    logo: /uploads/Logo Mirakuru_20261023222047.webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
+  - name: Matsuri O Matsuki (MoM)
+    role: Ensemble Stars Cover Performance
+    tier: Performer
+    day: Day 1
+    photo: ''
+    logo: /uploads/Picsart_26-11-25_21-27-43-209.webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
+  - name: Madu Kerja
+    role: HoneyWorks Cover Band
+    tier: Performer
+    day: Day 1
+    photo: ''
+    logo: /uploads/logo madu kerja-01.webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
+  - name: Kawaneko
+    role: ''
+    tier: Performer
+    day: Day 2
+    photo: ''
+    logo: /uploads/kawnek logo-01.webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
+  - name: DYN4MIX
+    role: D4DJ Cover Performer
+    tier: Performer
+    day: Day 2
+    photo: ''
+    logo: /uploads/1795622174198.webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
+  - name: Assemble Star !! Bandung Community
+    role: Ensemble Stars! Cover Performer
+    tier: Performer
+    day: Day 1
+    photo: /uploads/20261202_112346.webp
+    logo: /uploads/assemble stars!! (1).webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
+  - name: UtaOdo
+    role: Random Play Dance
+    tier: MC / Host
+    day: Day 2
+    photo: ''
+    logo: ''
+    nameDisplay: title
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: https://instagram.com/hayu.utaodo
 rundown:
   - day: Day 1 (Sat)
     time: 10:00 - 11:00
@@ -175,6 +255,16 @@ rundown:
     title: Closing Anikura Session
     performer: Ren Takahashi
     note: Sesi penutup hari kedua
+news: []
+mascot:
+  name: Axia (Prism Resonance Ver.)
+  title: Edition Key Visual & Theme Concept
+  artwork: /gallery/axia-showcase/02-axia-keyvisual-prism.webp
+  illustrator: Axia Visual Team (Placeholder)
+  conceptNote: Mengusung konsep Prism Resonance yang memadukan panggung musik anisong, energi komunitas utaite dan odottemita Bandung, serta ruang temu kreator lokal dalam satu festival dua hari.
+  themeSongTitle: ''
+  themeSongArtist: ''
+  themeSongUrl: ''
 tickets:
   - name: 1-Day Regular Pass
     price: Rp 20.000
@@ -238,6 +328,7 @@ registrations:
     description: ''
     formUrl: ''
     rulesUrl: ''
+merch: []
 floorMap:
   maps:
     - label: Main Exhibition Hall (Placeholder)
@@ -260,7 +351,6 @@ tenants:
     day: Day 1 & 2
     summary: Art print, keychain akrilik, dan stiker karakter orisinal.
     link: ''
-merch: []
 access:
   address: Jl. Dr. Djunjunan No.126-128, Sukagalih, Kec. Sukajadi, Kota Bandung, Jawa Barat 40173
   mapsUrl: https://maps.app.goo.gl/e6QjdhntoLJQswtM9
@@ -288,7 +378,4 @@ faq:
   - category: Cosplay
     question: Apakah tersedia ruang ganti dan penitipan barang untuk cosplayer?
     answer: Ruang ganti terpisah dan loker penitipan barang tersedia di Zona C sesuai jam operasional acara.
-draft: false
 ---
-
-**2.5D Fan Stage** adalah starter template microsite edisi event mandiri. Gunakan konten ini sebagai kerangka awal, lalu ubah judul, key visual, palet warna tema, dan modul yang ingin ditampilkan langsung melalui CMS.
