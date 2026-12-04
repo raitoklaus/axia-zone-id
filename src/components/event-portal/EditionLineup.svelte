@@ -92,17 +92,27 @@ function handlePointerUp(e: PointerEvent): void {
 					</span>
 				</div>
 
-				<div class="ep-guest-media relative aspect-3/4 bg-(--ep-surface-alt) overflow-hidden">
+				<div class="ep-guest-media relative aspect-4/5 bg-(--ep-surface-alt) overflow-hidden">
 					{#if member.photo}
 						<img
 							src={member.photo}
 							alt={member.name}
-							width="450"
+							width="480"
 							height="600"
 							loading="lazy"
 							decoding="async"
 							class="ep-guest-photo w-full h-full object-cover block"
 						/>
+					{:else if member.logo}
+						<div class="axia-event-stage is-editorial h-full w-full flex items-center justify-center p-8">
+							<img
+								src={member.logo}
+								alt={member.name}
+								loading="lazy"
+								decoding="async"
+								class="ep-guest-photo max-h-full max-w-full w-auto h-auto object-contain block drop-shadow-md"
+							/>
+						</div>
 					{:else}
 						<div class="axia-event-stage is-editorial h-full w-full flex flex-col items-center justify-center p-6 text-center">
 							<span class="w-20 h-20 rounded-2xl bg-(--axia-slate) text-white flex items-center justify-center text-2xl font-extrabold ep-heading-font shadow-md">
@@ -115,18 +125,36 @@ function handlePointerUp(e: PointerEvent): void {
 					{/if}
 
 					<!-- Slide-up Hover Name Ribbon (Chibicon-style in Axia Cyan/Mint) -->
-					<div class="ep-guest-hover-banner" aria-hidden="true">
+					<div
+						class="ep-guest-hover-banner"
+						class:has-seam-logo={Boolean(member.photo && member.logo && member.nameDisplay !== "logo")}
+						aria-hidden="true"
+					>
 						<span class="truncate">{member.name}</span>
 					</div>
 				</div>
 
-				<!-- Floating Prism Star Emblem Badge -->
-				<div class="ep-guest-badge-row" aria-hidden="true">
-					<span class="ep-guest-star-badge">★</span>
-				</div>
+				<!-- Floating Seam Emblem: Performer Logo (when photo + logo + not logo-only) or Star Badge -->
+				{#if member.photo && member.logo && member.nameDisplay !== "logo"}
+					<div class="ep-guest-badge-row" aria-hidden="true">
+						<span class="ep-guest-logo-badge">
+							<img
+								src={member.logo}
+								alt=""
+								loading="lazy"
+								decoding="async"
+								class="w-full h-full object-contain block"
+							/>
+						</span>
+					</div>
+				{:else if member.photo && !member.logo}
+					<div class="ep-guest-badge-row" aria-hidden="true">
+						<span class="ep-guest-star-badge">★</span>
+					</div>
+				{/if}
 
 				<div class="p-4 pt-3 flex-1 flex flex-col gap-2 min-w-0">
-					{#if member.logo && (member.nameDisplay === "logo" || member.nameDisplay === "both")}
+					{#if member.photo && member.logo && member.nameDisplay === "logo"}
 						<div class="ep-guest-logo-wrap">
 							<img
 								src={member.logo}
@@ -136,14 +164,11 @@ function handlePointerUp(e: PointerEvent): void {
 								class="ep-guest-logo-img"
 							/>
 						</div>
-					{/if}
-
-					{#if !member.logo || member.nameDisplay !== "logo"}
+						<h3 class="sr-only">{member.name}</h3>
+					{:else}
 						<h3 class="ep-guest-title text-base md:text-lg font-extrabold text-(--ep-ink) m-0 leading-snug ep-heading-font">
 							{member.name}
 						</h3>
-					{:else}
-						<h3 class="sr-only">{member.name}</h3>
 					{/if}
 
 					<p class="text-xs font-bold text-(--ep-accent) m-0">
@@ -187,10 +212,18 @@ function handlePointerUp(e: PointerEvent): void {
 					<img
 						src={selectedMember.photo}
 						alt={selectedMember.name}
-						width="450"
+						width="480"
 						height="600"
-						class="w-full max-w-[280px] aspect-3/4 object-cover rounded-xl shadow-lg block"
+						class="w-full max-w-[280px] aspect-4/5 object-cover rounded-xl shadow-lg block"
 					/>
+				{:else if selectedMember.logo}
+					<div class="w-full max-w-[280px] aspect-4/5 rounded-xl bg-(--ep-surface) border border-(--ep-border) flex items-center justify-center p-8 shadow-lg">
+						<img
+							src={selectedMember.logo}
+							alt={selectedMember.name}
+							class="max-h-full max-w-full w-auto h-auto object-contain block"
+						/>
+					</div>
 				{:else}
 					<div class="w-44 h-56 rounded-2xl bg-(--axia-slate) text-white flex flex-col items-center justify-center gap-2 shadow-lg">
 						<span class="text-4xl font-extrabold ep-heading-font">{getInitials(selectedMember.name)}</span>
@@ -353,6 +386,10 @@ function handlePointerUp(e: PointerEvent): void {
 		pointer-events: none;
 	}
 
+	.ep-guest-hover-banner.has-seam-logo {
+		right: 4.85rem;
+	}
+
 	.ep-guest-card:hover .ep-guest-hover-banner {
 		opacity: 1;
 		transform: translateY(0);
@@ -364,8 +401,29 @@ function handlePointerUp(e: PointerEvent): void {
 		z-index: 3;
 		display: flex;
 		justify-content: flex-end;
-		padding-right: 0.9rem;
+		padding-right: 0.85rem;
 		pointer-events: none;
+	}
+
+	.ep-guest-logo-badge {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 3.5rem;
+		height: 3.5rem;
+		margin-top: -1.75rem;
+		padding: 0.35rem;
+		border-radius: 1rem;
+		background: var(--ep-surface, #ffffff);
+		border: 2px solid var(--ep-accent, #0c6fc4);
+		box-shadow: 0 8px 18px rgba(15, 23, 42, 0.2);
+		transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+			box-shadow 0.3s ease;
+	}
+
+	.ep-guest-card:hover .ep-guest-logo-badge {
+		transform: translateY(-4px) scale(1.08) rotate(-3deg);
+		box-shadow: 0 12px 24px rgba(12, 111, 196, 0.32);
 	}
 
 	.ep-guest-star-badge {
@@ -416,11 +474,13 @@ function handlePointerUp(e: PointerEvent): void {
 		.ep-guest-card,
 		.ep-guest-photo,
 		.ep-guest-hover-banner,
+		.ep-guest-logo-badge,
 		.ep-guest-star-badge {
 			transition: none;
 		}
 		.ep-guest-card:hover,
 		.ep-guest-card:hover .ep-guest-photo,
+		.ep-guest-card:hover .ep-guest-logo-badge,
 		.ep-guest-card:hover .ep-guest-star-badge {
 			transform: none;
 		}
