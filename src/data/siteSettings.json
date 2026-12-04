@@ -367,9 +367,9 @@
 		"mascotTitle": "Official Stage Navigator",
 		"mascotImage": "/gallery/axia-showcase/02-axia-keyvisual-prism.webp",
 		"mascotBio": "Axia hadir sebagai maskot sekaligus pemandu utama setiap edisi panggung dan festival komunitas di bawah naungan Axia Zone ID, menghubungkan penampil anisong, kreator lokal, dan penikmat skena ACG.",
-		"themeMode": "dark",
-		"accentColor": "#38bdf8",
-		"secondaryColor": "#ff6b9d",
+		"themeMode": "light",
+		"accentColor": "#0c6fc4",
+		"secondaryColor": "#c22774",
 		"featuredEditionSlug": "",
 		"heroFallbackImage": "/gallery/axia-wallpapers/01-desktop-stage-shards.webp",
 		"announcements": [

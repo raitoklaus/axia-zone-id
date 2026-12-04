@@ -6,6 +6,27 @@ import type {
 	EventType,
 } from "@/content.config";
 
+export type PortalEditionCardItem = {
+	slug: string;
+	href: string;
+	title: string;
+	editionCode: string;
+	subtitle: string;
+	description: string;
+	startYmd: string;
+	dateRange: string;
+	timeLabel: string;
+	venue: string;
+	city: string;
+	statusLabel: string;
+	statusClass: string;
+	admissionLabel: string;
+	admissionClass: string;
+	poster: string;
+	isUpcoming: boolean;
+	ticketUrl: string;
+};
+
 export type EditionThemeMode = "dark" | "light";
 
 export type EventPortalAnnouncement = {

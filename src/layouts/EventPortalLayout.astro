@@ -16,6 +16,7 @@ import { getOgLocale } from "@/utils/site-config-utils";
 import { getCanonicalUrl, url } from "@/utils/url-utils";
 
 import "@/styles/main.css";
+import "@/styles/variables.styl";
 import "@/styles/event-portal.css";
 
 interface Props {
@@ -33,15 +34,16 @@ const {
 	title,
 	description,
 	ogImagePath = "/og/pages/events.jpg",
-	themeMode = "dark",
-	accentColor = "#38bdf8",
-	secondaryColor = "#ff6b9d",
+	themeMode = "light",
+	accentColor = "#0c6fc4",
+	secondaryColor = "#c22774",
 	surfaceTint = "",
 	lang = "id",
 } = Astro.props;
 
-const safeAccent = sanitizeHexColor(accentColor, "#38bdf8");
-const safeSecondary = sanitizeHexColor(secondaryColor, "#ff6b9d");
+const configHue = siteConfig.themeColor.hue;
+const safeAccent = sanitizeHexColor(accentColor, "#0c6fc4");
+const safeSecondary = sanitizeHexColor(secondaryColor, "#c22774");
 const onAccent = getReadableOnColor(safeAccent);
 const onSecondary = getReadableOnColor(safeSecondary);
 const safeTint = surfaceTint ? sanitizeHexColor(surfaceTint, "") : "";
@@ -59,8 +61,9 @@ const appleTouchIcon =
 <!doctype html>
 <html
 	lang={siteLang}
+	class={themeMode === "dark" ? "dark" : undefined}
 	data-ep-theme={themeMode}
-	style={`--ep-accent: ${safeAccent}; --ep-on-accent: ${onAccent}; --ep-secondary: ${safeSecondary}; --ep-on-secondary: ${onSecondary};${safeTint ? ` --ep-bg: ${safeTint};` : ""}`}
+	style={`--hue: ${configHue}; --ep-accent: ${safeAccent}; --ep-on-accent: ${onAccent}; --ep-secondary: ${safeSecondary}; --ep-on-secondary: ${onSecondary};${safeTint ? ` --ep-custom-bg: ${safeTint};` : ""}`}
 >
 	<head>
 		<meta charset="UTF-8" />
@@ -70,6 +73,26 @@ const appleTouchIcon =
 		<meta name="description" content={description} />
 		<meta name="author" content={profileConfig.name} />
 		<link rel="canonical" href={canonicalUrl} />
+
+		<script is:inline define:vars={{ defaultEpTheme: themeMode }}>
+			(function () {
+				var stored = localStorage.getItem("theme");
+				var resolved = defaultEpTheme;
+				if (stored === "dark" || stored === "light") {
+					resolved = stored;
+				} else if (stored === "system") {
+					resolved = window.matchMedia("(prefers-color-scheme: dark)").matches
+						? "dark"
+						: "light";
+				}
+				var isDark = resolved === "dark";
+				document.documentElement.classList.toggle("dark", isDark);
+				document.documentElement.setAttribute(
+					"data-ep-theme",
+					isDark ? "dark" : "light",
+				);
+			})();
+		</script>
 
 		<meta property="og:site_name" content={siteConfig.title} />
 		<meta property="og:locale" content={getOgLocale(lang)} />
@@ -153,16 +176,20 @@ const appleTouchIcon =
 							e.clientY > r.bottom
 						);
 					};
-					document.querySelectorAll('dialog[closedby="any"]').forEach(function (dialog) {
-						var pressedOutside = false;
-						dialog.addEventListener("pointerdown", function (e) {
-							pressedOutside = outside(e, dialog);
-						});
-						dialog.addEventListener("pointerup", function (e) {
-							if (pressedOutside && outside(e, dialog)) {
-								dialog.close();
-							}
-						});
+					var activePressedDialog = null;
+					document.addEventListener("pointerdown", function (e) {
+						var t = e.target;
+						if (t instanceof HTMLDialogElement && t.open && t.getAttribute("closedby") === "any") {
+							activePressedDialog = outside(e, t) ? t : null;
+						} else {
+							activePressedDialog = null;
+						}
+					});
+					document.addEventListener("pointerup", function (e) {
+						if (activePressedDialog && outside(e, activePressedDialog)) {
+							activePressedDialog.close();
+						}
+						activePressedDialog = null;
 					});
 				}
 			})();

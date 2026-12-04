@@ -13,139 +13,167 @@ const maps = floorMap.maps || [];
 const zones = floorMap.zones || [];
 ---
 
-<div class="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] items-start">
-	<div class="ep-surface-card p-4 md:p-5 flex flex-col gap-4 min-w-0">
-		{maps.length > 1 && (
-			<div class="flex flex-wrap gap-2" role="tablist" aria-label="Floor map halls">
-				{maps.map((m, idx) => (
-					<button
-						type="button"
-						role="tab"
-						aria-selected={idx === 0 ? "true" : "false"}
-						data-ep-map-tab={idx}
-						class="min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider border border-(--ep-border) transition-colors ep-map-tab-btn"
+<div class="axia-sekai-card overflow-hidden">
+	<div class="axia-split-bar">
+		<span class="axia-split-date">Floor Plan</span>
+		<span class="axia-split-type" data-cat-tone="expo">
+			<span>Venue Layout &amp; Zone Guide</span>
+		</span>
+	</div>
+
+	<div class="p-5 md:p-7 grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-center">
+		<div class="flex flex-col gap-3 min-w-0">
+			{maps.length > 1 && (
+				<div class="flex flex-wrap gap-2" role="tablist" aria-label="Floor map halls">
+					{maps.map((m, idx) => (
+						<button
+							type="button"
+							role="tab"
+							aria-selected={idx === 0 ? "true" : "false"}
+							data-ep-map-tab={idx}
+							class="min-h-[44px] px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider border border-(--ep-border) transition-colors ep-map-tab-btn ep-heading-font"
+						>
+							{m.label || `Map ${idx + 1}`}
+						</button>
+					))}
+				</div>
+			)}
+
+			{maps.map((m, idx) => {
+				const resolvedSrc = m.image.startsWith("/") ? url(m.image) : m.image;
+				const dialogId = `ep-map-lightbox-${idx}`;
+				const dialogHeadingId = `ep-map-lightbox-title-${idx}`;
+				return (
+					<div
+						data-ep-map-panel={idx}
+						class={idx === 0 ? "flex flex-col gap-2" : "hidden flex-col gap-2"}
 					>
-						{m.label || `Map ${idx + 1}`}
-					</button>
-				))}
-			</div>
-		)}
-
-		{maps.map((m, idx) => {
-			const resolvedSrc = m.image.startsWith("/") ? url(m.image) : m.image;
-			const dialogId = `ep-map-lightbox-${idx}`;
-			const dialogHeadingId = `ep-map-lightbox-title-${idx}`;
-			return (
-				<div
-					data-ep-map-panel={idx}
-					class={idx === 0 ? "flex flex-col gap-3" : "hidden flex-col gap-3"}
-				>
-					<div class="relative overflow-hidden rounded-xl border border-(--ep-border) bg-(--ep-surface-alt)">
-						<img
-							src={resolvedSrc}
-							alt={`${editionTitle} - ${m.label || "Floor Map"}`}
-							width="1200"
-							height="675"
-							loading="lazy"
-							decoding="async"
-							class="w-full h-auto aspect-video object-cover block"
-						/>
-					</div>
-
-					<div class="flex flex-wrap items-center justify-between gap-3">
-						<p class="text-sm text-(--ep-muted) m-0">
-							{m.caption || m.label}
-						</p>
 						<button
 							type="button"
 							data-ep-open-map-dialog={dialogId}
-							class="ep-btn-outline text-xs sm:text-sm py-2 px-3.5 shrink-0"
+							aria-label={`Open full ${m.label || "Floor Map"}`}
+							class="group relative overflow-hidden rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-0 block w-full text-left"
 						>
-							<Icon name="material-symbols:zoom-in-rounded" class="text-lg" aria-hidden="true" />
-							<span>Zoom Floor Map</span>
-						</button>
-					</div>
-
-					<dialog
-						id={dialogId}
-						closedby="any"
-						aria-labelledby={dialogHeadingId}
-						class="ep-dialog w-full"
-					>
-						<div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-(--ep-border)">
-							<h1 id={dialogHeadingId} class="text-base font-bold m-0 text-(--ep-text)">
-								{m.label || "Floor Map"}
-							</h1>
-							<form method="dialog">
-								<button
-									type="submit"
-									aria-label="Close floor map zoom"
-									class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-(--ep-border) bg-transparent text-(--ep-text)"
-								>
-									<Icon name="material-symbols:close-rounded" class="text-xl" aria-hidden="true" />
-								</button>
-							</form>
-						</div>
-						<div class="p-3 md:p-4 overflow-auto">
 							<img
 								src={resolvedSrc}
-								alt={`${editionTitle} - ${m.label || "Floor Map"} (full size)`}
-								width="1600"
-								height="900"
+								alt={`${editionTitle} - ${m.label || "Floor Map"}`}
+								width="1200"
+								height="675"
 								loading="lazy"
-								fetchpriority="low"
 								decoding="async"
-								class="w-full h-auto rounded-lg block"
+								class="w-full h-auto aspect-video object-cover block transition-transform duration-300 group-hover:scale-[1.02]"
 							/>
-							{m.caption && (
-								<p class="text-sm text-(--ep-muted) mt-2.5 mb-0">
-									{m.caption}
-								</p>
-							)}
-						</div>
-					</dialog>
-				</div>
-			);
-		})}
-	</div>
+						</button>
 
-	{zones.length > 0 && (
-		<div class="ep-surface-card p-5 md:p-6 flex flex-col gap-3 min-w-0">
-			<h3 class="text-base font-bold uppercase tracking-wider m-0 text-(--ep-text) ep-heading-font">
-				Area &amp; Zone Legend
-			</h3>
-			<ul role="list" class="flex flex-col gap-2.5 list-none p-0 m-0">
-				{zones.map((zone) => (
-					<li class="flex items-start gap-3 p-3 rounded-lg bg-(--ep-surface-alt) border border-(--ep-border)">
-						<span class="inline-flex items-center justify-center min-w-[2.25rem] px-2 py-1 rounded-md text-xs font-extrabold bg-(--ep-accent) text-(--ep-on-accent) shrink-0 ep-heading-font">
-							{zone.code}
-						</span>
-						<div class="min-w-0">
-							<div class="font-bold text-sm text-(--ep-text)">
-								{zone.name}
+						<dialog
+							id={dialogId}
+							closedby="any"
+							aria-labelledby={dialogHeadingId}
+							class="ep-dialog w-full"
+						>
+							<div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-(--ep-border)">
+								<h1 id={dialogHeadingId} class="text-base font-bold m-0 text-(--ep-ink) ep-heading-font">
+									{m.label || "Floor Map"}
+								</h1>
+								<form method="dialog">
+									<button
+										type="submit"
+										aria-label="Close floor map zoom"
+										class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full border border-(--ep-border) bg-transparent text-(--ep-ink)"
+									>
+										<Icon name="material-symbols:close-rounded" class="text-xl" aria-hidden="true" />
+									</button>
+								</form>
 							</div>
-							{zone.description && (
-								<p class="text-xs text-(--ep-muted) mt-0.5 mb-0">
-									{zone.description}
-								</p>
-							)}
-						</div>
-					</li>
-				))}
-			</ul>
+							<div class="p-3 md:p-4 overflow-auto">
+								<img
+									src={resolvedSrc}
+									alt={`${editionTitle} - ${m.label || "Floor Map"} (full size)`}
+									width="1600"
+									height="900"
+									loading="lazy"
+									fetchpriority="low"
+									decoding="async"
+									class="w-full h-auto rounded-lg block"
+								/>
+								{m.caption && (
+									<p class="text-sm text-(--ep-muted) mt-2.5 mb-0">
+										{m.caption}
+									</p>
+								)}
+							</div>
+						</dialog>
+					</div>
+				);
+			})}
 		</div>
-	)}
+
+		<div class="flex flex-col gap-4 min-w-0">
+			<div class="flex items-center gap-2.5">
+				<span class="axia-prism-bar" aria-hidden="true"></span>
+				<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+					Find Your Favorite Booth!
+				</h2>
+			</div>
+
+			{maps[0]?.caption && (
+				<p class="text-sm text-(--ep-muted) m-0">
+					{maps[0].caption}
+				</p>
+			)}
+
+			{zones.length > 0 && (
+				<ul role="list" class="flex flex-col gap-2 list-none p-0 m-0">
+					{zones.map((zone) => (
+						<li class="flex items-start gap-3 p-3 rounded-xl bg-(--ep-surface-alt) border border-(--ep-border)">
+							<span class="inline-flex items-center justify-center min-w-[2.25rem] px-2 py-1 rounded-md text-xs font-extrabold bg-(--axia-slate) text-white shrink-0 ep-heading-font">
+								{zone.code}
+							</span>
+							<div class="min-w-0">
+								<div class="font-bold text-sm text-(--ep-ink)">
+									{zone.name}
+								</div>
+								{zone.description && (
+									<p class="text-xs text-(--ep-muted) mt-0.5 mb-0">
+										{zone.description}
+									</p>
+								)}
+							</div>
+						</li>
+					))}
+				</ul>
+			)}
+
+			{maps[0] && (
+				<div class="pt-1">
+					<button
+						type="button"
+						data-ep-open-map-dialog="ep-map-lightbox-0"
+						class="axia-stage-btn axia-stage-btn-cyan"
+					>
+						<Icon name="material-symbols:zoom-in-rounded" class="text-lg" aria-hidden="true" />
+						<span>View Full Map</span>
+					</button>
+				</div>
+			)}
+		</div>
+	</div>
 </div>
 
 <style>
 	.ep-map-tab-btn[aria-selected="true"] {
+		background-color: var(--axia-slate, #2f3550);
+		color: #ffffff;
+		border-color: var(--axia-slate, #2f3550);
+	}
+	:global(:root.dark) .ep-map-tab-btn[aria-selected="true"] {
 		background-color: var(--ep-accent);
 		color: var(--ep-on-accent);
 		border-color: var(--ep-accent);
 	}
 	.ep-map-tab-btn[aria-selected="false"] {
 		background-color: var(--ep-surface-alt);
-		color: var(--ep-text);
+		color: var(--ep-ink);
 	}
 </style>
 

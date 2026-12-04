@@ -33,9 +33,9 @@ function resetFilters(): void {
 </script>
 
 <div class="flex flex-col gap-4">
-	<div class="ep-surface-card p-4 flex flex-col md:flex-row md:items-end justify-between gap-3">
+	<div class="axia-sekai-card p-4 flex flex-col md:flex-row md:items-end justify-between gap-3">
 		<div class="flex-1 min-w-0">
-			<label for="ep-tenant-search" class="block text-xs font-bold uppercase tracking-wider text-(--ep-muted) mb-1.5">
+			<label for="ep-tenant-search" class="block text-xs font-bold uppercase tracking-wider text-(--ep-muted) mb-1.5 ep-heading-font">
 				Search Booth or Circle
 			</label>
 			<input
@@ -43,7 +43,7 @@ function resetFilters(): void {
 				type="search"
 				bind:value={searchQuery}
 				placeholder="Booth code, circle name, or fandom..."
-				class="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-(--ep-border) bg-(--ep-surface-alt) text-(--ep-text) text-sm"
+				class="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-(--ep-border) bg-(--ep-surface-alt) text-(--ep-ink) text-sm"
 			/>
 		</div>
 
@@ -68,9 +68,9 @@ function resetFilters(): void {
 	{#if filteredTenants.length > 0}
 		<div class="grid gap-3" style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));">
 			{#each filteredTenants as tenant}
-				<article class="ep-surface-card p-4 flex flex-col gap-2 min-w-0">
+				<article class="axia-sekai-card p-4 flex flex-col gap-2 min-w-0">
 					<div class="flex items-center justify-between gap-2">
-						<span class="px-2 py-0.5 rounded text-xs font-extrabold bg-(--ep-accent) text-(--ep-on-accent) ep-heading-font">
+						<span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-(--axia-slate) text-white ep-heading-font">
 							{tenant.boothCode}
 						</span>
 						{#if tenant.day}
@@ -79,7 +79,7 @@ function resetFilters(): void {
 							</span>
 						{/if}
 					</div>
-					<h3 class="text-base font-bold text-(--ep-text) m-0">
+					<h3 class="text-base font-bold text-(--ep-ink) m-0">
 						{tenant.name}
 					</h3>
 					{#if tenant.category}
@@ -125,16 +125,22 @@ function resetFilters(): void {
 
 <style>
 	.ep-tenant-active {
+		background-color: var(--axia-slate, #2f3550);
+		color: #ffffff;
+		border-color: var(--axia-slate, #2f3550);
+	}
+	:global(:root.dark) .ep-tenant-active {
 		background-color: var(--ep-accent);
 		color: var(--ep-on-accent);
 		border-color: var(--ep-accent);
 	}
 	.ep-tenant-idle {
 		background-color: var(--ep-surface);
-		color: var(--ep-text);
+		color: var(--ep-ink);
 		border-color: var(--ep-border);
 	}
 	.ep-tenant-idle:hover {
 		border-color: var(--ep-accent);
+		color: var(--ep-accent);
 	}
 </style>

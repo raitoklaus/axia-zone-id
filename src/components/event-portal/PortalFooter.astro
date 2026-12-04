@@ -18,13 +18,21 @@ const {
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class="border-t border-(--ep-border) bg-(--ep-surface) text-(--ep-text) py-10">
+<footer class="relative overflow-hidden border-t border-(--ep-border) bg-(--ep-surface) text-(--ep-ink) py-10">
+	<div
+		aria-hidden="true"
+		class="absolute inset-x-0 top-0 h-[3px]"
+		style="background: linear-gradient(90deg, var(--axia-slate, #2f3550) 0%, var(--ep-accent) 52%, var(--axia-mint, #3ee6d0) 100%);"
+	></div>
 	<div class="ep-container flex flex-col gap-6">
 		<div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
 			<div class="max-w-xl">
-				<p class="ep-heading-font font-extrabold text-base uppercase tracking-wider m-0">
-					{brandTitle}
-				</p>
+				<div class="flex items-center gap-2.5">
+					<span class="axia-prism-bar" aria-hidden="true"></span>
+					<p class="ep-heading-font font-extrabold text-base uppercase tracking-wider m-0">
+						{brandTitle}
+					</p>
+				</div>
 				{footerNote && (
 					<p class="text-sm text-(--ep-muted) mt-1.5 mb-0">
 						{footerNote}
@@ -32,14 +40,14 @@ const currentYear = new Date().getFullYear();
 				)}
 			</div>
 
-			<nav aria-label="Event portal footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold">
-				<a href={url("/events/")} class="min-h-[44px] inline-flex items-center text-(--ep-text) hover:text-(--ep-accent) no-underline">
+			<nav aria-label="Event portal footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-bold uppercase tracking-wider ep-heading-font">
+				<a href={url("/events/")} class="min-h-[44px] inline-flex items-center text-(--ep-ink) hover:text-(--ep-accent) no-underline">
 					Event Portal
 				</a>
-				<a href={url("/eventcalendar/")} class="min-h-[44px] inline-flex items-center text-(--ep-text) hover:text-(--ep-accent) no-underline">
+				<a href={url("/eventcalendar/")} class="min-h-[44px] inline-flex items-center text-(--ep-ink) hover:text-(--ep-accent) no-underline">
 					Event Calendar
 				</a>
-				<a href={url("/wiki/performers/")} class="min-h-[44px] inline-flex items-center text-(--ep-text) hover:text-(--ep-accent) no-underline">
+				<a href={url("/wiki/performers/")} class="min-h-[44px] inline-flex items-center text-(--ep-ink) hover:text-(--ep-accent) no-underline">
 					Performers Wiki
 				</a>
 				<a href={url("/")} class="min-h-[44px] inline-flex items-center text-(--ep-muted) hover:text-(--ep-accent) no-underline">
@@ -60,7 +68,7 @@ const currentYear = new Date().getFullYear();
 
 		<div class="pt-5 border-t border-(--ep-border) flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-(--ep-muted)">
 			<p class="m-0">
-				&copy; {currentYear} {brandTitle}. Part of Axia Zone ID.
+				&copy; {currentYear} {brandTitle} · Part of Axia Zone ID.
 			</p>
 			{eventPortalConfig.socials.length > 0 && (
 				<div class="flex flex-wrap items-center gap-2">
@@ -69,7 +77,7 @@ const currentYear = new Date().getFullYear();
 							href={social.url}
 							target="_blank"
 							rel="noopener noreferrer"
-							class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3 rounded-lg border border-(--ep-border) text-(--ep-text) hover:border-(--ep-accent) no-underline text-xs font-semibold"
+							class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 rounded-full bg-(--btn-regular-bg) text-(--btn-content) hover:bg-(--btn-regular-bg-hover) no-underline text-xs font-bold uppercase tracking-wider ep-heading-font"
 						>
 							{social.icon && <Icon name={social.icon} class="text-sm" aria-hidden="true" />}
 							<span>{social.label}</span>

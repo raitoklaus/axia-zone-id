@@ -1,43 +1,38 @@
-/* Event Project Portal & Independent Edition Microsite Styles */
+/* Axia Zone ID - Event Project Portal & Edition Microsite Styles
+ * Inherits Project SEKAI prism backdrop, cards, and typography from axia-theme.css */
 
 :root {
-	color-scheme: dark;
-	--ep-bg: #090d1a;
-	--ep-surface: #10172b;
-	--ep-surface-alt: #16203a;
-	--ep-border: rgba(255, 255, 255, 0.16);
-	--ep-text: #f1f5f9;
-	--ep-muted: #cbd5e1;
-	--ep-accent: #38bdf8;
-	--ep-on-accent: #090d1a;
-	--ep-secondary: #ff6b9d;
-	--ep-on-secondary: #090d1a;
-	--ep-header-bg: rgba(9, 13, 26, 0.84);
+	--ep-accent: #0c6fc4;
+	--ep-on-accent: #ffffff;
+	--ep-secondary: #c22774;
+	--ep-on-secondary: #ffffff;
+	--ep-surface: var(--card-bg, #ffffff);
+	--ep-surface-alt: #f0f6fc;
+	--ep-ink: var(--axia-ink, #2b314a);
+	--ep-muted: var(--axia-ink-muted, #4a5170);
+	--ep-border: rgba(47, 53, 80, 0.14);
+	--ep-header-scrolled: rgba(255, 255, 255, 0.90);
 }
 
-html[data-ep-theme="light"] {
-	color-scheme: light;
-	--ep-bg: #f6f8fc;
-	--ep-surface: #ffffff;
-	--ep-surface-alt: #edf2fb;
-	--ep-border: rgba(19, 24, 41, 0.16);
-	--ep-text: #131829;
-	--ep-muted: #475569;
-	--ep-header-bg: rgba(255, 255, 255, 0.88);
+:root.dark {
+	--ep-surface: var(--card-bg, #192036);
+	--ep-surface-alt: #1f2842;
+	--ep-ink: var(--axia-ink, #f1f5f9);
+	--ep-muted: var(--axia-ink-muted, #cbd5e1);
+	--ep-border: rgba(148, 197, 255, 0.16);
+	--ep-header-scrolled: rgba(17, 22, 38, 0.90);
 }
 
-html[data-ep-theme] body.ep-body {
+body.ep-body {
 	margin: 0;
 	min-height: 100dvh;
-	background-color: var(--ep-bg) !important;
-	background-image: none !important;
-	color: var(--ep-text) !important;
+	color: var(--ep-ink);
 	font-family: var(--font-inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
 	line-height: 1.6;
 	overflow-x: clip;
 }
 
-.ep-body :is(a[href], button:not(:disabled), summary, select, label[for], [role="button"]:not([aria-disabled="true"]), [role="tab"]:not([aria-disabled="true"])) {
+.ep-body :is(a[href], button:not(:disabled), summary, select:not(:disabled), label[for], [role="button"]:not([aria-disabled="true"]), [role="tab"]:not([aria-disabled="true"])) {
 	cursor: pointer;
 }
 
@@ -57,8 +52,8 @@ html[data-ep-theme] body.ep-body {
 	z-index: 100;
 	padding: 0.625rem 1rem;
 	border-radius: 0.5rem;
-	background: var(--ep-accent);
-	color: var(--ep-on-accent);
+	background: var(--axia-slate, #2f3550);
+	color: #ffffff;
 	font-weight: 700;
 	font-size: 0.875rem;
 	text-decoration: none;
@@ -70,7 +65,7 @@ html[data-ep-theme] body.ep-body {
 
 .ep-container {
 	width: 100%;
-	max-width: 76rem;
+	max-width: 78rem;
 	margin-inline: auto;
 	padding-inline: 1rem;
 }
@@ -82,44 +77,57 @@ html[data-ep-theme] body.ep-body {
 }
 
 .ep-heading-font {
-	font-family: var(--font-montserrat, system-ui, sans-serif);
+	font-family: var(--font-montserrat, "Montserrat", system-ui, sans-serif);
 }
 
 .ep-section {
-	padding-block: clamp(2.25rem, 5vw, 4rem);
-	scroll-margin-top: 5rem;
+	padding-block: clamp(2.25rem, 4.5vw, 3.75rem);
+	scroll-margin-top: 5.25rem;
 }
 
-.ep-section-alt {
-	background-color: var(--ep-surface-alt);
-	border-block: 1px solid var(--ep-border);
-}
-
-.ep-surface-card {
-	background-color: var(--ep-surface);
-	border: 1px solid var(--ep-border);
-	border-radius: 1rem;
-}
-
-/* Header (single glassmorphism element per R-10 dose cap) */
+/* Sticky Scroll-Aware Axia Header (single glassmorphism element per R-10) */
 .ep-header {
 	position: sticky;
 	top: 0;
 	z-index: 40;
-	background-color: var(--ep-header-bg);
+	background-color: transparent;
+	border-bottom: 1px solid transparent;
+	transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ep-header.is-scrolled {
+	background-color: var(--ep-header-scrolled);
 	backdrop-filter: blur(12px);
 	-webkit-backdrop-filter: blur(12px);
-	border-bottom: 1px solid var(--ep-border);
+	border-bottom-color: var(--ep-border);
+	box-shadow: 0 6px 20px -8px rgba(47, 53, 80, 0.16);
+}
+
+.ep-header.is-scrolled::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -1px;
+	height: 2px;
+	background: linear-gradient(
+		90deg,
+		var(--axia-slate, #2f3550) 0%,
+		var(--ep-accent) 52%,
+		var(--axia-mint, #3ee6d0) 100%
+	);
+	pointer-events: none;
 }
 
 .ep-nav-link {
 	display: inline-flex;
 	align-items: center;
 	min-height: 44px;
-	padding-inline: 0.5rem;
-	font-size: 0.75rem;
+	padding-inline: 0.6rem;
+	font-family: var(--font-montserrat, "Montserrat", sans-serif);
+	font-size: 0.78rem;
 	font-weight: 700;
-	letter-spacing: 0.03em;
+	letter-spacing: 0.05em;
 	text-transform: uppercase;
 	color: var(--ep-muted);
 	text-decoration: none;
@@ -128,47 +136,48 @@ html[data-ep-theme] body.ep-body {
 	white-space: nowrap;
 }
 
-.ep-nav-scroll {
-	scrollbar-width: none;
-}
-
-.ep-nav-scroll::-webkit-scrollbar {
-	display: none;
-}
-
 .ep-nav-link:hover {
-	color: var(--ep-text);
+	color: var(--ep-ink);
 }
 
 .ep-nav-link[aria-current="page"] {
-	color: var(--ep-text);
+	color: var(--ep-ink);
 	border-bottom-color: var(--ep-accent);
 }
 
-/* Primary & Secondary CTAs */
+/* Axia Slate Highlight Ribbon below Split Hero */
+.ep-highlight-ribbon {
+	background-color: var(--axia-slate, #2f3550);
+	color: #ffffff;
+	border-top: 2px solid var(--ep-accent);
+	border-bottom: 2px solid var(--axia-mint, #3ee6d0);
+}
+
+/* Buttons */
 .ep-btn-primary {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: 0.5rem;
 	min-height: 44px;
-	padding: 0.625rem 1.25rem;
-	border-radius: 0.625rem;
+	padding: 0.65rem 1.35rem;
+	border-radius: 9999px;
 	background-color: var(--ep-accent);
 	color: var(--ep-on-accent);
-	font-weight: 700;
-	font-size: 0.9375rem;
+	font-family: var(--font-montserrat, "Montserrat", sans-serif);
+	font-weight: 800;
+	font-size: 0.84rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
 	text-decoration: none;
-	border: 1px solid transparent;
+	border: 2px solid transparent;
+	box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--ep-accent) 42%, transparent);
 	transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
 .ep-btn-primary:hover {
 	opacity: 0.92;
-}
-
-.ep-btn-hero-glow {
-	box-shadow: 0 8px 28px -6px color-mix(in srgb, var(--ep-accent) 45%, transparent);
+	transform: translateY(-1px);
 }
 
 .ep-btn-outline {
@@ -177,53 +186,24 @@ html[data-ep-theme] body.ep-body {
 	justify-content: center;
 	gap: 0.5rem;
 	min-height: 44px;
-	padding: 0.625rem 1.125rem;
-	border-radius: 0.625rem;
-	background-color: transparent;
-	color: var(--ep-text);
-	font-weight: 600;
-	font-size: 0.9375rem;
+	padding: 0.6rem 1.15rem;
+	border-radius: 9999px;
+	background-color: var(--ep-surface);
+	color: var(--ep-ink);
+	font-family: var(--font-montserrat, "Montserrat", sans-serif);
+	font-weight: 700;
+	font-size: 0.82rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
 	text-decoration: none;
-	border: 1px solid var(--ep-border);
-	transition: border-color 0.16s ease, background-color 0.16s ease;
+	border: 1.5px solid var(--ep-border);
+	transition: border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
 }
 
 .ep-btn-outline:hover {
 	border-color: var(--ep-accent);
-	background-color: color-mix(in srgb, var(--ep-accent) 10%, transparent);
-}
-
-.ep-btn-hero-outline {
-	color: #ffffff;
-	border-color: rgba(255, 255, 255, 0.42);
-	background-color: rgba(9, 13, 26, 0.36);
-}
-
-.ep-btn-hero-outline:hover {
-	color: #ffffff;
-	border-color: #ffffff;
-	background-color: rgba(255, 255, 255, 0.16);
-}
-
-/* Hero scrim ensures AA contrast over any artwork */
-.ep-hero-scrim {
-	background: linear-gradient(
-		90deg,
-		rgba(7, 10, 22, 0.94) 0%,
-		rgba(7, 10, 22, 0.82) 52%,
-		rgba(7, 10, 22, 0.56) 100%
-	);
-}
-
-@media (max-width: 767px) {
-	.ep-hero-scrim {
-		background: linear-gradient(
-			180deg,
-			rgba(7, 10, 22, 0.52) 0%,
-			rgba(7, 10, 22, 0.86) 45%,
-			rgba(7, 10, 22, 0.96) 100%
-		);
-	}
+	color: var(--ep-accent);
+	transform: translateY(-1px);
 }
 
 /* Partner Logo Matte Plate for legibility across dark/light themes */
@@ -234,16 +214,17 @@ html[data-ep-theme] body.ep-body {
 	border-radius: 0.75rem;
 }
 
-/* Native <dialog> modals (Mobile Nav & Floor Map Lightbox) */
+/* Native <dialog> modals (Mobile Nav, Guest Detail Split-Pane, Floor Map Lightbox) */
 dialog.ep-dialog {
 	margin: auto;
 	padding: 0;
 	border: 1px solid var(--ep-border);
 	border-radius: 1rem;
 	background-color: var(--ep-surface);
-	color: var(--ep-text);
-	max-width: min(94dvw, 72rem);
+	color: var(--ep-ink);
+	max-width: min(94dvw, 68rem);
 	max-height: 90dvh;
+	box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.45);
 }
 
 dialog.ep-dialog[open] {
@@ -256,7 +237,7 @@ dialog.ep-dialog:modal {
 }
 
 dialog.ep-dialog::backdrop {
-	background-color: rgba(4, 7, 16, 0.78);
+	background-color: rgba(15, 23, 42, 0.72);
 	overflow: hidden;
 	overscroll-behavior: contain;
 }
@@ -265,8 +246,13 @@ dialog.ep-drawer-dialog {
 	margin: 0 0 0 auto;
 	height: 100dvh;
 	max-height: 100dvh;
-	width: min(84dvw, 22rem);
+	width: min(86dvw, 22rem);
 	border-radius: 1rem 0 0 1rem;
+}
+
+dialog.ep-guest-dialog {
+	width: min(94dvw, 56rem);
+	overflow: hidden;
 }
 
 /* Native <details> FAQ Accordion */
@@ -275,6 +261,7 @@ dialog.ep-drawer-dialog {
 	border: 1px solid var(--ep-border);
 	border-radius: 0.875rem;
 	overflow: clip;
+	box-shadow: var(--axia-card-shadow);
 }
 
 .ep-faq-summary {
@@ -286,7 +273,7 @@ dialog.ep-drawer-dialog {
 	padding: 0.875rem 1.125rem;
 	font-weight: 700;
 	font-size: 0.96875rem;
-	color: var(--ep-text);
+	color: var(--ep-ink);
 	user-select: none;
 }
 
@@ -310,11 +297,10 @@ dialog.ep-drawer-dialog {
 }
 
 .ep-faq-answer {
-	padding: 0 1.125rem 1rem 2.5rem;
+	padding: 0.875rem 1.125rem 1rem 2.5rem;
 	font-size: 0.9375rem;
 	color: var(--ep-muted);
 	border-top: 1px solid var(--ep-border);
-	padding-top: 0.875rem;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -334,7 +320,8 @@ dialog.ep-drawer-dialog {
 	.ep-faq-summary::before,
 	.ep-btn-primary,
 	.ep-btn-outline,
-	.ep-nav-link {
+	.ep-nav-link,
+	.ep-header {
 		transition: none;
 	}
 }

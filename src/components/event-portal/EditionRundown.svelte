@@ -41,7 +41,7 @@ $: visibleItems =
 							selectedDay = day;
 							selectedStage = "All";
 						}}
-						class="min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider border transition-colors"
+						class="min-h-[44px] px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider border transition-colors ep-heading-font"
 						class:ep-tab-active={selectedDay === day}
 						class:ep-tab-idle={selectedDay !== day}
 					>
@@ -69,7 +69,14 @@ $: visibleItems =
 		{/if}
 	</div>
 
-	<div class="ep-surface-card overflow-hidden">
+	<div class="axia-sekai-card overflow-hidden">
+		<div class="axia-split-bar">
+			<span class="axia-split-date">{selectedDay}</span>
+			<span class="axia-split-type" data-cat-tone="live">
+				<span>Stage Timetable</span>
+				<span>{visibleItems.length} Segments</span>
+			</span>
+		</div>
 		{#if visibleItems.length > 0}
 			<ul role="list" class="divide-y divide-(--ep-border) list-none p-0 m-0">
 				{#each visibleItems as item}
@@ -109,16 +116,22 @@ $: visibleItems =
 
 <style>
 	.ep-tab-active {
+		background-color: var(--axia-slate, #2f3550);
+		color: #ffffff;
+		border-color: var(--axia-slate, #2f3550);
+	}
+	:global(:root.dark) .ep-tab-active {
 		background-color: var(--ep-accent);
 		color: var(--ep-on-accent);
 		border-color: var(--ep-accent);
 	}
 	.ep-tab-idle {
 		background-color: var(--ep-surface);
-		color: var(--ep-text);
+		color: var(--ep-ink);
 		border-color: var(--ep-border);
 	}
 	.ep-tab-idle:hover {
 		border-color: var(--ep-accent);
+		color: var(--ep-accent);
 	}
 </style>

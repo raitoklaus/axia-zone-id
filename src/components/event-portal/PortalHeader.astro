@@ -14,6 +14,7 @@ interface Props {
 	logoImage?: string;
 	brandHref: string;
 	navLinks: PortalNavLink[];
+	drawerLinks?: PortalNavLink[];
 	primaryActionLabel?: string;
 	primaryActionHref?: string;
 	primaryActionExternal?: boolean;
@@ -26,22 +27,25 @@ const {
 	logoImage = "",
 	brandHref,
 	navLinks,
+	drawerLinks,
 	primaryActionLabel = "",
 	primaryActionHref = "",
 	primaryActionExternal = false,
 	isEditionPage = false,
 } = Astro.props;
 
+const allDrawerLinks =
+	drawerLinks && drawerLinks.length > 0 ? drawerLinks : navLinks;
 const drawerId = "ep-mobile-nav-dialog";
 const drawerTitleId = "ep-mobile-nav-title";
 ---
 
-<header class="ep-header">
+<header id="ep-sticky-header" class="ep-header">
 	<div class="ep-container flex items-center justify-between gap-3 h-16 md:h-18">
 		<div class="flex items-center gap-3 min-w-0">
 			<a
 				href={brandHref}
-				class="flex items-center gap-2.5 min-h-[44px] min-w-0 text-(--ep-text) no-underline"
+				class="flex items-center gap-2.5 min-h-[44px] min-w-0 text-(--ep-ink) no-underline"
 			>
 				{logoImage ? (
 					<img
@@ -72,7 +76,7 @@ const drawerTitleId = "ep-mobile-nav-title";
 			</a>
 		</div>
 
-		<nav aria-label="Event portal navigation" class="hidden xl:flex items-center gap-0.5 overflow-x-auto ep-nav-scroll max-w-full">
+		<nav aria-label="Event portal navigation" class="hidden lg:flex items-center gap-0.5 min-w-0">
 			{navLinks.map((link) => (
 				<a
 					href={link.href}
@@ -84,11 +88,11 @@ const drawerTitleId = "ep-mobile-nav-title";
 			))}
 		</nav>
 
-		<div class="flex items-center gap-2 shrink-0">
+		<div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
 			{isEditionPage ? (
 				<a
 					href={url("/events/")}
-					class="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg text-xs font-bold uppercase tracking-wider text-(--ep-muted) hover:text-(--ep-text) border border-(--ep-border) no-underline transition-colors"
+					class="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full text-xs font-bold uppercase tracking-wider text-(--ep-ink) bg-(--ep-surface) border border-(--ep-border) hover:border-(--ep-accent) no-underline transition-colors"
 				>
 					<Icon name="material-symbols:grid-view-rounded" class="text-base" aria-hidden="true" />
 					<span>All Editions</span>
@@ -96,7 +100,7 @@ const drawerTitleId = "ep-mobile-nav-title";
 			) : (
 				<a
 					href={url("/eventcalendar/")}
-					class="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg text-xs font-bold uppercase tracking-wider text-(--ep-muted) hover:text-(--ep-text) border border-(--ep-border) no-underline transition-colors"
+					class="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full text-xs font-bold uppercase tracking-wider text-(--ep-ink) bg-(--ep-surface) border border-(--ep-border) hover:border-(--ep-accent) no-underline transition-colors"
 				>
 					<Icon name="material-symbols:calendar-month-rounded" class="text-base" aria-hidden="true" />
 					<span>Event Calendar</span>
@@ -105,17 +109,27 @@ const drawerTitleId = "ep-mobile-nav-title";
 
 			<a
 				href={url("/")}
-				class="hidden md:inline-flex items-center gap-1 min-h-[44px] px-3 rounded-lg text-xs font-semibold text-(--ep-muted) hover:text-(--ep-text) no-underline"
+				class="hidden md:inline-flex items-center gap-1 min-h-[44px] px-2.5 rounded-full text-xs font-semibold text-(--ep-muted) hover:text-(--ep-ink) no-underline"
 			>
 				<span>Axia Zone ID</span>
 			</a>
+
+			<button
+				type="button"
+				id="ep-theme-toggle"
+				aria-label="Toggle light or dark theme"
+				class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full border border-(--ep-border) bg-(--ep-surface) text-(--ep-ink) hover:border-(--ep-accent) transition-colors"
+			>
+				<Icon name="material-symbols:dark-mode-outline-rounded" class="text-lg dark:hidden" aria-hidden="true" />
+				<Icon name="material-symbols:light-mode-outline-rounded" class="text-lg hidden dark:block" aria-hidden="true" />
+			</button>
 
 			{primaryActionLabel && primaryActionHref && (
 				<a
 					href={primaryActionHref}
 					target={primaryActionExternal ? "_blank" : undefined}
 					rel={primaryActionExternal ? "noopener noreferrer" : undefined}
-					class="hidden sm:inline-flex ep-btn-primary text-xs md:text-sm py-2 px-3.5"
+					class="hidden sm:inline-flex ep-btn-primary text-xs py-2 px-4"
 				>
 					<span>{primaryActionLabel}</span>
 				</a>
@@ -126,7 +140,7 @@ const drawerTitleId = "ep-mobile-nav-title";
 				id="ep-mobile-menu-open"
 				aria-haspopup="dialog"
 				aria-controls={drawerId}
-				class="xl:hidden inline-flex items-center gap-1.5 min-h-[44px] min-w-[44px] px-3 rounded-lg border border-(--ep-border) bg-(--ep-surface) text-(--ep-text) text-xs font-bold uppercase tracking-wider"
+				class="lg:hidden inline-flex items-center gap-1.5 min-h-[44px] min-w-[44px] px-3 rounded-full border border-(--ep-border) bg-(--ep-surface) text-(--ep-ink) text-xs font-bold uppercase tracking-wider"
 			>
 				<Icon name="material-symbols:menu-rounded" class="text-lg" aria-hidden="true" />
 				<span>Menu</span>
@@ -142,14 +156,14 @@ const drawerTitleId = "ep-mobile-nav-title";
 	class="ep-dialog ep-drawer-dialog"
 >
 	<div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-(--ep-border)">
-		<h1 id={drawerTitleId} class="ep-heading-font font-extrabold text-sm uppercase tracking-wider m-0 text-(--ep-text)">
+		<h1 id={drawerTitleId} class="ep-heading-font font-extrabold text-sm uppercase tracking-wider m-0 text-(--ep-ink)">
 			{brandTitle}
 		</h1>
 		<form method="dialog">
 			<button
 				type="submit"
 				aria-label="Close navigation menu"
-				class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-(--ep-border) bg-transparent text-(--ep-text)"
+				class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-(--ep-border) bg-transparent text-(--ep-ink)"
 			>
 				<Icon name="material-symbols:close-rounded" class="text-xl" aria-hidden="true" />
 			</button>
@@ -157,12 +171,12 @@ const drawerTitleId = "ep-mobile-nav-title";
 	</div>
 
 	<nav aria-label="Mobile event navigation" class="flex-1 overflow-y-auto p-4 flex flex-col gap-1.5">
-		{navLinks.map((link) => (
+		{allDrawerLinks.map((link) => (
 			<a
 				href={link.href}
 				data-ep-drawer-link
 				aria-current={link.current ? "page" : undefined}
-				class="flex items-center justify-between min-h-[44px] px-3.5 rounded-lg text-sm font-semibold text-(--ep-text) hover:bg-(--ep-surface-alt) no-underline border border-transparent aria-[current=page]:border-(--ep-accent)"
+				class="flex items-center justify-between min-h-[44px] px-3.5 rounded-lg text-sm font-semibold text-(--ep-ink) hover:bg-(--ep-surface-alt) no-underline border border-transparent aria-[current=page]:border-(--ep-accent)"
 			>
 				<span>{link.label}</span>
 				<Icon name="material-symbols:chevron-right-rounded" class="text-lg text-(--ep-muted)" aria-hidden="true" />
@@ -174,7 +188,7 @@ const drawerTitleId = "ep-mobile-nav-title";
 		{isEditionPage && (
 			<a
 				href={url("/events/")}
-				class="flex items-center gap-2 min-h-[44px] px-3.5 rounded-lg text-sm font-semibold text-(--ep-text) hover:bg-(--ep-surface-alt) no-underline"
+				class="flex items-center gap-2 min-h-[44px] px-3.5 rounded-lg text-sm font-semibold text-(--ep-ink) hover:bg-(--ep-surface-alt) no-underline"
 			>
 				<Icon name="material-symbols:grid-view-rounded" class="text-lg text-(--ep-accent)" aria-hidden="true" />
 				<span>All Event Editions</span>
@@ -182,7 +196,7 @@ const drawerTitleId = "ep-mobile-nav-title";
 		)}
 		<a
 			href={url("/eventcalendar/")}
-			class="flex items-center gap-2 min-h-[44px] px-3.5 rounded-lg text-sm font-semibold text-(--ep-text) hover:bg-(--ep-surface-alt) no-underline"
+			class="flex items-center gap-2 min-h-[44px] px-3.5 rounded-lg text-sm font-semibold text-(--ep-ink) hover:bg-(--ep-surface-alt) no-underline"
 		>
 			<Icon name="material-symbols:calendar-month-rounded" class="text-lg text-(--ep-accent)" aria-hidden="true" />
 			<span>Event Calendar</span>
@@ -212,6 +226,32 @@ const drawerTitleId = "ep-mobile-nav-title";
 
 <script is:inline>
 	(function () {
+		var header = document.getElementById("ep-sticky-header");
+		if (header) {
+			var syncScroll = function () {
+				header.classList.toggle("is-scrolled", window.scrollY > 20);
+			};
+			window.addEventListener("scroll", syncScroll, { passive: true });
+			syncScroll();
+		}
+
+		var themeBtn = document.getElementById("ep-theme-toggle");
+		if (themeBtn) {
+			themeBtn.addEventListener("click", function () {
+				var nextDark = !document.documentElement.classList.contains("dark");
+				document.documentElement.classList.toggle("dark", nextDark);
+				document.documentElement.setAttribute(
+					"data-ep-theme",
+					nextDark ? "dark" : "light",
+				);
+				try {
+					localStorage.setItem("theme", nextDark ? "dark" : "light");
+				} catch {
+					// Ignore storage errors
+				}
+			});
+		}
+
 		var openBtn = document.getElementById("ep-mobile-menu-open");
 		var dialog = document.getElementById("ep-mobile-nav-dialog");
 		if (openBtn && dialog instanceof HTMLDialogElement) {

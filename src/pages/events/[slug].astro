@@ -50,11 +50,30 @@ const d = entry.data;
 const slug = removeFileExtension(entry.id);
 
 const lineupMembers = await resolveEditionLineup(entry);
-const jumpLinks = buildEditionJumpLinks(entry);
-const navLinks: PortalNavLink[] = jumpLinks.map((item) => ({
+const allJumpLinks = buildEditionJumpLinks(entry);
+const drawerNavLinks: PortalNavLink[] = allJumpLinks.map((item) => ({
 	label: item.label,
 	href: `#${item.id}`,
 }));
+
+const priorityOrder = [
+	"registration",
+	"lineup",
+	"floormap",
+	"rundown",
+	"tickets",
+	"mascot",
+	"tenants",
+	"merch",
+	"news",
+	"access",
+	"partners",
+	"faq",
+];
+const primaryNavLinks: PortalNavLink[] = [...allJumpLinks]
+	.sort((a, b) => priorityOrder.indexOf(a.id) - priorityOrder.indexOf(b.id))
+	.slice(0, 5)
+	.map((item) => ({ label: item.label, href: `#${item.id}` }));
 
 const dateRange = formatEventDateRange(d.startDate, d.endDate);
 const statusMeta = getEventStatusMeta(d.status);
@@ -159,6 +178,17 @@ const partnerTierOrder = [
 ] as const;
 
 const hasBodyContent = Boolean(entry.body && entry.body.trim().length > 0);
+
+const registerAnchor = d.sections.registration
+	? "#registration"
+	: d.sections.lineup
+		? "#lineup"
+		: "#top";
+const mapAnchor = d.sections.floorMap
+	? "#floormap"
+	: d.sections.access
+		? "#access"
+		: "#top";
 ---
 
 <EventPortalLayout
@@ -183,7 +213,8 @@ const hasBodyContent = Boolean(entry.body && entry.body.trim().length > 0);
 			brandSubtitle={d.title}
 			logoImage={d.logoImage || eventPortalConfig.logoImage}
 			brandHref="#top"
-			navLinks={navLinks}
+			navLinks={primaryNavLinks}
+			drawerLinks={drawerNavLinks}
 			primaryActionLabel={d.ticketUrl ? "Get Tickets" : d.sections.tickets ? "Tickets" : undefined}
 			primaryActionHref={d.ticketUrl || (d.sections.tickets ? "#tickets" : undefined)}
 			primaryActionExternal={Boolean(d.ticketUrl)}
@@ -191,288 +222,379 @@ const hasBodyContent = Boolean(entry.body && entry.body.trim().length > 0);
 		/>
 
 		<main id="main-content" class="flex-1" data-pagefind-body>
-			<!-- Edition Key Visual Hero -->
-			<section class="relative overflow-hidden border-b border-(--ep-border)">
-				<div class="relative min-h-[28rem] md:min-h-[36rem] flex items-end">
-					<img
-						src={heroSrc}
-						alt={`${d.title} key visual`}
-						width="1600"
-						height="900"
-						fetchpriority="high"
-						decoding="async"
-						class="absolute inset-0 w-full h-full object-cover"
-						style={`object-position: ${d.heroPosition || "50% 25%"};`}
-					/>
-					<div class="ep-hero-scrim absolute inset-0" aria-hidden="true"></div>
-
-					<div class="ep-container relative z-10 py-10 md:py-16">
-						<div class="max-w-3xl flex flex-col gap-4">
-							<div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-200">
-								<span>{d.editionCode || d.eventType || "Official Edition"}</span>
-								<span aria-hidden="true">/</span>
-								<span>{statusMeta.label}</span>
+			<!-- 2-Column Split Edition Hero (Chibicon UX x Axia SEKAI Aesthetic) -->
+			<section class="ep-section pt-6 md:pt-10 pb-8">
+				<div class="ep-container grid gap-7 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-center">
+					<div class="flex flex-col gap-4 min-w-0">
+						<div class="axia-split-bar rounded-full overflow-hidden shadow-sm max-w-full">
+							<span class="axia-split-date">
+								<Icon name="material-symbols:calendar-today-outline-rounded" class="text-sm" aria-hidden="true" />
+								<span>{dateRange}</span>
+							</span>
+							<span class="axia-split-type" data-cat-tone="expo">
+								<span class="truncate">{d.venue}, {d.city}</span>
 								<span
 									data-ep-edition-countdown-start={startYmd}
 									data-ep-edition-countdown-end={endYmd}
-									class="hidden px-2 py-0.5 rounded bg-white/15 text-white border border-white/25"
+									class="hidden shrink-0 px-2 py-0.5 rounded-full bg-black/25 text-white text-[0.65rem]"
 								/>
+							</span>
+						</div>
+
+						<h1
+							data-pagefind-weight="10"
+							data-pagefind-meta="title"
+							class="ep-heading-font text-3xl sm:text-4xl lg:text-5xl font-extrabold text-(--ep-ink) tracking-tight leading-[1.1] m-0 uppercase"
+						>
+							{d.title}
+						</h1>
+
+						<div class="axia-sekai-card p-4 md:p-5 flex items-start gap-3">
+							<span class="axia-prism-bar mt-1" aria-hidden="true"></span>
+							<div class="min-w-0 flex flex-col gap-2">
+								<p class="text-sm md:text-base text-(--ep-ink) font-medium m-0 leading-relaxed">
+									{d.subtitle || d.description}
+								</p>
+								<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-(--ep-muted)">
+									{d.time && <span>{d.time} {d.timezone}</span>}
+									<span>{admissionMeta.label}</span>
+									{d.organizer && <span>by {d.organizer}</span>}
+								</div>
+							</div>
+						</div>
+
+						<div class="flex flex-col gap-2.5 pt-1" data-pagefind-ignore>
+							{d.ticketUrl ? (
+								<a
+									href={d.ticketUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="axia-stage-btn axia-stage-btn-cyan w-full sm:w-auto justify-center"
+								>
+									<span>Buy Your Ticket Now</span>
+									<Icon name="material-symbols:open-in-new-rounded" class="text-base" aria-hidden="true" />
+								</a>
+							) : d.sections.tickets ? (
+								<a href="#tickets" class="axia-stage-btn axia-stage-btn-cyan w-full sm:w-auto justify-center">
+									<span>Buy Your Ticket Now</span>
+									<Icon name="material-symbols:confirmation-number-outline-rounded" class="text-base" aria-hidden="true" />
+								</a>
+							) : null}
+
+							<div class="flex flex-wrap gap-2.5">
+								{d.sections.registration && (
+									<a href={registerAnchor} class="axia-stage-btn axia-stage-btn-outline flex-1 sm:flex-initial justify-center text-xs">
+										<span>Register Now</span>
+									</a>
+								)}
+								{(d.sections.floorMap || d.sections.access) && (
+									<a href={mapAnchor} class="axia-stage-btn axia-stage-btn-outline flex-1 sm:flex-initial justify-center text-xs">
+										<Icon name="material-symbols:location-on-outline-rounded" class="text-base" aria-hidden="true" />
+										<span>Location Info</span>
+									</a>
+								)}
 							</div>
 
-							<h1
-								data-pagefind-weight="10"
-								data-pagefind-meta="title"
-								class="ep-heading-font text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight m-0"
-							>
-								{d.title}
-							</h1>
-
-							{d.subtitle && (
-								<p class="text-base md:text-xl text-slate-100 font-medium m-0 leading-snug">
-									{d.subtitle}
-								</p>
-							)}
-
-							<dl class="grid gap-3 sm:grid-cols-3 pt-2 m-0 text-sm text-slate-200">
-								<div>
-									<dt class="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-300">Date &amp; Hours</dt>
-									<dd class="m-0 mt-0.5 font-semibold text-white">
-										{dateRange}
-										{d.time && <span class="block text-xs text-slate-300 font-normal">{d.time} {d.timezone}</span>}
-									</dd>
-								</div>
-								<div>
-									<dt class="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-300">Venue</dt>
-									<dd class="m-0 mt-0.5 font-semibold text-white">
-										{d.venue}
-										<span class="block text-xs text-slate-300 font-normal">{d.city}{d.region ? `, ${d.region}` : ""}</span>
-									</dd>
-								</div>
-								<div>
-									<dt class="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-300">Admission</dt>
-									<dd class="m-0 mt-0.5 font-semibold text-white">
-										{admissionMeta.label}
-										{d.organizer && <span class="block text-xs text-slate-300 font-normal">by {d.organizer}</span>}
-									</dd>
-								</div>
-							</dl>
-
-							<div class="flex flex-wrap items-center gap-2.5 pt-2" data-pagefind-ignore>
-								{d.ticketUrl ? (
-									<a
-										href={d.ticketUrl}
-										target="_blank"
-										rel="noopener noreferrer"
-										class="ep-btn-primary ep-btn-hero-glow"
-									>
-										<span>Get Tickets</span>
-										<Icon name="material-symbols:open-in-new-rounded" class="text-base" aria-hidden="true" />
-									</a>
-								) : d.sections.tickets ? (
-									<a href="#tickets" class="ep-btn-primary ep-btn-hero-glow">
-										<span>View Ticket Info</span>
-									</a>
-								) : null}
-
+							<div class="flex flex-wrap items-center gap-3 pt-1 text-xs font-semibold text-(--ep-muted)">
 								<a
 									href={googleCalendarUrl}
 									target="_blank"
 									rel="noopener noreferrer"
-									class="ep-btn-outline ep-btn-hero-outline text-xs sm:text-sm"
+									class="inline-flex items-center gap-1 min-h-[36px] text-(--ep-muted) hover:text-(--ep-accent) no-underline"
 								>
-									<Icon name="material-symbols:event-available-rounded" class="text-base" aria-hidden="true" />
+									<Icon name="material-symbols:event-available-rounded" class="text-sm" aria-hidden="true" />
 									<span>Google Calendar</span>
 								</a>
-
 								<button
 									type="button"
 									data-ep-ics-download
 									data-ep-ics-filename={`${slug}.ics`}
 									data-ep-ics-content={icsContent}
-									class="ep-btn-outline ep-btn-hero-outline text-xs sm:text-sm"
+									class="inline-flex items-center gap-1 min-h-[36px] bg-transparent border-0 p-0 text-xs font-semibold text-(--ep-muted) hover:text-(--ep-accent)"
 								>
-									<Icon name="material-symbols:download-rounded" class="text-base" aria-hidden="true" />
-									<span>.ics</span>
+									<Icon name="material-symbols:download-rounded" class="text-sm" aria-hidden="true" />
+									<span>Download .ics</span>
 								</button>
-
 								{instagramLink && (
 									<a
 										href={instagramLink.url}
 										target="_blank"
 										rel="noopener noreferrer"
-										class="ep-btn-outline ep-btn-hero-outline text-xs sm:text-sm"
+										class="inline-flex items-center gap-1 min-h-[36px] text-(--ep-muted) hover:text-(--ep-accent) no-underline"
 									>
-										<Icon name="fa7-brands:instagram" class="text-base" aria-hidden="true" />
+										<Icon name="fa7-brands:instagram" class="text-sm" aria-hidden="true" />
 										<span>{instagramLink.handle}</span>
 									</a>
 								)}
 							</div>
-
-							{d.illustratorCredit && (
-								<p class="text-xs text-slate-300 m-0 pt-1">
-									Key Visual: {d.illustratorCredit}
-								</p>
-							)}
 						</div>
+					</div>
+
+					<!-- Right: Un-obscured Framed Key Visual Card -->
+					<div class="axia-sekai-card overflow-hidden">
+						<div class="axia-split-bar">
+							<span class="axia-split-date">{d.editionCode || d.eventType || "Edition"}</span>
+							<span class="axia-split-type" data-cat-tone="live">
+								<span>{statusMeta.label}</span>
+							</span>
+						</div>
+						<div class="relative aspect-16/10 bg-(--ep-surface-alt) overflow-hidden">
+							<img
+								src={heroSrc}
+								alt={`${d.title} key visual`}
+								width="1200"
+								height="750"
+								fetchpriority="high"
+								decoding="async"
+								class="w-full h-full object-cover block"
+								style={`object-position: ${d.heroPosition || "50% 25%"};`}
+							/>
+						</div>
+						{d.illustratorCredit && (
+							<div class="px-4 py-2.5 text-xs font-medium text-(--ep-muted) border-t border-(--ep-border)">
+								Key Visual: {d.illustratorCredit}
+							</div>
+						)}
 					</div>
 				</div>
 			</section>
 
-			<!-- About & Concept -->
-			{(d.description || hasBodyContent || d.highlights.length > 0) && (
-				<section class="ep-section">
-					<div class="ep-container grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start">
-						<div class="flex flex-col gap-4">
-							<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
-								About This Edition
-							</h2>
-							{d.description && (
-								<p class="text-base md:text-lg text-(--ep-text) m-0 leading-relaxed">
-									{d.description}
-								</p>
-							)}
-							{hasBodyContent && (
-								<div class="prose max-w-none text-(--ep-muted)">
-									<Markdown class="markdown-content" pagefindBody={false}>
-										<Content />
-									</Markdown>
+			<!-- Highlight Ribbon (Chibicon Band in Axia Slate + Mint) -->
+			{d.highlights.length > 0 && (
+				<div class="ep-highlight-ribbon py-2.5">
+					<div class="ep-container flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs font-extrabold uppercase tracking-[0.1em] ep-heading-font">
+						{d.highlights.map((item, idx) => (
+							<>
+								{idx > 0 && <span class="text-(--axia-mint)" aria-hidden="true">/</span>}
+								<span>{item}</span>
+							</>
+						))}
+					</div>
+				</div>
+			)}
+
+			<!-- 1. Focal Framed Registration Hub (#registration) -->
+			{d.sections.registration && (
+				<section id="registration" class="ep-section">
+					<div class="ep-container">
+						<div class="axia-sekai-card overflow-hidden">
+							<div class="axia-panel-header p-5 md:p-7 border-b border-(--ep-border) text-center">
+								<span class="axia-panel-watermark" aria-hidden="true">REGISTER</span>
+								<div class="relative z-10 flex flex-col items-center gap-1.5">
+									<div class="flex items-center gap-2">
+										<span class="axia-prism-bar" aria-hidden="true"></span>
+										<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+											Join The Stage!
+										</h2>
+									</div>
+									<p class="text-sm text-(--ep-muted) m-0">
+										Pilih kategori pendaftaran untuk berpartisipasi sebagai tenant, performer, maupun peserta kompetisi.
+									</p>
 								</div>
-							)}
+							</div>
+
+							<div class="p-5 md:p-7">
+								{d.registrations.length > 0 ? (
+									<div class="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+										{d.registrations.map((reg) => {
+											const isClosed = reg.status === "closed";
+											const isTba = reg.status === "tba";
+											const badgeClass =
+												reg.status === "open"
+													? "bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-200 dark:border-emerald-700/60"
+													: reg.status === "closing-soon"
+														? "bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/70 dark:text-amber-200 dark:border-amber-700/60"
+														: "bg-neutral-200/80 text-neutral-800 border-neutral-300 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700";
+											const statusText =
+												reg.status === "open"
+													? "Open"
+													: reg.status === "closing-soon"
+														? "Closing Soon"
+														: reg.status === "closed"
+															? "Closed"
+															: "TBA";
+											return (
+												<article class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-4 md:p-5 flex flex-col gap-3">
+													<div class="flex items-center justify-between gap-2">
+														<span class="w-9 h-9 rounded-lg bg-(--axia-slate) text-white inline-flex items-center justify-center shrink-0">
+															<Icon name="material-symbols:edit-document-outline-rounded" class="text-lg" aria-hidden="true" />
+														</span>
+														<span class={`px-2.5 py-0.5 rounded-full text-[0.6875rem] font-extrabold uppercase tracking-wider border ${badgeClass}`}>
+															{statusText}
+														</span>
+													</div>
+
+													<div>
+														<p class="text-[0.7rem] font-bold uppercase tracking-wider text-(--ep-accent) m-0 ep-heading-font">
+															{reg.category}
+														</p>
+														<h3 class="text-base md:text-lg font-extrabold text-(--ep-ink) mt-0.5 mb-1 ep-heading-font">
+															{reg.title}
+														</h3>
+														{reg.description && (
+															<p class="text-xs sm:text-sm text-(--ep-muted) m-0">
+																{reg.description}
+															</p>
+														)}
+													</div>
+
+													{(reg.deadline || reg.fee || reg.prizePool) && (
+														<div class="text-xs font-medium text-(--ep-muted) flex flex-col gap-0.5">
+															{reg.deadline && <span>Deadline: {reg.deadline}</span>}
+															{reg.fee && <span>Fee: {reg.fee}</span>}
+															{reg.prizePool && <span>Prize Pool: {reg.prizePool}</span>}
+														</div>
+													)}
+
+													<div class="mt-auto pt-2 flex flex-col gap-2">
+														{isClosed ? (
+															<button
+																type="button"
+																disabled
+																class="w-full min-h-[44px] px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-neutral-300/70 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-400 border border-(--ep-border) ep-heading-font"
+															>
+																Registration Closed
+															</button>
+														) : reg.formUrl ? (
+															<a
+																href={reg.formUrl}
+																target="_blank"
+																rel="noopener noreferrer"
+																class="axia-stage-btn axia-stage-btn-cyan w-full justify-center text-xs"
+															>
+																<span>Fill Out Form</span>
+															</a>
+														) : (
+															<span class="w-full min-h-[44px] px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-(--ep-surface) text-(--ep-muted) border border-(--ep-border) inline-flex items-center justify-center ep-heading-font">
+																{isTba ? "Coming Soon" : "Form Link TBA"}
+															</span>
+														)}
+
+														{reg.rulesUrl && (
+															<a
+																href={reg.rulesUrl}
+																target="_blank"
+																rel="noopener noreferrer"
+																class="text-center text-xs font-bold text-(--ep-accent) hover:underline py-1 no-underline"
+															>
+																View Rulebook
+															</a>
+														)}
+													</div>
+												</article>
+											);
+										})}
+									</div>
+								) : (
+									<EditionTbaCard title="Registration & Open Calls" note={d.tbaNotes.registration} />
+								)}
+							</div>
+						</div>
+					</div>
+				</section>
+			)}
+
+			<!-- 2. 4-Column Guest Stars & Lineup Poster Grid + Split-Pane Modal (#lineup) -->
+			{d.sections.lineup && (
+				<section id="lineup" class="ep-section pt-0">
+					<div class="ep-container flex flex-col gap-5">
+						<div class="axia-sekai-card axia-panel-header p-5 md:p-6">
+							<span class="axia-panel-watermark" aria-hidden="true">LINEUP</span>
+							<div class="relative z-10 flex items-center gap-2.5">
+								<span class="axia-prism-bar" aria-hidden="true"></span>
+								<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+									Guest Stars &amp; Performers
+								</h2>
+							</div>
+							<p class="relative z-10 text-sm text-(--ep-muted) mt-1.5 mb-0">
+								Klik Read More pada kartu untuk membuka profil lengkap dan tautan Wiki Performer.
+							</p>
 						</div>
 
-						{d.highlights.length > 0 && (
-							<aside class="ep-surface-card p-5 md:p-6">
-								<h3 class="ep-heading-font text-sm font-extrabold uppercase tracking-wider text-(--ep-accent) mt-0 mb-3">
-									Program Highlights
-								</h3>
-								<ul role="list" class="flex flex-wrap gap-2 list-none p-0 m-0">
-									{d.highlights.map((item) => (
-										<li class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-text)">
-											{item}
-										</li>
-									))}
-								</ul>
-							</aside>
-						)}
-					</div>
-				</section>
-			)}
-
-			<!-- 1. Official Updates -->
-			{d.sections.news && (
-				<section id="news" class="ep-section ep-section-alt">
-					<div class="ep-container flex flex-col gap-5">
-						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
-							Official Updates
-						</h2>
-						{d.news.length > 0 ? (
-							<ul role="list" class="ep-surface-card divide-y divide-(--ep-border) list-none p-0 m-0 overflow-hidden">
-								{d.news.map((item) => (
-									<li class="p-4 md:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-										<div class="min-w-0">
-											<div class="flex flex-wrap items-center gap-2">
-												<time class="text-xs font-bold text-(--ep-accent) ep-heading-font">{item.date}</time>
-												<span class="px-2 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-muted)">
-													{item.category || "Update"}
-												</span>
-											</div>
-											<h3 class="text-base font-bold text-(--ep-text) mt-1 mb-0">
-												{item.title}
-											</h3>
-											{item.summary && (
-												<p class="text-sm text-(--ep-muted) mt-1 mb-0">{item.summary}</p>
-											)}
-										</div>
-										{item.url && (
-											<a
-												href={item.url}
-												target={item.url.startsWith("http") ? "_blank" : undefined}
-												rel={item.url.startsWith("http") ? "noopener noreferrer" : undefined}
-												class="ep-btn-outline text-xs py-2 px-3.5 shrink-0"
-											>
-												<span>Details</span>
-											</a>
-										)}
-									</li>
-								))}
-							</ul>
+						{lineupMembers.length > 0 ? (
+							<EditionLineup client:load members={lineupMembers} />
 						) : (
-							<EditionTbaCard title="Official Updates" note={d.tbaNotes.news} />
+							<EditionTbaCard title="Guest Stars & Performers" note={d.tbaNotes.lineup} />
 						)}
 					</div>
 				</section>
 			)}
 
-			<!-- 2. Character & Theme Song Showcase -->
-			{d.sections.mascot && (
-				<section id="mascot" class="ep-section">
-					<div class="ep-container flex flex-col gap-6">
-						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
-							Character &amp; Theme Concept
-						</h2>
-						{(d.mascot.name || d.mascot.artwork || themeSongEmbed) ? (
-							<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] items-start">
-								{d.mascot.artwork && (
-									<div class="ep-surface-card overflow-hidden">
-										<img
-											src={d.mascot.artwork.startsWith("/") ? url(d.mascot.artwork) : d.mascot.artwork}
-											alt={d.mascot.name || `${d.title} mascot`}
-											width="800"
-											height="800"
-											loading="lazy"
-											decoding="async"
-											class="w-full h-auto aspect-square object-cover block"
-										/>
-									</div>
-								)}
-								<div class="flex flex-col gap-4">
-									{d.mascot.title && (
-										<p class="ep-heading-font text-xs font-extrabold uppercase tracking-[0.12em] text-(--ep-accent) m-0">
-											{d.mascot.title}
-										</p>
-									)}
-									{d.mascot.name && (
-										<h3 class="text-2xl font-bold m-0 text-(--ep-text)">
-											{d.mascot.name}
-										</h3>
-									)}
-									{d.mascot.conceptNote && (
-										<p class="text-sm md:text-base text-(--ep-muted) m-0 leading-relaxed">
-											{d.mascot.conceptNote}
-										</p>
-									)}
-									{d.mascot.illustrator && (
-										<p class="text-xs font-semibold text-(--ep-muted) m-0">
-											Illustration: {d.mascot.illustrator}
-										</p>
-									)}
+			<!-- 3. 2-Column Split Floor Plan Showcase (#floormap) -->
+			{d.sections.floorMap && (
+				<section id="floormap" class="ep-section pt-0">
+					<div class="ep-container">
+						{d.floorMap.maps.length > 0 ? (
+							<EditionFloorMap floorMap={d.floorMap} editionTitle={d.title} />
+						) : (
+							<EditionTbaCard title="Venue Floor Map" note={d.tbaNotes.floorMap} />
+						)}
+					</div>
+				</section>
+			)}
 
-									{themeSongEmbed && (
-										<div class="ep-surface-card p-4 flex flex-col gap-2.5 mt-2">
-											<div class="flex flex-wrap items-center justify-between gap-2">
-												<span class="text-xs font-extrabold uppercase tracking-wider text-(--ep-accent) ep-heading-font">
-													Official Theme Song / PV
-												</span>
-												{d.mascot.themeSongTitle && (
-													<span class="text-xs font-semibold text-(--ep-text)">
-														{d.mascot.themeSongTitle}{d.mascot.themeSongArtist ? ` - ${d.mascot.themeSongArtist}` : ""}
-													</span>
-												)}
-											</div>
-											<div class="relative w-full aspect-video rounded-lg overflow-hidden bg-black">
-												<iframe
-													src={themeSongEmbed}
-													title={d.mascot.themeSongTitle || "Official Theme Song PV"}
-													width="800"
-													height="450"
-													loading="lazy"
-													allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-													allowfullscreen
-													class="w-full h-full border-0"
-												/>
-											</div>
+			<!-- 4. Character & Theme Song Showcase (#mascot) -->
+			{d.sections.mascot && (
+				<section id="mascot" class="ep-section pt-0">
+					<div class="ep-container">
+						{(d.mascot.name || d.mascot.artwork || themeSongEmbed) ? (
+							<div class="axia-sekai-card overflow-hidden">
+								<div class="axia-split-bar">
+									<span class="axia-split-date">Character Spotlight</span>
+									<span class="axia-split-type" data-cat-tone="matsuri">
+										<span>{d.mascot.title || "Edition Concept"}</span>
+									</span>
+								</div>
+								<div class="p-5 md:p-7 grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.25fr)] items-center">
+									{d.mascot.artwork && (
+										<div class="overflow-hidden rounded-xl border border-(--ep-border) bg-(--ep-surface-alt)">
+											<img
+												src={d.mascot.artwork.startsWith("/") ? url(d.mascot.artwork) : d.mascot.artwork}
+												alt={d.mascot.name || `${d.title} mascot`}
+												width="800"
+												height="800"
+												loading="lazy"
+												decoding="async"
+												class="w-full h-auto aspect-square object-cover block"
+											/>
 										</div>
 									)}
+									<div class="flex flex-col gap-3.5">
+										{d.mascot.name && (
+											<h2 class="ep-heading-font text-2xl font-extrabold m-0 text-(--ep-ink)">
+												{d.mascot.name}
+											</h2>
+										)}
+										{d.mascot.conceptNote && (
+											<p class="text-sm md:text-base text-(--ep-muted) m-0 leading-relaxed">
+												{d.mascot.conceptNote}
+											</p>
+										)}
+										{d.mascot.illustrator && (
+											<p class="text-xs font-bold text-(--ep-muted) m-0">
+												Illustration: {d.mascot.illustrator}
+											</p>
+										)}
+										{themeSongEmbed && (
+											<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3.5 flex flex-col gap-2 mt-1">
+												<span class="text-xs font-extrabold uppercase tracking-wider text-(--ep-accent) ep-heading-font">
+													Official Theme Song{d.mascot.themeSongTitle ? `: ${d.mascot.themeSongTitle}` : ""}
+												</span>
+												<div class="relative w-full aspect-video rounded-lg overflow-hidden bg-black">
+													<iframe
+														src={themeSongEmbed}
+														title={d.mascot.themeSongTitle || "Official Theme Song PV"}
+														width="800"
+														height="450"
+														loading="lazy"
+														allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+														allowfullscreen
+														class="w-full h-full border-0"
+													/>
+												</div>
+											</div>
+										)}
+									</div>
 								</div>
 							</div>
 						) : (
@@ -482,29 +604,19 @@ const hasBodyContent = Boolean(entry.body && entry.body.trim().length > 0);
 				</section>
 			)}
 
-			<!-- 3. Guest & Performer Lineup -->
-			{d.sections.lineup && (
-				<section id="lineup" class="ep-section ep-section-alt">
-					<div class="ep-container flex flex-col gap-5">
-						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
-							Guest &amp; Performer Lineup
-						</h2>
-						{lineupMembers.length > 0 ? (
-							<EditionLineup client:load members={lineupMembers} />
-						) : (
-							<EditionTbaCard title="Guest & Performer Lineup" note={d.tbaNotes.lineup} />
-						)}
-					</div>
-				</section>
-			)}
-
-			<!-- 4. Stage Rundown -->
+			<!-- 5. Stage Rundown (#rundown) -->
 			{d.sections.rundown && (
-				<section id="rundown" class="ep-section">
+				<section id="rundown" class="ep-section pt-0">
 					<div class="ep-container flex flex-col gap-5">
-						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
-							Stage Rundown
-						</h2>
+						<div class="axia-sekai-card axia-panel-header p-5 md:p-6">
+							<span class="axia-panel-watermark" aria-hidden="true">RUNDOWN</span>
+							<div class="relative z-10 flex items-center gap-2.5">
+								<span class="axia-prism-bar" aria-hidden="true"></span>
+								<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+									Stage Rundown
+								</h2>
+							</div>
+						</div>
 						{d.rundown.length > 0 ? (
 							<EditionRundown client:load items={d.rundown} />
 						) : (
@@ -514,61 +626,59 @@ const hasBodyContent = Boolean(entry.body && entry.body.trim().length > 0);
 				</section>
 			)}
 
-			<!-- 5. Tickets & Bundles -->
+			<!-- 6. Tickets & Passes (#tickets) -->
 			{d.sections.tickets && (
-				<section id="tickets" class="ep-section ep-section-alt">
+				<section id="tickets" class="ep-section pt-0">
 					<div class="ep-container flex flex-col gap-5">
-						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
-							Tickets &amp; Passes
-						</h2>
+						<div class="axia-sekai-card axia-panel-header p-5 md:p-6">
+							<span class="axia-panel-watermark" aria-hidden="true">TICKETS</span>
+							<div class="relative z-10 flex items-center gap-2.5">
+								<span class="axia-prism-bar" aria-hidden="true"></span>
+								<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+									Tickets &amp; Passes
+								</h2>
+							</div>
+						</div>
 						{d.tickets.length > 0 ? (
 							<div class={ticketGridClass}>
 								{d.tickets.map((tier) => (
-									<article class="ep-surface-card p-5 md:p-6 flex flex-col gap-3.5">
-										<div class="flex items-start justify-between gap-2">
-											<div>
-												{tier.badge && (
-													<span class="inline-block px-2 py-0.5 rounded text-[0.6875rem] font-extrabold uppercase tracking-wider bg-(--ep-accent) text-(--ep-on-accent) mb-1.5 ep-heading-font">
-														{tier.badge}
-													</span>
-												)}
-												<h3 class="text-lg font-bold text-(--ep-text) m-0">
-													{tier.name}
-												</h3>
-											</div>
-											<span class="px-2 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider border border-(--ep-border) text-(--ep-muted) shrink-0">
-												{tier.status}
+									<article class="axia-sekai-card flex flex-col overflow-hidden">
+										<div class="axia-split-bar">
+											<span class="axia-split-date">{tier.badge || "Pass"}</span>
+											<span class="axia-split-type" data-cat-tone="expo">
+												<span>{tier.status}</span>
 											</span>
 										</div>
-
-										<p class="ep-heading-font text-2xl font-extrabold text-(--ep-accent) m-0">
-											{tier.price}
-										</p>
-
-										{tier.perks.length > 0 && (
-											<ul class="flex flex-col gap-1.5 text-sm text-(--ep-muted) pl-4 m-0">
-												{tier.perks.map((perk) => (
-													<li>{perk}</li>
-												))}
-											</ul>
-										)}
-
-										{tier.note && (
-											<p class="text-xs text-(--ep-muted) m-0">{tier.note}</p>
-										)}
-
-										{tier.buyUrl && tier.status !== "sold-out" && (
-											<div class="mt-auto pt-3 border-t border-(--ep-border)">
-												<a
-													href={tier.buyUrl}
-													target="_blank"
-													rel="noopener noreferrer"
-													class="ep-btn-primary w-full justify-center text-sm"
-												>
-													<span>Select {tier.name}</span>
-												</a>
-											</div>
-										)}
+										<div class="p-5 md:p-6 flex-1 flex flex-col gap-3">
+											<h3 class="text-lg font-extrabold text-(--ep-ink) m-0 ep-heading-font">
+												{tier.name}
+											</h3>
+											<p class="ep-heading-font text-2xl font-extrabold text-(--ep-accent) m-0">
+												{tier.price}
+											</p>
+											{tier.perks.length > 0 && (
+												<ul class="flex flex-col gap-1.5 text-sm text-(--ep-muted) pl-4 m-0">
+													{tier.perks.map((perk) => (
+														<li>{perk}</li>
+													))}
+												</ul>
+											)}
+											{tier.note && (
+												<p class="text-xs text-(--ep-muted) m-0">{tier.note}</p>
+											)}
+											{tier.buyUrl && tier.status !== "sold-out" && (
+												<div class="mt-auto pt-3 border-t border-(--ep-border)">
+													<a
+														href={tier.buyUrl}
+														target="_blank"
+														rel="noopener noreferrer"
+														class="axia-stage-btn axia-stage-btn-cyan w-full justify-center text-xs"
+													>
+														<span>Select {tier.name}</span>
+													</a>
+												</div>
+											)}
+										</div>
 									</article>
 								))}
 							</div>
@@ -579,101 +689,19 @@ const hasBodyContent = Boolean(entry.body && entry.body.trim().length > 0);
 				</section>
 			)}
 
-			<!-- 6. Registrations & Open Calls -->
-			{d.sections.registration && (
-				<section id="registration" class="ep-section">
-					<div class="ep-container flex flex-col gap-5">
-						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
-							Registration &amp; Open Calls
-						</h2>
-						{d.registrations.length > 0 ? (
-							<div class="flex flex-col gap-3.5">
-								{d.registrations.map((reg) => (
-									<article class="ep-surface-card p-5 md:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-										<div class="min-w-0 flex-1">
-											<div class="flex flex-wrap items-center gap-2">
-												<span class="px-2 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-accent)">
-													{reg.category}
-												</span>
-												<span class="px-2 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider border border-(--ep-border) text-(--ep-muted)">
-													{reg.status}
-												</span>
-												{reg.deadline && (
-													<span class="text-xs font-semibold text-(--ep-muted)">
-														Deadline: {reg.deadline}
-													</span>
-												)}
-											</div>
-											<h3 class="text-lg font-bold text-(--ep-text) mt-2 mb-1">
-												{reg.title}
-											</h3>
-											{reg.description && (
-												<p class="text-sm text-(--ep-muted) m-0">
-													{reg.description}
-												</p>
-											)}
-											{(reg.fee || reg.prizePool) && (
-												<p class="text-xs font-semibold text-(--ep-text) mt-2 mb-0">
-													{reg.fee ? `Biaya: ${reg.fee}` : ""}{reg.fee && reg.prizePool ? " · " : ""}{reg.prizePool ? `Prize Pool: ${reg.prizePool}` : ""}
-												</p>
-											)}
-										</div>
-
-										<div class="flex flex-wrap items-center gap-2.5 shrink-0">
-											{reg.rulesUrl && (
-												<a
-													href={reg.rulesUrl}
-													target="_blank"
-													rel="noopener noreferrer"
-													class="ep-btn-outline text-xs sm:text-sm"
-												>
-													<span>Rulebook</span>
-												</a>
-											)}
-											{reg.formUrl && reg.status !== "closed" && (
-												<a
-													href={reg.formUrl}
-													target="_blank"
-													rel="noopener noreferrer"
-													class="ep-btn-primary text-xs sm:text-sm"
-												>
-													<span>Register</span>
-												</a>
-											)}
-										</div>
-									</article>
-								))}
-							</div>
-						) : (
-							<EditionTbaCard title="Registration & Open Calls" note={d.tbaNotes.registration} />
-						)}
-					</div>
-				</section>
-			)}
-
-			<!-- 7. Floor Map -->
-			{d.sections.floorMap && (
-				<section id="floormap" class="ep-section ep-section-alt">
-					<div class="ep-container flex flex-col gap-5">
-						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
-							Venue Floor Map
-						</h2>
-						{d.floorMap.maps.length > 0 ? (
-							<EditionFloorMap floorMap={d.floorMap} editionTitle={d.title} />
-						) : (
-							<EditionTbaCard title="Venue Floor Map" note={d.tbaNotes.floorMap} />
-						)}
-					</div>
-				</section>
-			)}
-
-			<!-- 8. Tenant & Creator Catalog -->
+			<!-- 7. Tenant & Creator Catalog (#tenants) -->
 			{d.sections.tenants && (
-				<section id="tenants" class="ep-section">
+				<section id="tenants" class="ep-section pt-0">
 					<div class="ep-container flex flex-col gap-5">
-						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
-							Tenant &amp; Creator Catalog
-						</h2>
+						<div class="axia-sekai-card axia-panel-header p-5 md:p-6">
+							<span class="axia-panel-watermark" aria-hidden="true">TENANTS</span>
+							<div class="relative z-10 flex items-center gap-2.5">
+								<span class="axia-prism-bar" aria-hidden="true"></span>
+								<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+									Tenant &amp; Creator Catalog
+								</h2>
+							</div>
+						</div>
 						{d.tenants.length > 0 ? (
 							<EditionTenantCatalog client:load tenants={d.tenants} />
 						) : (
@@ -683,17 +711,23 @@ const hasBodyContent = Boolean(entry.body && entry.body.trim().length > 0);
 				</section>
 			)}
 
-			<!-- 9. Official Goods / Merchandise -->
+			<!-- 8. Official Goods (#merch) -->
 			{d.sections.merch && (
-				<section id="merch" class="ep-section ep-section-alt">
+				<section id="merch" class="ep-section pt-0">
 					<div class="ep-container flex flex-col gap-5">
-						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
-							Official Goods
-						</h2>
+						<div class="axia-sekai-card axia-panel-header p-5 md:p-6">
+							<span class="axia-panel-watermark" aria-hidden="true">GOODS</span>
+							<div class="relative z-10 flex items-center gap-2.5">
+								<span class="axia-prism-bar" aria-hidden="true"></span>
+								<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+									Official Goods
+								</h2>
+							</div>
+						</div>
 						{d.merch.length > 0 ? (
 							<div class="grid gap-4" style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));">
 								{d.merch.map((item) => (
-									<article class="ep-surface-card overflow-hidden flex flex-col">
+									<article class="axia-sekai-card overflow-hidden flex flex-col">
 										{item.image && (
 											<div class="aspect-square bg-(--ep-surface-alt) overflow-hidden">
 												<img
@@ -716,7 +750,7 @@ const hasBodyContent = Boolean(entry.body && entry.body.trim().length > 0);
 													{item.status}
 												</span>
 											</div>
-											<h3 class="text-base font-bold text-(--ep-text) m-0">
+											<h3 class="text-base font-bold text-(--ep-ink) m-0">
 												{item.name}
 											</h3>
 											{item.description && (
@@ -728,7 +762,7 @@ const hasBodyContent = Boolean(entry.body && entry.body.trim().length > 0);
 														href={item.buyUrl}
 														target="_blank"
 														rel="noopener noreferrer"
-														class="ep-btn-outline w-full justify-center text-xs py-2"
+														class="axia-stage-btn axia-stage-btn-outline w-full justify-center text-xs"
 													>
 														<span>Order Info</span>
 													</a>
@@ -745,21 +779,83 @@ const hasBodyContent = Boolean(entry.body && entry.body.trim().length > 0);
 				</section>
 			)}
 
-			<!-- 10. Venue Access & Guidelines -->
+			<!-- 9. Official Updates (#news) -->
+			{d.sections.news && (
+				<section id="news" class="ep-section pt-0">
+					<div class="ep-container">
+						<div class="axia-sekai-card overflow-hidden">
+							<div class="axia-panel-header p-5 border-b border-(--ep-border)">
+								<span class="axia-panel-watermark" aria-hidden="true">NEWS</span>
+								<div class="relative z-10 flex items-center gap-2.5">
+									<span class="axia-prism-bar" aria-hidden="true"></span>
+									<h2 class="ep-heading-font text-xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+										Official Updates
+									</h2>
+								</div>
+							</div>
+							{d.news.length > 0 ? (
+								<ul role="list" class="divide-y divide-(--ep-border) list-none p-0 m-0">
+									{d.news.map((item) => (
+										<li class="p-4 md:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+											<div class="min-w-0">
+												<div class="flex flex-wrap items-center gap-2">
+													<time class="text-xs font-extrabold text-(--ep-accent) ep-heading-font">{item.date}</time>
+													<span class="px-2 py-0.5 rounded-full text-[0.6875rem] font-bold uppercase tracking-wider bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-muted)">
+														{item.category || "Update"}
+													</span>
+												</div>
+												<h3 class="text-base font-bold text-(--ep-ink) mt-1 mb-0">
+													{item.title}
+												</h3>
+												{item.summary && (
+													<p class="text-sm text-(--ep-muted) mt-1 mb-0">{item.summary}</p>
+												)}
+											</div>
+											{item.url && (
+												<a
+													href={item.url}
+													target={item.url.startsWith("http") ? "_blank" : undefined}
+													rel={item.url.startsWith("http") ? "noopener noreferrer" : undefined}
+													class="ep-btn-outline text-xs py-2 px-3.5 shrink-0"
+												>
+													<span>Details</span>
+												</a>
+											)}
+										</li>
+									))}
+								</ul>
+							) : (
+								<div class="p-5">
+									<EditionTbaCard title="Official Updates" note={d.tbaNotes.news} />
+								</div>
+							)}
+						</div>
+					</div>
+				</section>
+			)}
+
+			<!-- 10. Venue Access & Guidelines (#access) -->
 			{d.sections.access && (
-				<section id="access" class="ep-section">
+				<section id="access" class="ep-section pt-0">
 					<div class="ep-container flex flex-col gap-5">
-						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
-							Venue Access &amp; Guidelines
-						</h2>
+						<div class="axia-sekai-card axia-panel-header p-5 md:p-6">
+							<span class="axia-panel-watermark" aria-hidden="true">ACCESS</span>
+							<div class="relative z-10 flex items-center gap-2.5">
+								<span class="axia-prism-bar" aria-hidden="true"></span>
+								<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+									Venue Access &amp; Guidelines
+								</h2>
+							</div>
+						</div>
+
 						{(d.access.address || d.access.mapsUrl || d.access.transportTips.length > 0 || d.access.rules.length > 0) ? (
-							<div class="grid gap-6 md:grid-cols-2">
-								<div class="ep-surface-card p-5 md:p-6 flex flex-col gap-4">
+							<div class="grid gap-5 md:grid-cols-2">
+								<div class="axia-sekai-card p-5 md:p-6 flex flex-col gap-4">
 									<div>
 										<h3 class="ep-heading-font text-sm font-extrabold uppercase tracking-wider text-(--ep-accent) mt-0 mb-2">
 											Location &amp; Transport
 										</h3>
-										<p class="text-base font-bold text-(--ep-text) m-0">{d.venue}</p>
+										<p class="text-base font-bold text-(--ep-ink) m-0">{d.venue}</p>
 										{d.access.address && (
 											<p class="text-sm text-(--ep-muted) mt-1 mb-0">{d.access.address}</p>
 										)}
@@ -777,7 +873,7 @@ const hasBodyContent = Boolean(entry.body && entry.body.trim().length > 0);
 												href={d.access.mapsUrl}
 												target="_blank"
 												rel="noopener noreferrer"
-												class="ep-btn-outline text-sm"
+												class="axia-stage-btn axia-stage-btn-outline text-xs"
 											>
 												<Icon name="material-symbols:map-outline-rounded" class="text-lg" aria-hidden="true" />
 												<span>Open in Google Maps</span>
@@ -786,7 +882,7 @@ const hasBodyContent = Boolean(entry.body && entry.body.trim().length > 0);
 									)}
 								</div>
 
-								<div class="ep-surface-card p-5 md:p-6 flex flex-col gap-3">
+								<div class="axia-sekai-card p-5 md:p-6 flex flex-col gap-3">
 									<h3 class="ep-heading-font text-sm font-extrabold uppercase tracking-wider text-(--ep-accent) mt-0 mb-1">
 										Event &amp; Cosplay Rules
 									</h3>
@@ -810,91 +906,119 @@ const hasBodyContent = Boolean(entry.body && entry.body.trim().length > 0);
 				</section>
 			)}
 
-			<!-- 11. Sponsors & Media Partners -->
+			<!-- 11. Sponsors & Media Partners (#partners) -->
 			{d.sections.partners && (
-				<section id="partners" class="ep-section ep-section-alt">
-					<div class="ep-container flex flex-col gap-6">
-						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
-							Sponsors &amp; Partners
-						</h2>
-						{d.partners.length > 0 ? (
-							<div class="flex flex-col gap-6">
-								{partnerTierOrder.map((tier) => {
-									const tierItems = d.partners.filter((p) => (p.tier || "Media Partner") === tier);
-									if (tierItems.length === 0) return null;
-									return (
-										<div class="flex flex-col gap-3">
-											<h3 class="ep-heading-font text-xs font-extrabold uppercase tracking-[0.12em] text-(--ep-muted) m-0">
-												{tier}
-											</h3>
-											<div class="grid gap-3" style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));">
-												{tierItems.map((partner) => {
-													const logoSrc = partner.logo
-														? partner.logo.startsWith("/")
-															? url(partner.logo)
-															: partner.logo
-														: "";
-													return partner.url ? (
-														<a
-															href={partner.url}
-															target="_blank"
-															rel="noopener noreferrer"
-															class="ep-partner-plate p-4 min-h-[84px] flex flex-col items-center justify-center gap-2 text-center no-underline hover:opacity-90 transition-opacity"
-														>
-															{logoSrc && (
-																<img
-																	src={logoSrc}
-																	alt={partner.name}
-																	width="160"
-																	height="48"
-																	loading="lazy"
-																	decoding="async"
-																	class="max-h-11 w-auto object-contain"
-																/>
-															)}
-															<span class="text-xs font-bold text-slate-800">{partner.name}</span>
-														</a>
-													) : (
-														<div class="ep-partner-plate p-4 min-h-[84px] flex flex-col items-center justify-center gap-2 text-center">
-															{logoSrc && (
-																<img
-																	src={logoSrc}
-																	alt={partner.name}
-																	width="160"
-																	height="48"
-																	loading="lazy"
-																	decoding="async"
-																	class="max-h-11 w-auto object-contain"
-																/>
-															)}
-															<span class="text-xs font-bold text-slate-800">{partner.name}</span>
-														</div>
-													);
-												})}
-											</div>
-										</div>
-									);
-								})}
+				<section id="partners" class="ep-section pt-0">
+					<div class="ep-container">
+						<div class="axia-sekai-card overflow-hidden">
+							<div class="axia-panel-header p-5 border-b border-(--ep-border)">
+								<span class="axia-panel-watermark" aria-hidden="true">PARTNERS</span>
+								<div class="relative z-10 flex items-center gap-2.5">
+									<span class="axia-prism-bar" aria-hidden="true"></span>
+									<h2 class="ep-heading-font text-xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+										Sponsors &amp; Partners
+									</h2>
+								</div>
 							</div>
-						) : (
-							<EditionTbaCard title="Sponsors & Partners" note={d.tbaNotes.partners} />
-						)}
+							<div class="p-5 md:p-6">
+								{d.partners.length > 0 ? (
+									<div class="flex flex-col gap-6">
+										{partnerTierOrder.map((tier) => {
+											const tierItems = d.partners.filter((p) => (p.tier || "Media Partner") === tier);
+											if (tierItems.length === 0) return null;
+											return (
+												<div class="flex flex-col gap-3">
+													<h3 class="ep-heading-font text-xs font-extrabold uppercase tracking-[0.12em] text-(--ep-muted) m-0">
+														{tier}
+													</h3>
+													<div class="grid gap-3" style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));">
+														{tierItems.map((partner) => {
+															const logoSrc = partner.logo
+																? partner.logo.startsWith("/")
+																	? url(partner.logo)
+																	: partner.logo
+																: "";
+															return partner.url ? (
+																<a
+																	href={partner.url}
+																	target="_blank"
+																	rel="noopener noreferrer"
+																	class="ep-partner-plate p-4 min-h-[84px] flex flex-col items-center justify-center gap-2 text-center no-underline hover:opacity-90 transition-opacity"
+																>
+																	{logoSrc && (
+																		<img
+																			src={logoSrc}
+																			alt={partner.name}
+																			width="160"
+																			height="48"
+																			loading="lazy"
+																			decoding="async"
+																			class="max-h-11 w-auto object-contain"
+																		/>
+																	)}
+																	<span class="text-xs font-bold text-slate-800">{partner.name}</span>
+																</a>
+															) : (
+																<div class="ep-partner-plate p-4 min-h-[84px] flex flex-col items-center justify-center gap-2 text-center">
+																	{logoSrc && (
+																		<img
+																			src={logoSrc}
+																			alt={partner.name}
+																			width="160"
+																			height="48"
+																			loading="lazy"
+																			decoding="async"
+																			class="max-h-11 w-auto object-contain"
+																		/>
+																	)}
+																	<span class="text-xs font-bold text-slate-800">{partner.name}</span>
+																</div>
+															);
+														})}
+													</div>
+												</div>
+											);
+										})}
+									</div>
+								) : (
+									<EditionTbaCard title="Sponsors & Partners" note={d.tbaNotes.partners} />
+								)}
+							</div>
+						</div>
 					</div>
 				</section>
 			)}
 
-			<!-- 12. FAQ -->
+			<!-- 12. FAQ (#faq) & Editorial Notes -->
 			{d.sections.faq && (
-				<section id="faq" class="ep-section">
+				<section id="faq" class="ep-section pt-0">
 					<div class="ep-container flex flex-col gap-5">
-						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
-							Frequently Asked Questions
-						</h2>
+						<div class="axia-sekai-card axia-panel-header p-5 md:p-6">
+							<span class="axia-panel-watermark" aria-hidden="true">FAQ</span>
+							<div class="relative z-10 flex items-center gap-2.5">
+								<span class="axia-prism-bar" aria-hidden="true"></span>
+								<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+									Frequently Asked Questions
+								</h2>
+							</div>
+						</div>
 						{d.faq.length > 0 ? (
 							<EditionFaq items={d.faq} />
 						) : (
 							<EditionTbaCard title="Frequently Asked Questions" note={d.tbaNotes.faq} />
 						)}
+					</div>
+				</section>
+			)}
+
+			{hasBodyContent && (
+				<section class="ep-section pt-0">
+					<div class="ep-container">
+						<div class="axia-sekai-card p-5 md:p-7">
+							<Markdown class="markdown-content" pagefindBody={false}>
+								<Content />
+							</Markdown>
+						</div>
 					</div>
 				</section>
 			)}
