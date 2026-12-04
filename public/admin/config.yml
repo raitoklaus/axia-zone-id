@@ -306,6 +306,7 @@ collections:
     fields:
       - { label: "Edition Title", name: "title", widget: "string", required: true }
       - { label: "Edition Code / Lockup", name: "editionCode", widget: "string", required: false, hint: "e.g. AXIA STAGE 2026" }
+      - { label: "Custom URL Slug (optional)", name: "urlSlug", widget: "string", required: false, hint: "e.g. 2.5D-Fanstage -> /events/2.5D-Fanstage/. Leave blank to use filename." }
       - { label: "Theme Subtitle", name: "subtitle", widget: "string", required: false }
       - { label: "Start Date", name: "startDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, required: true }
       - { label: "End Date", name: "endDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, default: "", required: false }

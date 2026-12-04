@@ -12,6 +12,7 @@ import type { PortalEditionCardItem } from "@/types/eventPortal";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
 import {
 	getAllEditions,
+	getEditionSlug,
 	getFeaturedEdition,
 	isEditionUpcoming,
 } from "@/utils/event-portal-utils";
@@ -70,8 +71,8 @@ const serializedEditions: PortalEditionCardItem[] = editions.map((ed) => {
 			: ed.data.heroImage
 		: featuredHeroSrc;
 	return {
-		slug: ed.id,
-		href: getEventEditionUrl(ed.id),
+		slug: getEditionSlug(ed),
+		href: getEventEditionUrl(getEditionSlug(ed)),
 		title: ed.data.title,
 		editionCode: ed.data.editionCode || "Edition",
 		subtitle: ed.data.subtitle || "",
@@ -108,7 +109,7 @@ const serializedEditions: PortalEditionCardItem[] = editions.map((ed) => {
 			brandHref={url("/events/")}
 			navLinks={navLinks}
 			primaryActionLabel={featuredEdition ? "Latest Edition" : undefined}
-			primaryActionHref={featuredEdition ? getEventEditionUrl(featuredEdition.id) : undefined}
+			primaryActionHref={featuredEdition ? getEventEditionUrl(getEditionSlug(featuredEdition)) : undefined}
 			overDarkHero={featuredHeroArtStyle === "fullbleed"}
 		/>
 
@@ -130,7 +131,7 @@ const serializedEditions: PortalEditionCardItem[] = editions.map((ed) => {
 				isEditionHero={false}
 				metaChips={featuredEdition ? [featuredEdition.data.time ? `${featuredEdition.data.time} ${featuredEdition.data.timezone}` : "", getAdmissionMeta(featuredEdition.data.entryType, featuredEdition.data.htm).label].filter(Boolean) : []}
 				badgeLabel={featuredEdition ? getEventStatusMeta(featuredEdition.data.status).label : ""}
-				primaryCta={featuredEdition ? { label: "Open Edition Microsite", href: getEventEditionUrl(featuredEdition.id), icon: "material-symbols:arrow-forward-rounded" } : { label: "Browse All Editions", href: "#editions", icon: "material-symbols:arrow-downward-rounded" }}
+				primaryCta={featuredEdition ? { label: "Open Edition Microsite", href: getEventEditionUrl(getEditionSlug(featuredEdition)), icon: "material-symbols:arrow-forward-rounded" } : { label: "Browse All Editions", href: "#editions", icon: "material-symbols:arrow-downward-rounded" }}
 				secondaryCtas={[
 					{ label: "Browse Editions", href: "#editions", icon: "material-symbols:grid-view-rounded" },
 					{ label: "Event Calendar", href: url("/eventcalendar/"), icon: "material-symbols:calendar-month-rounded" },

@@ -279,6 +279,10 @@ content:
       - name: editionCode
         label: Edition Code
         type: string
+      - name: urlSlug
+        label: Custom URL Slug (optional)
+        type: string
+        description: "e.g. 2.5D-Fanstage -> /events/2.5D-Fanstage/. Leave blank to use filename."
       - name: subtitle
         label: Theme Subtitle
         type: string

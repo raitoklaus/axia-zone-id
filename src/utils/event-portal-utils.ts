@@ -111,6 +111,14 @@ export async function getAllEditions(): Promise<CollectionEntry<"editions">[]> {
 	});
 }
 
+export function getEditionSlug(edition: CollectionEntry<"editions">): string {
+	const custom = (edition.data.urlSlug || "")
+		.trim()
+		.replace(/^\/+|\/+$/g, "")
+		.replace(/[^a-zA-Z0-9._-]+/g, "-");
+	return custom || removeFileExtension(edition.id);
+}
+
 export function getFeaturedEdition(
 	editions: CollectionEntry<"editions">[],
 	overrideSlug?: string,
@@ -120,7 +128,9 @@ export function getFeaturedEdition(
 	const cleanOverride = (overrideSlug || "").trim();
 	if (cleanOverride) {
 		const matched = editions.find(
-			(ed) => removeFileExtension(ed.id) === cleanOverride,
+			(ed) =>
+				removeFileExtension(ed.id) === cleanOverride ||
+				getEditionSlug(ed) === cleanOverride,
 		);
 		if (matched) return matched;
 	}

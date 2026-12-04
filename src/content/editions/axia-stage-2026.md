@@ -1,6 +1,7 @@
 ---
 title: 2.5D Fan Stage
 editionCode: 2.5D Fan Stage
+urlSlug: 2.5D-Fanstage
 subtitle: Event yang berfokus kepada penampilan 2.5D atau konten-konten yang memanjakan fandom di Kota Bandung.
 startDate: 2027-01-30
 endDate: 2027-01-31

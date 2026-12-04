@@ -8,7 +8,7 @@ import { galleryConfig } from "@/config/galleryConfig";
 import { profileConfig } from "@/config/profileConfig";
 import { siteConfig } from "@/config/siteConfig";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
-import { getAllEditions } from "@/utils/event-portal-utils";
+import { getAllEditions, getEditionSlug } from "@/utils/event-portal-utils";
 import { getAlbumCover, scanAlbumPhotos } from "@/utils/gallery-utils";
 import { removeFileExtension } from "@/utils/url-utils";
 import {
@@ -115,7 +115,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
 	});
 
 	const editionPaths = editions.map((edition) => {
-		const slug = removeFileExtension(edition.id);
+		const slug = getEditionSlug(edition);
 		const dateRange = formatEventDateRange(
 			edition.data.startDate,
 			edition.data.endDate,

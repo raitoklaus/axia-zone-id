@@ -480,6 +480,7 @@ const editionsCollection: ContentCollection<EventEditionData> =
 		schema: z.object({
 			title: z.string(),
 			editionCode: z.string().optional().default(""),
+			urlSlug: z.string().optional().default(""),
 			subtitle: z.string().optional().default(""),
 			startDate: z.coerce.date(),
 			endDate: optionalDate,

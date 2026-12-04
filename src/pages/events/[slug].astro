@@ -24,6 +24,7 @@ import {
 	buildEditionJumpLinks,
 	extractYouTubeEmbedUrl,
 	getAllEditions,
+	getEditionSlug,
 	resolveEditionLineup,
 } from "@/utils/event-portal-utils";
 import { toAbsoluteUrl } from "@/utils/schema-utils";
@@ -42,7 +43,7 @@ import {
 export async function getStaticPaths() {
 	const editions = await getAllEditions();
 	return editions.map((entry) => ({
-		params: { slug: removeFileExtension(entry.id) },
+		params: { slug: getEditionSlug(entry) },
 		props: { entry },
 	}));
 }
@@ -50,7 +51,7 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
-const slug = removeFileExtension(entry.id);
+const slug = getEditionSlug(entry);
 
 const lineupMembers = await resolveEditionLineup(entry);
 const allJumpLinks = buildEditionJumpLinks(entry);
@@ -94,7 +95,7 @@ const heroSrc = d.heroImage
 		: eventPortalConfig.heroFallbackImage;
 
 const absoluteEditionUrl =
-	toAbsoluteUrl(getEventEditionUrl(entry.id), siteConfig.site_url) ??
+	toAbsoluteUrl(getEventEditionUrl(slug), siteConfig.site_url) ??
 	siteConfig.site_url;
 const ogEditionImagePath = `/og/events/${slug}.jpg`;
 const absoluteOgUrl =

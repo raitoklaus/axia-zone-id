@@ -245,6 +245,7 @@ export type EditionFaqItem = {
 export type EventEditionData = {
 	title: string;
 	editionCode: string;
+	urlSlug: string;
 	subtitle: string;
 	startDate: Date;
 	endDate?: Date;
