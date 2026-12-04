@@ -1,7 +1,6 @@
 ---
 title: 2.5D Fan Stage
 editionCode: 2.5D Fan Stage
-urlSlug: 2.5D-Fanstage
 subtitle: Event yang berfokus kepada penampilan 2.5D atau konten-konten yang memanjakan fandom di Kota Bandung.
 startDate: 2027-01-30
 endDate: 2027-01-31
@@ -39,12 +38,12 @@ themeMode: light
 primaryColor: '#0c6fc4'
 secondaryColor: '#c22774'
 surfaceTint: ''
-logoImage: /uploads/DP.webp
+logoImage: /uploads/Logo.webp
 heroLayout: split
 heroArtStyle: fullbleed
-heroImage: /gallery/axia-wallpapers/01-desktop-stage-shards.webp
-heroMobileImage: /gallery/axia-wallpapers/12-mobile-blue-sky.webp
-heroBackdropImage: ''
+heroImage: /uploads/Hero.webp
+heroMobileImage: /uploads/Hero.webp
+heroBackdropImage: /uploads/Background.webp
 heroPosition: 62% 28%
 illustratorCredit: Axia Visual Team (Placeholder Key Visual)
 sections:
@@ -105,7 +104,51 @@ guests:
     bio: Barudak Tracen yang akan tampil!
     wikiSlug: ''
     socialLabel: Instagram
-    socialUrl: instagram.com/aroundsenkai
+    socialUrl: https://instagram.com/aroundsenkai
+  - name: UltraFlow
+    role: Vivid Bad Squad Cover Performer
+    tier: Performer
+    day: '2'
+    photo: /uploads/Untitled2_20260820221130.webp
+    logo: /uploads/ultra flow logo (1).webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
+  - name: 'Climax: Mellow Affection'
+    role: Ensemble Stars Cover Performer
+    tier: Performer
+    day: '1'
+    photo: /uploads/Untitled83_20261129195829.webp
+    logo: /uploads/mellow affection logo.webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
+  - name: Kuru Kuru
+    role: K-Pop Demon Hunter Band Performer
+    tier: Performer
+    day: '1'
+    photo: /uploads/Foto Kuru-Kuru.webp
+    logo: /uploads/Logo Kuru-Kuru.webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
+  - name: Hyper Twinnie
+    role: Vocaloid Cover Performer
+    tier: Performer
+    day: '2'
+    photo: ''
+    logo: /uploads/Hyper Twinnie Logo.webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
 rundown:
   - day: Day 1 (Sat)
     time: 10:00 - 11:00
@@ -254,6 +297,7 @@ faq:
     question: Bagaimana cara menyembunyikan modul yang datanya belum siap?
     answer: Matikan toggle bagian tersebut di objek sections pada CMS. Jika toggle tetap aktif namun datanya kosong, halaman otomatis menampilkan kartu Coming Soon / TBA.
 draft: false
+urlSlug: 2.5D-Fanstage
 ---
 
 **2.5D Fan Stage** adalah starter template microsite edisi event mandiri. Gunakan konten ini sebagai kerangka awal, lalu ubah judul, key visual, palet warna tema, dan modul yang ingin ditampilkan langsung melalui CMS.
