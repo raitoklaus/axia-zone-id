@@ -435,6 +435,16 @@ collections:
           - { label: "Tier", name: "tier", widget: "select", options: ["Guest Star", "Special Performer", "Performer", "DJ / Anikura", "Cosplay Judge", "MC / Host"], default: "Performer" }
           - { label: "Day", name: "day", widget: "string", required: false }
           - { label: "Photo", name: "photo", widget: "image", required: false }
+          - { label: "Performer Logo (optional)", name: "logo", widget: "image", required: false }
+          - label: "Name Display Style"
+            name: "nameDisplay"
+            widget: "select"
+            options:
+              - { label: "Title Only", value: "title" }
+              - { label: "Logo Only", value: "logo" }
+              - { label: "Logo + Title", value: "both" }
+            default: "title"
+            required: false
           - { label: "Bio", name: "bio", widget: "text", required: false }
           - { label: "Linked Wiki Performer Slug (optional)", name: "wikiSlug", widget: "string", required: false }
           - { label: "Social Label", name: "socialLabel", widget: "string", required: false }

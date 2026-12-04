@@ -123,8 +123,12 @@ export type EditionGuestTier =
 	| "Cosplay Judge"
 	| "MC / Host";
 
+export type EditionGuestNameDisplay = "title" | "logo" | "both";
+
 export type EditionGuestItem = {
 	name: string;
+	logo: string;
+	nameDisplay: EditionGuestNameDisplay;
 	role: string;
 	tier: EditionGuestTier;
 	day: string;

@@ -1,5 +1,8 @@
 import { type CollectionEntry, getCollection, getEntries } from "astro:content";
-import type { EditionGuestTier } from "@/types/eventPortal";
+import type {
+	EditionGuestNameDisplay,
+	EditionGuestTier,
+} from "@/types/eventPortal";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
 import {
 	getEventEditionUrl,
@@ -14,6 +17,8 @@ export type EditionJumpLink = {
 
 export type ResolvedEditionLineupMember = {
 	name: string;
+	logo: string;
+	nameDisplay: EditionGuestNameDisplay;
 	role: string;
 	tier: EditionGuestTier;
 	day: string;
@@ -161,6 +166,8 @@ export async function resolveEditionLineup(
 		const tier: EditionGuestTier = guest.tier || "Performer";
 		result.push({
 			name: guest.name || matchedWiki?.data.name || "Performer",
+			logo: guest.logo || "",
+			nameDisplay: guest.nameDisplay || "title",
 			role: guest.role || matchedWiki?.data.role || "Performer",
 			tier,
 			day: guest.day || "",
@@ -180,6 +187,8 @@ export async function resolveEditionLineup(
 		const firstSocial = performer.data.socials?.[0];
 		result.push({
 			name: performer.data.name,
+			logo: "",
+			nameDisplay: "title",
 			role: performer.data.role,
 			tier: "Performer",
 			day: "",

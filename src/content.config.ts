@@ -619,6 +619,11 @@ const editionsCollection: ContentCollection<EventEditionData> =
 				.array(
 					z.object({
 						name: z.string(),
+						logo: z.string().optional().default(""),
+						nameDisplay: z
+							.enum(["title", "logo", "both"])
+							.optional()
+							.default("title"),
 						role: z.string().optional().default(""),
 						tier: z
 							.enum([

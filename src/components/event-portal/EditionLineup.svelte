@@ -81,10 +81,10 @@ function handlePointerUp(e: PointerEvent): void {
 		</div>
 	{/if}
 
-	<!-- 4-Column Vertical Poster Grid (Chibicon UX x Axia SEKAI Card) -->
+	<!-- 4-Column Vertical Poster Grid (Chibicon Hover Animation x Axia SEKAI Card) -->
 	<div class="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
 		{#each filteredMembers as member}
-			<article class="axia-sekai-card flex flex-col min-w-0">
+			<article class="axia-sekai-card ep-guest-card flex flex-col min-w-0">
 				<div class="axia-split-bar">
 					<span class="axia-split-date truncate">{member.tier}</span>
 					<span class="axia-split-type" data-cat-tone={member.isHeadliner ? "expo" : "blog"}>
@@ -92,7 +92,7 @@ function handlePointerUp(e: PointerEvent): void {
 					</span>
 				</div>
 
-				<div class="relative aspect-3/4 bg-(--ep-surface-alt) overflow-hidden">
+				<div class="ep-guest-media relative aspect-3/4 bg-(--ep-surface-alt) overflow-hidden">
 					{#if member.photo}
 						<img
 							src={member.photo}
@@ -101,7 +101,7 @@ function handlePointerUp(e: PointerEvent): void {
 							height="600"
 							loading="lazy"
 							decoding="async"
-							class="w-full h-full object-cover block"
+							class="ep-guest-photo w-full h-full object-cover block"
 						/>
 					{:else}
 						<div class="axia-event-stage is-editorial h-full w-full flex flex-col items-center justify-center p-6 text-center">
@@ -113,12 +113,39 @@ function handlePointerUp(e: PointerEvent): void {
 							</span>
 						</div>
 					{/if}
+
+					<!-- Slide-up Hover Name Ribbon (Chibicon-style in Axia Cyan/Mint) -->
+					<div class="ep-guest-hover-banner" aria-hidden="true">
+						<span class="truncate">{member.name}</span>
+					</div>
 				</div>
 
-				<div class="p-4 flex-1 flex flex-col gap-2 min-w-0">
-					<h3 class="text-base md:text-lg font-extrabold text-(--ep-ink) m-0 leading-snug ep-heading-font">
-						{member.name}
-					</h3>
+				<!-- Floating Prism Star Emblem Badge -->
+				<div class="ep-guest-badge-row" aria-hidden="true">
+					<span class="ep-guest-star-badge">★</span>
+				</div>
+
+				<div class="p-4 pt-3 flex-1 flex flex-col gap-2 min-w-0">
+					{#if member.logo && (member.nameDisplay === "logo" || member.nameDisplay === "both")}
+						<div class="ep-guest-logo-wrap">
+							<img
+								src={member.logo}
+								alt={member.name}
+								loading="lazy"
+								decoding="async"
+								class="ep-guest-logo-img"
+							/>
+						</div>
+					{/if}
+
+					{#if !member.logo || member.nameDisplay !== "logo"}
+						<h3 class="ep-guest-title text-base md:text-lg font-extrabold text-(--ep-ink) m-0 leading-snug ep-heading-font">
+							{member.name}
+						</h3>
+					{:else}
+						<h3 class="sr-only">{member.name}</h3>
+					{/if}
+
 					<p class="text-xs font-bold text-(--ep-accent) m-0">
 						{member.role}
 					</p>
@@ -132,7 +159,7 @@ function handlePointerUp(e: PointerEvent): void {
 						<button
 							type="button"
 							on:click={() => openGuestModal(member)}
-							class="axia-stage-btn axia-stage-btn-cyan w-full justify-center text-xs"
+							class="axia-stage-btn axia-stage-btn-cyan ep-guest-cta w-full justify-center text-xs"
 						>
 							<span>Read More</span>
 						</button>
@@ -195,9 +222,24 @@ function handlePointerUp(e: PointerEvent): void {
 				</div>
 
 				<div>
-					<h1 id="ep-guest-modal-title" class="ep-heading-font text-2xl font-extrabold text-(--ep-ink) m-0">
-						{selectedMember.name}
-					</h1>
+					{#if selectedMember.logo && (selectedMember.nameDisplay === "logo" || selectedMember.nameDisplay === "both")}
+						<div class="mb-2">
+							<img
+								src={selectedMember.logo}
+								alt={selectedMember.name}
+								class="max-h-16 w-auto max-w-full object-contain block"
+							/>
+						</div>
+					{/if}
+					{#if !selectedMember.logo || selectedMember.nameDisplay !== "logo"}
+						<h1 id="ep-guest-modal-title" class="ep-heading-font text-2xl font-extrabold text-(--ep-ink) m-0">
+							{selectedMember.name}
+						</h1>
+					{:else}
+						<h1 id="ep-guest-modal-title" class="sr-only">
+							{selectedMember.name}
+						</h1>
+					{/if}
 					<p class="text-sm font-bold text-(--ep-accent) mt-1 mb-0">
 						{selectedMember.role}
 					</p>
@@ -259,5 +301,128 @@ function handlePointerUp(e: PointerEvent): void {
 	.ep-filter-idle:hover {
 		border-color: var(--ep-accent);
 		color: var(--ep-accent);
+	}
+
+	/* Chibicon-inspired Hover Animation in Axia Project SEKAI Style */
+	.ep-guest-card {
+		position: relative;
+		transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+			box-shadow 0.28s ease,
+			border-color 0.28s ease;
+	}
+
+	.ep-guest-card:hover {
+		transform: translateY(-6px);
+		border-color: var(--ep-accent);
+		box-shadow:
+			0 18px 34px -10px rgba(12, 111, 196, 0.26),
+			0 0 0 1px rgba(62, 230, 208, 0.35);
+	}
+
+	.ep-guest-photo {
+		transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.ep-guest-card:hover .ep-guest-photo {
+		transform: scale(1.06);
+	}
+
+	.ep-guest-hover-banner {
+		position: absolute;
+		left: 0.75rem;
+		right: 0.75rem;
+		bottom: 0.85rem;
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0.45rem 0.9rem;
+		border-radius: 0.65rem;
+		font-family: var(--font-montserrat, "Montserrat", sans-serif);
+		font-size: 0.8rem;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: #082f49;
+		background: linear-gradient(135deg, #38bdf8 0%, #3ee6d0 100%);
+		border: 2px solid #ffffff;
+		box-shadow: 0 8px 18px rgba(8, 47, 73, 0.32);
+		opacity: 0;
+		transform: translateY(14px);
+		transition: opacity 0.26s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+		pointer-events: none;
+	}
+
+	.ep-guest-card:hover .ep-guest-hover-banner {
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	.ep-guest-badge-row {
+		position: relative;
+		height: 0;
+		z-index: 3;
+		display: flex;
+		justify-content: flex-end;
+		padding-right: 0.9rem;
+		pointer-events: none;
+	}
+
+	.ep-guest-star-badge {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.15rem;
+		height: 2.15rem;
+		margin-top: -1.075rem;
+		border-radius: 9999px;
+		font-size: 0.95rem;
+		line-height: 1;
+		color: #ffffff;
+		background: linear-gradient(135deg, var(--ep-secondary, #c22774), #ff4499);
+		border: 2.5px solid var(--ep-surface, #ffffff);
+		box-shadow: 0 4px 12px rgba(194, 39, 116, 0.32);
+		transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.ep-guest-card:hover .ep-guest-star-badge {
+		transform: rotate(18deg) scale(1.12);
+	}
+
+	.ep-guest-logo-wrap {
+		display: flex;
+		align-items: center;
+		min-height: 2.75rem;
+		padding-block: 0.15rem;
+	}
+
+	.ep-guest-logo-img {
+		max-height: 3.1rem;
+		width: auto;
+		max-width: 100%;
+		object-fit: contain;
+		display: block;
+	}
+
+	.ep-guest-title {
+		transition: color 0.2s ease;
+	}
+
+	.ep-guest-card:hover .ep-guest-title {
+		color: var(--ep-accent);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ep-guest-card,
+		.ep-guest-photo,
+		.ep-guest-hover-banner,
+		.ep-guest-star-badge {
+			transition: none;
+		}
+		.ep-guest-card:hover,
+		.ep-guest-card:hover .ep-guest-photo,
+		.ep-guest-card:hover .ep-guest-star-badge {
+			transform: none;
+		}
 	}
 </style>
