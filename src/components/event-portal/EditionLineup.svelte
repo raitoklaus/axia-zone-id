@@ -153,7 +153,7 @@ function handlePointerUp(e: PointerEvent): void {
 					</div>
 				{/if}
 
-				<div class="p-4 pt-3 flex-1 flex flex-col gap-2 min-w-0">
+				<div class="p-4 pt-3 flex-1 flex flex-col gap-2 min-w-0" class:pt-8={Boolean(member.photo && member.logo && member.nameDisplay !== "logo")}>
 					{#if member.photo && member.logo && member.nameDisplay === "logo"}
 						<div class="ep-guest-logo-wrap">
 							<img
@@ -387,7 +387,7 @@ function handlePointerUp(e: PointerEvent): void {
 	}
 
 	.ep-guest-hover-banner.has-seam-logo {
-		right: 4.85rem;
+		right: 7.25rem;
 	}
 
 	.ep-guest-card:hover .ep-guest-hover-banner {
@@ -409,10 +409,10 @@ function handlePointerUp(e: PointerEvent): void {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 3.5rem;
-		height: 3.5rem;
-		margin-top: -1.75rem;
-		padding: 0.35rem;
+		width: 5.75rem;
+		height: 4.5rem;
+		margin-top: -2.75rem;
+		padding: 0.4rem;
 		border-radius: 1rem;
 		background: var(--ep-surface, #ffffff);
 		border: 2px solid var(--ep-accent, #0c6fc4);
