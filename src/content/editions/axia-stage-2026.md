@@ -14,8 +14,8 @@ time: 10:00 - 21:00
 timezone: WIB
 organizer: Wibu Baleendah
 instagram: '@wibu_baleendah'
-officialUrl: https://axia.zone.id/events/axia-stage-2026/
-ticketUrl: https://script.google.com/macros/s/AKfycbwVpumnETt4Up2MbL3Hn3fg9w9MAx1dZIX-VuYPbZ8W2htIgSIebeRqCpbFgwi8xJMX/exec
+officialUrl: https://axia.zone.id/events/2.5D-Fanstage/
+ticketUrl: https://script.google.com/macros/s/AKfycbxWzDKVw0OWdQAzkEJ-vRJROtNBeaHlpe8UhXqBos2wtTthfz1akkTNqd6oFb5l4vzF/exec
 status: upcoming
 featured: true
 syncToCalendar: true
@@ -23,9 +23,15 @@ majorEvent: true
 description: Event yang berfokus kepada penampilan 2.5D atau konten-konten yang memanjakan fandom di Kota Bandung.
 highlights:
   - 2.5D Content
-  - Ensemble Stars! Day!
-  - VocaSekai Stage
-  - Cover Sing & Cover Dance Competition
+  - Ensemble Stars!
+  - Vocaloid
+  - Project Sekai
+  - Aikatsu
+  - Touken Ranbu
+  - Togenashi Togeari
+  - K-Pop Demon Hunter
+  - HoneyWorks!
+  - Bang Dream! MyGO!!!!!!
 tags:
   - 2.5D Fan Stage
 themeMode: light
@@ -132,24 +138,21 @@ rundown:
     note: Sesi penutup hari kedua
 tickets:
   - name: 1-Day Regular Pass
-    price: Rp 65.000
+    price: Rp 20.000
     badge: Presale
     status: available
     perks:
-      - Akses seluruh area panggung dan Creator Market selama 1 hari
-      - Gelang tiket resmi edisi 2026
-    buyUrl: ''
+      - Akses seluruh area event selama 1 hari
+    buyUrl: https://script.google.com/macros/s/AKfycbxWzDKVw0OWdQAzkEJ-vRJROtNBeaHlpe8UhXqBos2wtTthfz1akkTNqd6oFb5l4vzF/exec
     note: Tambahkan URL tiket resmi saat penjualan dibuka.
-  - name: 2-Day Prism Bundle
-    price: Rp 150.000
+  - name: 2-Day Bundle
+    price: Rp 35.000
     badge: Bundle
-    status: limited
+    status: available
     perks:
       - Akses penuh Day 1 dan Day 2
-      - Lanyard edisi khusus dan sticker pack
-      - Jalur masuk prioritas (Fast Track)
-    buyUrl: ''
-    note: Kuota terbatas untuk paket merchandise.
+    buyUrl: https://script.google.com/macros/s/AKfycbxWzDKVw0OWdQAzkEJ-vRJROtNBeaHlpe8UhXqBos2wtTthfz1akkTNqd6oFb5l4vzF/exec
+    note: ''
 registrations:
   - title: Cover Sing Competition
     category: Competition
@@ -158,6 +161,42 @@ registrations:
     fee: Rp. 40.000 / peserta
     prizePool: ''
     description: Lomba Cover Sing
+    formUrl: ''
+    rulesUrl: ''
+  - title: Cover Dance Competitioin
+    category: Competition
+    status: open
+    deadline: ''
+    fee: ''
+    prizePool: ''
+    description: ''
+    formUrl: ''
+    rulesUrl: ''
+  - title: Open Proposal
+    category: ''
+    status: closed
+    deadline: ''
+    fee: ''
+    prizePool: ''
+    description: ''
+    formUrl: ''
+    rulesUrl: ''
+  - title: Community Booth Registration
+    category: Booth Registration
+    status: tba
+    deadline: ''
+    fee: ''
+    prizePool: ''
+    description: ''
+    formUrl: ''
+    rulesUrl: ''
+  - title: Community & Media Partner Registration
+    category: Partner Registration
+    status: tba
+    deadline: ''
+    fee: ''
+    prizePool: ''
+    description: ''
     formUrl: ''
     rulesUrl: ''
 floorMap:
