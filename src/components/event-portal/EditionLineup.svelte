@@ -131,7 +131,7 @@ function handlePointerUp(e: PointerEvent): void {
 					<div class="ep-guest-badge-row" aria-hidden="true">
 						<span class="ep-guest-logo-badge">
 							<img
-								src={member.logo}
+								src={resolveUploadThumbUrl(member.logo)}
 								alt=""
 								loading="lazy"
 								decoding="async"
@@ -145,11 +145,15 @@ function handlePointerUp(e: PointerEvent): void {
 					</div>
 				{/if}
 
-				<div class="p-3 sm:p-4 pt-2.5 sm:pt-3 flex-1 flex flex-col gap-1.5 sm:gap-2 min-w-0" class:pt-8={Boolean(member.photo && member.logo && member.nameDisplay !== "logo")}>
+				<div
+					class="ep-guest-body flex-1 flex flex-col gap-1.5 sm:gap-2 min-w-0"
+					class:has-logo-badge={Boolean(member.photo && member.logo && member.nameDisplay !== "logo")}
+					class:has-star-badge={Boolean(member.photo && !member.logo)}
+				>
 					{#if member.photo && member.logo && member.nameDisplay === "logo"}
 						<div class="ep-guest-logo-wrap">
 							<img
-								src={member.logo}
+								src={resolveUploadThumbUrl(member.logo)}
 								alt={member.name}
 								loading="lazy"
 								decoding="async"
@@ -365,16 +369,50 @@ function handlePointerUp(e: PointerEvent): void {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 7.5rem;
-		height: 5.25rem;
-		margin-top: -3.15rem;
-		padding: 0.45rem 0.6rem;
-		border-radius: 1rem;
+		width: 5.25rem;
+		height: 3.5rem;
+		margin-top: -2rem;
+		padding: 0.3rem 0.45rem;
+		border-radius: 0.75rem;
 		background: var(--ep-surface, #ffffff);
 		border: 2px solid var(--ep-accent, #0c6fc4);
 		box-shadow: 0 8px 18px rgba(15, 23, 42, 0.2);
 		transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
 			box-shadow 0.3s ease;
+	}
+
+	@media (min-width: 640px) {
+		.ep-guest-logo-badge {
+			width: 7rem;
+			height: 4.5rem;
+			margin-top: -2.6rem;
+			padding: 0.4rem 0.55rem;
+			border-radius: 0.9rem;
+		}
+	}
+
+	.ep-guest-body {
+		padding: 0.85rem 0.75rem;
+	}
+
+	.ep-guest-body.has-logo-badge {
+		padding-top: 2.35rem;
+	}
+
+	.ep-guest-body.has-star-badge {
+		padding-top: 1.55rem;
+	}
+
+	@media (min-width: 640px) {
+		.ep-guest-body {
+			padding: 1rem;
+		}
+		.ep-guest-body.has-logo-badge {
+			padding-top: 2.95rem;
+		}
+		.ep-guest-body.has-star-badge {
+			padding-top: 1.55rem;
+		}
 	}
 
 	.ep-guest-card:hover .ep-guest-logo-badge {
