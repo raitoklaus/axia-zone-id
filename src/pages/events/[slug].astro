@@ -9,6 +9,9 @@ import EditionRundown from "@/components/event-portal/EditionRundown.svelte";
 import EditionTbaCard from "@/components/event-portal/EditionTbaCard.astro";
 import EditionTenantCatalog from "@/components/event-portal/EditionTenantCatalog.svelte";
 import PortalFooter from "@/components/event-portal/PortalFooter.astro";
+import PortalFullscreenHero, {
+	type HeroActionLink,
+} from "@/components/event-portal/PortalFullscreenHero.astro";
 import PortalHeader, {
 	type PortalNavLink,
 } from "@/components/event-portal/PortalHeader.astro";
@@ -189,6 +192,48 @@ const mapAnchor = d.sections.floorMap
 	: d.sections.access
 		? "#access"
 		: "#top";
+
+const primaryHeroCta: HeroActionLink | undefined = d.ticketUrl
+	? {
+			label: "Buy Your Ticket Now",
+			href: d.ticketUrl,
+			external: true,
+			icon: "material-symbols:open-in-new-rounded",
+		}
+	: d.sections.tickets
+		? {
+				label: "Buy Your Ticket Now",
+				href: "#tickets",
+				icon: "material-symbols:confirmation-number-outline-rounded",
+			}
+		: d.sections.lineup
+			? {
+					label: "Explore Lineup",
+					href: "#lineup",
+					icon: "material-symbols:arrow-downward-rounded",
+				}
+			: undefined;
+
+const secondaryHeroCtas: HeroActionLink[] = [
+	...(d.sections.registration
+		? [
+				{
+					label: "Register Now",
+					href: registerAnchor,
+					icon: "material-symbols:how-to-reg-rounded",
+				},
+			]
+		: []),
+	...(d.sections.floorMap || d.sections.access
+		? [
+				{
+					label: "Location Info",
+					href: mapAnchor,
+					icon: "material-symbols:location-on-outline-rounded",
+				},
+			]
+		: []),
+];
 ---
 
 <EventPortalLayout
@@ -219,159 +264,36 @@ const mapAnchor = d.sections.floorMap
 			primaryActionHref={d.ticketUrl || (d.sections.tickets ? "#tickets" : undefined)}
 			primaryActionExternal={Boolean(d.ticketUrl)}
 			isEditionPage={true}
+			overDarkHero={d.heroArtStyle === "fullbleed"}
 		/>
 
 		<main id="main-content" class="flex-1" data-pagefind-body>
-			<!-- 2-Column Split Edition Hero (Chibicon UX x Axia SEKAI Aesthetic) -->
-			<section class="ep-section pt-6 md:pt-10 pb-8">
-				<div class="ep-container grid gap-7 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-center">
-					<div class="flex flex-col gap-4 min-w-0">
-						<div class="axia-split-bar rounded-full overflow-hidden shadow-sm max-w-full">
-							<span class="axia-split-date">
-								<Icon name="material-symbols:calendar-today-outline-rounded" class="text-sm" aria-hidden="true" />
-								<span>{dateRange}</span>
-							</span>
-							<span class="axia-split-type" data-cat-tone="expo">
-								<span class="truncate">{d.venue}, {d.city}</span>
-								<span
-									data-ep-edition-countdown-start={startYmd}
-									data-ep-edition-countdown-end={endYmd}
-									class="hidden shrink-0 px-2 py-0.5 rounded-full bg-black/25 text-white text-[0.65rem]"
-								/>
-							</span>
-						</div>
-
-						<h1
-							data-pagefind-weight="10"
-							data-pagefind-meta="title"
-							class="ep-heading-font text-3xl sm:text-4xl lg:text-5xl font-extrabold text-(--ep-ink) tracking-tight leading-[1.1] m-0 uppercase"
-						>
-							{d.title}
-						</h1>
-
-						<div class="axia-sekai-card p-4 md:p-5 flex items-start gap-3">
-							<span class="axia-prism-bar mt-1" aria-hidden="true"></span>
-							<div class="min-w-0 flex flex-col gap-2">
-								<p class="text-sm md:text-base text-(--ep-ink) font-medium m-0 leading-relaxed">
-									{d.subtitle || d.description}
-								</p>
-								<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-(--ep-muted)">
-									{d.time && <span>{d.time} {d.timezone}</span>}
-									<span>{admissionMeta.label}</span>
-									{d.organizer && <span>by {d.organizer}</span>}
-								</div>
-							</div>
-						</div>
-
-						<div class="flex flex-col gap-2.5 pt-1" data-pagefind-ignore>
-							{d.ticketUrl ? (
-								<a
-									href={d.ticketUrl}
-									target="_blank"
-									rel="noopener noreferrer"
-									class="axia-stage-btn axia-stage-btn-cyan w-full sm:w-auto justify-center"
-								>
-									<span>Buy Your Ticket Now</span>
-									<Icon name="material-symbols:open-in-new-rounded" class="text-base" aria-hidden="true" />
-								</a>
-							) : d.sections.tickets ? (
-								<a href="#tickets" class="axia-stage-btn axia-stage-btn-cyan w-full sm:w-auto justify-center">
-									<span>Buy Your Ticket Now</span>
-									<Icon name="material-symbols:confirmation-number-outline-rounded" class="text-base" aria-hidden="true" />
-								</a>
-							) : null}
-
-							<div class="flex flex-wrap gap-2.5">
-								{d.sections.registration && (
-									<a href={registerAnchor} class="axia-stage-btn axia-stage-btn-outline flex-1 sm:flex-initial justify-center text-xs">
-										<span>Register Now</span>
-									</a>
-								)}
-								{(d.sections.floorMap || d.sections.access) && (
-									<a href={mapAnchor} class="axia-stage-btn axia-stage-btn-outline flex-1 sm:flex-initial justify-center text-xs">
-										<Icon name="material-symbols:location-on-outline-rounded" class="text-base" aria-hidden="true" />
-										<span>Location Info</span>
-									</a>
-								)}
-							</div>
-
-							<div class="flex flex-wrap items-center gap-3 pt-1 text-xs font-semibold text-(--ep-muted)">
-								<a
-									href={googleCalendarUrl}
-									target="_blank"
-									rel="noopener noreferrer"
-									class="inline-flex items-center gap-1 min-h-[36px] text-(--ep-muted) hover:text-(--ep-accent) no-underline"
-								>
-									<Icon name="material-symbols:event-available-rounded" class="text-sm" aria-hidden="true" />
-									<span>Google Calendar</span>
-								</a>
-								<button
-									type="button"
-									data-ep-ics-download
-									data-ep-ics-filename={`${slug}.ics`}
-									data-ep-ics-content={icsContent}
-									class="inline-flex items-center gap-1 min-h-[36px] bg-transparent border-0 p-0 text-xs font-semibold text-(--ep-muted) hover:text-(--ep-accent)"
-								>
-									<Icon name="material-symbols:download-rounded" class="text-sm" aria-hidden="true" />
-									<span>Download .ics</span>
-								</button>
-								{instagramLink && (
-									<a
-										href={instagramLink.url}
-										target="_blank"
-										rel="noopener noreferrer"
-										class="inline-flex items-center gap-1 min-h-[36px] text-(--ep-muted) hover:text-(--ep-accent) no-underline"
-									>
-										<Icon name="fa7-brands:instagram" class="text-sm" aria-hidden="true" />
-										<span>{instagramLink.handle}</span>
-									</a>
-								)}
-							</div>
-						</div>
-					</div>
-
-					<!-- Right: Un-obscured Framed Key Visual Card -->
-					<div class="axia-sekai-card overflow-hidden">
-						<div class="axia-split-bar">
-							<span class="axia-split-date">{d.editionCode || d.eventType || "Edition"}</span>
-							<span class="axia-split-type" data-cat-tone="live">
-								<span>{statusMeta.label}</span>
-							</span>
-						</div>
-						<div class="relative aspect-16/10 bg-(--ep-surface-alt) overflow-hidden">
-							<img
-								src={heroSrc}
-								alt={`${d.title} key visual`}
-								width="1200"
-								height="750"
-								fetchpriority="high"
-								decoding="async"
-								class="w-full h-full object-cover block"
-								style={`object-position: ${d.heroPosition || "50% 25%"};`}
-							/>
-						</div>
-						{d.illustratorCredit && (
-							<div class="px-4 py-2.5 text-xs font-medium text-(--ep-muted) border-t border-(--ep-border)">
-								Key Visual: {d.illustratorCredit}
-							</div>
-						)}
-					</div>
-				</div>
-			</section>
-
-			<!-- Highlight Ribbon (Chibicon Band in Axia Slate + Mint) -->
-			{d.highlights.length > 0 && (
-				<div class="ep-highlight-ribbon py-2.5">
-					<div class="ep-container flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs font-extrabold uppercase tracking-[0.1em] ep-heading-font">
-						{d.highlights.map((item, idx) => (
-							<>
-								{idx > 0 && <span class="text-(--axia-mint)" aria-hidden="true">/</span>}
-								<span>{item}</span>
-							</>
-						))}
-					</div>
-				</div>
-			)}
+			<PortalFullscreenHero
+				heroLayout={d.heroLayout}
+				heroArtStyle={d.heroArtStyle}
+				heroImage={heroSrc}
+				heroMobileImage={d.heroMobileImage}
+				heroBackdropImage={d.heroBackdropImage}
+				heroPosition={d.heroPosition}
+				illustratorCredit={d.illustratorCredit}
+				title={d.title}
+				subtitle={d.subtitle || d.description}
+				dateRange={dateRange}
+				venueLine={`${d.venue}, ${d.city}`}
+				countdownStart={startYmd}
+				countdownEnd={endYmd}
+				isEditionHero={true}
+				metaChips={[
+					d.time ? `${d.time} ${d.timezone}` : "",
+					admissionMeta.label,
+					d.organizer ? `by ${d.organizer}` : "",
+				].filter(Boolean)}
+				badgeLabel={statusMeta.label}
+				primaryCta={primaryHeroCta}
+				secondaryCtas={secondaryHeroCtas}
+				ribbonItems={d.highlights.length > 0 ? d.highlights : [d.editionCode || d.title, `${d.venue}, ${d.city}`, admissionMeta.label]}
+				pagefindMetaTitle={true}
+			/>
 
 			<!-- 1. Focal Framed Registration Hub (#registration) -->
 			{d.sections.registration && (

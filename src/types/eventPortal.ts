@@ -29,6 +29,10 @@ export type PortalEditionCardItem = {
 
 export type EditionThemeMode = "dark" | "light";
 
+export type EditionHeroLayout = "split" | "centerpiece";
+
+export type EditionHeroArtStyle = "render" | "medallion" | "fullbleed";
+
 export type EventPortalAnnouncement = {
 	date: string;
 	category: string;
@@ -261,8 +265,11 @@ export type EventEditionData = {
 	secondaryColor: string;
 	surfaceTint: string;
 	logoImage: string;
+	heroLayout: EditionHeroLayout;
+	heroArtStyle: EditionHeroArtStyle;
 	heroImage: string;
 	heroMobileImage: string;
+	heroBackdropImage: string;
 	heroPosition: string;
 	illustratorCredit: string;
 	description: string;

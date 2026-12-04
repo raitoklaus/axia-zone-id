@@ -19,11 +19,11 @@ interface Props {
 	primaryActionHref?: string;
 	primaryActionExternal?: boolean;
 	isEditionPage?: boolean;
+	overDarkHero?: boolean;
 }
 
 const {
 	brandTitle,
-	brandSubtitle = "",
 	logoImage = "",
 	brandHref,
 	navLinks,
@@ -32,6 +32,7 @@ const {
 	primaryActionHref = "",
 	primaryActionExternal = false,
 	isEditionPage = false,
+	overDarkHero = false,
 } = Astro.props;
 
 const allDrawerLinks =
@@ -40,107 +41,55 @@ const drawerId = "ep-mobile-nav-dialog";
 const drawerTitleId = "ep-mobile-nav-title";
 ---
 
-<header id="ep-sticky-header" class="ep-header">
-	<div class="ep-container flex items-center justify-between gap-3 h-16 md:h-18">
-		<div class="flex items-center gap-3 min-w-0">
-			<a
-				href={brandHref}
-				class="flex items-center gap-2.5 min-h-[44px] min-w-0 text-(--ep-ink) no-underline"
-			>
-				{logoImage ? (
-					<img
-						src={logoImage.startsWith("/") ? url(logoImage) : logoImage}
-						alt=""
-						width="34"
-						height="34"
-						class="w-8 h-8 md:w-9 md:h-9 rounded-lg object-contain shrink-0"
-					/>
-				) : (
-					<span
-						aria-hidden="true"
-						class="w-8 h-8 rounded-lg bg-(--ep-accent) text-(--ep-on-accent) inline-flex items-center justify-center shrink-0 font-extrabold text-sm ep-heading-font"
-					>
-						{brandTitle.slice(0, 2).toUpperCase()}
-					</span>
-				)}
-				<span class="min-w-0 flex flex-col">
-					<span class="ep-heading-font font-extrabold text-sm md:text-base tracking-wide uppercase truncate">
-						{brandTitle}
-					</span>
-					{brandSubtitle && (
-						<span class="text-[0.6875rem] text-(--ep-muted) truncate hidden sm:block">
-							{brandSubtitle}
-						</span>
-					)}
-				</span>
-			</a>
-		</div>
-
-		<nav aria-label="Event portal navigation" class="hidden lg:flex items-center gap-0.5 min-w-0">
-			{navLinks.map((link) => (
-				<a
-					href={link.href}
-					aria-current={link.current ? "page" : undefined}
-					class="ep-nav-link"
-				>
-					{link.label}
-				</a>
-			))}
-		</nav>
-
-		<div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-			{isEditionPage ? (
-				<a
-					href={url("/events/")}
-					class="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full text-xs font-bold uppercase tracking-wider text-(--ep-ink) bg-(--ep-surface) border border-(--ep-border) hover:border-(--ep-accent) no-underline transition-colors"
-				>
-					<Icon name="material-symbols:grid-view-rounded" class="text-base" aria-hidden="true" />
-					<span>All Editions</span>
-				</a>
+<header
+	id="ep-sticky-header"
+	class:list={["ep-header", { "ep-header-over-dark": overDarkHero }]}
+>
+	<div class="ep-container flex items-center justify-between gap-4 h-16 md:h-20">
+		<a
+			href={brandHref}
+			class="ep-header-brand flex items-center gap-2.5 min-h-[44px] min-w-0 no-underline"
+		>
+			{logoImage ? (
+				<img
+					src={logoImage.startsWith("/") ? url(logoImage) : logoImage}
+					alt=""
+					width="34"
+					height="34"
+					class="w-8 h-8 md:w-9 md:h-9 rounded-lg object-contain shrink-0"
+				/>
 			) : (
-				<a
-					href={url("/eventcalendar/")}
-					class="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full text-xs font-bold uppercase tracking-wider text-(--ep-ink) bg-(--ep-surface) border border-(--ep-border) hover:border-(--ep-accent) no-underline transition-colors"
+				<span
+					aria-hidden="true"
+					class="w-8 h-8 rounded-lg bg-(--ep-accent) text-(--ep-on-accent) inline-flex items-center justify-center shrink-0 font-extrabold text-sm ep-heading-font shadow-sm"
 				>
-					<Icon name="material-symbols:calendar-month-rounded" class="text-base" aria-hidden="true" />
-					<span>Event Calendar</span>
-				</a>
+					{brandTitle.slice(0, 2).toUpperCase()}
+				</span>
 			)}
+			<span class="ep-heading-font font-extrabold text-sm md:text-base tracking-wider uppercase truncate">
+				{brandTitle}
+			</span>
+		</a>
 
-			<a
-				href={url("/")}
-				class="hidden md:inline-flex items-center gap-1 min-h-[44px] px-2.5 rounded-full text-xs font-semibold text-(--ep-muted) hover:text-(--ep-ink) no-underline"
-			>
-				<span>Axia Zone ID</span>
-			</a>
-
-			<button
-				type="button"
-				id="ep-theme-toggle"
-				aria-label="Toggle light or dark theme"
-				class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full border border-(--ep-border) bg-(--ep-surface) text-(--ep-ink) hover:border-(--ep-accent) transition-colors"
-			>
-				<Icon name="material-symbols:dark-mode-outline-rounded" class="text-lg dark:hidden" aria-hidden="true" />
-				<Icon name="material-symbols:light-mode-outline-rounded" class="text-lg hidden dark:block" aria-hidden="true" />
-			</button>
-
-			{primaryActionLabel && primaryActionHref && (
-				<a
-					href={primaryActionHref}
-					target={primaryActionExternal ? "_blank" : undefined}
-					rel={primaryActionExternal ? "noopener noreferrer" : undefined}
-					class="hidden sm:inline-flex ep-btn-primary text-xs py-2 px-4"
-				>
-					<span>{primaryActionLabel}</span>
-				</a>
-			)}
+		<div class="flex items-center gap-6 shrink-0">
+			<nav aria-label="Event portal navigation" class="hidden lg:flex items-center gap-6">
+				{navLinks.map((link) => (
+					<a
+						href={link.href}
+						aria-current={link.current ? "page" : undefined}
+						class="ep-nav-link"
+					>
+						{link.label}
+					</a>
+				))}
+			</nav>
 
 			<button
 				type="button"
 				id="ep-mobile-menu-open"
 				aria-haspopup="dialog"
 				aria-controls={drawerId}
-				class="lg:hidden inline-flex items-center gap-1.5 min-h-[44px] min-w-[44px] px-3 rounded-full border border-(--ep-border) bg-(--ep-surface) text-(--ep-ink) text-xs font-bold uppercase tracking-wider"
+				class="ep-menu-trigger inline-flex items-center gap-1.5 min-h-[44px] min-w-[44px] px-3.5 rounded-full text-xs font-extrabold uppercase tracking-widest transition-all"
 			>
 				<Icon name="material-symbols:menu-rounded" class="text-lg" aria-hidden="true" />
 				<span>Menu</span>
@@ -156,9 +105,9 @@ const drawerTitleId = "ep-mobile-nav-title";
 	class="ep-dialog ep-drawer-dialog"
 >
 	<div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-(--ep-border)">
-		<h1 id={drawerTitleId} class="ep-heading-font font-extrabold text-sm uppercase tracking-wider m-0 text-(--ep-ink)">
+		<h2 id={drawerTitleId} class="ep-heading-font font-extrabold text-sm uppercase tracking-wider m-0 text-(--ep-ink)">
 			{brandTitle}
-		</h1>
+		</h2>
 		<form method="dialog">
 			<button
 				type="submit"
@@ -170,7 +119,7 @@ const drawerTitleId = "ep-mobile-nav-title";
 		</form>
 	</div>
 
-	<nav aria-label="Mobile event navigation" class="flex-1 overflow-y-auto p-4 flex flex-col gap-1.5">
+	<nav aria-label="Drawer event navigation" class="flex-1 overflow-y-auto p-4 flex flex-col gap-1.5">
 		{allDrawerLinks.map((link) => (
 			<a
 				href={link.href}
@@ -209,6 +158,23 @@ const drawerTitleId = "ep-mobile-nav-title";
 			<span>Back to Axia Zone ID</span>
 		</a>
 
+		<button
+			type="button"
+			id="ep-theme-toggle"
+			aria-label="Toggle light or dark theme"
+			class="flex items-center justify-between min-h-[44px] px-3.5 rounded-lg text-sm font-semibold text-(--ep-ink) hover:bg-(--ep-surface-alt) bg-transparent border border-(--ep-border) mt-1"
+		>
+			<span class="flex items-center gap-2">
+				<Icon name="material-symbols:dark-mode-outline-rounded" class="text-lg text-(--ep-accent) dark:hidden" aria-hidden="true" />
+				<Icon name="material-symbols:light-mode-outline-rounded" class="text-lg text-(--ep-accent) hidden dark:block" aria-hidden="true" />
+				<span>Appearance</span>
+			</span>
+			<span class="text-xs font-bold uppercase tracking-wider text-(--ep-muted)">
+				<span class="dark:hidden">Light</span>
+				<span class="hidden dark:inline">Dark</span>
+			</span>
+		</button>
+
 		{primaryActionLabel && primaryActionHref && (
 			<div class="pt-3">
 				<a
@@ -229,7 +195,7 @@ const drawerTitleId = "ep-mobile-nav-title";
 		var header = document.getElementById("ep-sticky-header");
 		if (header) {
 			var syncScroll = function () {
-				header.classList.toggle("is-scrolled", window.scrollY > 20);
+				header.classList.toggle("is-scrolled", window.scrollY > 48);
 			};
 			window.addEventListener("scroll", syncScroll, { passive: true });
 			syncScroll();

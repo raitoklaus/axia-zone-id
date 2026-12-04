@@ -1,0 +1,813 @@
+---
+import { Icon } from "astro-icon/components";
+import type {
+	EditionHeroArtStyle,
+	EditionHeroLayout,
+} from "@/types/eventPortal";
+import { url } from "@/utils/url-utils";
+
+export interface HeroActionLink {
+	label: string;
+	href: string;
+	external?: boolean;
+	icon?: string;
+}
+
+interface Props {
+	heroLayout?: EditionHeroLayout;
+	heroArtStyle?: EditionHeroArtStyle;
+	heroImage: string;
+	heroMobileImage?: string;
+	heroBackdropImage?: string;
+	heroPosition?: string;
+	illustratorCredit?: string;
+	title: string;
+	subtitle?: string;
+	dateRange: string;
+	venueLine: string;
+	countdownStart?: string;
+	countdownEnd?: string;
+	isEditionHero?: boolean;
+	metaChips?: string[];
+	badgeLabel?: string;
+	primaryCta?: HeroActionLink;
+	secondaryCtas?: HeroActionLink[];
+	ribbonItems: string[];
+	pagefindMetaTitle?: boolean;
+}
+
+const {
+	heroLayout = "split",
+	heroArtStyle = "fullbleed",
+	heroImage,
+	heroMobileImage = "",
+	heroBackdropImage = "",
+	heroPosition = "50% 25%",
+	illustratorCredit = "",
+	title,
+	subtitle = "",
+	dateRange,
+	venueLine,
+	countdownStart = "",
+	countdownEnd = "",
+	isEditionHero = false,
+	metaChips = [],
+	badgeLabel = "",
+	primaryCta,
+	secondaryCtas = [],
+	ribbonItems,
+	pagefindMetaTitle = false,
+} = Astro.props;
+
+const resolveSrc = (src: string): string => {
+	if (!src) return "";
+	return src.startsWith("/") ? url(src) : src;
+};
+
+const resolvedHero = resolveSrc(heroImage);
+const resolvedMobileHero = resolveSrc(heroMobileImage);
+const resolvedBackdrop = resolveSrc(heroBackdropImage);
+const isFullBleed = heroArtStyle === "fullbleed";
+const marqueeItems =
+	ribbonItems.length > 0 ? [...ribbonItems, ...ribbonItems] : [];
+---
+
+<section
+	class:list={[
+		"ep-hero-stage",
+		{
+			"ep-hero-fullbleed": isFullBleed,
+			"ep-hero-split": heroLayout === "split",
+			"ep-hero-centerpiece": heroLayout === "centerpiece",
+		},
+	]}
+>
+	{/* Background Layer */}
+	{isFullBleed ? (
+		<div class="ep-hero-bg-layer" aria-hidden="true">
+			<picture>
+				{resolvedMobileHero && (
+					<source media="(max-width: 767px)" srcset={resolvedMobileHero} />
+				)}
+				<img
+					src={resolvedHero}
+					alt=""
+					loading="eager"
+					decoding="async"
+					fetchpriority="high"
+					class="ep-hero-bg-img"
+					style={`object-position: ${heroPosition};`}
+				/>
+			</picture>
+			<div class="ep-hero-scrim" />
+		</div>
+	) : (
+		<div class="ep-hero-canvas-layer" aria-hidden="true">
+			{resolvedBackdrop && (
+				<img
+					src={resolvedBackdrop}
+					alt=""
+					loading="eager"
+					decoding="async"
+					class="ep-hero-backdrop-img"
+				/>
+			)}
+			<div class="ep-hero-grid-pattern" />
+			<div class="ep-hero-prism-glow ep-hero-prism-glow-1" />
+			<div class="ep-hero-prism-glow ep-hero-prism-glow-2" />
+			<span class="ep-hero-geo ep-hero-geo-circle" />
+			<span class="ep-hero-geo ep-hero-geo-diamond" />
+		</div>
+	)}
+
+	{/* Main First-Screen Stage */}
+	{heroLayout === "split" ? (
+		<div class="ep-container ep-hero-inner-split">
+			<div class="ep-hero-copy-col">
+				<div class="axia-split-bar rounded-full overflow-hidden shadow-sm max-w-full self-start">
+					<span class="axia-split-date">
+						<Icon name="material-symbols:calendar-today-outline-rounded" class="text-sm" aria-hidden="true" />
+						<span>{dateRange}</span>
+					</span>
+					<span class="axia-split-type" data-cat-tone="expo">
+						<span class="truncate">{venueLine}</span>
+						{countdownStart && (
+							<span
+								data-ep-countdown-start={!isEditionHero ? countdownStart : undefined}
+								data-ep-countdown-end={!isEditionHero ? countdownEnd : undefined}
+								data-ep-edition-countdown-start={isEditionHero ? countdownStart : undefined}
+								data-ep-edition-countdown-end={isEditionHero ? countdownEnd : undefined}
+								class="hidden shrink-0 px-2 py-0.5 rounded-full bg-black/25 text-white text-[0.65rem]"
+							/>
+						)}
+					</span>
+				</div>
+
+				<h1
+					data-pagefind-weight="10"
+					data-pagefind-meta={pagefindMetaTitle ? "title" : undefined}
+					class="ep-heading-font ep-hero-title"
+				>
+					{title}
+				</h1>
+
+				{(subtitle || metaChips.length > 0) && (
+					<div class="ep-hero-glass-strip">
+						<span class="axia-prism-bar mt-0.5 shrink-0" aria-hidden="true"></span>
+						<div class="min-w-0 flex flex-col gap-1.5">
+							{subtitle && (
+								<p class="ep-hero-subtitle m-0">
+									{subtitle}
+								</p>
+							)}
+							{metaChips.length > 0 && (
+								<div class="ep-hero-meta-row">
+									{metaChips.map((chip) => (
+										<span>{chip}</span>
+									))}
+								</div>
+							)}
+						</div>
+					</div>
+				)}
+
+				{(primaryCta || secondaryCtas.length > 0) && (
+					<div class="flex flex-col gap-2.5 pt-1" data-pagefind-ignore>
+						{primaryCta && (
+							<a
+								href={primaryCta.href}
+								target={primaryCta.external ? "_blank" : undefined}
+								rel={primaryCta.external ? "noopener noreferrer" : undefined}
+								class="axia-stage-btn axia-stage-btn-cyan w-full sm:w-auto self-start justify-center"
+							>
+								<span>{primaryCta.label}</span>
+								<Icon
+									name={primaryCta.icon || "material-symbols:arrow-forward-rounded"}
+									class="text-lg"
+									aria-hidden="true"
+								/>
+							</a>
+						)}
+
+						{secondaryCtas.length > 0 && (
+							<div class="flex flex-wrap gap-2.5">
+								{secondaryCtas.map((cta) => (
+									<a
+										href={cta.href}
+										target={cta.external ? "_blank" : undefined}
+										rel={cta.external ? "noopener noreferrer" : undefined}
+										class="ep-hero-secondary-btn"
+									>
+										{cta.icon && <Icon name={cta.icon} class="text-base" aria-hidden="true" />}
+										<span>{cta.label}</span>
+									</a>
+								))}
+							</div>
+						)}
+					</div>
+				)}
+			</div>
+
+			<div class="ep-hero-art-col">
+				{heroArtStyle === "render" && resolvedHero && (
+					<img
+						src={resolvedHero}
+						alt={`${title} character visual`}
+						loading="eager"
+						decoding="async"
+						fetchpriority="high"
+						class="ep-hero-render-img"
+					/>
+				)}
+
+				{heroArtStyle === "medallion" && resolvedHero && (
+					<div class="ep-hero-medallion-wrap">
+						<div class="ep-hero-medallion-ring">
+							<img
+								src={resolvedHero}
+								alt={`${title} key visual`}
+								loading="eager"
+								decoding="async"
+								fetchpriority="high"
+								class="w-full h-full object-cover"
+								style={`object-position: ${heroPosition};`}
+							/>
+						</div>
+					</div>
+				)}
+
+				{illustratorCredit && (
+					<span class="ep-hero-credit-pill">
+						Illust: {illustratorCredit}
+					</span>
+				)}
+			</div>
+		</div>
+	) : (
+		<div class="ep-container ep-hero-inner-centerpiece">
+			{badgeLabel && (
+				<div class="ep-hero-floating-badge">
+					<span>{badgeLabel}</span>
+				</div>
+			)}
+
+			{!isFullBleed && resolvedHero && (
+				<div class="ep-hero-center-art">
+					{heroArtStyle === "render" ? (
+						<img
+							src={resolvedHero}
+							alt={`${title} character visual`}
+							loading="eager"
+							decoding="async"
+							fetchpriority="high"
+							class="ep-hero-center-render-img"
+						/>
+					) : (
+						<div class="ep-hero-medallion-wrap ep-hero-medallion-center">
+							<div class="ep-hero-medallion-ring">
+								<img
+									src={resolvedHero}
+									alt={`${title} key visual`}
+									loading="eager"
+									decoding="async"
+									fetchpriority="high"
+									class="w-full h-full object-cover"
+									style={`object-position: ${heroPosition};`}
+								/>
+							</div>
+						</div>
+					)}
+				</div>
+			)}
+
+			<div class="ep-hero-center-overlay">
+				<div class="axia-split-bar rounded-full overflow-hidden shadow-sm max-w-full">
+					<span class="axia-split-date">
+						<Icon name="material-symbols:calendar-today-outline-rounded" class="text-sm" aria-hidden="true" />
+						<span>{dateRange}</span>
+					</span>
+					<span class="axia-split-type" data-cat-tone="expo">
+						<span class="truncate">{venueLine}</span>
+						{countdownStart && (
+							<span
+								data-ep-countdown-start={!isEditionHero ? countdownStart : undefined}
+								data-ep-countdown-end={!isEditionHero ? countdownEnd : undefined}
+								data-ep-edition-countdown-start={isEditionHero ? countdownStart : undefined}
+								data-ep-edition-countdown-end={isEditionHero ? countdownEnd : undefined}
+								class="hidden shrink-0 px-2 py-0.5 rounded-full bg-black/25 text-white text-[0.65rem]"
+							/>
+						)}
+					</span>
+				</div>
+
+				<h1
+					data-pagefind-weight="10"
+					data-pagefind-meta={pagefindMetaTitle ? "title" : undefined}
+					class="ep-heading-font ep-hero-title ep-hero-title-center"
+				>
+					{title}
+				</h1>
+
+				{subtitle && (
+					<p class="ep-hero-subtitle ep-hero-subtitle-center m-0">
+						{subtitle}
+					</p>
+				)}
+
+				{(primaryCta || secondaryCtas.length > 0) && (
+					<div class="flex flex-wrap items-center justify-center gap-2.5 pt-2" data-pagefind-ignore>
+						{primaryCta && (
+							<a
+								href={primaryCta.href}
+								target={primaryCta.external ? "_blank" : undefined}
+								rel={primaryCta.external ? "noopener noreferrer" : undefined}
+								class="axia-stage-btn axia-stage-btn-cyan justify-center"
+							>
+								<span>{primaryCta.label}</span>
+								<Icon
+									name={primaryCta.icon || "material-symbols:arrow-forward-rounded"}
+									class="text-lg"
+									aria-hidden="true"
+								/>
+							</a>
+						)}
+						{secondaryCtas.map((cta) => (
+							<a
+								href={cta.href}
+								target={cta.external ? "_blank" : undefined}
+								rel={cta.external ? "noopener noreferrer" : undefined}
+								class="ep-hero-secondary-btn"
+							>
+								{cta.icon && <Icon name={cta.icon} class="text-base" aria-hidden="true" />}
+								<span>{cta.label}</span>
+							</a>
+						))}
+					</div>
+				)}
+
+				{illustratorCredit && (
+					<span class="ep-hero-credit-pill mt-2">
+						Illust: {illustratorCredit}
+					</span>
+				)}
+			</div>
+		</div>
+	)}
+
+	{/* Full-Bleed Bottom Marquee / Highlight Ribbon anchored to 100svh bottom */}
+	{marqueeItems.length > 0 && (
+		<div class="ep-highlight-ribbon shrink-0 overflow-hidden" aria-label="Event highlights">
+			<div class="ep-marquee-track">
+				{marqueeItems.map((item) => (
+					<span class="ep-marquee-item">
+						<span class="text-(--axia-mint,#3ee6d0)" aria-hidden="true">★</span>
+						<span>{item}</span>
+					</span>
+				))}
+			</div>
+		</div>
+	)}
+</section>
+
+<style>
+	.ep-hero-stage {
+		position: relative;
+		min-height: 100svh;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		overflow: hidden;
+		padding-top: 4.5rem;
+	}
+
+	@media (min-width: 768px) {
+		.ep-hero-stage {
+			padding-top: 5.25rem;
+		}
+	}
+
+	/* Full-Bleed Artwork Layer */
+	.ep-hero-bg-layer {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+	}
+
+	.ep-hero-bg-img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+
+	.ep-hero-split .ep-hero-scrim {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			180deg,
+			rgba(10, 15, 30, 0.45) 0%,
+			rgba(10, 15, 30, 0.72) 55%,
+			rgba(10, 15, 30, 0.88) 100%
+		);
+	}
+
+	@media (min-width: 1024px) {
+		.ep-hero-split .ep-hero-scrim {
+			background: linear-gradient(
+				90deg,
+				rgba(10, 15, 30, 0.86) 0%,
+				rgba(10, 15, 30, 0.62) 44%,
+				rgba(10, 15, 30, 0.12) 100%
+			);
+		}
+	}
+
+	.ep-hero-centerpiece .ep-hero-scrim {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			180deg,
+			rgba(10, 15, 30, 0.34) 0%,
+			rgba(10, 15, 30, 0.18) 42%,
+			rgba(10, 15, 30, 0.88) 100%
+		);
+	}
+
+	/* Render / Medallion Geometric Canvas Layer */
+	.ep-hero-canvas-layer {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+		overflow: hidden;
+	}
+
+	.ep-hero-backdrop-img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		opacity: 0.24;
+	}
+
+	.ep-hero-grid-pattern {
+		position: absolute;
+		inset: 0;
+		background-image:
+			linear-gradient(to right, rgba(47, 53, 80, 0.06) 1px, transparent 1px),
+			linear-gradient(to bottom, rgba(47, 53, 80, 0.06) 1px, transparent 1px);
+		background-size: 64px 64px;
+	}
+
+	:global(.dark) .ep-hero-grid-pattern {
+		background-image:
+			linear-gradient(to right, rgba(148, 197, 255, 0.07) 1px, transparent 1px),
+			linear-gradient(to bottom, rgba(148, 197, 255, 0.07) 1px, transparent 1px);
+	}
+
+	.ep-hero-prism-glow {
+		position: absolute;
+		border-radius: 9999px;
+		filter: blur(72px);
+		opacity: 0.36;
+	}
+
+	.ep-hero-prism-glow-1 {
+		width: 440px;
+		height: 440px;
+		top: -100px;
+		right: -80px;
+		background: radial-gradient(circle, rgba(0, 200, 248, 0.45), transparent 70%);
+	}
+
+	.ep-hero-prism-glow-2 {
+		width: 380px;
+		height: 380px;
+		bottom: 40px;
+		left: -90px;
+		background: radial-gradient(circle, rgba(255, 68, 153, 0.28), transparent 70%);
+	}
+
+	.ep-hero-geo {
+		position: absolute;
+		opacity: 0.22;
+	}
+
+	.ep-hero-geo-circle {
+		width: 56px;
+		height: 56px;
+		top: 16%;
+		left: 4%;
+		border-radius: 9999px;
+		border: 3px solid var(--ep-accent);
+	}
+
+	.ep-hero-geo-diamond {
+		width: 46px;
+		height: 46px;
+		bottom: 18%;
+		right: 4%;
+		border-radius: 0.5rem;
+		border: 3px solid var(--ep-secondary);
+		transform: rotate(16deg);
+	}
+
+	/* Split Layout */
+	.ep-hero-inner-split {
+		position: relative;
+		z-index: 2;
+		flex: 1;
+		display: grid;
+		gap: 2rem;
+		align-items: center;
+		padding-block: 1.5rem 2.25rem;
+	}
+
+	@media (min-width: 1024px) {
+		.ep-hero-inner-split {
+			grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+			gap: 2.5rem;
+		}
+	}
+
+	.ep-hero-copy-col {
+		display: flex;
+		flex-direction: column;
+		gap: 1.1rem;
+		min-width: 0;
+	}
+
+	.ep-hero-title {
+		margin: 0;
+		font-size: clamp(2.25rem, 5vw, 4.25rem);
+		font-weight: 900;
+		line-height: 1.04;
+		letter-spacing: -0.02em;
+		text-transform: uppercase;
+		color: var(--ep-ink);
+	}
+
+	.ep-hero-fullbleed .ep-hero-title {
+		color: #ffffff;
+		text-shadow: 0 4px 24px rgba(8, 12, 24, 0.55);
+	}
+
+	.ep-hero-glass-strip {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.75rem;
+		padding: 0.85rem 1.05rem;
+		border-radius: 0.9rem;
+		background: rgba(255, 255, 255, 0.76);
+		border: 1px solid var(--ep-border);
+		max-width: 36rem;
+	}
+
+	:global(.dark) .ep-hero-glass-strip {
+		background: rgba(20, 27, 48, 0.78);
+	}
+
+	.ep-hero-fullbleed .ep-hero-glass-strip {
+		background: rgba(12, 18, 36, 0.62);
+		border-color: rgba(255, 255, 255, 0.22);
+	}
+
+	.ep-hero-subtitle {
+		font-size: 0.96rem;
+		line-height: 1.55;
+		font-weight: 500;
+		color: var(--ep-ink);
+	}
+
+	.ep-hero-fullbleed .ep-hero-subtitle {
+		color: rgba(248, 250, 252, 0.95);
+	}
+
+	.ep-hero-meta-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem 1rem;
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: var(--ep-muted);
+	}
+
+	.ep-hero-fullbleed .ep-hero-meta-row {
+		color: rgba(226, 232, 240, 0.9);
+	}
+
+	.ep-hero-secondary-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.45rem;
+		min-height: 44px;
+		padding: 0.55rem 1.15rem;
+		border-radius: 0.65rem;
+		font-family: var(--font-montserrat, "Montserrat", sans-serif);
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		text-decoration: none;
+		color: var(--ep-ink);
+		background: rgba(255, 255, 255, 0.85);
+		border: 1.5px solid var(--ep-border);
+		transition: border-color 0.16s ease, transform 0.16s ease;
+	}
+
+	:global(.dark) .ep-hero-secondary-btn {
+		background: rgba(25, 32, 54, 0.85);
+	}
+
+	.ep-hero-fullbleed .ep-hero-secondary-btn {
+		color: #ffffff;
+		background: rgba(15, 23, 42, 0.52);
+		border-color: rgba(255, 255, 255, 0.38);
+	}
+
+	.ep-hero-secondary-btn:hover {
+		border-color: var(--ep-accent);
+		transform: translateY(-1px);
+	}
+
+	/* Seamless Right Art Column */
+	.ep-hero-art-col {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		min-height: 200px;
+	}
+
+	.ep-hero-render-img {
+		max-height: 70svh;
+		width: auto;
+		max-width: 100%;
+		object-fit: contain;
+		filter: drop-shadow(0 24px 36px rgba(15, 23, 42, 0.24));
+	}
+
+	.ep-hero-medallion-wrap {
+		position: relative;
+		width: min(80vw, 420px);
+		aspect-ratio: 1 / 1;
+	}
+
+	.ep-hero-medallion-wrap::before {
+		content: "";
+		position: absolute;
+		inset: 10px -10px -10px 10px;
+		border-radius: 9999px;
+		background: linear-gradient(135deg, var(--ep-accent), var(--axia-mint, #3ee6d0));
+		opacity: 0.85;
+	}
+
+	.ep-hero-medallion-ring {
+		position: relative;
+		width: 100%;
+		height: 100%;
+		border-radius: 9999px;
+		overflow: hidden;
+		border: 4px solid #ffffff;
+		box-shadow: 0 22px 44px rgba(15, 23, 42, 0.22);
+		background: var(--ep-surface);
+	}
+
+	:global(.dark) .ep-hero-medallion-ring {
+		border-color: #1e293b;
+	}
+
+	.ep-hero-credit-pill {
+		align-self: flex-end;
+		margin-top: 0.75rem;
+		padding: 0.3rem 0.75rem;
+		border-radius: 9999px;
+		font-size: 0.72rem;
+		font-weight: 600;
+		color: var(--ep-muted);
+		background: rgba(255, 255, 255, 0.78);
+		border: 1px solid var(--ep-border);
+	}
+
+	:global(.dark) .ep-hero-credit-pill {
+		background: rgba(15, 23, 42, 0.72);
+	}
+
+	.ep-hero-fullbleed .ep-hero-credit-pill {
+		color: rgba(241, 245, 249, 0.92);
+		background: rgba(10, 15, 30, 0.56);
+		border-color: rgba(255, 255, 255, 0.24);
+	}
+
+	/* Centerpiece Showcase (Miku Expo style) */
+	.ep-hero-inner-centerpiece {
+		position: relative;
+		z-index: 2;
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: flex-end;
+		text-align: center;
+		padding-block: 1rem 2.25rem;
+		gap: 1rem;
+	}
+
+	.ep-hero-floating-badge {
+		position: absolute;
+		top: 1rem;
+		right: 1.5rem;
+		padding: 0.5rem 1rem;
+		border-radius: 9999px;
+		font-family: var(--font-montserrat, "Montserrat", sans-serif);
+		font-size: 0.72rem;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #082f49;
+		background: linear-gradient(135deg, #38bdf8, #3ee6d0);
+		box-shadow: 0 10px 24px rgba(0, 200, 248, 0.28);
+	}
+
+	.ep-hero-center-art {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		margin-block: auto 0;
+	}
+
+	.ep-hero-center-render-img {
+		max-height: 58svh;
+		width: auto;
+		max-width: 100%;
+		object-fit: contain;
+		filter: drop-shadow(0 24px 36px rgba(15, 23, 42, 0.24));
+	}
+
+	.ep-hero-medallion-center {
+		width: min(72vw, 340px);
+	}
+
+	.ep-hero-center-overlay {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.85rem;
+		max-width: 48rem;
+	}
+
+	.ep-hero-title-center {
+		font-size: clamp(2.4rem, 6.2vw, 5rem);
+		line-height: 1.02;
+	}
+
+	.ep-hero-subtitle-center {
+		max-width: 38rem;
+	}
+
+	/* Bottom Marquee Track */
+	.ep-marquee-track {
+		display: flex;
+		align-items: center;
+		width: max-content;
+		gap: 2.25rem;
+		padding-block: 0.7rem;
+		padding-inline: 1rem;
+		animation: ep-marquee-scroll 34s linear infinite;
+	}
+
+	.ep-marquee-item {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.7rem;
+		font-family: var(--font-montserrat, "Montserrat", sans-serif);
+		font-size: 0.75rem;
+		font-weight: 800;
+		letter-spacing: 0.09em;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	@keyframes ep-marquee-scroll {
+		0% {
+			transform: translateX(0);
+		}
+		100% {
+			transform: translateX(-50%);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ep-marquee-track {
+			animation: none;
+			flex-wrap: wrap;
+			width: 100%;
+			justify-content: center;
+		}
+	}
+</style>

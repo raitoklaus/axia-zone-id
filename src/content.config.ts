@@ -496,8 +496,14 @@ const editionsCollection: ContentCollection<EventEditionData> =
 			secondaryColor: z.string().optional().default("#ff6b9d"),
 			surfaceTint: z.string().optional().default(""),
 			logoImage: z.string().optional().default(""),
+			heroLayout: z.enum(["split", "centerpiece"]).optional().default("split"),
+			heroArtStyle: z
+				.enum(["render", "medallion", "fullbleed"])
+				.optional()
+				.default("fullbleed"),
 			heroImage: z.string().optional().default(""),
 			heroMobileImage: z.string().optional().default(""),
+			heroBackdropImage: z.string().optional().default(""),
 			heroPosition: z.string().optional().default("50% 25%"),
 			illustratorCredit: z.string().optional().default(""),
 			description: z.string().optional().default(""),

@@ -399,8 +399,33 @@ content:
       - name: logoImage
         label: Edition Logo
         type: image
+      - name: heroLayout
+        label: Hero Layout
+        type: select
+        default: split
+        options:
+          values:
+            - value: split
+              label: Split Stage (Chibicon-style)
+            - value: centerpiece
+              label: Centerpiece Showcase (Miku Expo-style)
+      - name: heroArtStyle
+        label: Hero Artwork Mode
+        type: select
+        default: fullbleed
+        options:
+          values:
+            - value: fullbleed
+              label: Full-Bleed Key Visual
+            - value: render
+              label: Transparent Character Render
+            - value: medallion
+              label: Circular Graphic Medallion
       - name: heroImage
         label: Hero Key Visual
+        type: image
+      - name: heroBackdropImage
+        label: Hero Backdrop Image (Optional behind Render/Medallion)
         type: image
       - name: illustratorCredit
         label: Illustrator Credit

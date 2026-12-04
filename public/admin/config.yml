@@ -333,8 +333,26 @@ collections:
       - { label: "Secondary Accent Color (Hex)", name: "secondaryColor", widget: "string", default: "#ff6b9d", required: false }
       - { label: "Custom Background Tint (Hex, optional)", name: "surfaceTint", widget: "string", required: false }
       - { label: "Edition Logo Image", name: "logoImage", widget: "image", required: false }
+      - label: "Hero Layout"
+        name: "heroLayout"
+        widget: "select"
+        options:
+          - { label: "Split Stage (Chibicon-style)", value: "split" }
+          - { label: "Centerpiece Showcase (Miku Expo-style)", value: "centerpiece" }
+        default: "split"
+        required: false
+      - label: "Hero Artwork Mode"
+        name: "heroArtStyle"
+        widget: "select"
+        options:
+          - { label: "Full-Bleed Key Visual", value: "fullbleed" }
+          - { label: "Transparent Character Render", value: "render" }
+          - { label: "Circular Graphic Medallion", value: "medallion" }
+        default: "fullbleed"
+        required: false
       - { label: "Hero Key Visual (Desktop)", name: "heroImage", widget: "image", required: false }
       - { label: "Hero Key Visual (Mobile)", name: "heroMobileImage", widget: "image", required: false }
+      - { label: "Hero Backdrop Image (Optional behind Render/Medallion)", name: "heroBackdropImage", widget: "image", required: false }
       - { label: "Hero Focal Position", name: "heroPosition", widget: "string", default: "50% 25%", required: false }
       - { label: "Key Visual Illustrator Credit", name: "illustratorCredit", widget: "string", required: false }
       - label: "Section Toggles (Enable / Disable Modules)"

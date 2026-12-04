@@ -2,6 +2,7 @@
 import { Icon } from "astro-icon/components";
 import PortalEditionsBrowser from "@/components/event-portal/PortalEditionsBrowser.svelte";
 import PortalFooter from "@/components/event-portal/PortalFooter.astro";
+import PortalFullscreenHero from "@/components/event-portal/PortalFullscreenHero.astro";
 import PortalHeader, {
 	type PortalNavLink,
 } from "@/components/event-portal/PortalHeader.astro";
@@ -52,6 +53,13 @@ const featuredEndYmd = featuredEdition
 		? formatDateToYYYYMMDD(featuredEdition.data.endDate)
 		: featuredStartYmd
 	: "";
+const featuredHeroLayout = featuredEdition?.data.heroLayout ?? "split";
+const featuredHeroArtStyle = featuredEdition?.data.heroArtStyle ?? "fullbleed";
+const featuredBackdropSrc = featuredEdition?.data.heroBackdropImage
+	? featuredEdition.data.heroBackdropImage.startsWith("/")
+		? url(featuredEdition.data.heroBackdropImage)
+		: featuredEdition.data.heroBackdropImage
+	: "";
 
 const serializedEditions: PortalEditionCardItem[] = editions.map((ed) => {
 	const statusMeta = getEventStatusMeta(ed.data.status);
@@ -101,115 +109,40 @@ const serializedEditions: PortalEditionCardItem[] = editions.map((ed) => {
 			navLinks={navLinks}
 			primaryActionLabel={featuredEdition ? "Latest Edition" : undefined}
 			primaryActionHref={featuredEdition ? getEventEditionUrl(featuredEdition.id) : undefined}
+			overDarkHero={featuredHeroArtStyle === "fullbleed"}
 		/>
 
 		<main id="main-content" class="flex-1" data-pagefind-body>
-			<!-- 2-Column Split Portal Hero (Chibicon Split Layout x Axia SEKAI Aesthetic) -->
-			<section class="ep-section pt-6 md:pt-10 pb-8">
-				<div class="ep-container grid gap-7 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-center">
-					<div class="flex flex-col gap-4 min-w-0">
-						{featuredEdition ? (
-							<>
-								<div class="axia-split-bar rounded-full overflow-hidden shadow-sm max-w-full">
-									<span class="axia-split-date">
-										<Icon name="material-symbols:calendar-today-outline-rounded" class="text-sm" aria-hidden="true" />
-										<span>{formatEventDateRange(featuredEdition.data.startDate, featuredEdition.data.endDate)}</span>
-									</span>
-									<span class="axia-split-type" data-cat-tone="expo">
-										<span class="truncate">{featuredEdition.data.venue}, {featuredEdition.data.city}</span>
-										<span
-											data-ep-countdown-start={featuredStartYmd}
-											data-ep-countdown-end={featuredEndYmd}
-											class="hidden shrink-0 px-2 py-0.5 rounded-full bg-black/25 text-white text-[0.65rem]"
-										/>
-									</span>
-								</div>
-
-								<h1
-									data-pagefind-weight="10"
-									class="ep-heading-font text-3xl sm:text-4xl lg:text-5xl font-extrabold text-(--ep-ink) tracking-tight leading-[1.12] m-0 uppercase"
-								>
-									{featuredEdition.data.title}
-								</h1>
-
-								<div class="axia-sekai-card p-4 md:p-5 flex items-start gap-3">
-									<span class="axia-prism-bar mt-1" aria-hidden="true"></span>
-									<p class="text-sm md:text-base text-(--ep-muted) m-0 leading-relaxed">
-										{featuredEdition.data.subtitle || featuredEdition.data.description}
-									</p>
-								</div>
-
-								<div class="flex flex-col gap-2.5 pt-1">
-									<a
-										href={getEventEditionUrl(featuredEdition.id)}
-										class="axia-stage-btn axia-stage-btn-cyan w-full sm:w-auto justify-center"
-									>
-										<span>Open Edition Microsite</span>
-										<Icon name="material-symbols:arrow-forward-rounded" class="text-lg" aria-hidden="true" />
-									</a>
-									<div class="flex flex-wrap gap-2.5">
-										<a href="#editions" class="axia-stage-btn axia-stage-btn-outline flex-1 sm:flex-initial justify-center">
-											<span>Browse All Editions</span>
-										</a>
-										<a href={url("/eventcalendar/")} class="axia-stage-btn axia-stage-btn-outline flex-1 sm:flex-initial justify-center">
-											<span>Event Calendar</span>
-										</a>
-									</div>
-								</div>
-							</>
-						) : (
-							<>
-								<h1 class="ep-heading-font text-3xl sm:text-4xl lg:text-5xl font-extrabold text-(--ep-ink) m-0 uppercase">
-									{eventPortalConfig.brandName}
-								</h1>
-								<p class="text-base text-(--ep-muted) m-0">
-									{eventPortalConfig.tagline}
-								</p>
-							</>
-						)}
-					</div>
-
-					<!-- Right: Un-obscured Framed Key Visual Card -->
-					<div class="axia-sekai-card overflow-hidden">
-						<div class="axia-split-bar">
-							<span class="axia-split-date">{featuredEdition?.data.editionCode || eventPortalConfig.brandName}</span>
-							<span class="axia-split-type" data-cat-tone="live">
-								<span>{featuredEdition ? getEventStatusMeta(featuredEdition.data.status).label : "Portal"}</span>
-							</span>
-						</div>
-						<div class="relative aspect-16/10 bg-(--ep-surface-alt) overflow-hidden">
-							<img
-								src={featuredHeroSrc}
-								alt={featuredEdition ? `${featuredEdition.data.title} key visual` : `${eventPortalConfig.brandName} key visual`}
-								width="1200"
-								height="750"
-								fetchpriority="high"
-								decoding="async"
-								class="w-full h-full object-cover block"
-								style={`object-position: ${featuredEdition?.data.heroPosition || "50% 25%"};`}
-							/>
-						</div>
-						{featuredEdition?.data.illustratorCredit && (
-							<div class="px-4 py-2.5 text-xs font-medium text-(--ep-muted) border-t border-(--ep-border)">
-								Key Visual: {featuredEdition.data.illustratorCredit}
-							</div>
-						)}
-					</div>
-				</div>
-			</section>
-
-			<!-- Axia Highlight Ribbon -->
-			<div class="ep-highlight-ribbon py-2.5">
-				<div class="ep-container flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs font-extrabold uppercase tracking-[0.12em] ep-heading-font">
-					<span>{eventPortalConfig.brandName}</span>
-					<span class="text-(--axia-mint)" aria-hidden="true">/</span>
-					<span>Anisong &amp; Idol Stage</span>
-					<span class="text-(--axia-mint)" aria-hidden="true">/</span>
-					<span>Creator Market</span>
-					<span class="text-(--axia-mint)" aria-hidden="true">/</span>
-					<span>Axia Zone ID</span>
-				</div>
-			</div>
+			<PortalFullscreenHero
+				heroLayout={featuredHeroLayout}
+				heroArtStyle={featuredHeroArtStyle}
+				heroImage={featuredHeroSrc}
+				heroMobileImage={featuredEdition?.data.heroMobileImage || ""}
+				heroBackdropImage={featuredBackdropSrc}
+				heroPosition={featuredEdition?.data.heroPosition || "50% 25%"}
+				illustratorCredit={featuredEdition?.data.illustratorCredit || ""}
+				title={featuredEdition ? featuredEdition.data.title : eventPortalConfig.brandName}
+				subtitle={featuredEdition ? featuredEdition.data.subtitle || featuredEdition.data.description : eventPortalConfig.tagline}
+				dateRange={featuredEdition ? formatEventDateRange(featuredEdition.data.startDate, featuredEdition.data.endDate) : "Event Portal"}
+				venueLine={featuredEdition ? `${featuredEdition.data.venue}, ${featuredEdition.data.city}` : eventPortalConfig.brandSubtitle}
+				countdownStart={featuredStartYmd}
+				countdownEnd={featuredEndYmd}
+				isEditionHero={false}
+				metaChips={featuredEdition ? [featuredEdition.data.time ? `${featuredEdition.data.time} ${featuredEdition.data.timezone}` : "", getAdmissionMeta(featuredEdition.data.entryType, featuredEdition.data.htm).label].filter(Boolean) : []}
+				badgeLabel={featuredEdition ? getEventStatusMeta(featuredEdition.data.status).label : ""}
+				primaryCta={featuredEdition ? { label: "Open Edition Microsite", href: getEventEditionUrl(featuredEdition.id), icon: "material-symbols:arrow-forward-rounded" } : { label: "Browse All Editions", href: "#editions", icon: "material-symbols:arrow-downward-rounded" }}
+				secondaryCtas={[
+					{ label: "Browse Editions", href: "#editions", icon: "material-symbols:grid-view-rounded" },
+					{ label: "Event Calendar", href: url("/eventcalendar/"), icon: "material-symbols:calendar-month-rounded" },
+				]}
+				ribbonItems={[
+					eventPortalConfig.brandName,
+					"Anisong & Idol Stage",
+					"Creator Market",
+					"Cosplay Showcase",
+					"Axia Zone ID",
+				]}
+			/>
 
 			<!-- Editions Directory with Chibicon-style Filter & Sort Toolbar -->
 			<section id="editions" class="ep-section">
