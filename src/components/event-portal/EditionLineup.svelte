@@ -123,15 +123,6 @@ function handlePointerUp(e: PointerEvent): void {
 							</span>
 						</div>
 					{/if}
-
-					<!-- Slide-up Hover Name Ribbon (Chibicon-style in Axia Cyan/Mint) -->
-					<div
-						class="ep-guest-hover-banner"
-						class:has-seam-logo={Boolean(member.photo && member.logo && member.nameDisplay !== "logo")}
-						aria-hidden="true"
-					>
-						<span class="truncate">{member.name}</span>
-					</div>
 				</div>
 
 				<!-- Floating Seam Emblem: Performer Logo (when photo + logo + not logo-only) or Star Badge -->
@@ -360,48 +351,12 @@ function handlePointerUp(e: PointerEvent): void {
 		transform: scale(1.06);
 	}
 
-	.ep-guest-hover-banner {
-		position: absolute;
-		left: 0.75rem;
-		right: 0.75rem;
-		bottom: 0.85rem;
-		z-index: 2;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: 0.45rem 0.9rem;
-		border-radius: 0.65rem;
-		font-family: var(--font-montserrat, "Montserrat", sans-serif);
-		font-size: 0.8rem;
-		font-weight: 800;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: #082f49;
-		background: linear-gradient(135deg, #38bdf8 0%, #3ee6d0 100%);
-		border: 2px solid #ffffff;
-		box-shadow: 0 8px 18px rgba(8, 47, 73, 0.32);
-		opacity: 0;
-		transform: translateY(14px);
-		transition: opacity 0.26s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-		pointer-events: none;
-	}
-
-	.ep-guest-hover-banner.has-seam-logo {
-		right: 7.25rem;
-	}
-
-	.ep-guest-card:hover .ep-guest-hover-banner {
-		opacity: 1;
-		transform: translateY(0);
-	}
-
 	.ep-guest-badge-row {
 		position: relative;
 		height: 0;
 		z-index: 3;
 		display: flex;
-		justify-content: flex-end;
-		padding-right: 0.85rem;
+		justify-content: center;
 		pointer-events: none;
 	}
 
@@ -409,10 +364,10 @@ function handlePointerUp(e: PointerEvent): void {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 5.75rem;
-		height: 4.5rem;
-		margin-top: -2.75rem;
-		padding: 0.4rem;
+		width: 7.5rem;
+		height: 5.25rem;
+		margin-top: -3.15rem;
+		padding: 0.45rem 0.6rem;
 		border-radius: 1rem;
 		background: var(--ep-surface, #ffffff);
 		border: 2px solid var(--ep-accent, #0c6fc4);
@@ -422,8 +377,8 @@ function handlePointerUp(e: PointerEvent): void {
 	}
 
 	.ep-guest-card:hover .ep-guest-logo-badge {
-		transform: translateY(-4px) scale(1.08) rotate(-3deg);
-		box-shadow: 0 12px 24px rgba(12, 111, 196, 0.32);
+		transform: translateY(-5px) scale(1.08);
+		box-shadow: 0 14px 26px rgba(12, 111, 196, 0.32);
 	}
 
 	.ep-guest-star-badge {
