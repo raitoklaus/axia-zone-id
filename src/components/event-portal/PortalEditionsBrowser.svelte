@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { PortalEditionCardItem } from "@/types/eventPortal";
+import { resolveUploadThumbUrl } from "@/utils/url-utils";
 
 export let editions: PortalEditionCardItem[] = [];
 
@@ -100,7 +101,7 @@ function resetFilters(): void {
 
 					<a href={ed.href} class="block relative aspect-16/9 bg-(--ep-surface-alt) overflow-hidden group">
 						<img
-							src={ed.poster}
+							src={resolveUploadThumbUrl(ed.poster)}
 							alt={ed.title}
 							width="960"
 							height="540"

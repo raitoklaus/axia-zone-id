@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { ResolvedEditionLineupMember } from "@/utils/event-portal-utils";
+import { resolveUploadThumbUrl } from "@/utils/url-utils";
 
 export let members: ResolvedEditionLineupMember[] = [];
 
@@ -95,7 +96,7 @@ function handlePointerUp(e: PointerEvent): void {
 				<div class="ep-guest-media relative aspect-4/5 bg-(--ep-surface-alt) overflow-hidden">
 					{#if member.photo}
 						<img
-							src={member.photo}
+							src={resolveUploadThumbUrl(member.photo)}
 							alt={member.name}
 							width="480"
 							height="600"
@@ -106,7 +107,7 @@ function handlePointerUp(e: PointerEvent): void {
 					{:else if member.logo}
 						<div class="axia-event-stage is-editorial h-full w-full flex items-center justify-center p-8">
 							<img
-								src={member.logo}
+								src={resolveUploadThumbUrl(member.logo)}
 								alt={member.name}
 								loading="lazy"
 								decoding="async"

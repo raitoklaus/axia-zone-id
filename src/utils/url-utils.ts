@@ -136,3 +136,16 @@ const CONTENT_DETAIL_PATH_PATTERNS = [
 export function isArticleDetailPage(pathname: string): boolean {
 	return CONTENT_DETAIL_PATH_PATTERNS.some((re) => re.test(pathname));
 }
+
+const UPLOAD_RASTER_RE = /^\/uploads\/([^/]+)\.(jpe?g|png|webp|avif)$/i;
+
+/**
+ * In production builds, rewrite `/uploads/<name>.<ext>` raster images to their
+ * build-time WebP thumbnail `/uploads/_thumbs/<name>.webp` and apply `url()`.
+ */
+export function resolveUploadThumbUrl(src: string): string {
+	if (!src) return src;
+	const match = import.meta.env.PROD ? src.match(UPLOAD_RASTER_RE) : null;
+	const resolved = match ? `/uploads/_thumbs/${match[1]}.webp` : src;
+	return resolved.startsWith("/") ? url(resolved) : resolved;
+}

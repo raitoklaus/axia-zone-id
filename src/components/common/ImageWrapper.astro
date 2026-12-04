@@ -10,7 +10,7 @@ import {
 	shouldAddNoReferrer,
 } from "@/utils/image-utils";
 import { getLqipProps } from "@/utils/lqip-utils";
-import { url } from "@/utils/url-utils";
+import { resolveUploadThumbUrl, url } from "@/utils/url-utils";
 
 interface Props {
 	id?: string;
@@ -100,15 +100,11 @@ const imageClass = fadeIn
 const imageStyle = `object-position: ${position}`;
 
 // 检查是否需要添加 referrerpolicy（仅对非本地图片）
-const UPLOAD_RASTER_RE = /^\/uploads\/([^/]+)\.(jpe?g|png|webp|avif)$/i;
-const uploadThumbMatch =
-	import.meta.env.PROD && useThumb && isPublic
-		? src.match(UPLOAD_RASTER_RE)
-		: null;
-const resolvedPublicSrc = uploadThumbMatch
-	? `/uploads/_thumbs/${uploadThumbMatch[1]}.webp`
+const fullSrc = isPublic
+	? useThumb
+		? resolveUploadThumbUrl(src)
+		: url(src)
 	: src;
-const fullSrc = isPublic ? url(resolvedPublicSrc) : src;
 const referrerPolicy =
 	!isLocal && shouldAddNoReferrer(fullSrc) ? "no-referrer" : undefined;
 
