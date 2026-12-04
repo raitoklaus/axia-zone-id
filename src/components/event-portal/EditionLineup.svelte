@@ -370,22 +370,22 @@ function handlePointerUp(e: PointerEvent): void {
 		align-items: center;
 		justify-content: center;
 		width: 5.25rem;
-		height: 3.5rem;
-		margin-top: -2rem;
+		height: 3.25rem;
+		margin-top: -2.25rem;
 		padding: 0.3rem 0.45rem;
 		border-radius: 0.75rem;
 		background: var(--ep-surface, #ffffff);
 		border: 2px solid var(--ep-accent, #0c6fc4);
-		box-shadow: 0 8px 18px rgba(15, 23, 42, 0.2);
+		box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
 		transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
 			box-shadow 0.3s ease;
 	}
 
 	@media (min-width: 640px) {
 		.ep-guest-logo-badge {
-			width: 7rem;
-			height: 4.5rem;
-			margin-top: -2.6rem;
+			width: 6.75rem;
+			height: 4.25rem;
+			margin-top: -2.85rem;
 			padding: 0.4rem 0.55rem;
 			border-radius: 0.9rem;
 		}
@@ -396,7 +396,7 @@ function handlePointerUp(e: PointerEvent): void {
 	}
 
 	.ep-guest-body.has-logo-badge {
-		padding-top: 2.35rem;
+		padding-top: 2.75rem;
 	}
 
 	.ep-guest-body.has-star-badge {
@@ -408,7 +408,7 @@ function handlePointerUp(e: PointerEvent): void {
 			padding: 1rem;
 		}
 		.ep-guest-body.has-logo-badge {
-			padding-top: 2.95rem;
+			padding-top: 3.5rem;
 		}
 		.ep-guest-body.has-star-badge {
 			padding-top: 1.55rem;
