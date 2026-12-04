@@ -55,6 +55,7 @@ const homeTextLinksEnable = homeText?.linksEnable !== false;
                                     data-encoded-email={encodedEmail}
                                     target={!isMailto && isExternal ? "_blank" : undefined}
                                     rel={!isMailto && isExternal ? "noopener" : undefined}
+                                    data-no-swup={!isMailto && link.url.startsWith("/events/") ? "" : undefined}
                                     class={link.showName ? "banner-link banner-link-text" : "banner-link"}
                                     style="color: #fff"
                                     onclick={isMailto ? MAILTO_ONCLICK_SCRIPT : undefined}

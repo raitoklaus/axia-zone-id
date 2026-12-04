@@ -149,8 +149,14 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 			links: [
 				{
 					name: "Events",
-					icon: "material-symbols:calendar-month-rounded",
+					icon: "material-symbols:festival-rounded",
 					url: "/events/",
+					showName: true,
+				},
+				{
+					name: "Event Calendar",
+					icon: "material-symbols:calendar-month-rounded",
+					url: "/eventcalendar/",
 					showName: true,
 				},
 				{

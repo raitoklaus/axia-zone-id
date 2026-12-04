@@ -2,6 +2,7 @@ import { defineCollection, reference } from "astro:content";
 import type { CollectionConfig } from "astro/content/config";
 import { glob } from "astro/loaders";
 import { type ZodType, z } from "astro/zod";
+import type { EventEditionData } from "@/types/eventPortal";
 
 type PostData = {
 	title: string;
@@ -462,6 +463,322 @@ const eventsCollection: ContentCollection<EventData> = defineCollection({
 	}),
 });
 
+const editionsCollection: ContentCollection<EventEditionData> =
+	defineCollection({
+		loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/editions" }),
+		schema: z.object({
+			title: z.string(),
+			editionCode: z.string().optional().default(""),
+			subtitle: z.string().optional().default(""),
+			startDate: z.coerce.date(),
+			endDate: optionalDate,
+			venue: z.string(),
+			city: z.string(),
+			region: z.enum(EVENT_REGIONS).or(z.literal("")).optional().default(""),
+			eventType: z.enum(EVENT_TYPES).or(z.literal("")).optional().default(""),
+			entryType: z.enum(EVENT_ENTRY_TYPES).optional().default("tba"),
+			htm: z.string().optional().default(""),
+			time: z.string().optional().default(""),
+			timezone: z.enum(EVENT_TIMEZONES).optional().default("WIB"),
+			organizer: z.string().optional().default(""),
+			instagram: z.string().optional().default(""),
+			officialUrl: z.string().optional().default(""),
+			ticketUrl: z.string().optional().default(""),
+			status: z
+				.enum(["upcoming", "ongoing", "completed", "cancelled", "postponed"])
+				.optional()
+				.default("upcoming"),
+			featured: z.boolean().optional().default(false),
+			syncToCalendar: z.boolean().optional().default(true),
+			majorEvent: z.boolean().optional().default(true),
+			themeMode: z.enum(["dark", "light"]).optional().default("dark"),
+			primaryColor: z.string().optional().default("#38bdf8"),
+			secondaryColor: z.string().optional().default("#ff6b9d"),
+			surfaceTint: z.string().optional().default(""),
+			logoImage: z.string().optional().default(""),
+			heroImage: z.string().optional().default(""),
+			heroMobileImage: z.string().optional().default(""),
+			heroPosition: z.string().optional().default("50% 25%"),
+			illustratorCredit: z.string().optional().default(""),
+			description: z.string().optional().default(""),
+			tags: z.array(z.string()).optional().default([]),
+			highlights: z.array(z.string()).optional().default([]),
+			sections: z
+				.object({
+					news: z.boolean().optional().default(true),
+					mascot: z.boolean().optional().default(true),
+					lineup: z.boolean().optional().default(true),
+					rundown: z.boolean().optional().default(true),
+					tickets: z.boolean().optional().default(true),
+					registration: z.boolean().optional().default(true),
+					floorMap: z.boolean().optional().default(true),
+					tenants: z.boolean().optional().default(false),
+					merch: z.boolean().optional().default(false),
+					access: z.boolean().optional().default(true),
+					partners: z.boolean().optional().default(true),
+					faq: z.boolean().optional().default(true),
+				})
+				.optional()
+				.default({
+					news: true,
+					mascot: true,
+					lineup: true,
+					rundown: true,
+					tickets: true,
+					registration: true,
+					floorMap: true,
+					tenants: false,
+					merch: false,
+					access: true,
+					partners: true,
+					faq: true,
+				}),
+			tbaNotes: z
+				.object({
+					news: z.string().optional().default(""),
+					mascot: z.string().optional().default(""),
+					lineup: z.string().optional().default(""),
+					rundown: z.string().optional().default(""),
+					tickets: z.string().optional().default(""),
+					registration: z.string().optional().default(""),
+					floorMap: z.string().optional().default(""),
+					tenants: z.string().optional().default(""),
+					merch: z.string().optional().default(""),
+					access: z.string().optional().default(""),
+					partners: z.string().optional().default(""),
+					faq: z.string().optional().default(""),
+				})
+				.optional()
+				.default({
+					news: "",
+					mascot: "",
+					lineup: "",
+					rundown: "",
+					tickets: "",
+					registration: "",
+					floorMap: "",
+					tenants: "",
+					merch: "",
+					access: "",
+					partners: "",
+					faq: "",
+				}),
+			mascot: z
+				.object({
+					name: z.string().optional().default(""),
+					title: z.string().optional().default(""),
+					artwork: z.string().optional().default(""),
+					illustrator: z.string().optional().default(""),
+					conceptNote: z.string().optional().default(""),
+					themeSongTitle: z.string().optional().default(""),
+					themeSongArtist: z.string().optional().default(""),
+					themeSongUrl: z.string().optional().default(""),
+				})
+				.optional()
+				.default({
+					name: "",
+					title: "",
+					artwork: "",
+					illustrator: "",
+					conceptNote: "",
+					themeSongTitle: "",
+					themeSongArtist: "",
+					themeSongUrl: "",
+				}),
+			news: z
+				.array(
+					z.object({
+						date: z.string(),
+						category: z.string().optional().default("Update"),
+						title: z.string(),
+						summary: z.string().optional().default(""),
+						url: z.string().optional().default(""),
+					}),
+				)
+				.optional()
+				.default([]),
+			wikiLineup: z.array(performerRef).optional().default([]),
+			guests: z
+				.array(
+					z.object({
+						name: z.string(),
+						role: z.string().optional().default(""),
+						tier: z
+							.enum([
+								"Guest Star",
+								"Special Performer",
+								"Performer",
+								"DJ / Anikura",
+								"Cosplay Judge",
+								"MC / Host",
+							])
+							.optional()
+							.default("Performer"),
+						day: z.string().optional().default(""),
+						photo: z.string().optional().default(""),
+						bio: z.string().optional().default(""),
+						wikiSlug: z.string().optional().default(""),
+						socialLabel: z.string().optional().default(""),
+						socialUrl: z.string().optional().default(""),
+					}),
+				)
+				.optional()
+				.default([]),
+			rundown: z
+				.array(
+					z.object({
+						day: z.string().optional().default("Day 1"),
+						time: z.string(),
+						stage: z.string().optional().default("Main Stage"),
+						title: z.string(),
+						performer: z.string().optional().default(""),
+						note: z.string().optional().default(""),
+					}),
+				)
+				.optional()
+				.default([]),
+			tickets: z
+				.array(
+					z.object({
+						name: z.string(),
+						price: z.string(),
+						badge: z.string().optional().default(""),
+						status: z
+							.enum(["available", "limited", "sold-out", "tba"])
+							.optional()
+							.default("available"),
+						perks: z.array(z.string()).optional().default([]),
+						buyUrl: z.string().optional().default(""),
+						note: z.string().optional().default(""),
+					}),
+				)
+				.optional()
+				.default([]),
+			registrations: z
+				.array(
+					z.object({
+						title: z.string(),
+						category: z.string().optional().default("Competition"),
+						status: z
+							.enum(["open", "closing-soon", "closed", "tba"])
+							.optional()
+							.default("open"),
+						deadline: z.string().optional().default(""),
+						fee: z.string().optional().default(""),
+						prizePool: z.string().optional().default(""),
+						description: z.string().optional().default(""),
+						formUrl: z.string().optional().default(""),
+						rulesUrl: z.string().optional().default(""),
+					}),
+				)
+				.optional()
+				.default([]),
+			floorMap: z
+				.object({
+					maps: z
+						.array(
+							z.object({
+								label: z.string().optional().default("Main Hall"),
+								image: z.string(),
+								caption: z.string().optional().default(""),
+							}),
+						)
+						.optional()
+						.default([]),
+					zones: z
+						.array(
+							z.object({
+								code: z.string(),
+								name: z.string(),
+								description: z.string().optional().default(""),
+							}),
+						)
+						.optional()
+						.default([]),
+				})
+				.optional()
+				.default({
+					maps: [],
+					zones: [],
+				}),
+			tenants: z
+				.array(
+					z.object({
+						boothCode: z.string(),
+						name: z.string(),
+						category: z.string().optional().default("Creator Booth"),
+						day: z.string().optional().default(""),
+						summary: z.string().optional().default(""),
+						link: z.string().optional().default(""),
+					}),
+				)
+				.optional()
+				.default([]),
+			merch: z
+				.array(
+					z.object({
+						name: z.string(),
+						price: z.string(),
+						image: z.string().optional().default(""),
+						status: z
+							.enum(["available", "preorder", "sold-out", "tba"])
+							.optional()
+							.default("available"),
+						description: z.string().optional().default(""),
+						buyUrl: z.string().optional().default(""),
+					}),
+				)
+				.optional()
+				.default([]),
+			access: z
+				.object({
+					address: z.string().optional().default(""),
+					mapsUrl: z.string().optional().default(""),
+					mapsEmbedUrl: z.string().optional().default(""),
+					transportTips: z.array(z.string()).optional().default([]),
+					rules: z.array(z.string()).optional().default([]),
+				})
+				.optional()
+				.default({
+					address: "",
+					mapsUrl: "",
+					mapsEmbedUrl: "",
+					transportTips: [],
+					rules: [],
+				}),
+			partners: z
+				.array(
+					z.object({
+						name: z.string(),
+						tier: z
+							.enum([
+								"Main Sponsor",
+								"Official Partner",
+								"Media Partner",
+								"Community Partner",
+							])
+							.optional()
+							.default("Media Partner"),
+						logo: z.string().optional().default(""),
+						url: z.string().optional().default(""),
+					}),
+				)
+				.optional()
+				.default([]),
+			faq: z
+				.array(
+					z.object({
+						category: z.string().optional().default("General"),
+						question: z.string(),
+						answer: z.string(),
+					}),
+				)
+				.optional()
+				.default([]),
+			draft: z.boolean().optional().default(false),
+		}),
+	});
+
 export const collections: {
 	dynamic: typeof dynamicCollection;
 	posts: typeof postsCollection;
@@ -470,6 +787,7 @@ export const collections: {
 	performers: typeof performersCollection;
 	wiki: typeof wikiCollection;
 	events: typeof eventsCollection;
+	editions: typeof editionsCollection;
 } = {
 	dynamic: dynamicCollection,
 	posts: postsCollection,
@@ -478,4 +796,5 @@ export const collections: {
 	performers: performersCollection,
 	wiki: wikiCollection,
 	events: eventsCollection,
+	editions: editionsCollection,
 };

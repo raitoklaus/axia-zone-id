@@ -17,6 +17,12 @@ import {
 } from "@/content.config";
 import { formatDateToYYYYMMDD, isDateOnly } from "@/utils/date-utils";
 import {
+	getAllEditions,
+	isEditionUpcoming,
+	resolveEditionLineup,
+} from "@/utils/event-portal-utils";
+import {
+	getEventEditionUrl,
 	getEventUrl,
 	getPerformerUrl,
 	getPostUrlBySlug,
@@ -81,6 +87,7 @@ export type SerializedWikiEvent = {
 	tags: string[];
 	lineup: SerializedEventLineupItem[];
 	isUpcoming: boolean;
+	isEdition?: boolean;
 };
 
 export async function getAllPerformers(): Promise<
@@ -182,6 +189,123 @@ export async function getHomepageUpcomingEvents(
 	return typeof limit === "number" ? scoped.slice(0, limit) : scoped;
 }
 
+export type UnifiedScheduleEntry = {
+	id: string;
+	href: string;
+	isEdition: boolean;
+	title: string;
+	startDate: Date;
+	endDate?: Date;
+	venue: string;
+	city: string;
+	region: EventRegion;
+	eventType: EventType;
+	entryType: EventEntryType;
+	htm: string;
+	time: string;
+	timezone: EventTimezone;
+	status: EventStatus;
+	majorEvent: boolean;
+	ticketUrl: string;
+	image: string;
+	scope: HomeScheduleScope | null;
+	lineup: { name: string; href: string }[];
+};
+
+export async function getHomepageScheduleItems(
+	limit?: number,
+): Promise<UnifiedScheduleEntry[]> {
+	const [upcomingEvents, allEditions] = await Promise.all([
+		getUpcomingEvents(),
+		getAllEditions(),
+	]);
+
+	const eventItems: UnifiedScheduleEntry[] = await Promise.all(
+		upcomingEvents.map(async (event) => {
+			const lineup = await resolveEventLineup(event);
+			return {
+				id: event.id,
+				href: getEventUrl(event.id),
+				isEdition: false,
+				title: event.data.title,
+				startDate: event.data.startDate,
+				endDate: event.data.endDate,
+				venue: event.data.venue,
+				city: event.data.city,
+				region: event.data.region,
+				eventType: event.data.eventType,
+				entryType: event.data.entryType,
+				htm: event.data.htm,
+				time: event.data.time,
+				timezone: event.data.timezone,
+				status: event.data.status,
+				majorEvent: event.data.majorEvent,
+				ticketUrl: event.data.ticketUrl,
+				image: event.data.image,
+				scope: getHomeScheduleScope(event),
+				lineup: lineup.map((p) => ({
+					name: p.data.name,
+					href: getPerformerUrl(p.id),
+				})),
+			};
+		}),
+	);
+
+	const editionItems: UnifiedScheduleEntry[] = await Promise.all(
+		allEditions
+			.filter((ed) => ed.data.syncToCalendar !== false && isEditionUpcoming(ed))
+			.map(async (ed) => {
+				const lineup = await resolveEditionLineup(ed);
+				const cityNorm = ed.data.city.trim().toLowerCase();
+				const scope: HomeScheduleScope | null =
+					cityNorm.includes("bandung") &&
+					!cityNorm.includes("barat") &&
+					!cityNorm.includes("kabupaten")
+						? "kota-bandung"
+						: ed.data.region === "Jabodetabek" || ed.data.majorEvent
+							? "jabodetabek-major"
+							: "kota-bandung";
+				return {
+					id: ed.id,
+					href: getEventEditionUrl(ed.id),
+					isEdition: true,
+					title: ed.data.title,
+					startDate: ed.data.startDate,
+					endDate: ed.data.endDate,
+					venue: ed.data.venue,
+					city: ed.data.city,
+					region: ed.data.region,
+					eventType: ed.data.eventType,
+					entryType: ed.data.entryType,
+					htm: ed.data.htm,
+					time: ed.data.time,
+					timezone: ed.data.timezone,
+					status: ed.data.status,
+					majorEvent: ed.data.majorEvent,
+					ticketUrl: ed.data.ticketUrl,
+					image: ed.data.heroImage,
+					scope,
+					lineup: lineup.map((m) => ({
+						name: m.name,
+						href: m.wikiUrl,
+					})),
+				};
+			}),
+	);
+
+	const combined = [...editionItems, ...eventItems]
+		.filter((item) => item.scope !== null)
+		.sort((a, b) => {
+			if (a.isEdition !== b.isEdition) return a.isEdition ? -1 : 1;
+			const priorityA = a.scope === "kota-bandung" ? 0 : 1;
+			const priorityB = b.scope === "kota-bandung" ? 0 : 1;
+			if (priorityA !== priorityB) return priorityA - priorityB;
+			return a.startDate.getTime() - b.startDate.getTime();
+		});
+
+	return typeof limit === "number" ? combined.slice(0, limit) : combined;
+}
+
 export async function getPastEvents(): Promise<CollectionEntry<"events">[]> {
 	const allEvents = await getAllEvents();
 	return allEvents
@@ -189,25 +313,93 @@ export async function getPastEvents(): Promise<CollectionEntry<"events">[]> {
 		.sort((a, b) => b.data.startDate.getTime() - a.data.startDate.getTime());
 }
 
+export type PerformerAppearanceItem = {
+	id: string;
+	href: string;
+	isEdition: boolean;
+	title: string;
+	startDate: Date;
+	endDate?: Date;
+	venue: string;
+	city: string;
+	region: EventRegion;
+	eventType: EventType;
+	entryType: EventEntryType;
+	htm: string;
+	status: EventStatus;
+	ticketUrl: string;
+};
+
 export async function getEventsForPerformer(performerId: string): Promise<{
-	upcoming: CollectionEntry<"events">[];
-	past: CollectionEntry<"events">[];
+	upcoming: PerformerAppearanceItem[];
+	past: PerformerAppearanceItem[];
 }> {
 	const normalizedId = removeFileExtension(performerId);
-	const allEvents = await getAllEvents();
+	const [allEvents, allEditions] = await Promise.all([
+		getAllEvents(),
+		getAllEditions(),
+	]);
 
-	const matching = allEvents.filter((event) =>
-		event.data.lineup.some(
-			(ref) => removeFileExtension(ref.id) === normalizedId,
-		),
-	);
+	const matchingEvents = allEvents
+		.filter((event) =>
+			event.data.lineup.some(
+				(ref) => removeFileExtension(ref.id) === normalizedId,
+			),
+		)
+		.map((event) => ({
+			id: event.id,
+			href: getEventUrl(event.id),
+			isEdition: false,
+			title: event.data.title,
+			startDate: event.data.startDate,
+			endDate: event.data.endDate,
+			venue: event.data.venue,
+			city: event.data.city,
+			region: event.data.region,
+			eventType: event.data.eventType,
+			entryType: event.data.entryType,
+			htm: event.data.htm,
+			status: event.data.status,
+			ticketUrl: event.data.ticketUrl,
+			isUpcoming: isEventUpcoming(event),
+		}));
 
-	const upcoming = matching
-		.filter((event) => isEventUpcoming(event))
-		.sort((a, b) => a.data.startDate.getTime() - b.data.startDate.getTime());
-	const past = matching
-		.filter((event) => !isEventUpcoming(event))
-		.sort((a, b) => b.data.startDate.getTime() - a.data.startDate.getTime());
+	const matchingEditions = allEditions
+		.filter(
+			(ed) =>
+				ed.data.wikiLineup.some(
+					(ref) => removeFileExtension(ref.id) === normalizedId,
+				) ||
+				ed.data.guests.some(
+					(g) => removeFileExtension(g.wikiSlug || "") === normalizedId,
+				),
+		)
+		.map((ed) => ({
+			id: ed.id,
+			href: getEventEditionUrl(ed.id),
+			isEdition: true,
+			title: ed.data.title,
+			startDate: ed.data.startDate,
+			endDate: ed.data.endDate,
+			venue: ed.data.venue,
+			city: ed.data.city,
+			region: ed.data.region,
+			eventType: ed.data.eventType,
+			entryType: ed.data.entryType,
+			htm: ed.data.htm,
+			status: ed.data.status,
+			ticketUrl: ed.data.ticketUrl,
+			isUpcoming: isEditionUpcoming(ed),
+		}));
+
+	const combined = [...matchingEditions, ...matchingEvents];
+
+	const upcoming = combined
+		.filter((item) => item.isUpcoming)
+		.sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
+	const past = combined
+		.filter((item) => !item.isUpcoming)
+		.sort((a, b) => b.startDate.getTime() - a.startDate.getTime());
 
 	return { upcoming, past };
 }
@@ -536,8 +728,12 @@ export function buildIcsContent(
 export async function serializeEventsForBrowser(): Promise<
 	SerializedWikiEvent[]
 > {
-	const allEvents = await getAllEvents();
-	return Promise.all(
+	const [allEvents, allEditions] = await Promise.all([
+		getAllEvents(),
+		getAllEditions(),
+	]);
+
+	const serializedEvents = await Promise.all(
 		allEvents.map(async (event) => {
 			const lineup = await resolveEventLineup(event);
 			const startYmd = formatDateToYYYYMMDD(event.data.startDate);
@@ -588,8 +784,67 @@ export async function serializeEventsForBrowser(): Promise<
 					href: getPerformerUrl(p.id),
 				})),
 				isUpcoming: isEventUpcoming(event),
+				isEdition: false,
 			};
 		}),
+	);
+
+	const serializedEditions = await Promise.all(
+		allEditions
+			.filter((ed) => ed.data.syncToCalendar !== false)
+			.map(async (ed) => {
+				const lineup = await resolveEditionLineup(ed);
+				const startYmd = formatDateToYYYYMMDD(ed.data.startDate);
+				const endYmd = ed.data.endDate
+					? formatDateToYYYYMMDD(ed.data.endDate)
+					: startYmd;
+				const monthKey = formatEventMonthKey(ed.data.startDate);
+				const statusMeta = getEventStatusMeta(ed.data.status);
+				const admissionMeta = getAdmissionMeta(ed.data.entryType, ed.data.htm);
+
+				return {
+					id: `edition-${ed.id}`,
+					slug: removeFileExtension(ed.id),
+					href: getEventEditionUrl(ed.id),
+					title: ed.data.title,
+					startYmd,
+					endYmd,
+					dateRange: formatEventDateRange(ed.data.startDate, ed.data.endDate),
+					monthKey,
+					monthLabel: formatEventMonthLabel(monthKey),
+					dateParts: getEventCalendarParts(ed.data.startDate),
+					venue: ed.data.venue,
+					city: ed.data.city,
+					region: ed.data.region,
+					eventType: ed.data.eventType,
+					entryType: ed.data.entryType,
+					admissionLabel: admissionMeta.label,
+					admissionClass: admissionMeta.className,
+					admissionKind: admissionMeta.kind,
+					time: ed.data.time,
+					timezone: ed.data.timezone,
+					organizer: ed.data.organizer,
+					highlights: ed.data.highlights,
+					status: ed.data.status,
+					statusLabel: statusMeta.label,
+					statusClass: statusMeta.className,
+					ticketUrl: ed.data.ticketUrl,
+					description: ed.data.description,
+					tags: ed.data.tags,
+					lineup: lineup
+						.filter((m) => Boolean(m.wikiUrl))
+						.map((m) => ({
+							name: m.name,
+							href: m.wikiUrl,
+						})),
+					isUpcoming: isEditionUpcoming(ed),
+					isEdition: true,
+				};
+			}),
+	);
+
+	return [...serializedEditions, ...serializedEvents].sort((a, b) =>
+		a.startYmd.localeCompare(b.startYmd),
 	);
 }
 
@@ -710,10 +965,11 @@ export async function getBacklinksForTarget(
 				? getEventUrl(entryId)
 				: getWikiUrl(entryId);
 
-	const [wikiEntries, performers, events, posts] = await Promise.all([
+	const [wikiEntries, performers, events, editions, posts] = await Promise.all([
 		getAllWikiEntries(),
 		getAllPerformers(),
 		getAllEvents(),
+		getAllEditions(),
 		getCollection("posts", ({ data }) =>
 			import.meta.env.PROD ? data.draft !== true : true,
 		),
@@ -744,6 +1000,26 @@ export async function getBacklinksForTarget(
 				title: ev.data.title,
 				href: getEventUrl(ev.id),
 				subtitle: `${formatEventDateRange(ev.data.startDate, ev.data.endDate)} · ${ev.data.city}`,
+			});
+		}
+	}
+
+	for (const ed of editions) {
+		const inLineup =
+			collection === "performers" &&
+			(ed.data.wikiLineup.some((ref) => removeFileExtension(ref.id) === slug) ||
+				ed.data.guests.some(
+					(g) => removeFileExtension(g.wikiSlug || "") === slug,
+				));
+		if (
+			inLineup ||
+			bodyReferencesTarget(ed.body, collection, slug, resolvedPath)
+		) {
+			addResult({
+				kind: "Event",
+				title: ed.data.title,
+				href: getEventEditionUrl(ed.id),
+				subtitle: `${formatEventDateRange(ed.data.startDate, ed.data.endDate)} · ${ed.data.city}`,
 			});
 		}
 	}

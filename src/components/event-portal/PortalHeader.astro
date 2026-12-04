@@ -1,0 +1,232 @@
+---
+import { Icon } from "astro-icon/components";
+import { url } from "@/utils/url-utils";
+
+export interface PortalNavLink {
+	label: string;
+	href: string;
+	current?: boolean;
+}
+
+interface Props {
+	brandTitle: string;
+	brandSubtitle?: string;
+	logoImage?: string;
+	brandHref: string;
+	navLinks: PortalNavLink[];
+	primaryActionLabel?: string;
+	primaryActionHref?: string;
+	primaryActionExternal?: boolean;
+	isEditionPage?: boolean;
+}
+
+const {
+	brandTitle,
+	brandSubtitle = "",
+	logoImage = "",
+	brandHref,
+	navLinks,
+	primaryActionLabel = "",
+	primaryActionHref = "",
+	primaryActionExternal = false,
+	isEditionPage = false,
+} = Astro.props;
+
+const drawerId = "ep-mobile-nav-dialog";
+const drawerTitleId = "ep-mobile-nav-title";
+---
+
+<header class="ep-header">
+	<div class="ep-container flex items-center justify-between gap-3 h-16 md:h-18">
+		<div class="flex items-center gap-3 min-w-0">
+			<a
+				href={brandHref}
+				class="flex items-center gap-2.5 min-h-[44px] min-w-0 text-(--ep-text) no-underline"
+			>
+				{logoImage ? (
+					<img
+						src={logoImage.startsWith("/") ? url(logoImage) : logoImage}
+						alt=""
+						width="34"
+						height="34"
+						class="w-8 h-8 md:w-9 md:h-9 rounded-lg object-contain shrink-0"
+					/>
+				) : (
+					<span
+						aria-hidden="true"
+						class="w-8 h-8 rounded-lg bg-(--ep-accent) text-(--ep-on-accent) inline-flex items-center justify-center shrink-0 font-extrabold text-sm ep-heading-font"
+					>
+						{brandTitle.slice(0, 2).toUpperCase()}
+					</span>
+				)}
+				<span class="min-w-0 flex flex-col">
+					<span class="ep-heading-font font-extrabold text-sm md:text-base tracking-wide uppercase truncate">
+						{brandTitle}
+					</span>
+					{brandSubtitle && (
+						<span class="text-[0.6875rem] text-(--ep-muted) truncate hidden sm:block">
+							{brandSubtitle}
+						</span>
+					)}
+				</span>
+			</a>
+		</div>
+
+		<nav aria-label="Event portal navigation" class="hidden xl:flex items-center gap-0.5 overflow-x-auto ep-nav-scroll max-w-full">
+			{navLinks.map((link) => (
+				<a
+					href={link.href}
+					aria-current={link.current ? "page" : undefined}
+					class="ep-nav-link"
+				>
+					{link.label}
+				</a>
+			))}
+		</nav>
+
+		<div class="flex items-center gap-2 shrink-0">
+			{isEditionPage ? (
+				<a
+					href={url("/events/")}
+					class="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg text-xs font-bold uppercase tracking-wider text-(--ep-muted) hover:text-(--ep-text) border border-(--ep-border) no-underline transition-colors"
+				>
+					<Icon name="material-symbols:grid-view-rounded" class="text-base" aria-hidden="true" />
+					<span>All Editions</span>
+				</a>
+			) : (
+				<a
+					href={url("/eventcalendar/")}
+					class="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg text-xs font-bold uppercase tracking-wider text-(--ep-muted) hover:text-(--ep-text) border border-(--ep-border) no-underline transition-colors"
+				>
+					<Icon name="material-symbols:calendar-month-rounded" class="text-base" aria-hidden="true" />
+					<span>Event Calendar</span>
+				</a>
+			)}
+
+			<a
+				href={url("/")}
+				class="hidden md:inline-flex items-center gap-1 min-h-[44px] px-3 rounded-lg text-xs font-semibold text-(--ep-muted) hover:text-(--ep-text) no-underline"
+			>
+				<span>Axia Zone ID</span>
+			</a>
+
+			{primaryActionLabel && primaryActionHref && (
+				<a
+					href={primaryActionHref}
+					target={primaryActionExternal ? "_blank" : undefined}
+					rel={primaryActionExternal ? "noopener noreferrer" : undefined}
+					class="hidden sm:inline-flex ep-btn-primary text-xs md:text-sm py-2 px-3.5"
+				>
+					<span>{primaryActionLabel}</span>
+				</a>
+			)}
+
+			<button
+				type="button"
+				id="ep-mobile-menu-open"
+				aria-haspopup="dialog"
+				aria-controls={drawerId}
+				class="xl:hidden inline-flex items-center gap-1.5 min-h-[44px] min-w-[44px] px-3 rounded-lg border border-(--ep-border) bg-(--ep-surface) text-(--ep-text) text-xs font-bold uppercase tracking-wider"
+			>
+				<Icon name="material-symbols:menu-rounded" class="text-lg" aria-hidden="true" />
+				<span>Menu</span>
+			</button>
+		</div>
+	</div>
+</header>
+
+<dialog
+	id={drawerId}
+	closedby="any"
+	aria-labelledby={drawerTitleId}
+	class="ep-dialog ep-drawer-dialog"
+>
+	<div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-(--ep-border)">
+		<h1 id={drawerTitleId} class="ep-heading-font font-extrabold text-sm uppercase tracking-wider m-0 text-(--ep-text)">
+			{brandTitle}
+		</h1>
+		<form method="dialog">
+			<button
+				type="submit"
+				aria-label="Close navigation menu"
+				class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-(--ep-border) bg-transparent text-(--ep-text)"
+			>
+				<Icon name="material-symbols:close-rounded" class="text-xl" aria-hidden="true" />
+			</button>
+		</form>
+	</div>
+
+	<nav aria-label="Mobile event navigation" class="flex-1 overflow-y-auto p-4 flex flex-col gap-1.5">
+		{navLinks.map((link) => (
+			<a
+				href={link.href}
+				data-ep-drawer-link
+				aria-current={link.current ? "page" : undefined}
+				class="flex items-center justify-between min-h-[44px] px-3.5 rounded-lg text-sm font-semibold text-(--ep-text) hover:bg-(--ep-surface-alt) no-underline border border-transparent aria-[current=page]:border-(--ep-accent)"
+			>
+				<span>{link.label}</span>
+				<Icon name="material-symbols:chevron-right-rounded" class="text-lg text-(--ep-muted)" aria-hidden="true" />
+			</a>
+		))}
+
+		<hr class="my-2 border-(--ep-border)" />
+
+		{isEditionPage && (
+			<a
+				href={url("/events/")}
+				class="flex items-center gap-2 min-h-[44px] px-3.5 rounded-lg text-sm font-semibold text-(--ep-text) hover:bg-(--ep-surface-alt) no-underline"
+			>
+				<Icon name="material-symbols:grid-view-rounded" class="text-lg text-(--ep-accent)" aria-hidden="true" />
+				<span>All Event Editions</span>
+			</a>
+		)}
+		<a
+			href={url("/eventcalendar/")}
+			class="flex items-center gap-2 min-h-[44px] px-3.5 rounded-lg text-sm font-semibold text-(--ep-text) hover:bg-(--ep-surface-alt) no-underline"
+		>
+			<Icon name="material-symbols:calendar-month-rounded" class="text-lg text-(--ep-accent)" aria-hidden="true" />
+			<span>Event Calendar</span>
+		</a>
+		<a
+			href={url("/")}
+			class="flex items-center gap-2 min-h-[44px] px-3.5 rounded-lg text-sm font-semibold text-(--ep-muted) hover:bg-(--ep-surface-alt) no-underline"
+		>
+			<Icon name="material-symbols:home-rounded" class="text-lg" aria-hidden="true" />
+			<span>Back to Axia Zone ID</span>
+		</a>
+
+		{primaryActionLabel && primaryActionHref && (
+			<div class="pt-3">
+				<a
+					href={primaryActionHref}
+					target={primaryActionExternal ? "_blank" : undefined}
+					rel={primaryActionExternal ? "noopener noreferrer" : undefined}
+					class="ep-btn-primary w-full justify-center"
+				>
+					<span>{primaryActionLabel}</span>
+				</a>
+			</div>
+		)}
+	</nav>
+</dialog>
+
+<script is:inline>
+	(function () {
+		var openBtn = document.getElementById("ep-mobile-menu-open");
+		var dialog = document.getElementById("ep-mobile-nav-dialog");
+		if (openBtn && dialog instanceof HTMLDialogElement) {
+			openBtn.addEventListener("click", function () {
+				if (!dialog.open) {
+					dialog.showModal();
+				}
+			});
+			dialog.querySelectorAll("[data-ep-drawer-link]").forEach(function (link) {
+				link.addEventListener("click", function () {
+					if (dialog.open) {
+						dialog.close();
+					}
+				});
+			});
+		}
+	})();
+</script>

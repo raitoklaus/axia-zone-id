@@ -113,8 +113,8 @@ collections:
         }
 
   - name: events
-    label: Events
-    label_singular: Event
+    label: Event Calendar
+    label_singular: Calendar Event
     icon: event
     folder: src/content/events
     create: true
@@ -294,6 +294,248 @@ collections:
               "mermaid-diagram",
             ],
         }
+
+  - name: editions
+    label: Event Portal Editions
+    label_singular: Edition
+    icon: festival
+    folder: src/content/editions
+    create: true
+    slug: "{{slug}}"
+    summary: "{{editionCode}} - {{title}} ({{startDate}})"
+    fields:
+      - { label: "Edition Title", name: "title", widget: "string", required: true }
+      - { label: "Edition Code / Lockup", name: "editionCode", widget: "string", required: false, hint: "e.g. AXIA STAGE 2026" }
+      - { label: "Theme Subtitle", name: "subtitle", widget: "string", required: false }
+      - { label: "Start Date", name: "startDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, required: true }
+      - { label: "End Date", name: "endDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, default: "", required: false }
+      - { label: "Venue", name: "venue", widget: "string", required: true }
+      - { label: "City", name: "city", widget: "string", required: true }
+      - { label: "Region", name: "region", widget: "select", options: ["Jabodetabek", "Jawa Barat", "Jawa Tengah & DIY", "Jawa Timur", "Bali & Nusa Tenggara", "Sumatera", "Kalimantan", "Sulawesi", "Maluku & Papua", "Online"], required: false }
+      - { label: "Event Type", name: "eventType", widget: "select", options: ["Convention / Expo", "Matsuri / Bunkasai", "Idol / Anisong Live", "Anikura / DJ Night", "Cosplay Event", "Doujin / Creator Market", "Community Gathering"], required: false }
+      - { label: "Admission Type", name: "entryType", widget: "select", options: [{ label: "Free Entry", value: "free" }, { label: "Paid HTM", value: "paid" }, { label: "TBA", value: "tba" }], default: "tba", required: false }
+      - { label: "HTM / Price Label", name: "htm", widget: "string", required: false }
+      - { label: "Open Gate / Hours", name: "time", widget: "string", required: false }
+      - { label: "Timezone", name: "timezone", widget: "select", options: ["WIB", "WITA", "WIT"], default: "WIB", required: false }
+      - { label: "Organizer", name: "organizer", widget: "string", required: false }
+      - { label: "Official Instagram", name: "instagram", widget: "string", required: false }
+      - { label: "Official URL", name: "officialUrl", widget: "string", required: false }
+      - { label: "Ticket URL", name: "ticketUrl", widget: "string", required: false }
+      - { label: "Status", name: "status", widget: "select", options: ["upcoming", "ongoing", "completed", "postponed", "cancelled"], default: "upcoming", required: false }
+      - { label: "Featured on Portal Hero", name: "featured", widget: "boolean", default: false, required: false }
+      - { label: "Sync to Event Calendar & Home Schedule", name: "syncToCalendar", widget: "boolean", default: true, required: false }
+      - { label: "Major Event Priority", name: "majorEvent", widget: "boolean", default: true, required: false }
+      - { label: "Short Summary", name: "description", widget: "text", required: false }
+      - { label: "Highlights", name: "highlights", widget: "list", required: false }
+      - { label: "Tags", name: "tags", widget: "list", required: false }
+      - { label: "Theme Mode", name: "themeMode", widget: "select", options: ["dark", "light"], default: "dark", required: false }
+      - { label: "Primary Accent Color (Hex)", name: "primaryColor", widget: "string", default: "#38bdf8", required: false }
+      - { label: "Secondary Accent Color (Hex)", name: "secondaryColor", widget: "string", default: "#ff6b9d", required: false }
+      - { label: "Custom Background Tint (Hex, optional)", name: "surfaceTint", widget: "string", required: false }
+      - { label: "Edition Logo Image", name: "logoImage", widget: "image", required: false }
+      - { label: "Hero Key Visual (Desktop)", name: "heroImage", widget: "image", required: false }
+      - { label: "Hero Key Visual (Mobile)", name: "heroMobileImage", widget: "image", required: false }
+      - { label: "Hero Focal Position", name: "heroPosition", widget: "string", default: "50% 25%", required: false }
+      - { label: "Key Visual Illustrator Credit", name: "illustratorCredit", widget: "string", required: false }
+      - label: "Section Toggles (Enable / Disable Modules)"
+        name: "sections"
+        widget: "object"
+        collapsed: true
+        fields:
+          - { label: "Official Updates", name: "news", widget: "boolean", default: true }
+          - { label: "Character & Theme PV", name: "mascot", widget: "boolean", default: true }
+          - { label: "Guest & Performer Lineup", name: "lineup", widget: "boolean", default: true }
+          - { label: "Stage Rundown", name: "rundown", widget: "boolean", default: true }
+          - { label: "Tickets & Passes", name: "tickets", widget: "boolean", default: true }
+          - { label: "Registration & Open Calls", name: "registration", widget: "boolean", default: true }
+          - { label: "Floor Map", name: "floorMap", widget: "boolean", default: true }
+          - { label: "Tenant & Creator Catalog", name: "tenants", widget: "boolean", default: false }
+          - { label: "Official Goods / Merch", name: "merch", widget: "boolean", default: false }
+          - { label: "Venue Access & Rules", name: "access", widget: "boolean", default: true }
+          - { label: "Sponsors & Media Partners", name: "partners", widget: "boolean", default: true }
+          - { label: "FAQ", name: "faq", widget: "boolean", default: true }
+      - label: "Custom Coming Soon / TBA Notes"
+        name: "tbaNotes"
+        widget: "object"
+        collapsed: true
+        fields:
+          - { label: "Updates TBA Note", name: "news", widget: "string", required: false }
+          - { label: "Character TBA Note", name: "mascot", widget: "string", required: false }
+          - { label: "Lineup TBA Note", name: "lineup", widget: "string", required: false }
+          - { label: "Rundown TBA Note", name: "rundown", widget: "string", required: false }
+          - { label: "Tickets TBA Note", name: "tickets", widget: "string", required: false }
+          - { label: "Registration TBA Note", name: "registration", widget: "string", required: false }
+          - { label: "Floor Map TBA Note", name: "floorMap", widget: "string", required: false }
+          - { label: "Tenants TBA Note", name: "tenants", widget: "string", required: false }
+          - { label: "Merch TBA Note", name: "merch", widget: "string", required: false }
+          - { label: "Access TBA Note", name: "access", widget: "string", required: false }
+          - { label: "Partners TBA Note", name: "partners", widget: "string", required: false }
+          - { label: "FAQ TBA Note", name: "faq", widget: "string", required: false }
+      - label: "Character & Theme Song Showcase"
+        name: "mascot"
+        widget: "object"
+        collapsed: true
+        fields:
+          - { label: "Character Name", name: "name", widget: "string", required: false }
+          - { label: "Showcase Subtitle", name: "title", widget: "string", required: false }
+          - { label: "Character Artwork", name: "artwork", widget: "image", required: false }
+          - { label: "Illustrator", name: "illustrator", widget: "string", required: false }
+          - { label: "Concept Note", name: "conceptNote", widget: "text", required: false }
+          - { label: "Theme Song Title", name: "themeSongTitle", widget: "string", required: false }
+          - { label: "Theme Song Artist", name: "themeSongArtist", widget: "string", required: false }
+          - { label: "Theme Song YouTube URL", name: "themeSongUrl", widget: "string", required: false }
+      - label: "Official Updates"
+        name: "news"
+        widget: "list"
+        collapsed: true
+        required: false
+        fields:
+          - { label: "Date (YYYY-MM-DD)", name: "date", widget: "string", required: true }
+          - { label: "Category", name: "category", widget: "string", default: "Update", required: false }
+          - { label: "Headline", name: "title", widget: "string", required: true }
+          - { label: "Summary", name: "summary", widget: "text", required: false }
+          - { label: "Link URL", name: "url", widget: "string", required: false }
+      - {
+          label: "Wiki Performer Lineup",
+          name: "wikiLineup",
+          widget: "relation",
+          collection: "performers",
+          value_field: "{{slug}}",
+          display_fields: ["name", "role"],
+          search_fields: ["name", "role", "tags"],
+          multiple: true,
+          required: false,
+        }
+      - label: "Edition Guest & Performer Cards"
+        name: "guests"
+        widget: "list"
+        collapsed: true
+        required: false
+        fields:
+          - { label: "Name", name: "name", widget: "string", required: true }
+          - { label: "Role", name: "role", widget: "string", required: false }
+          - { label: "Tier", name: "tier", widget: "select", options: ["Guest Star", "Special Performer", "Performer", "DJ / Anikura", "Cosplay Judge", "MC / Host"], default: "Performer" }
+          - { label: "Day", name: "day", widget: "string", required: false }
+          - { label: "Photo", name: "photo", widget: "image", required: false }
+          - { label: "Bio", name: "bio", widget: "text", required: false }
+          - { label: "Linked Wiki Performer Slug (optional)", name: "wikiSlug", widget: "string", required: false }
+          - { label: "Social Label", name: "socialLabel", widget: "string", required: false }
+          - { label: "Social URL", name: "socialUrl", widget: "string", required: false }
+      - label: "Stage Rundown"
+        name: "rundown"
+        widget: "list"
+        collapsed: true
+        required: false
+        fields:
+          - { label: "Day", name: "day", widget: "string", default: "Day 1", required: false }
+          - { label: "Time", name: "time", widget: "string", required: true }
+          - { label: "Stage", name: "stage", widget: "string", default: "Main Stage", required: false }
+          - { label: "Segment Title", name: "title", widget: "string", required: true }
+          - { label: "Performer", name: "performer", widget: "string", required: false }
+          - { label: "Note", name: "note", widget: "string", required: false }
+      - label: "Tickets & Passes"
+        name: "tickets"
+        widget: "list"
+        collapsed: true
+        required: false
+        fields:
+          - { label: "Tier Name", name: "name", widget: "string", required: true }
+          - { label: "Price", name: "price", widget: "string", required: true }
+          - { label: "Badge", name: "badge", widget: "string", required: false }
+          - { label: "Status", name: "status", widget: "select", options: ["available", "limited", "sold-out", "tba"], default: "available" }
+          - { label: "Perks", name: "perks", widget: "list", required: false }
+          - { label: "Buy URL", name: "buyUrl", widget: "string", required: false }
+          - { label: "Note", name: "note", widget: "string", required: false }
+      - label: "Registrations & Open Calls"
+        name: "registrations"
+        widget: "list"
+        collapsed: true
+        required: false
+        fields:
+          - { label: "Title", name: "title", widget: "string", required: true }
+          - { label: "Category", name: "category", widget: "string", default: "Competition", required: false }
+          - { label: "Status", name: "status", widget: "select", options: ["open", "closing-soon", "closed", "tba"], default: "open" }
+          - { label: "Deadline", name: "deadline", widget: "string", required: false }
+          - { label: "Fee", name: "fee", widget: "string", required: false }
+          - { label: "Prize Pool", name: "prizePool", widget: "string", required: false }
+          - { label: "Description", name: "description", widget: "text", required: false }
+          - { label: "Registration Form URL", name: "formUrl", widget: "string", required: false }
+          - { label: "Rulebook URL", name: "rulesUrl", widget: "string", required: false }
+      - label: "Floor Map"
+        name: "floorMap"
+        widget: "object"
+        collapsed: true
+        fields:
+          - label: "Map Images"
+            name: "maps"
+            widget: "list"
+            required: false
+            fields:
+              - { label: "Label", name: "label", widget: "string", default: "Main Hall" }
+              - { label: "Map Image", name: "image", widget: "image", required: true }
+              - { label: "Caption", name: "caption", widget: "string", required: false }
+          - label: "Zone Legend"
+            name: "zones"
+            widget: "list"
+            required: false
+            fields:
+              - { label: "Zone Code", name: "code", widget: "string", required: true }
+              - { label: "Zone Name", name: "name", widget: "string", required: true }
+              - { label: "Description", name: "description", widget: "string", required: false }
+      - label: "Tenant & Creator Catalog"
+        name: "tenants"
+        widget: "list"
+        collapsed: true
+        required: false
+        fields:
+          - { label: "Booth Code", name: "boothCode", widget: "string", required: true }
+          - { label: "Booth / Circle Name", name: "name", widget: "string", required: true }
+          - { label: "Category", name: "category", widget: "string", default: "Creator Booth", required: false }
+          - { label: "Day", name: "day", widget: "string", required: false }
+          - { label: "Summary", name: "summary", widget: "string", required: false }
+          - { label: "Catalog / Social URL", name: "link", widget: "string", required: false }
+      - label: "Official Goods / Merch"
+        name: "merch"
+        widget: "list"
+        collapsed: true
+        required: false
+        fields:
+          - { label: "Item Name", name: "name", widget: "string", required: true }
+          - { label: "Price", name: "price", widget: "string", required: true }
+          - { label: "Image", name: "image", widget: "image", required: false }
+          - { label: "Status", name: "status", widget: "select", options: ["available", "preorder", "sold-out", "tba"], default: "available" }
+          - { label: "Description", name: "description", widget: "text", required: false }
+          - { label: "Order URL", name: "buyUrl", widget: "string", required: false }
+      - label: "Venue Access & Rules"
+        name: "access"
+        widget: "object"
+        collapsed: true
+        fields:
+          - { label: "Full Address", name: "address", widget: "text", required: false }
+          - { label: "Google Maps URL", name: "mapsUrl", widget: "string", required: false }
+          - { label: "Transport Tips", name: "transportTips", widget: "list", required: false }
+          - { label: "Event & Cosplay Rules", name: "rules", widget: "list", required: false }
+      - label: "Sponsors & Media Partners"
+        name: "partners"
+        widget: "list"
+        collapsed: true
+        required: false
+        fields:
+          - { label: "Partner Name", name: "name", widget: "string", required: true }
+          - { label: "Tier", name: "tier", widget: "select", options: ["Main Sponsor", "Official Partner", "Media Partner", "Community Partner"], default: "Media Partner" }
+          - { label: "Logo", name: "logo", widget: "image", required: false }
+          - { label: "Website / Social URL", name: "url", widget: "string", required: false }
+      - label: "FAQ"
+        name: "faq"
+        widget: "list"
+        collapsed: true
+        required: false
+        fields:
+          - { label: "Category", name: "category", widget: "string", default: "General", required: false }
+          - { label: "Question", name: "question", widget: "string", required: true }
+          - { label: "Answer", name: "answer", widget: "text", required: true }
+      - { label: "Draft", name: "draft", widget: "boolean", default: false, required: false }
+      - { label: "Edition Editorial Body", name: "body", widget: "markdown", modes: ["rich_text", "raw"], required: false }
 
   - name: performers
     label: Performer Wiki
@@ -964,3 +1206,40 @@ collections:
                   default: true,
                   required: false,
                 }
+          - label: "Event Project Portal (/events/)"
+            name: "eventPortal"
+            widget: "object"
+            collapsed: true
+            fields:
+              - { label: "Brand Name", name: "brandName", widget: "string", default: "Axia Stage" }
+              - { label: "Brand Subtitle", name: "brandSubtitle", widget: "string", default: "Official Event Project Portal" }
+              - { label: "Tagline", name: "tagline", widget: "text", required: false }
+              - { label: "Description", name: "description", widget: "text", required: false }
+              - { label: "Brand Logo Image", name: "logoImage", widget: "image", required: false }
+              - { label: "Mascot Name", name: "mascotName", widget: "string", required: false }
+              - { label: "Mascot Title", name: "mascotTitle", widget: "string", required: false }
+              - { label: "Mascot Artwork", name: "mascotImage", widget: "image", required: false }
+              - { label: "Mascot Bio", name: "mascotBio", widget: "text", required: false }
+              - { label: "Portal Theme Mode", name: "themeMode", widget: "select", options: ["dark", "light"], default: "dark" }
+              - { label: "Accent Color (Hex)", name: "accentColor", widget: "string", default: "#38bdf8" }
+              - { label: "Secondary Color (Hex)", name: "secondaryColor", widget: "string", default: "#ff6b9d" }
+              - { label: "Featured Edition Slug Override", name: "featuredEditionSlug", widget: "string", required: false }
+              - { label: "Hero Fallback Image", name: "heroFallbackImage", widget: "image", required: false }
+              - label: "Portal Announcements"
+                name: "announcements"
+                widget: "list"
+                required: false
+                fields:
+                  - { label: "Date", name: "date", widget: "string", required: true }
+                  - { label: "Category", name: "category", widget: "string", required: false }
+                  - { label: "Headline", name: "title", widget: "string", required: true }
+                  - { label: "Link URL", name: "url", widget: "string", required: false }
+              - label: "Portal Social Links"
+                name: "socials"
+                widget: "list"
+                required: false
+                fields:
+                  - { label: "Label", name: "label", widget: "string", required: true }
+                  - { label: "URL", name: "url", widget: "string", required: true }
+                  - { label: "Iconify Icon", name: "icon", widget: "string", required: false }
+              - { label: "Footer Note", name: "footerNote", widget: "string", required: false }

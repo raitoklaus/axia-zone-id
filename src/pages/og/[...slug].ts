@@ -3,10 +3,12 @@ import * as fs from "node:fs";
 import type { APIContext, GetStaticPaths } from "astro";
 import type { FontDetails } from "takumi-js";
 import { ImageResponse } from "takumi-js/response";
+import { eventPortalConfig } from "@/config/eventPortalConfig";
 import { galleryConfig } from "@/config/galleryConfig";
 import { profileConfig } from "@/config/profileConfig";
 import { siteConfig } from "@/config/siteConfig";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
+import { getAllEditions } from "@/utils/event-portal-utils";
 import { getAlbumCover, scanAlbumPhotos } from "@/utils/gallery-utils";
 import { removeFileExtension } from "@/utils/url-utils";
 import {
@@ -58,12 +60,14 @@ export const getStaticPaths: GetStaticPaths = async () => {
 		return [];
 	}
 
-	const [allPosts, events, wikiEntries, performers] = await Promise.all([
-		getCollection("posts"),
-		getAllEvents(),
-		getAllWikiEntries(),
-		getAllPerformers(),
-	]);
+	const [allPosts, events, editions, wikiEntries, performers] =
+		await Promise.all([
+			getCollection("posts"),
+			getAllEvents(),
+			getAllEditions(),
+			getAllWikiEntries(),
+			getAllPerformers(),
+		]);
 
 	const postPaths = allPosts
 		.filter((post) => !post.data.draft)
@@ -103,6 +107,37 @@ export const getStaticPaths: GetStaticPaths = async () => {
 			metaRight: admission.label,
 			accentColor: "#ff6b9d",
 			coverImage: resolveCoverCandidate(event.data.image, DEFAULT_COVERS.event),
+		};
+		return {
+			params: { slug: `eventcalendar/${slug}.jpg` },
+			props: { payload },
+		};
+	});
+
+	const editionPaths = editions.map((edition) => {
+		const slug = removeFileExtension(edition.id);
+		const dateRange = formatEventDateRange(
+			edition.data.startDate,
+			edition.data.endDate,
+		);
+		const admission = getAdmissionMeta(
+			edition.data.entryType,
+			edition.data.htm,
+		);
+		const payload: OgPayload = {
+			kind: "event",
+			badge:
+				edition.data.editionCode ||
+				edition.data.eventType ||
+				"Official Edition",
+			title: edition.data.title,
+			description: `${dateRange} | ${edition.data.venue}, ${edition.data.city}`,
+			metaRight: admission.label,
+			accentColor: edition.data.primaryColor || "#38bdf8",
+			coverImage: resolveCoverCandidate(
+				edition.data.heroImage,
+				DEFAULT_COVERS.event,
+			),
 		};
 		return {
 			params: { slug: `events/${slug}.jpg` },
@@ -197,11 +232,26 @@ export const getStaticPaths: GetStaticPaths = async () => {
 			slug: "pages/events.jpg",
 			payload: {
 				kind: "page",
+				badge: eventPortalConfig.brandSubtitle || "Event Portal",
+				title: eventPortalConfig.brandName,
+				description: eventPortalConfig.tagline,
+				metaRight: `${editions.length} Editions`,
+				accentColor: eventPortalConfig.accentColor || "#38bdf8",
+				coverImage: resolveCoverCandidate(
+					eventPortalConfig.heroFallbackImage,
+					DEFAULT_COVERS.event,
+				),
+			},
+		},
+		{
+			slug: "pages/eventcalendar.jpg",
+			payload: {
+				kind: "page",
 				badge: "Event Calendar",
-				title: "Events & Schedule",
+				title: "Event Calendar & Schedule",
 				description:
 					"Jadwal dan arsip event Jejepangan & ACG di Bandung, Jabodetabek, dan seluruh Indonesia.",
-				metaRight: `${events.length} Events Indexed`,
+				metaRight: `${events.length + editions.length} Events Indexed`,
 				accentColor: "#ff6b9d",
 				coverImage: DEFAULT_COVERS.event,
 			},
@@ -280,6 +330,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
 	return [
 		...postPaths,
 		...eventPaths,
+		...editionPaths,
 		...wikiPaths,
 		...performerPaths,
 		...galleryPaths,

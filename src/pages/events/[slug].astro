@@ -2,87 +2,88 @@
 import { render } from "astro:content";
 import Markdown from "@components/common/Markdown.astro";
 import { Icon } from "astro-icon/components";
-import CoverImage from "@/components/common/CoverImage.astro";
+import EditionFaq from "@/components/event-portal/EditionFaq.astro";
+import EditionFloorMap from "@/components/event-portal/EditionFloorMap.astro";
+import EditionLineup from "@/components/event-portal/EditionLineup.svelte";
+import EditionRundown from "@/components/event-portal/EditionRundown.svelte";
+import EditionTbaCard from "@/components/event-portal/EditionTbaCard.astro";
+import EditionTenantCatalog from "@/components/event-portal/EditionTenantCatalog.svelte";
+import PortalFooter from "@/components/event-portal/PortalFooter.astro";
+import PortalHeader, {
+	type PortalNavLink,
+} from "@/components/event-portal/PortalHeader.astro";
 import { siteConfig } from "@/config";
-import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { eventPortalConfig } from "@/config/eventPortalConfig";
+import EventPortalLayout from "@/layouts/EventPortalLayout.astro";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
-import { toAbsoluteImageInfo } from "@/utils/schema-image";
+import {
+	buildEditionCalendarUrls,
+	buildEditionJumpLinks,
+	extractYouTubeEmbedUrl,
+	getAllEditions,
+	resolveEditionLineup,
+} from "@/utils/event-portal-utils";
 import { toAbsoluteUrl } from "@/utils/schema-utils";
 import {
-	getEventUrl,
-	getFileDirFromPath,
-	getPerformerUrl,
+	getEventEditionUrl,
 	removeFileExtension,
 	url,
 } from "@/utils/url-utils";
 import {
-	buildGoogleCalendarUrl,
-	buildIcsContent,
 	formatEventDateRange,
 	getAdmissionMeta,
-	getAllEvents,
-	getEventCategoryTone,
 	getEventStatusMeta,
-	getPerformerInitials,
 	normalizeInstagramLink,
-	resolveEventLineup,
 } from "@/utils/wiki-utils";
 
 export async function getStaticPaths() {
-	const events = await getAllEvents();
-	return events.map((entry) => ({
+	const editions = await getAllEditions();
+	return editions.map((entry) => ({
 		params: { slug: removeFileExtension(entry.id) },
 		props: { entry },
 	}));
 }
 
 const { entry } = Astro.props;
-const { Content, headings } = await render(entry);
-const {
-	title,
-	startDate,
-	endDate,
-	venue,
-	city,
-	region,
-	eventType,
-	entryType,
-	htm,
-	time,
-	timezone,
-	organizer,
-	instagram,
-	officialUrl,
-	mapsUrl,
-	highlights,
-	status,
-	ticketUrl,
-	description,
-	tags,
-	image,
-} = entry.data;
-
+const { Content } = await render(entry);
+const d = entry.data;
 const slug = removeFileExtension(entry.id);
-const lineupPerformers = await resolveEventLineup(entry);
-const dateRange = formatEventDateRange(startDate, endDate);
-const statusMeta = getEventStatusMeta(status);
-const categoryTone = getEventCategoryTone(eventType);
-const admissionMeta = getAdmissionMeta(entryType, htm);
-const instagramLink = normalizeInstagramLink(instagram);
-const startYmd = formatDateToYYYYMMDD(startDate);
-const endYmd = endDate ? formatDateToYYYYMMDD(endDate) : startYmd;
-const displayDotDate = startYmd.replaceAll("-", ".");
-const coverBasePath = getFileDirFromPath(entry.filePath || "");
 
-const absoluteEventUrl =
-	toAbsoluteUrl(getEventUrl(entry.id), siteConfig.site_url) ??
+const lineupMembers = await resolveEditionLineup(entry);
+const jumpLinks = buildEditionJumpLinks(entry);
+const navLinks: PortalNavLink[] = jumpLinks.map((item) => ({
+	label: item.label,
+	href: `#${item.id}`,
+}));
+
+const dateRange = formatEventDateRange(d.startDate, d.endDate);
+const statusMeta = getEventStatusMeta(d.status);
+const admissionMeta = getAdmissionMeta(d.entryType, d.htm);
+const instagramLink = normalizeInstagramLink(d.instagram);
+const startYmd = formatDateToYYYYMMDD(d.startDate);
+const endYmd = d.endDate ? formatDateToYYYYMMDD(d.endDate) : startYmd;
+
+const heroSrc = d.heroImage
+	? d.heroImage.startsWith("/")
+		? url(d.heroImage)
+		: d.heroImage
+	: eventPortalConfig.heroFallbackImage.startsWith("/")
+		? url(eventPortalConfig.heroFallbackImage)
+		: eventPortalConfig.heroFallbackImage;
+
+const absoluteEditionUrl =
+	toAbsoluteUrl(getEventEditionUrl(entry.id), siteConfig.site_url) ??
 	siteConfig.site_url;
-const ogEventImagePath = `/og/events/${slug}.jpg`;
-const absoluteOgImageUrl =
-	toAbsoluteUrl(ogEventImagePath, siteConfig.site_url) ?? siteConfig.site_url;
-const resolvedJsonLdImage =
-	(await toAbsoluteImageInfo(image, coverBasePath, siteConfig.site_url))?.url ??
-	absoluteOgImageUrl;
+const ogEditionImagePath = `/og/events/${slug}.jpg`;
+const absoluteOgUrl =
+	toAbsoluteUrl(ogEditionImagePath, siteConfig.site_url) ?? siteConfig.site_url;
+
+const { googleCalendarUrl, icsContent } = buildEditionCalendarUrls(
+	entry,
+	absoluteEditionUrl,
+);
+
+const themeSongEmbed = extractYouTubeEmbedUrl(d.mascot.themeSongUrl);
 
 const schemaStatusMap: Record<string, string> = {
 	upcoming: "https://schema.org/EventScheduled",
@@ -92,82 +93,82 @@ const schemaStatusMap: Record<string, string> = {
 	postponed: "https://schema.org/EventPostponed",
 };
 
-const isOnlineEvent = region === "Online";
-const eventLocation = isOnlineEvent
-	? {
-			"@type": "VirtualLocation",
-			url: officialUrl || ticketUrl || absoluteEventUrl,
-		}
-	: {
-			"@type": "Place",
-			name: venue,
-			address: {
-				"@type": "PostalAddress",
-				addressLocality: city,
-				...(region ? { addressRegion: region } : {}),
-				addressCountry: "ID",
-			},
-			...(mapsUrl ? { hasMap: mapsUrl } : {}),
-		};
-
 const eventJsonLd = {
 	"@context": "https://schema.org",
 	"@type": "Event",
-	name: title,
-	description: description || `${title} at ${venue}, ${city}`,
-	startDate: startDate.toISOString(),
-	endDate: (endDate ?? startDate).toISOString(),
-	url: absoluteEventUrl,
-	image: [resolvedJsonLdImage],
-	eventStatus: schemaStatusMap[status] ?? "https://schema.org/EventScheduled",
-	eventAttendanceMode: isOnlineEvent
-		? "https://schema.org/OnlineEventAttendanceMode"
-		: "https://schema.org/OfflineEventAttendanceMode",
-	location: eventLocation,
-	...(organizer
+	name: d.title,
+	description:
+		d.description || d.subtitle || `${d.title} at ${d.venue}, ${d.city}`,
+	startDate: d.startDate.toISOString(),
+	endDate: (d.endDate ?? d.startDate).toISOString(),
+	url: absoluteEditionUrl,
+	image: [absoluteOgUrl],
+	eventStatus: schemaStatusMap[d.status] ?? "https://schema.org/EventScheduled",
+	eventAttendanceMode:
+		d.region === "Online"
+			? "https://schema.org/OnlineEventAttendanceMode"
+			: "https://schema.org/OfflineEventAttendanceMode",
+	location:
+		d.region === "Online"
+			? {
+					"@type": "VirtualLocation",
+					url: d.officialUrl || d.ticketUrl || absoluteEditionUrl,
+				}
+			: {
+					"@type": "Place",
+					name: d.venue,
+					address: {
+						"@type": "PostalAddress",
+						addressLocality: d.city,
+						...(d.region ? { addressRegion: d.region } : {}),
+						addressCountry: "ID",
+					},
+					...(d.access.mapsUrl ? { hasMap: d.access.mapsUrl } : {}),
+				},
+	...(d.organizer
 		? {
 				organizer: {
 					"@type": "Organization",
-					name: organizer,
-					...(officialUrl ? { url: officialUrl } : {}),
+					name: d.organizer,
+					...(d.officialUrl ? { url: d.officialUrl } : {}),
 				},
 			}
 		: {}),
-	...(lineupPerformers.length > 0
+	...(lineupMembers.length > 0
 		? {
-				performer: lineupPerformers.map((p) => ({
+				performer: lineupMembers.map((p) => ({
 					"@type": "PerformingGroup",
-					name: p.data.name,
-					url: toAbsoluteUrl(getPerformerUrl(p.id), siteConfig.site_url),
+					name: p.name,
 				})),
-			}
-		: {}),
-	...(entryType === "free" || ticketUrl
-		? {
-				offers: {
-					"@type": "Offer",
-					url: ticketUrl || officialUrl || absoluteEventUrl,
-					priceCurrency: "IDR",
-					...(entryType === "free" ? { price: 0 } : {}),
-					availability:
-						status === "cancelled"
-							? "https://schema.org/SoldOut"
-							: "https://schema.org/InStock",
-				},
 			}
 		: {}),
 };
 
-const googleCalendarUrl = buildGoogleCalendarUrl(entry, absoluteEventUrl);
-const icsContent = buildIcsContent(entry, absoluteEventUrl);
+const ticketGridClass =
+	d.tickets.length === 1
+		? "grid gap-4 max-w-lg"
+		: d.tickets.length === 2
+			? "grid gap-4 md:grid-cols-2"
+			: "grid gap-4 md:grid-cols-2 lg:grid-cols-3";
+
+const partnerTierOrder = [
+	"Main Sponsor",
+	"Official Partner",
+	"Media Partner",
+	"Community Partner",
+] as const;
+
+const hasBodyContent = Boolean(entry.body && entry.body.trim().length > 0);
 ---
 
-<MainGridLayout
-	title={title}
-	description={description || `${title} at ${venue}, ${city}`}
-	ogImagePath={ogEventImagePath}
-	setOGTypeArticle={true}
-	headings={headings}
+<EventPortalLayout
+	title={`${d.title} | ${eventPortalConfig.brandName}`}
+	description={d.description || d.subtitle || `${d.title} at ${d.venue}, ${d.city}`}
+	ogImagePath={ogEditionImagePath}
+	themeMode={d.themeMode}
+	accentColor={d.primaryColor}
+	secondaryColor={d.secondaryColor}
+	surfaceTint={d.surfaceTint}
 >
 	<script
 		is:inline
@@ -175,378 +176,744 @@ const icsContent = buildIcsContent(entry, absoluteEventUrl);
 		slot="head"
 		set:html={JSON.stringify(eventJsonLd).replace(/</g, "\\u003c")}
 	/>
-	<div class="flex flex-col gap-4 w-full">
-		<article data-pagefind-body class="card-base overflow-hidden relative w-full">
-			<div class="axia-split-bar" data-pagefind-ignore>
-				<time datetime={startDate.toISOString()} class="axia-split-date">
-					<span>{displayDotDate}</span>
-				</time>
-				<div class="axia-split-type" data-cat-tone={categoryTone}>
-					<span class="truncate">{eventType || "ACG Event"}</span>
-					<span class="shrink-0 opacity-95">{statusMeta.label}</span>
-				</div>
-			</div>
-			<div class="px-6 md:px-9 py-6">
-			<nav data-pagefind-ignore aria-label="Event navigation" class="flex flex-wrap items-center gap-3 mb-5 text-sm">
-				<a
-					href={url("/events/")}
-					class="inline-flex items-center gap-1.5 min-h-[44px] px-2 -ml-2 text-(--primary) font-medium hover:underline"
-				>
-					<Icon name="material-symbols:arrow-back" class="text-base" aria-hidden="true" />
-					<span>All Events &amp; Calendar</span>
-				</a>
-				<span class="text-neutral-400 dark:text-neutral-500" aria-hidden="true">/</span>
-				<a
-					href={url("/wiki/performers/")}
-					class="inline-flex items-center min-h-[44px] px-2 text-neutral-700 dark:text-neutral-300 hover:text-(--primary) hover:underline"
-				>
-					Performers
-				</a>
-				<span class="text-neutral-400 dark:text-neutral-500" aria-hidden="true">/</span>
-				<a
-					href={url("/wiki/")}
-					class="inline-flex items-center min-h-[44px] px-2 text-neutral-700 dark:text-neutral-300 hover:text-(--primary) hover:underline"
-				>
-					Wiki Hub
-				</a>
-			</nav>
 
-			<header class="pb-6 border-b border-(--line-divider)">
-				<div class="flex flex-wrap items-center gap-2.5">
-					<h2
-						data-pagefind-weight="10"
-						data-pagefind-meta="title"
-						class="text-2xl md:text-3xl font-bold text-neutral-900 dark:text-neutral-100 leading-tight"
-					>
-						{title}
-					</h2>
-					<span class={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold ${statusMeta.className}`}>
-						{statusMeta.label}
-					</span>
-					<span
-						data-event-countdown-start={startYmd}
-						data-event-countdown-end={endYmd}
-						class="hidden items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-100 text-sky-900 border border-sky-300 dark:bg-sky-950/70 dark:text-sky-200 dark:border-sky-700/60"
+	<div id="top" class="flex flex-col min-h-dvh">
+		<PortalHeader
+			brandTitle={d.editionCode || d.title}
+			brandSubtitle={d.title}
+			logoImage={d.logoImage || eventPortalConfig.logoImage}
+			brandHref="#top"
+			navLinks={navLinks}
+			primaryActionLabel={d.ticketUrl ? "Get Tickets" : d.sections.tickets ? "Tickets" : undefined}
+			primaryActionHref={d.ticketUrl || (d.sections.tickets ? "#tickets" : undefined)}
+			primaryActionExternal={Boolean(d.ticketUrl)}
+			isEditionPage={true}
+		/>
+
+		<main id="main-content" class="flex-1" data-pagefind-body>
+			<!-- Edition Key Visual Hero -->
+			<section class="relative overflow-hidden border-b border-(--ep-border)">
+				<div class="relative min-h-[28rem] md:min-h-[36rem] flex items-end">
+					<img
+						src={heroSrc}
+						alt={`${d.title} key visual`}
+						width="1600"
+						height="900"
+						fetchpriority="high"
+						decoding="async"
+						class="absolute inset-0 w-full h-full object-cover"
+						style={`object-position: ${d.heroPosition || "50% 25%"};`}
 					/>
-				</div>
+					<div class="ep-hero-scrim absolute inset-0" aria-hidden="true"></div>
 
-				<div class="flex flex-wrap items-center gap-2 mt-3">
-					{eventType && (
-						<span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-neutral-200/75 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200">
-							{eventType}
-						</span>
-					)}
-					<span class={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold ${admissionMeta.className}`}>
-						{admissionMeta.label}
-					</span>
-				</div>
+					<div class="ep-container relative z-10 py-10 md:py-16">
+						<div class="max-w-3xl flex flex-col gap-4">
+							<div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-200">
+								<span>{d.editionCode || d.eventType || "Official Edition"}</span>
+								<span aria-hidden="true">/</span>
+								<span>{statusMeta.label}</span>
+								<span
+									data-ep-edition-countdown-start={startYmd}
+									data-ep-edition-countdown-end={endYmd}
+									class="hidden px-2 py-0.5 rounded bg-white/15 text-white border border-white/25"
+								/>
+							</div>
 
-				{description && (
-					<p class="mt-3 text-sm md:text-base text-neutral-700 dark:text-neutral-300 leading-relaxed">
-						{description}
-					</p>
-				)}
+							<h1
+								data-pagefind-weight="10"
+								data-pagefind-meta="title"
+								class="ep-heading-font text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight m-0"
+							>
+								{d.title}
+							</h1>
 
-				<!-- Indonesian ACG Quick Info Box -->
-				<dl class="mt-5 grid gap-3 sm:grid-cols-2 rounded-xl border border-(--line-divider) bg-(--page-bg)/60 dark:bg-white/[0.03] p-4">
-					<div>
-						<dt class="text-xs font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-400">
-							Date &amp; Hours
-						</dt>
-						<dd class="mt-1 text-sm font-medium text-neutral-900 dark:text-neutral-100">
-							<time datetime={startDate.toISOString()}>{dateRange}</time>
-							{time && <span class="block text-xs text-neutral-700 dark:text-neutral-300 mt-0.5">{time} {timezone}</span>}
-						</dd>
-					</div>
+							{d.subtitle && (
+								<p class="text-base md:text-xl text-slate-100 font-medium m-0 leading-snug">
+									{d.subtitle}
+								</p>
+							)}
 
-					<div>
-						<dt class="text-xs font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-400">
-							Venue &amp; Region
-						</dt>
-						<dd class="mt-1 text-sm font-medium text-neutral-900 dark:text-neutral-100">
-							<span>{venue}, {city}{region ? ` (${region})` : ""}</span>
-							{mapsUrl && (
+							<dl class="grid gap-3 sm:grid-cols-3 pt-2 m-0 text-sm text-slate-200">
+								<div>
+									<dt class="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-300">Date &amp; Hours</dt>
+									<dd class="m-0 mt-0.5 font-semibold text-white">
+										{dateRange}
+										{d.time && <span class="block text-xs text-slate-300 font-normal">{d.time} {d.timezone}</span>}
+									</dd>
+								</div>
+								<div>
+									<dt class="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-300">Venue</dt>
+									<dd class="m-0 mt-0.5 font-semibold text-white">
+										{d.venue}
+										<span class="block text-xs text-slate-300 font-normal">{d.city}{d.region ? `, ${d.region}` : ""}</span>
+									</dd>
+								</div>
+								<div>
+									<dt class="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-300">Admission</dt>
+									<dd class="m-0 mt-0.5 font-semibold text-white">
+										{admissionMeta.label}
+										{d.organizer && <span class="block text-xs text-slate-300 font-normal">by {d.organizer}</span>}
+									</dd>
+								</div>
+							</dl>
+
+							<div class="flex flex-wrap items-center gap-2.5 pt-2" data-pagefind-ignore>
+								{d.ticketUrl ? (
+									<a
+										href={d.ticketUrl}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="ep-btn-primary ep-btn-hero-glow"
+									>
+										<span>Get Tickets</span>
+										<Icon name="material-symbols:open-in-new-rounded" class="text-base" aria-hidden="true" />
+									</a>
+								) : d.sections.tickets ? (
+									<a href="#tickets" class="ep-btn-primary ep-btn-hero-glow">
+										<span>View Ticket Info</span>
+									</a>
+								) : null}
+
 								<a
-									href={mapsUrl}
+									href={googleCalendarUrl}
 									target="_blank"
 									rel="noopener noreferrer"
-									class="inline-flex items-center gap-1 ml-2 text-xs font-semibold text-(--primary) hover:underline"
+									class="ep-btn-outline ep-btn-hero-outline text-xs sm:text-sm"
 								>
-									<span>Google Maps</span>
-									<Icon name="material-symbols:open-in-new-rounded" class="text-xs" aria-hidden="true" />
+									<Icon name="material-symbols:event-available-rounded" class="text-base" aria-hidden="true" />
+									<span>Google Calendar</span>
 								</a>
-							)}
-						</dd>
-					</div>
 
-					<div>
-						<dt class="text-xs font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-400">
-							Admission (HTM)
-						</dt>
-						<dd class="mt-1 text-sm font-medium text-neutral-900 dark:text-neutral-100">
-							{admissionMeta.label}
-						</dd>
-					</div>
+								<button
+									type="button"
+									data-ep-ics-download
+									data-ep-ics-filename={`${slug}.ics`}
+									data-ep-ics-content={icsContent}
+									class="ep-btn-outline ep-btn-hero-outline text-xs sm:text-sm"
+								>
+									<Icon name="material-symbols:download-rounded" class="text-base" aria-hidden="true" />
+									<span>.ics</span>
+								</button>
 
-					{(organizer || instagramLink || officialUrl) && (
-						<div>
-							<dt class="text-xs font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-400">
-								Organizer &amp; Links
-							</dt>
-							<dd class="mt-1 text-sm font-medium text-neutral-900 dark:text-neutral-100 flex flex-wrap items-center gap-x-3 gap-y-1">
-								{organizer && <span>{organizer}</span>}
 								{instagramLink && (
 									<a
 										href={instagramLink.url}
 										target="_blank"
 										rel="noopener noreferrer"
-										class="inline-flex items-center gap-1 text-xs font-semibold text-(--primary) hover:underline"
+										class="ep-btn-outline ep-btn-hero-outline text-xs sm:text-sm"
 									>
-										<Icon name="fa7-brands:instagram" class="text-sm" aria-hidden="true" />
+										<Icon name="fa7-brands:instagram" class="text-base" aria-hidden="true" />
 										<span>{instagramLink.handle}</span>
 									</a>
 								)}
-								{officialUrl && (
-									<a
-										href={officialUrl}
-										target="_blank"
-										rel="noopener noreferrer"
-										class="inline-flex items-center gap-1 text-xs font-semibold text-(--primary) hover:underline"
-									>
-										<span>Official Link</span>
-										<Icon name="material-symbols:open-in-new-rounded" class="text-xs" aria-hidden="true" />
-									</a>
-								)}
-							</dd>
+							</div>
+
+							{d.illustratorCredit && (
+								<p class="text-xs text-slate-300 m-0 pt-1">
+									Key Visual: {d.illustratorCredit}
+								</p>
+							)}
 						</div>
-					)}
-				</dl>
-
-				{highlights.length > 0 && (
-					<div class="mt-4">
-						<h3 class="text-xs font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-400 mb-2">
-							Event Highlights
-						</h3>
-						<ul role="list" class="flex flex-wrap gap-1.5 list-none p-0 m-0">
-							{highlights.map((item) => (
-								<li class="px-2.5 py-1 rounded-md text-xs font-medium border border-(--line-divider) text-neutral-800 dark:text-neutral-200">
-									{item}
-								</li>
-							))}
-						</ul>
 					</div>
-				)}
-
-				{tags.length > 0 && (
-					<ul
-						role="list"
-						aria-label="Event tags"
-						class="flex flex-wrap gap-1.5 mt-3 list-none p-0 m-0"
-					>
-						{tags.map((tag) => (
-							<li class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-(--btn-regular-bg) text-(--btn-content)">
-								#{tag}
-							</li>
-						))}
-					</ul>
-				)}
-
-				<div class="mt-5 flex flex-wrap items-center gap-2.5" data-pagefind-ignore>
-					<button
-						type="button"
-						data-save-event={slug}
-						aria-pressed="false"
-						class="event-save-btn inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-semibold border border-(--line-divider) bg-(--card-bg) text-neutral-800 dark:text-neutral-200 hover:border-(--primary) hover:text-(--primary) cursor-pointer transition-colors"
-					>
-						<Icon name="material-symbols:bookmark-outline-rounded" class="text-base" aria-hidden="true" />
-						<span data-save-label>Save to My Schedule</span>
-					</button>
-
-					{ticketUrl && (
-						<a
-							href={ticketUrl}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-(--primary) dark:text-neutral-950 dark:hover:opacity-90 transition-colors"
-						>
-							<span>Get Tickets</span>
-							<Icon
-								name="material-symbols:open-in-new-rounded"
-								class="text-base"
-								aria-hidden="true"
-							/>
-						</a>
-					)}
-
-					<a
-						href={googleCalendarUrl}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-medium bg-(--btn-regular-bg) text-(--btn-content) hover:bg-(--btn-regular-bg-hover) transition-colors"
-					>
-						<Icon name="material-symbols:event-available-rounded" class="text-base" aria-hidden="true" />
-						<span>Add to Google Calendar</span>
-					</a>
-
-					<button
-						type="button"
-						data-ics-download
-						data-ics-filename={`${slug}.ics`}
-						data-ics-content={icsContent}
-						class="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-medium border border-(--line-divider) text-neutral-800 dark:text-neutral-200 hover:border-(--primary) hover:text-(--primary) cursor-pointer transition-colors"
-					>
-						<Icon name="material-symbols:download-rounded" class="text-base" aria-hidden="true" />
-						<span>Download .ics</span>
-					</button>
 				</div>
-
-				{image && (
-					<div class="mt-5 overflow-hidden rounded-xl">
-						<CoverImage
-							src={image}
-							basePath={coverBasePath}
-							alt={title}
-							class="w-full"
-							preview={false}
-							naturalHeight
-						/>
-					</div>
-				)}
-			</header>
-
-			<section aria-labelledby="event-lineup-heading" class="mt-6 pb-6 border-b border-(--line-divider)">
-				<h3
-					id="event-lineup-heading"
-					class="text-lg font-bold text-neutral-900 dark:text-neutral-100 mb-3"
-				>
-					Lineup ({lineupPerformers.length})
-				</h3>
-
-				{lineupPerformers.length > 0 ? (
-					<ul
-						role="list"
-						class="grid gap-3 list-none p-0 m-0"
-						style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));"
-					>
-						{lineupPerformers.map((performer) => {
-							const performerAvatar = performer.data.avatar
-								? performer.data.avatar.startsWith("/")
-									? url(performer.data.avatar)
-									: performer.data.avatar
-								: "";
-							return (
-								<li>
-									<a
-										href={getPerformerUrl(performer.id)}
-										class="flex items-center gap-3 p-3 rounded-xl border border-(--line-divider) bg-(--page-bg)/60 dark:bg-white/[0.03] hover:border-(--primary) transition-colors min-h-[60px]"
-									>
-										{performerAvatar ? (
-											<img
-												src={performerAvatar}
-												alt={performer.data.name}
-												width="44"
-												height="44"
-												loading="lazy"
-												decoding="async"
-												class="w-11 h-11 rounded-lg object-cover shrink-0 bg-(--btn-regular-bg)"
-											/>
-										) : (
-											<div
-												aria-hidden="true"
-												class="w-11 h-11 rounded-lg bg-(--btn-regular-bg) text-(--btn-content) flex items-center justify-center text-sm font-bold shrink-0"
-											>
-												{getPerformerInitials(performer.data.name)}
-											</div>
-										)}
-										<div class="min-w-0">
-											<div class="font-bold text-sm text-neutral-900 dark:text-neutral-100 truncate">
-												{performer.data.name}
-											</div>
-											<div class="text-xs text-neutral-600 dark:text-neutral-300 truncate">
-												{performer.data.role}
-											</div>
-										</div>
-									</a>
-								</li>
-							);
-						})}
-					</ul>
-				) : (
-					<p class="text-sm text-neutral-600 dark:text-neutral-300">
-						Lineup to be announced.
-					</p>
-				)}
 			</section>
 
-			<div class="mt-6">
-				<Markdown class="markdown-content" pagefindBody={false}>
-					<Content />
-				</Markdown>
-			</div>
-			</div>
-		</article>
+			<!-- About & Concept -->
+			{(d.description || hasBodyContent || d.highlights.length > 0) && (
+				<section class="ep-section">
+					<div class="ep-container grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start">
+						<div class="flex flex-col gap-4">
+							<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
+								About This Edition
+							</h2>
+							{d.description && (
+								<p class="text-base md:text-lg text-(--ep-text) m-0 leading-relaxed">
+									{d.description}
+								</p>
+							)}
+							{hasBodyContent && (
+								<div class="prose max-w-none text-(--ep-muted)">
+									<Markdown class="markdown-content" pagefindBody={false}>
+										<Content />
+									</Markdown>
+								</div>
+							)}
+						</div>
+
+						{d.highlights.length > 0 && (
+							<aside class="ep-surface-card p-5 md:p-6">
+								<h3 class="ep-heading-font text-sm font-extrabold uppercase tracking-wider text-(--ep-accent) mt-0 mb-3">
+									Program Highlights
+								</h3>
+								<ul role="list" class="flex flex-wrap gap-2 list-none p-0 m-0">
+									{d.highlights.map((item) => (
+										<li class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-text)">
+											{item}
+										</li>
+									))}
+								</ul>
+							</aside>
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- 1. Official Updates -->
+			{d.sections.news && (
+				<section id="news" class="ep-section ep-section-alt">
+					<div class="ep-container flex flex-col gap-5">
+						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
+							Official Updates
+						</h2>
+						{d.news.length > 0 ? (
+							<ul role="list" class="ep-surface-card divide-y divide-(--ep-border) list-none p-0 m-0 overflow-hidden">
+								{d.news.map((item) => (
+									<li class="p-4 md:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+										<div class="min-w-0">
+											<div class="flex flex-wrap items-center gap-2">
+												<time class="text-xs font-bold text-(--ep-accent) ep-heading-font">{item.date}</time>
+												<span class="px-2 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-muted)">
+													{item.category || "Update"}
+												</span>
+											</div>
+											<h3 class="text-base font-bold text-(--ep-text) mt-1 mb-0">
+												{item.title}
+											</h3>
+											{item.summary && (
+												<p class="text-sm text-(--ep-muted) mt-1 mb-0">{item.summary}</p>
+											)}
+										</div>
+										{item.url && (
+											<a
+												href={item.url}
+												target={item.url.startsWith("http") ? "_blank" : undefined}
+												rel={item.url.startsWith("http") ? "noopener noreferrer" : undefined}
+												class="ep-btn-outline text-xs py-2 px-3.5 shrink-0"
+											>
+												<span>Details</span>
+											</a>
+										)}
+									</li>
+								))}
+							</ul>
+						) : (
+							<EditionTbaCard title="Official Updates" note={d.tbaNotes.news} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- 2. Character & Theme Song Showcase -->
+			{d.sections.mascot && (
+				<section id="mascot" class="ep-section">
+					<div class="ep-container flex flex-col gap-6">
+						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
+							Character &amp; Theme Concept
+						</h2>
+						{(d.mascot.name || d.mascot.artwork || themeSongEmbed) ? (
+							<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] items-start">
+								{d.mascot.artwork && (
+									<div class="ep-surface-card overflow-hidden">
+										<img
+											src={d.mascot.artwork.startsWith("/") ? url(d.mascot.artwork) : d.mascot.artwork}
+											alt={d.mascot.name || `${d.title} mascot`}
+											width="800"
+											height="800"
+											loading="lazy"
+											decoding="async"
+											class="w-full h-auto aspect-square object-cover block"
+										/>
+									</div>
+								)}
+								<div class="flex flex-col gap-4">
+									{d.mascot.title && (
+										<p class="ep-heading-font text-xs font-extrabold uppercase tracking-[0.12em] text-(--ep-accent) m-0">
+											{d.mascot.title}
+										</p>
+									)}
+									{d.mascot.name && (
+										<h3 class="text-2xl font-bold m-0 text-(--ep-text)">
+											{d.mascot.name}
+										</h3>
+									)}
+									{d.mascot.conceptNote && (
+										<p class="text-sm md:text-base text-(--ep-muted) m-0 leading-relaxed">
+											{d.mascot.conceptNote}
+										</p>
+									)}
+									{d.mascot.illustrator && (
+										<p class="text-xs font-semibold text-(--ep-muted) m-0">
+											Illustration: {d.mascot.illustrator}
+										</p>
+									)}
+
+									{themeSongEmbed && (
+										<div class="ep-surface-card p-4 flex flex-col gap-2.5 mt-2">
+											<div class="flex flex-wrap items-center justify-between gap-2">
+												<span class="text-xs font-extrabold uppercase tracking-wider text-(--ep-accent) ep-heading-font">
+													Official Theme Song / PV
+												</span>
+												{d.mascot.themeSongTitle && (
+													<span class="text-xs font-semibold text-(--ep-text)">
+														{d.mascot.themeSongTitle}{d.mascot.themeSongArtist ? ` - ${d.mascot.themeSongArtist}` : ""}
+													</span>
+												)}
+											</div>
+											<div class="relative w-full aspect-video rounded-lg overflow-hidden bg-black">
+												<iframe
+													src={themeSongEmbed}
+													title={d.mascot.themeSongTitle || "Official Theme Song PV"}
+													width="800"
+													height="450"
+													loading="lazy"
+													allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+													allowfullscreen
+													class="w-full h-full border-0"
+												/>
+											</div>
+										</div>
+									)}
+								</div>
+							</div>
+						) : (
+							<EditionTbaCard title="Character & Theme Concept" note={d.tbaNotes.mascot} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- 3. Guest & Performer Lineup -->
+			{d.sections.lineup && (
+				<section id="lineup" class="ep-section ep-section-alt">
+					<div class="ep-container flex flex-col gap-5">
+						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
+							Guest &amp; Performer Lineup
+						</h2>
+						{lineupMembers.length > 0 ? (
+							<EditionLineup client:load members={lineupMembers} />
+						) : (
+							<EditionTbaCard title="Guest & Performer Lineup" note={d.tbaNotes.lineup} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- 4. Stage Rundown -->
+			{d.sections.rundown && (
+				<section id="rundown" class="ep-section">
+					<div class="ep-container flex flex-col gap-5">
+						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
+							Stage Rundown
+						</h2>
+						{d.rundown.length > 0 ? (
+							<EditionRundown client:load items={d.rundown} />
+						) : (
+							<EditionTbaCard title="Stage Rundown" note={d.tbaNotes.rundown} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- 5. Tickets & Bundles -->
+			{d.sections.tickets && (
+				<section id="tickets" class="ep-section ep-section-alt">
+					<div class="ep-container flex flex-col gap-5">
+						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
+							Tickets &amp; Passes
+						</h2>
+						{d.tickets.length > 0 ? (
+							<div class={ticketGridClass}>
+								{d.tickets.map((tier) => (
+									<article class="ep-surface-card p-5 md:p-6 flex flex-col gap-3.5">
+										<div class="flex items-start justify-between gap-2">
+											<div>
+												{tier.badge && (
+													<span class="inline-block px-2 py-0.5 rounded text-[0.6875rem] font-extrabold uppercase tracking-wider bg-(--ep-accent) text-(--ep-on-accent) mb-1.5 ep-heading-font">
+														{tier.badge}
+													</span>
+												)}
+												<h3 class="text-lg font-bold text-(--ep-text) m-0">
+													{tier.name}
+												</h3>
+											</div>
+											<span class="px-2 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider border border-(--ep-border) text-(--ep-muted) shrink-0">
+												{tier.status}
+											</span>
+										</div>
+
+										<p class="ep-heading-font text-2xl font-extrabold text-(--ep-accent) m-0">
+											{tier.price}
+										</p>
+
+										{tier.perks.length > 0 && (
+											<ul class="flex flex-col gap-1.5 text-sm text-(--ep-muted) pl-4 m-0">
+												{tier.perks.map((perk) => (
+													<li>{perk}</li>
+												))}
+											</ul>
+										)}
+
+										{tier.note && (
+											<p class="text-xs text-(--ep-muted) m-0">{tier.note}</p>
+										)}
+
+										{tier.buyUrl && tier.status !== "sold-out" && (
+											<div class="mt-auto pt-3 border-t border-(--ep-border)">
+												<a
+													href={tier.buyUrl}
+													target="_blank"
+													rel="noopener noreferrer"
+													class="ep-btn-primary w-full justify-center text-sm"
+												>
+													<span>Select {tier.name}</span>
+												</a>
+											</div>
+										)}
+									</article>
+								))}
+							</div>
+						) : (
+							<EditionTbaCard title="Tickets & Passes" note={d.tbaNotes.tickets} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- 6. Registrations & Open Calls -->
+			{d.sections.registration && (
+				<section id="registration" class="ep-section">
+					<div class="ep-container flex flex-col gap-5">
+						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
+							Registration &amp; Open Calls
+						</h2>
+						{d.registrations.length > 0 ? (
+							<div class="flex flex-col gap-3.5">
+								{d.registrations.map((reg) => (
+									<article class="ep-surface-card p-5 md:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+										<div class="min-w-0 flex-1">
+											<div class="flex flex-wrap items-center gap-2">
+												<span class="px-2 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-accent)">
+													{reg.category}
+												</span>
+												<span class="px-2 py-0.5 rounded text-[0.6875rem] font-bold uppercase tracking-wider border border-(--ep-border) text-(--ep-muted)">
+													{reg.status}
+												</span>
+												{reg.deadline && (
+													<span class="text-xs font-semibold text-(--ep-muted)">
+														Deadline: {reg.deadline}
+													</span>
+												)}
+											</div>
+											<h3 class="text-lg font-bold text-(--ep-text) mt-2 mb-1">
+												{reg.title}
+											</h3>
+											{reg.description && (
+												<p class="text-sm text-(--ep-muted) m-0">
+													{reg.description}
+												</p>
+											)}
+											{(reg.fee || reg.prizePool) && (
+												<p class="text-xs font-semibold text-(--ep-text) mt-2 mb-0">
+													{reg.fee ? `Biaya: ${reg.fee}` : ""}{reg.fee && reg.prizePool ? " · " : ""}{reg.prizePool ? `Prize Pool: ${reg.prizePool}` : ""}
+												</p>
+											)}
+										</div>
+
+										<div class="flex flex-wrap items-center gap-2.5 shrink-0">
+											{reg.rulesUrl && (
+												<a
+													href={reg.rulesUrl}
+													target="_blank"
+													rel="noopener noreferrer"
+													class="ep-btn-outline text-xs sm:text-sm"
+												>
+													<span>Rulebook</span>
+												</a>
+											)}
+											{reg.formUrl && reg.status !== "closed" && (
+												<a
+													href={reg.formUrl}
+													target="_blank"
+													rel="noopener noreferrer"
+													class="ep-btn-primary text-xs sm:text-sm"
+												>
+													<span>Register</span>
+												</a>
+											)}
+										</div>
+									</article>
+								))}
+							</div>
+						) : (
+							<EditionTbaCard title="Registration & Open Calls" note={d.tbaNotes.registration} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- 7. Floor Map -->
+			{d.sections.floorMap && (
+				<section id="floormap" class="ep-section ep-section-alt">
+					<div class="ep-container flex flex-col gap-5">
+						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
+							Venue Floor Map
+						</h2>
+						{d.floorMap.maps.length > 0 ? (
+							<EditionFloorMap floorMap={d.floorMap} editionTitle={d.title} />
+						) : (
+							<EditionTbaCard title="Venue Floor Map" note={d.tbaNotes.floorMap} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- 8. Tenant & Creator Catalog -->
+			{d.sections.tenants && (
+				<section id="tenants" class="ep-section">
+					<div class="ep-container flex flex-col gap-5">
+						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
+							Tenant &amp; Creator Catalog
+						</h2>
+						{d.tenants.length > 0 ? (
+							<EditionTenantCatalog client:load tenants={d.tenants} />
+						) : (
+							<EditionTbaCard title="Tenant & Creator Catalog" note={d.tbaNotes.tenants} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- 9. Official Goods / Merchandise -->
+			{d.sections.merch && (
+				<section id="merch" class="ep-section ep-section-alt">
+					<div class="ep-container flex flex-col gap-5">
+						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
+							Official Goods
+						</h2>
+						{d.merch.length > 0 ? (
+							<div class="grid gap-4" style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));">
+								{d.merch.map((item) => (
+									<article class="ep-surface-card overflow-hidden flex flex-col">
+										{item.image && (
+											<div class="aspect-square bg-(--ep-surface-alt) overflow-hidden">
+												<img
+													src={item.image.startsWith("/") ? url(item.image) : item.image}
+													alt={item.name}
+													width="480"
+													height="480"
+													loading="lazy"
+													decoding="async"
+													class="w-full h-full object-cover block"
+												/>
+											</div>
+										)}
+										<div class="p-4 flex-1 flex flex-col gap-2">
+											<div class="flex items-center justify-between gap-2">
+												<span class="ep-heading-font font-extrabold text-sm text-(--ep-accent)">
+													{item.price}
+												</span>
+												<span class="text-[0.6875rem] font-bold uppercase tracking-wider text-(--ep-muted)">
+													{item.status}
+												</span>
+											</div>
+											<h3 class="text-base font-bold text-(--ep-text) m-0">
+												{item.name}
+											</h3>
+											{item.description && (
+												<p class="text-xs text-(--ep-muted) m-0">{item.description}</p>
+											)}
+											{item.buyUrl && item.status !== "sold-out" && (
+												<div class="mt-auto pt-2">
+													<a
+														href={item.buyUrl}
+														target="_blank"
+														rel="noopener noreferrer"
+														class="ep-btn-outline w-full justify-center text-xs py-2"
+													>
+														<span>Order Info</span>
+													</a>
+												</div>
+											)}
+										</div>
+									</article>
+								))}
+							</div>
+						) : (
+							<EditionTbaCard title="Official Goods" note={d.tbaNotes.merch} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- 10. Venue Access & Guidelines -->
+			{d.sections.access && (
+				<section id="access" class="ep-section">
+					<div class="ep-container flex flex-col gap-5">
+						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
+							Venue Access &amp; Guidelines
+						</h2>
+						{(d.access.address || d.access.mapsUrl || d.access.transportTips.length > 0 || d.access.rules.length > 0) ? (
+							<div class="grid gap-6 md:grid-cols-2">
+								<div class="ep-surface-card p-5 md:p-6 flex flex-col gap-4">
+									<div>
+										<h3 class="ep-heading-font text-sm font-extrabold uppercase tracking-wider text-(--ep-accent) mt-0 mb-2">
+											Location &amp; Transport
+										</h3>
+										<p class="text-base font-bold text-(--ep-text) m-0">{d.venue}</p>
+										{d.access.address && (
+											<p class="text-sm text-(--ep-muted) mt-1 mb-0">{d.access.address}</p>
+										)}
+									</div>
+									{d.access.transportTips.length > 0 && (
+										<ul class="flex flex-col gap-1.5 text-sm text-(--ep-muted) pl-4 m-0">
+											{d.access.transportTips.map((tip) => (
+												<li>{tip}</li>
+											))}
+										</ul>
+									)}
+									{d.access.mapsUrl && (
+										<div class="mt-auto pt-2">
+											<a
+												href={d.access.mapsUrl}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="ep-btn-outline text-sm"
+											>
+												<Icon name="material-symbols:map-outline-rounded" class="text-lg" aria-hidden="true" />
+												<span>Open in Google Maps</span>
+											</a>
+										</div>
+									)}
+								</div>
+
+								<div class="ep-surface-card p-5 md:p-6 flex flex-col gap-3">
+									<h3 class="ep-heading-font text-sm font-extrabold uppercase tracking-wider text-(--ep-accent) mt-0 mb-1">
+										Event &amp; Cosplay Rules
+									</h3>
+									{d.access.rules.length > 0 ? (
+										<ul class="flex flex-col gap-2 text-sm text-(--ep-muted) pl-4 m-0">
+											{d.access.rules.map((rule) => (
+												<li>{rule}</li>
+											))}
+										</ul>
+									) : (
+										<p class="text-sm text-(--ep-muted) m-0">
+											Ikuti arahan panitia dan keamanan venue selama acara berlangsung.
+										</p>
+									)}
+								</div>
+							</div>
+						) : (
+							<EditionTbaCard title="Venue Access & Guidelines" note={d.tbaNotes.access} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- 11. Sponsors & Media Partners -->
+			{d.sections.partners && (
+				<section id="partners" class="ep-section ep-section-alt">
+					<div class="ep-container flex flex-col gap-6">
+						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
+							Sponsors &amp; Partners
+						</h2>
+						{d.partners.length > 0 ? (
+							<div class="flex flex-col gap-6">
+								{partnerTierOrder.map((tier) => {
+									const tierItems = d.partners.filter((p) => (p.tier || "Media Partner") === tier);
+									if (tierItems.length === 0) return null;
+									return (
+										<div class="flex flex-col gap-3">
+											<h3 class="ep-heading-font text-xs font-extrabold uppercase tracking-[0.12em] text-(--ep-muted) m-0">
+												{tier}
+											</h3>
+											<div class="grid gap-3" style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));">
+												{tierItems.map((partner) => {
+													const logoSrc = partner.logo
+														? partner.logo.startsWith("/")
+															? url(partner.logo)
+															: partner.logo
+														: "";
+													return partner.url ? (
+														<a
+															href={partner.url}
+															target="_blank"
+															rel="noopener noreferrer"
+															class="ep-partner-plate p-4 min-h-[84px] flex flex-col items-center justify-center gap-2 text-center no-underline hover:opacity-90 transition-opacity"
+														>
+															{logoSrc && (
+																<img
+																	src={logoSrc}
+																	alt={partner.name}
+																	width="160"
+																	height="48"
+																	loading="lazy"
+																	decoding="async"
+																	class="max-h-11 w-auto object-contain"
+																/>
+															)}
+															<span class="text-xs font-bold text-slate-800">{partner.name}</span>
+														</a>
+													) : (
+														<div class="ep-partner-plate p-4 min-h-[84px] flex flex-col items-center justify-center gap-2 text-center">
+															{logoSrc && (
+																<img
+																	src={logoSrc}
+																	alt={partner.name}
+																	width="160"
+																	height="48"
+																	loading="lazy"
+																	decoding="async"
+																	class="max-h-11 w-auto object-contain"
+																/>
+															)}
+															<span class="text-xs font-bold text-slate-800">{partner.name}</span>
+														</div>
+													);
+												})}
+											</div>
+										</div>
+									);
+								})}
+							</div>
+						) : (
+							<EditionTbaCard title="Sponsors & Partners" note={d.tbaNotes.partners} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- 12. FAQ -->
+			{d.sections.faq && (
+				<section id="faq" class="ep-section">
+					<div class="ep-container flex flex-col gap-5">
+						<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide m-0">
+							Frequently Asked Questions
+						</h2>
+						{d.faq.length > 0 ? (
+							<EditionFaq items={d.faq} />
+						) : (
+							<EditionTbaCard title="Frequently Asked Questions" note={d.tbaNotes.faq} />
+						)}
+					</div>
+				</section>
+			)}
+		</main>
+
+		<PortalFooter
+			brandTitle={d.title}
+			footerNote={d.organizer ? `Presented by ${d.organizer}. ${eventPortalConfig.footerNote}` : eventPortalConfig.footerNote}
+			extraLinks={d.officialUrl ? [{ label: "Official Info", href: d.officialUrl, external: true }] : []}
+		/>
 	</div>
-</MainGridLayout>
 
-<style>
-	.event-save-btn[aria-pressed="true"] {
-		background: #0c6fc4;
-		border-color: #0c6fc4;
-		color: #ffffff;
-	}
-	:global(:root.dark) .event-save-btn[aria-pressed="true"] {
-		background: #0c6fc4;
-		border-color: #38bdf8;
-		color: #ffffff;
-	}
-</style>
-
-<script is:inline>
-	(function () {
-		var SAVED_KEY = "axia-saved-events-v1";
-
-		function readSavedSlugs() {
-			try {
-				var raw = window.localStorage.getItem(SAVED_KEY);
-				if (!raw) return [];
-				var parsed = JSON.parse(raw);
-				return Array.isArray(parsed)
-					? parsed.filter(function (v) { return typeof v === "string"; })
-					: [];
-			} catch {
-				return [];
+	<script is:inline>
+		(function () {
+			function parseUtcDayMs(ymd) {
+				var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || "");
+				if (!m) return NaN;
+				return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
 			}
-		}
-
-		function writeSavedSlugs(list) {
-			try {
-				window.localStorage.setItem(SAVED_KEY, JSON.stringify(list));
-				window.dispatchEvent(new CustomEvent("axia-saved-events-change"));
-			} catch {
-				// Ignore storage failures in private browsing
-			}
-		}
-
-		function syncSaveButtons() {
-			var saved = new Set(readSavedSlugs());
-			document.querySelectorAll("[data-save-event]").forEach(function (btn) {
-				var slug = btn.getAttribute("data-save-event") || "";
-				var active = saved.has(slug);
-				btn.setAttribute("aria-pressed", String(active));
-				var label = btn.querySelector("[data-save-label]");
-				if (label) {
-					label.textContent = active ? "Saved in My Schedule" : "Save to My Schedule";
-				}
-			});
-		}
-
-		function parseUtcDayMs(ymd) {
-			var parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || "");
-			if (!parts) return NaN;
-			return Date.UTC(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]));
-		}
-
-		function updateDetailCountdowns() {
 			var todayYmd;
 			try {
 				todayYmd = new Intl.DateTimeFormat("en-CA", {
@@ -556,67 +923,29 @@ const icsContent = buildIcsContent(entry, absoluteEventUrl);
 				todayYmd = new Date().toISOString().slice(0, 10);
 			}
 			var todayMs = parseUtcDayMs(todayYmd);
-			var todayDow = new Date(todayMs).getUTCDay();
-
-			document.querySelectorAll("[data-event-countdown-start]").forEach(function (el) {
-				var startYmd = el.getAttribute("data-event-countdown-start") || "";
-				var endYmd = el.getAttribute("data-event-countdown-end") || startYmd;
-				var startMs = parseUtcDayMs(startYmd);
-				var endMs = parseUtcDayMs(endYmd);
+			document.querySelectorAll("[data-ep-edition-countdown-start]").forEach(function (el) {
+				var startMs = parseUtcDayMs(el.getAttribute("data-ep-edition-countdown-start"));
+				var endMs = parseUtcDayMs(el.getAttribute("data-ep-edition-countdown-end"));
 				if (Number.isNaN(startMs) || Number.isNaN(endMs)) return;
-
 				var diffStart = Math.round((startMs - todayMs) / 86400000);
 				var diffEnd = Math.round((endMs - todayMs) / 86400000);
 				var label = "";
-
-				if (diffEnd < 0) {
-					label = "Ended";
-				} else if (diffStart <= 0 && diffEnd >= 0) {
-					label = startYmd === endYmd ? "Today" : "Ongoing";
-				} else if (diffStart === 1) {
-					label = "Tomorrow";
-				} else if (diffStart <= 6) {
-					var startDow = new Date(startMs).getUTCDay();
-					var daysUntilSat = (6 - todayDow + 7) % 7;
-					label =
-						(startDow === 0 || startDow === 6) && diffStart <= daysUntilSat + 1
-							? "This Weekend"
-							: "H-" + diffStart;
-				} else if (diffStart <= 60) {
-					label = "H-" + diffStart;
-				}
-
+				if (diffEnd < 0) label = "Ended";
+				else if (diffStart <= 0 && diffEnd >= 0) label = diffStart === diffEnd ? "Today" : "Ongoing";
+				else if (diffStart === 1) label = "Tomorrow";
+				else if (diffStart <= 90) label = "H-" + diffStart;
 				if (label) {
 					el.textContent = label;
 					el.classList.remove("hidden");
 					el.classList.add("inline-flex");
 				}
 			});
-		}
 
-		if (!window.__eventDetailActionsBound) {
-			window.__eventDetailActionsBound = true;
 			document.addEventListener("click", function (e) {
-				var saveBtn = e.target.closest("[data-save-event]");
-				if (saveBtn) {
-					var slug = saveBtn.getAttribute("data-save-event") || "";
-					if (!slug) return;
-					var list = readSavedSlugs();
-					var idx = list.indexOf(slug);
-					if (idx >= 0) {
-						list.splice(idx, 1);
-					} else {
-						list.push(slug);
-					}
-					writeSavedSlugs(list);
-					syncSaveButtons();
-					return;
-				}
-
-				var btn = e.target.closest("[data-ics-download]");
+				var btn = e.target.closest("[data-ep-ics-download]");
 				if (!btn) return;
-				var content = btn.getAttribute("data-ics-content");
-				var filename = btn.getAttribute("data-ics-filename") || "event.ics";
+				var content = btn.getAttribute("data-ep-ics-content");
+				var filename = btn.getAttribute("data-ep-ics-filename") || "event.ics";
 				if (!content) return;
 				var blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
 				var blobUrl = URL.createObjectURL(blob);
@@ -630,24 +959,6 @@ const icsContent = buildIcsContent(entry, absoluteEventUrl);
 					URL.revokeObjectURL(blobUrl);
 				}, 1000);
 			});
-			window.addEventListener("storage", function (ev) {
-				if (ev.key === SAVED_KEY) syncSaveButtons();
-			});
-			window.addEventListener("axia-saved-events-change", syncSaveButtons);
-			document.addEventListener("DOMContentLoaded", function () {
-				updateDetailCountdowns();
-				syncSaveButtons();
-			});
-			document.addEventListener("astro:page-load", function () {
-				updateDetailCountdowns();
-				syncSaveButtons();
-			});
-			document.addEventListener("swup:contentReplaced", function () {
-				updateDetailCountdowns();
-				syncSaveButtons();
-			});
-		}
-		updateDetailCountdowns();
-		syncSaveButtons();
-	})();
-</script>
+		})();
+	</script>
+</EventPortalLayout>

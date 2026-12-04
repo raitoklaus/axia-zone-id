@@ -1,0 +1,182 @@
+---
+import { Icon } from "astro-icon/components";
+import type { EditionFloorMapConfig } from "@/types/eventPortal";
+import { url } from "@/utils/url-utils";
+
+interface Props {
+	floorMap: EditionFloorMapConfig;
+	editionTitle: string;
+}
+
+const { floorMap, editionTitle } = Astro.props;
+const maps = floorMap.maps || [];
+const zones = floorMap.zones || [];
+---
+
+<div class="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] items-start">
+	<div class="ep-surface-card p-4 md:p-5 flex flex-col gap-4 min-w-0">
+		{maps.length > 1 && (
+			<div class="flex flex-wrap gap-2" role="tablist" aria-label="Floor map halls">
+				{maps.map((m, idx) => (
+					<button
+						type="button"
+						role="tab"
+						aria-selected={idx === 0 ? "true" : "false"}
+						data-ep-map-tab={idx}
+						class="min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider border border-(--ep-border) transition-colors ep-map-tab-btn"
+					>
+						{m.label || `Map ${idx + 1}`}
+					</button>
+				))}
+			</div>
+		)}
+
+		{maps.map((m, idx) => {
+			const resolvedSrc = m.image.startsWith("/") ? url(m.image) : m.image;
+			const dialogId = `ep-map-lightbox-${idx}`;
+			const dialogHeadingId = `ep-map-lightbox-title-${idx}`;
+			return (
+				<div
+					data-ep-map-panel={idx}
+					class={idx === 0 ? "flex flex-col gap-3" : "hidden flex-col gap-3"}
+				>
+					<div class="relative overflow-hidden rounded-xl border border-(--ep-border) bg-(--ep-surface-alt)">
+						<img
+							src={resolvedSrc}
+							alt={`${editionTitle} - ${m.label || "Floor Map"}`}
+							width="1200"
+							height="675"
+							loading="lazy"
+							decoding="async"
+							class="w-full h-auto aspect-video object-cover block"
+						/>
+					</div>
+
+					<div class="flex flex-wrap items-center justify-between gap-3">
+						<p class="text-sm text-(--ep-muted) m-0">
+							{m.caption || m.label}
+						</p>
+						<button
+							type="button"
+							data-ep-open-map-dialog={dialogId}
+							class="ep-btn-outline text-xs sm:text-sm py-2 px-3.5 shrink-0"
+						>
+							<Icon name="material-symbols:zoom-in-rounded" class="text-lg" aria-hidden="true" />
+							<span>Zoom Floor Map</span>
+						</button>
+					</div>
+
+					<dialog
+						id={dialogId}
+						closedby="any"
+						aria-labelledby={dialogHeadingId}
+						class="ep-dialog w-full"
+					>
+						<div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-(--ep-border)">
+							<h1 id={dialogHeadingId} class="text-base font-bold m-0 text-(--ep-text)">
+								{m.label || "Floor Map"}
+							</h1>
+							<form method="dialog">
+								<button
+									type="submit"
+									aria-label="Close floor map zoom"
+									class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-(--ep-border) bg-transparent text-(--ep-text)"
+								>
+									<Icon name="material-symbols:close-rounded" class="text-xl" aria-hidden="true" />
+								</button>
+							</form>
+						</div>
+						<div class="p-3 md:p-4 overflow-auto">
+							<img
+								src={resolvedSrc}
+								alt={`${editionTitle} - ${m.label || "Floor Map"} (full size)`}
+								width="1600"
+								height="900"
+								loading="lazy"
+								fetchpriority="low"
+								decoding="async"
+								class="w-full h-auto rounded-lg block"
+							/>
+							{m.caption && (
+								<p class="text-sm text-(--ep-muted) mt-2.5 mb-0">
+									{m.caption}
+								</p>
+							)}
+						</div>
+					</dialog>
+				</div>
+			);
+		})}
+	</div>
+
+	{zones.length > 0 && (
+		<div class="ep-surface-card p-5 md:p-6 flex flex-col gap-3 min-w-0">
+			<h3 class="text-base font-bold uppercase tracking-wider m-0 text-(--ep-text) ep-heading-font">
+				Area &amp; Zone Legend
+			</h3>
+			<ul role="list" class="flex flex-col gap-2.5 list-none p-0 m-0">
+				{zones.map((zone) => (
+					<li class="flex items-start gap-3 p-3 rounded-lg bg-(--ep-surface-alt) border border-(--ep-border)">
+						<span class="inline-flex items-center justify-center min-w-[2.25rem] px-2 py-1 rounded-md text-xs font-extrabold bg-(--ep-accent) text-(--ep-on-accent) shrink-0 ep-heading-font">
+							{zone.code}
+						</span>
+						<div class="min-w-0">
+							<div class="font-bold text-sm text-(--ep-text)">
+								{zone.name}
+							</div>
+							{zone.description && (
+								<p class="text-xs text-(--ep-muted) mt-0.5 mb-0">
+									{zone.description}
+								</p>
+							)}
+						</div>
+					</li>
+				))}
+			</ul>
+		</div>
+	)}
+</div>
+
+<style>
+	.ep-map-tab-btn[aria-selected="true"] {
+		background-color: var(--ep-accent);
+		color: var(--ep-on-accent);
+		border-color: var(--ep-accent);
+	}
+	.ep-map-tab-btn[aria-selected="false"] {
+		background-color: var(--ep-surface-alt);
+		color: var(--ep-text);
+	}
+</style>
+
+<script is:inline>
+	(function () {
+		document.querySelectorAll("[data-ep-open-map-dialog]").forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				var id = btn.getAttribute("data-ep-open-map-dialog");
+				var dlg = id ? document.getElementById(id) : null;
+				if (dlg instanceof HTMLDialogElement && !dlg.open) {
+					dlg.showModal();
+				}
+			});
+		});
+
+		var tabBtns = document.querySelectorAll("[data-ep-map-tab]");
+		tabBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				var target = btn.getAttribute("data-ep-map-tab");
+				tabBtns.forEach(function (other) {
+					other.setAttribute(
+						"aria-selected",
+						other === btn ? "true" : "false",
+					);
+				});
+				document.querySelectorAll("[data-ep-map-panel]").forEach(function (panel) {
+					var match = panel.getAttribute("data-ep-map-panel") === target;
+					panel.classList.toggle("hidden", !match);
+					panel.classList.toggle("flex", match);
+				});
+			});
+		});
+	})();
+</script>

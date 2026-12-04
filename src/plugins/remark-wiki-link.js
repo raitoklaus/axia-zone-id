@@ -40,8 +40,14 @@ const COLLECTIONS = [
 	{
 		key: "events",
 		dir: fileURLToPath(new URL("../content/events/", import.meta.url)),
+		urlPrefix: "/eventcalendar/",
+		prefixes: ["eventcalendar", "events", "wiki/events"],
+	},
+	{
+		key: "editions",
+		dir: fileURLToPath(new URL("../content/editions/", import.meta.url)),
 		urlPrefix: "/events/",
-		prefixes: ["events", "wiki/events"],
+		prefixes: ["editions", "portal"],
 	},
 	{
 		key: "wiki",

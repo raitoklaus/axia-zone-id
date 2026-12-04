@@ -1,0 +1,85 @@
+---
+import type { EditionFaqItem } from "@/types/eventPortal";
+
+interface Props {
+	items: EditionFaqItem[];
+}
+
+const { items } = Astro.props;
+const accordionId = "ep-faq-accordion";
+---
+
+<div id={accordionId} class="flex flex-col gap-3">
+	{items.length > 1 && (
+		<div class="flex justify-end">
+			<button
+				type="button"
+				data-ep-faq-toggle-all={accordionId}
+				aria-expanded="false"
+				class="ep-btn-outline text-xs py-2 px-3.5"
+			>
+				<span class="ep-faq-expand-label">Expand all</span>
+				<span class="ep-faq-collapse-label hidden">Collapse all</span>
+			</button>
+		</div>
+	)}
+
+	{items.map((item) => (
+		<details class="ep-faq-item">
+			<summary class="ep-faq-summary">
+				<span>
+					{item.category && (
+						<span class="text-xs font-bold uppercase tracking-wider text-(--ep-accent) mr-2">
+							[{item.category}]
+						</span>
+					)}
+					{item.question}
+				</span>
+			</summary>
+			<div class="ep-faq-answer">
+				<p class="m-0 leading-relaxed">{item.answer}</p>
+			</div>
+		</details>
+	))}
+</div>
+
+<script is:inline>
+	(function () {
+		var container = document.getElementById("ep-faq-accordion");
+		if (!container) return;
+		var toggleBtn = container.querySelector("[data-ep-faq-toggle-all]");
+		if (!toggleBtn) return;
+
+		function syncToggleButton() {
+			var all = container.querySelectorAll("details.ep-faq-item");
+			var allOpen =
+				all.length > 0 &&
+				Array.prototype.every.call(all, function (d) {
+					return d.open;
+				});
+			toggleBtn.setAttribute("aria-expanded", String(allOpen));
+			var expandLbl = toggleBtn.querySelector(".ep-faq-expand-label");
+			var collapseLbl = toggleBtn.querySelector(".ep-faq-collapse-label");
+			if (expandLbl) expandLbl.classList.toggle("hidden", allOpen);
+			if (collapseLbl) collapseLbl.classList.toggle("hidden", !allOpen);
+		}
+
+		toggleBtn.addEventListener("click", function () {
+			var shouldOpen = toggleBtn.getAttribute("aria-expanded") !== "true";
+			container.querySelectorAll("details.ep-faq-item").forEach(function (d) {
+				d.open = shouldOpen;
+			});
+			syncToggleButton();
+		});
+
+		container.addEventListener(
+			"toggle",
+			function (ev) {
+				if (ev.target && ev.target.matches && ev.target.matches("details.ep-faq-item")) {
+					syncToggleButton();
+				}
+			},
+			{ capture: true },
+		);
+	})();
+</script>

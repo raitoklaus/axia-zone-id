@@ -7,9 +7,9 @@ description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do ei
 image: ""
 tags: ["Astro", "Firefly", "ACG", "Bandung", "Wiki"]
 link:
-  - label: "Events"
+  - label: "Event Calendar"
     icon: "material-symbols:calendar-month-rounded"
-    value: "https://axia.zone.id/events/"
+    value: "https://axia.zone.id/eventcalendar/"
   - label: "Wiki Hub"
     icon: "material-symbols:menu-book-rounded"
     value: "https://axia.zone.id/wiki/"

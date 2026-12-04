@@ -16,10 +16,18 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 	// Home
 	links.push(LinkPresets.Home);
 
-	// Events Schedule & Calendar (separated from Wiki)
+	// Flagship Event Project Portal
 	links.push({
 		name: "Events",
 		url: "/events/",
+		noSwup: true,
+		icon: "material-symbols:festival-rounded",
+	});
+
+	// Community Event Calendar & Schedule
+	links.push({
+		name: "Event Calendar",
+		url: "/eventcalendar/",
 		icon: "material-symbols:calendar-month-rounded",
 	});
 

@@ -13,13 +13,15 @@
 
 ## Directory Map
 
-- `src/content.config.ts`: Astro 7 Content Collections definitions (`posts`, `performers`, `events`, `wiki`, `dynamic`, `projects`, `spec`)
+- `src/content.config.ts`: Astro 7 Content Collections definitions (`posts`, `performers`, `events`, `editions`, `wiki`, `dynamic`, `projects`, `spec`)
 - `src/content/posts/`: Blog posts (`*.md`, `*.mdx`)
-- `src/content/events/`: Upcoming and archived event entries (`*.md`, `*.mdx`)
+- `src/content/events/`: Upcoming and archived community event entries (`*.md`, `*.mdx`)
+- `src/content/editions/`: Flagship Event Project Portal editions (`*.md`, `*.mdx`)
 - `src/content/wiki/`: Encyclopedia / Wiki Hub articles (`*.md`, `*.mdx`)
 - `src/content/performers/`: Performer directory profiles (`*.md`, `*.mdx`)
-- `src/pages/[...page].astro`: Paginated blog front page showing `UpcomingEventSchedule` (Kota Bandung + Jabodetabek big events) and optional CMS-toggled `WikiSpotlightSection` (`siteSettings.site.showHomeWikiSpotlight`, default `false`) on page 1
-- `src/pages/events/`: Dedicated Event Calendar & Schedule (`index.astro` with List/Calendar view, `localStorage` Saved Events `axia-saved-events-v1`, and Asia/Jakarta `H-X` countdowns) and detail pages (`[slug].astro` with Save button, Google Calendar/`.ics`, Pagefind metadata, and `schema.org/Event` JSON-LD)
+- `src/pages/[...page].astro`: Paginated blog front page showing `UpcomingEventSchedule` (Kota Bandung + Jabodetabek big events + synced flagship editions) and optional CMS-toggled `WikiSpotlightSection` (`siteSettings.site.showHomeWikiSpotlight`, default `false`) on page 1
+- `src/pages/events/`: Standalone Event Project Portal (`index.astro`) and Independent Edition Microsites (`[slug].astro`) using `EventPortalLayout.astro`
+- `src/pages/eventcalendar/`: Dedicated Community Event Calendar & Schedule (`index.astro` with List/Calendar view, `localStorage` Saved Events `axia-saved-events-v1`, and Asia/Jakarta `H-X` countdowns) and detail pages (`[slug].astro` with Save button, Google Calendar/`.ics`, Pagefind metadata, and `schema.org/Event` JSON-LD)
 - `src/pages/wiki/`: Wiki Hub landing (`index.astro` with category portals, live search, `?category=` query param filtering), Wiki article detail (`[slug].astro`), and Performer directory/detail (`performers/index.astro`, `performers/[slug].astro`)
 - `src/pages/wiki/events/`: Static `noindex` redirect pages (`index.astro` -> `/events/`, `[slug].astro` -> `/events/[slug]/`) preserving legacy links
 - `src/components/wiki/`: `UpcomingEventSchedule.astro`, `EventCalendarBrowser.svelte`, `WikiSpotlightSection.astro`, `WikiInfobox.astro`, and `WikiBacklinks.astro`

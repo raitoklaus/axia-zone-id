@@ -97,7 +97,7 @@ content:
           language: markdown
 
   - name: events
-    label: Events & Schedule
+    label: Event Calendar
     type: collection
     path: src/content/events
     format: yaml-frontmatter
@@ -254,6 +254,199 @@ content:
         default: false
       - name: body
         label: Event Notes (Raw Markdown)
+        type: code
+        options:
+          language: markdown
+
+  - name: editions
+    label: Event Portal Editions
+    type: collection
+    path: src/content/editions
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    view:
+      fields: [title, editionCode, startDate, status, draft]
+      primary: title
+      sort: [startDate, title]
+      default:
+        sort: startDate
+        order: desc
+    fields:
+      - name: title
+        label: Edition Title
+        type: string
+        required: true
+      - name: editionCode
+        label: Edition Code
+        type: string
+      - name: subtitle
+        label: Theme Subtitle
+        type: string
+      - name: startDate
+        label: Start Date
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: endDate
+        label: End Date
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: venue
+        label: Venue
+        type: string
+        required: true
+      - name: city
+        label: City
+        type: string
+        required: true
+      - name: region
+        label: Region
+        type: select
+        options:
+          values:
+            - Jabodetabek
+            - Jawa Barat
+            - Jawa Tengah & DIY
+            - Jawa Timur
+            - Bali & Nusa Tenggara
+            - Sumatera
+            - Kalimantan
+            - Sulawesi
+            - Maluku & Papua
+            - Online
+      - name: eventType
+        label: Event Type
+        type: select
+        options:
+          values:
+            - Convention / Expo
+            - Matsuri / Bunkasai
+            - Idol / Anisong Live
+            - Anikura / DJ Night
+            - Cosplay Event
+            - Doujin / Creator Market
+            - Community Gathering
+      - name: entryType
+        label: Admission Type
+        type: select
+        default: tba
+        options:
+          values:
+            - value: free
+              label: Free Entry
+            - value: paid
+              label: Paid HTM
+            - value: tba
+              label: TBA
+      - name: htm
+        label: HTM / Price Label
+        type: string
+      - name: time
+        label: Open Gate / Hours
+        type: string
+      - name: timezone
+        label: Timezone
+        type: select
+        default: WIB
+        options:
+          values: [WIB, WITA, WIT]
+      - name: organizer
+        label: Organizer
+        type: string
+      - name: instagram
+        label: Official Instagram
+        type: string
+      - name: officialUrl
+        label: Official URL
+        type: string
+      - name: ticketUrl
+        label: Ticket URL
+        type: string
+      - name: status
+        label: Status
+        type: select
+        default: upcoming
+        options:
+          values: [upcoming, ongoing, completed, postponed, cancelled]
+      - name: featured
+        label: Featured on Portal Hero
+        type: boolean
+        default: false
+      - name: syncToCalendar
+        label: Sync to Event Calendar & Home Schedule
+        type: boolean
+        default: true
+      - name: majorEvent
+        label: Major Event Priority
+        type: boolean
+        default: true
+      - name: themeMode
+        label: Theme Mode
+        type: select
+        default: dark
+        options:
+          values: [dark, light]
+      - name: primaryColor
+        label: Primary Accent Color (Hex)
+        type: string
+        default: "#38bdf8"
+      - name: secondaryColor
+        label: Secondary Accent Color (Hex)
+        type: string
+        default: "#ff6b9d"
+      - name: logoImage
+        label: Edition Logo
+        type: image
+      - name: heroImage
+        label: Hero Key Visual
+        type: image
+      - name: illustratorCredit
+        label: Illustrator Credit
+        type: string
+      - name: description
+        label: Summary
+        type: text
+      - name: highlights
+        label: Highlights
+        type: string
+        list: true
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: sections
+        label: Section Toggles
+        type: object
+        fields:
+          - { name: news, label: Official Updates, type: boolean, default: true }
+          - { name: mascot, label: Character & Theme PV, type: boolean, default: true }
+          - { name: lineup, label: Guest & Performer Lineup, type: boolean, default: true }
+          - { name: rundown, label: Stage Rundown, type: boolean, default: true }
+          - { name: tickets, label: Tickets & Passes, type: boolean, default: true }
+          - { name: registration, label: Registration & Open Calls, type: boolean, default: true }
+          - { name: floorMap, label: Floor Map, type: boolean, default: true }
+          - { name: tenants, label: Tenant Catalog, type: boolean, default: false }
+          - { name: merch, label: Official Goods, type: boolean, default: false }
+          - { name: access, label: Venue Access & Rules, type: boolean, default: true }
+          - { name: partners, label: Sponsors & Partners, type: boolean, default: true }
+          - { name: faq, label: FAQ, type: boolean, default: true }
+      - name: wikiLineup
+        label: Wiki Performer Lineup
+        type: reference
+        options:
+          collection: performers
+          multiple: true
+          search: name
+          label: "{name}"
+          value: "{filename}"
+      - name: draft
+        label: Draft
+        type: boolean
+        default: false
+      - name: body
+        label: Edition Body (Raw Markdown)
         type: code
         options:
           language: markdown
@@ -1077,3 +1270,22 @@ content:
             label: Collect Core Web Vitals
             type: boolean
             default: true
+      - name: eventPortal
+        label: Event Project Portal (/events/)
+        type: object
+        fields:
+          - { name: brandName, label: Brand Name, type: string, default: Axia Stage }
+          - { name: brandSubtitle, label: Brand Subtitle, type: string }
+          - { name: tagline, label: Tagline, type: text }
+          - { name: description, label: Description, type: text }
+          - { name: logoImage, label: Brand Logo, type: image }
+          - { name: mascotName, label: Mascot Name, type: string }
+          - { name: mascotTitle, label: Mascot Title, type: string }
+          - { name: mascotImage, label: Mascot Artwork, type: image }
+          - { name: mascotBio, label: Mascot Bio, type: text }
+          - { name: themeMode, label: Portal Theme Mode, type: select, options: { values: [dark, light] }, default: dark }
+          - { name: accentColor, label: Accent Color (Hex), type: string, default: "#38bdf8" }
+          - { name: secondaryColor, label: Secondary Color (Hex), type: string, default: "#ff6b9d" }
+          - { name: featuredEditionSlug, label: Featured Edition Slug Override, type: string }
+          - { name: heroFallbackImage, label: Hero Fallback Image, type: image }
+          - { name: footerNote, label: Footer Note, type: string }

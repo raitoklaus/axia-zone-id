@@ -10,6 +10,7 @@ import {
 	getSortedPosts,
 	getTagList,
 } from "@/utils/content-utils";
+import { getAllEditions } from "@/utils/event-portal-utils";
 import {
 	getAllEvents,
 	getAllPerformers,
@@ -30,12 +31,13 @@ const showTitle = widgetConfig?.showTitle !== false;
 const siteStartDate = siteConfig.siteStartDate || "2025-01-01";
 
 // 获取全站文章与 Wiki / Event 统计
-const [posts, categories, tags, events, performers, wikiEntries] =
+const [posts, categories, tags, events, editions, performers, wikiEntries] =
 	await Promise.all([
 		getSortedPosts(),
 		getCategoryList(),
 		getTagList(),
 		getAllEvents(),
+		getAllEditions(),
 		getAllPerformers(),
 		getAllWikiEntries(),
 	]);
@@ -96,7 +98,7 @@ const stats = [
 	{
 		icon: "material-symbols:calendar-month-rounded",
 		label: "Events",
-		value: events.length,
+		value: events.length + editions.length,
 	},
 	{
 		icon: "material-symbols:groups-rounded",

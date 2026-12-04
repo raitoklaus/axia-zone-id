@@ -31,7 +31,7 @@
 				name: "collection",
 				label: "Collection",
 				widget: "select",
-				options: ["performers", "events", "posts"],
+				options: ["performers", "events", "editions", "posts"],
 				default: "performers",
 			},
 			{
@@ -48,7 +48,7 @@
 			},
 		],
 		pattern:
-			/^\[\[(performers|events|posts)\/([^\]|]+?)(?:\|([^\]]+))?\]\]$/,
+			/^\[\[(performers|events|editions|posts)\/([^\]|]+?)(?:\|([^\]]+))?\]\]$/,
 		fromBlock: (match) => ({
 			collection: match[1] || "performers",
 			slug: (match[2] || "").trim(),
@@ -1149,8 +1149,8 @@
 			return h(
 				PreviewLayout,
 				{
-					routeLabel: slug ? `/events/${slug}/` : "/events/draft/",
-					liveUrl: slug ? `${SITE_BASE}/events/${slug}/` : "",
+					routeLabel: slug ? `/eventcalendar/${slug}/` : "/eventcalendar/draft/",
+					liveUrl: slug ? `${SITE_BASE}/eventcalendar/${slug}/` : "",
 					iframeDoc,
 				},
 				h(

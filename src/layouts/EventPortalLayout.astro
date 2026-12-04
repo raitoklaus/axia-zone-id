@@ -1,0 +1,171 @@
+---
+import GoogleAnalytics from "@components/analytics/GoogleAnalytics.astro";
+import La51Analytics from "@components/analytics/La51Analytics.astro";
+import MicrosoftClarity from "@components/analytics/MicrosoftClarity.astro";
+import UmamiAnalytics from "@components/analytics/UmamiAnalytics.astro";
+import FontSetup from "@components/features/FontSetup.astro";
+import { analyticsConfig, profileConfig, siteConfig } from "@/config";
+import { defaultFavicons } from "@/constants/icon";
+import type { Favicon } from "@/types/config";
+import type { EditionThemeMode } from "@/types/eventPortal";
+import {
+	getReadableOnColor,
+	sanitizeHexColor,
+} from "@/utils/event-portal-utils";
+import { getOgLocale } from "@/utils/site-config-utils";
+import { getCanonicalUrl, url } from "@/utils/url-utils";
+
+import "@/styles/main.css";
+import "@/styles/event-portal.css";
+
+interface Props {
+	title: string;
+	description: string;
+	ogImagePath?: string;
+	themeMode?: EditionThemeMode;
+	accentColor?: string;
+	secondaryColor?: string;
+	surfaceTint?: string;
+	lang?: string;
+}
+
+const {
+	title,
+	description,
+	ogImagePath = "/og/pages/events.jpg",
+	themeMode = "dark",
+	accentColor = "#38bdf8",
+	secondaryColor = "#ff6b9d",
+	surfaceTint = "",
+	lang = "id",
+} = Astro.props;
+
+const safeAccent = sanitizeHexColor(accentColor, "#38bdf8");
+const safeSecondary = sanitizeHexColor(secondaryColor, "#ff6b9d");
+const onAccent = getReadableOnColor(safeAccent);
+const onSecondary = getReadableOnColor(safeSecondary);
+const safeTint = surfaceTint ? sanitizeHexColor(surfaceTint, "") : "";
+
+const siteLang = lang.replace("_", "-");
+const canonicalUrl = getCanonicalUrl(Astro.url);
+const ogImageUrl = new URL(url(ogImagePath), Astro.site).toString();
+
+const favicons: Favicon[] =
+	siteConfig.favicon.length > 0 ? siteConfig.favicon : defaultFavicons;
+const appleTouchIcon =
+	favicons.find((f) => f.src.toLowerCase().endsWith(".png")) ?? favicons[0];
+---
+
+<!doctype html>
+<html
+	lang={siteLang}
+	data-ep-theme={themeMode}
+	style={`--ep-accent: ${safeAccent}; --ep-on-accent: ${onAccent}; --ep-secondary: ${safeSecondary}; --ep-on-secondary: ${onSecondary};${safeTint ? ` --ep-bg: ${safeTint};` : ""}`}
+>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta name="author" content={profileConfig.name} />
+		<link rel="canonical" href={canonicalUrl} />
+
+		<meta property="og:site_name" content={siteConfig.title} />
+		<meta property="og:locale" content={getOgLocale(lang)} />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={canonicalUrl} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:image" content={ogImageUrl} />
+		<meta property="og:image:type" content="image/jpeg" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={title} />
+
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:url" content={canonicalUrl} />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={ogImageUrl} />
+		<meta name="twitter:image:alt" content={title} />
+
+		{favicons.map((favicon) => (
+			<link
+				rel="icon"
+				href={favicon.src.startsWith("/") ? url(favicon.src) : favicon.src}
+				sizes={favicon.sizes}
+			/>
+		))}
+		{appleTouchIcon && (
+			<link
+				rel="apple-touch-icon"
+				href={appleTouchIcon.src.startsWith("/") ? url(appleTouchIcon.src) : appleTouchIcon.src}
+				type="image/png"
+				sizes={appleTouchIcon.sizes}
+			/>
+		)}
+
+		{analyticsConfig?.googleAnalyticsId && (
+			<GoogleAnalytics analyticsId={analyticsConfig.googleAnalyticsId} />
+		)}
+		{analyticsConfig?.microsoftClarityId && (
+			<MicrosoftClarity clarityId={analyticsConfig.microsoftClarityId} />
+		)}
+		{analyticsConfig?.umamiAnalytics?.websiteId && (
+			<UmamiAnalytics
+				websiteId={analyticsConfig.umamiAnalytics.websiteId}
+				scriptUrl={analyticsConfig.umamiAnalytics.scriptUrl}
+				replaysScriptUrl={analyticsConfig.umamiAnalytics.replaysScriptUrl}
+				trackOutboundLinks={analyticsConfig.umamiAnalytics.trackOutboundLinks}
+				collectWebVitals={analyticsConfig.umamiAnalytics.collectWebVitals}
+				replays={analyticsConfig.umamiAnalytics.replays}
+			/>
+		)}
+		{analyticsConfig?.la51Analytics?.Id && (
+			<La51Analytics
+				analyticsId={analyticsConfig.la51Analytics.Id}
+				sdkUrl={analyticsConfig.la51Analytics?.sdkUrl}
+				ck={analyticsConfig.la51Analytics?.ck}
+				autoTrack={analyticsConfig.la51Analytics?.autoTrack}
+				hashMode={analyticsConfig.la51Analytics?.hashMode}
+				screenRecord={analyticsConfig.la51Analytics?.screenRecord}
+			/>
+		)}
+
+		<FontSetup />
+		<slot name="head" />
+	</head>
+	<body class="ep-body">
+		<a href="#main-content" class="ep-skip-link">Skip to content</a>
+		<slot />
+
+		<script is:inline>
+			(function () {
+				// Progressive fallback for browsers without <dialog closedby="any"> (e.g. Safari)
+				if (!("closedBy" in HTMLDialogElement.prototype)) {
+					var outside = function (e, dialog) {
+						var r = dialog.getBoundingClientRect();
+						return (
+							e.clientX < r.left ||
+							e.clientX > r.right ||
+							e.clientY < r.top ||
+							e.clientY > r.bottom
+						);
+					};
+					document.querySelectorAll('dialog[closedby="any"]').forEach(function (dialog) {
+						var pressedOutside = false;
+						dialog.addEventListener("pointerdown", function (e) {
+							pressedOutside = outside(e, dialog);
+						});
+						dialog.addEventListener("pointerup", function (e) {
+							if (pressedOutside && outside(e, dialog)) {
+								dialog.close();
+							}
+						});
+					});
+				}
+			})();
+		</script>
+	</body>
+</html>

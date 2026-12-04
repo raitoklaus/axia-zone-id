@@ -1,43 +1,39 @@
 ---
 import { Icon } from "astro-icon/components";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
-import { getEventUrl, getPerformerUrl, url } from "@/utils/url-utils";
+import { url } from "@/utils/url-utils";
 import {
 	formatEventDateRange,
 	getAdmissionMeta,
 	getEventCalendarParts,
 	getEventCategoryTone,
 	getEventStatusMeta,
-	getHomepageUpcomingEvents,
-	getHomeScheduleScope,
-	resolveEventLineup,
+	getHomepageScheduleItems,
 } from "@/utils/wiki-utils";
 
-const upcomingEvents = await getHomepageUpcomingEvents(6);
-const eventsWithMeta = await Promise.all(
-	upcomingEvents.map(async (event) => {
-		const startYmd = formatDateToYYYYMMDD(event.data.startDate);
-		const endYmd = event.data.endDate
-			? formatDateToYYYYMMDD(event.data.endDate)
-			: startYmd;
-		const scope = getHomeScheduleScope(event);
-		return {
-			event,
-			scope,
-			scopeLabel:
-				scope === "kota-bandung" ? "Kota Bandung" : "Jabodetabek · Big Event",
-			startYmd,
-			endYmd,
-			displayDotDate: startYmd.replaceAll("-", "."),
-			categoryTone: getEventCategoryTone(event.data.eventType),
-			lineup: await resolveEventLineup(event),
-			dateParts: getEventCalendarParts(event.data.startDate),
-			dateRange: formatEventDateRange(event.data.startDate, event.data.endDate),
-			statusMeta: getEventStatusMeta(event.data.status),
-			admissionMeta: getAdmissionMeta(event.data.entryType, event.data.htm),
-		};
-	}),
-);
+const upcomingEvents = await getHomepageScheduleItems(6);
+const eventsWithMeta = upcomingEvents.map((event) => {
+	const startYmd = formatDateToYYYYMMDD(event.startDate);
+	const endYmd = event.endDate ? formatDateToYYYYMMDD(event.endDate) : startYmd;
+	return {
+		event,
+		scope: event.scope,
+		scopeLabel: event.isEdition
+			? "Official Project"
+			: event.scope === "kota-bandung"
+				? "Kota Bandung"
+				: "Jabodetabek · Big Event",
+		startYmd,
+		endYmd,
+		displayDotDate: startYmd.replaceAll("-", "."),
+		categoryTone: getEventCategoryTone(event.eventType),
+		lineup: event.lineup,
+		dateParts: getEventCalendarParts(event.startDate),
+		dateRange: formatEventDateRange(event.startDate, event.endDate),
+		statusMeta: getEventStatusMeta(event.status),
+		admissionMeta: getAdmissionMeta(event.entryType, event.htm),
+	};
+});
 
 const bandungCount = eventsWithMeta.filter(
 	({ scope }) => scope === "kota-bandung",
@@ -142,15 +138,15 @@ const jabodetabekCount = eventsWithMeta.filter(
 								<article class="axia-sekai-card flex flex-col w-full min-w-0">
 									<div class="axia-split-bar">
 										<time
-											datetime={event.data.startDate.toISOString()}
+											datetime={event.startDate.toISOString()}
 											class="axia-split-date"
 										>
 											<span>{displayDotDate}</span>
 										</time>
 										<div class="axia-split-type" data-cat-tone={categoryTone}>
 											<span class="truncate">
-												{event.data.eventType
-													? event.data.eventType.split(" / ")[0]
+												{event.eventType
+													? event.eventType.split(" / ")[0]
 													: "ACG Event"}
 											</span>
 											<span class="shrink-0 opacity-95">
@@ -160,21 +156,22 @@ const jabodetabekCount = eventsWithMeta.filter(
 									</div>
 
 									<a
-										href={getEventUrl(event.id)}
+										href={event.href}
+										data-no-swup={event.isEdition ? "" : undefined}
 										aria-hidden="true"
 										tabindex="-1"
 										class:list={[
 											"axia-event-stage block group",
-											event.data.image ? "has-poster" : "is-editorial",
+											event.image ? "has-poster" : "is-editorial",
 										]}
 										data-cat-tone={categoryTone}
 									>
-										{event.data.image ? (
+										{event.image ? (
 											<img
 												src={
-													event.data.image.startsWith("/")
-														? url(event.data.image)
-														: event.data.image
+													event.image.startsWith("/")
+														? url(event.image)
+														: event.image
 												}
 												alt=""
 												loading="lazy"
@@ -188,7 +185,7 @@ const jabodetabekCount = eventsWithMeta.filter(
 													class="pointer-events-none select-none absolute -right-2 -bottom-2 text-4xl font-extrabold uppercase tracking-wider text-[#2f3550]/[0.06] dark:text-white/[0.06]"
 													style="font-family: var(--font-montserrat, sans-serif)"
 												>
-													{event.data.city}
+													{event.city}
 												</span>
 
 												<div class="flex items-start justify-between gap-2 relative z-10">
@@ -224,10 +221,11 @@ const jabodetabekCount = eventsWithMeta.filter(
 									<div class="p-4 flex-1 flex flex-col min-w-0">
 										<h3 class="text-base sm:text-lg font-bold text-[#2b314a] dark:text-slate-100 leading-snug line-clamp-2">
 											<a
-												href={getEventUrl(event.id)}
+												href={event.href}
+												data-no-swup={event.isEdition ? "" : undefined}
 												class="hover:text-[#0c6fc4] dark:hover:text-[#7ee8ff] transition-colors"
 											>
-												{event.data.title}
+												{event.title}
 											</a>
 										</h3>
 
@@ -240,7 +238,7 @@ const jabodetabekCount = eventsWithMeta.filter(
 												/>
 												<span class="truncate">
 													{dateRange}
-													{event.data.time ? ` (${event.data.time} ${event.data.timezone})` : ""}
+													{event.time ? ` (${event.time} ${event.timezone})` : ""}
 												</span>
 											</span>
 											<span class="inline-flex items-center gap-1.5 min-w-0">
@@ -250,7 +248,7 @@ const jabodetabekCount = eventsWithMeta.filter(
 													aria-hidden="true"
 												/>
 												<span class="truncate">
-													{event.data.venue}, {event.data.city}
+													{event.venue}, {event.city}
 												</span>
 											</span>
 										</div>
@@ -258,22 +256,33 @@ const jabodetabekCount = eventsWithMeta.filter(
 										{lineup.length > 0 && (
 											<ul
 												role="list"
-												aria-label={`Lineup for ${event.data.title}`}
+												aria-label={`Lineup for ${event.title}`}
 												class="flex flex-wrap items-center gap-1.5 mt-2.5 list-none p-0 m-0"
 											>
 												{lineup.map((performer) => (
 													<li>
-														<a
-															href={getPerformerUrl(performer.id)}
-															class="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-full text-xs font-medium bg-(--btn-regular-bg) text-(--btn-content) hover:bg-(--btn-regular-bg-hover) transition-colors"
-														>
-															<Icon
-																name="material-symbols:person-rounded"
-																class="text-sm shrink-0"
-																aria-hidden="true"
-															/>
-															<span>{performer.data.name}</span>
-														</a>
+														{performer.href ? (
+															<a
+																href={performer.href}
+																class="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-full text-xs font-medium bg-(--btn-regular-bg) text-(--btn-content) hover:bg-(--btn-regular-bg-hover) transition-colors"
+															>
+																<Icon
+																	name="material-symbols:person-rounded"
+																	class="text-sm shrink-0"
+																	aria-hidden="true"
+																/>
+																<span>{performer.name}</span>
+															</a>
+														) : (
+															<span class="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-full text-xs font-medium bg-(--btn-regular-bg) text-(--btn-content)">
+																<Icon
+																	name="material-symbols:person-rounded"
+																	class="text-sm shrink-0"
+																	aria-hidden="true"
+																/>
+																<span>{performer.name}</span>
+															</span>
+														)}
 													</li>
 												))}
 											</ul>
@@ -281,23 +290,24 @@ const jabodetabekCount = eventsWithMeta.filter(
 
 										<div class="mt-auto pt-3 mt-3 border-t border-black/8 dark:border-white/10 flex items-center justify-between gap-2">
 											<a
-												href={getEventUrl(event.id)}
+												href={event.href}
+												data-no-swup={event.isEdition ? "" : undefined}
 												class="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[36px] text-xs font-bold uppercase tracking-wider text-[#0c6fc4] dark:text-[#7ee8ff] hover:underline"
 												style="font-family: var(--font-montserrat, sans-serif)"
 											>
-												<span>Details</span>
+												<span>{event.isEdition ? "Open Microsite" : "Details"}</span>
 												<Icon name="material-symbols:chevron-right-rounded" class="text-base" aria-hidden="true" />
 											</a>
 
-											{event.data.ticketUrl && (
+											{event.ticketUrl && (
 												<a
-													href={event.data.ticketUrl}
+													href={event.ticketUrl}
 													target="_blank"
 													rel="noopener noreferrer"
 													class="axia-pill-cta axia-pill-cta-primary"
 												>
 													<span>Tickets</span>
-													<span class="sr-only"> for {event.data.title}</span>
+													<span class="sr-only"> for {event.title}</span>
 													<Icon
 														name="material-symbols:open-in-new-rounded"
 														class="text-sm shrink-0"
@@ -316,7 +326,7 @@ const jabodetabekCount = eventsWithMeta.filter(
 				<div class="axia-sekai-card p-6 text-center">
 					<p class="text-sm text-[#4a5170] dark:text-slate-300">
 						No upcoming events are scheduled yet. Browse past appearances in the{" "}
-						<a href={url("/events/")} class="text-[#0c6fc4] dark:text-[#7ee8ff] font-semibold hover:underline">
+						<a href={url("/eventcalendar/")} class="text-[#0c6fc4] dark:text-[#7ee8ff] font-semibold hover:underline">
 							event archive
 						</a>
 						.
@@ -340,16 +350,17 @@ const jabodetabekCount = eventsWithMeta.filter(
 
 		<nav aria-label="Full schedule and wiki" class="mt-5 flex flex-wrap items-center justify-center sm:justify-end gap-2.5">
 			<a
-				href={url("/wiki/")}
+				href={url("/events/")}
+				data-no-swup
 				class="axia-stage-btn axia-stage-btn-outline"
 			>
-				<span>Explore Wiki</span>
+				<span>Event Portal</span>
 			</a>
 			<a
-				href={url("/events/")}
+				href={url("/eventcalendar/")}
 				class="axia-stage-btn axia-stage-btn-cyan"
 			>
-				<span>All Events &amp; Calendar</span>
+				<span>Event Calendar</span>
 			</a>
 		</nav>
 	</home-schedule-filter>

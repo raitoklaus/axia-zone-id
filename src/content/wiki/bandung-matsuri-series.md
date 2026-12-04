@@ -14,8 +14,8 @@ infobox:
   - label: "Highlights"
     value: "Sed Do, Eiusmod, Tempor"
 links:
-  - label: "Browse Events"
-    url: "/events/"
+  - label: "Browse Event Calendar"
+    url: "/eventcalendar/"
     icon: "material-symbols:calendar-month-rounded"
 tags: ["Event Series", "Bandung", "Matsuri"]
 image: ""

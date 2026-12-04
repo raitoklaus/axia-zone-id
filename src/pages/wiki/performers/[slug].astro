@@ -7,7 +7,7 @@ import WikiInfobox, {
 	type InfoboxRow,
 } from "@/components/wiki/WikiInfobox.astro";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
-import { getEventUrl, removeFileExtension, url } from "@/utils/url-utils";
+import { removeFileExtension, url } from "@/utils/url-utils";
 import {
 	formatEventDateRange,
 	getAdmissionMeta,
@@ -97,7 +97,7 @@ const infoboxRows: InfoboxRow[] = [
 				</a>
 				<span class="text-neutral-400 dark:text-neutral-500" aria-hidden="true">/</span>
 				<a
-					href={url("/events/")}
+					href={url("/eventcalendar/")}
 					class="inline-flex items-center min-h-[44px] px-2 text-neutral-700 dark:text-neutral-300 hover:text-(--primary) hover:underline"
 				>
 					Event Calendar
@@ -192,28 +192,36 @@ const infoboxRows: InfoboxRow[] = [
 					{upcoming.length > 0 ? (
 						<ul role="list" class="flex flex-col gap-3 list-none p-0 m-0">
 							{upcoming.map((event) => {
-								const statusMeta = getEventStatusMeta(event.data.status);
+								const statusMeta = getEventStatusMeta(event.status);
 								const admissionMeta = getAdmissionMeta(
-									event.data.entryType,
-									event.data.htm,
+									event.entryType,
+									event.htm,
 								);
 								return (
 									<li class="rounded-xl border border-(--line-divider) p-4 bg-(--page-bg)/60 dark:bg-white/[0.03]">
 										<div class="flex flex-wrap items-center justify-between gap-2">
 											<a
-												href={getEventUrl(event.id)}
+												href={event.href}
+												data-no-swup={event.isEdition ? "" : undefined}
 												class="text-base font-bold text-neutral-900 dark:text-neutral-100 hover:text-(--primary) transition-colors"
 											>
-												{event.data.title}
+												{event.title}
 											</a>
-											<span class={`px-2 py-0.5 rounded-md text-xs font-medium ${statusMeta.className}`}>
-												{statusMeta.label}
-											</span>
+											<div class="flex flex-wrap items-center gap-1.5">
+												{event.isEdition && (
+													<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-[#2f3550] text-white dark:bg-[#0c6fc4]">
+														Official Project
+													</span>
+												)}
+												<span class={`px-2 py-0.5 rounded-md text-xs font-medium ${statusMeta.className}`}>
+													{statusMeta.label}
+												</span>
+											</div>
 										</div>
 										<div class="flex flex-wrap items-center gap-1.5 mt-2">
-											{event.data.eventType && (
+											{event.eventType && (
 												<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-neutral-200/75 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200">
-													{event.data.eventType}
+													{event.eventType}
 												</span>
 											)}
 											<span class={`px-2 py-0.5 rounded-md text-xs font-semibold ${admissionMeta.className}`}>
@@ -221,22 +229,22 @@ const infoboxRows: InfoboxRow[] = [
 											</span>
 										</div>
 										<p class="text-sm text-neutral-600 dark:text-neutral-300 mt-1.5">
-											<time datetime={event.data.startDate.toISOString()}>
-												{formatEventDateRange(event.data.startDate, event.data.endDate)}
+											<time datetime={event.startDate.toISOString()}>
+												{formatEventDateRange(event.startDate, event.endDate)}
 											</time>
 											{" · "}
-											{event.data.venue}, {event.data.city}
-											{event.data.region ? ` (${event.data.region})` : ""}
+											{event.venue}, {event.city}
+											{event.region ? ` (${event.region})` : ""}
 										</p>
-										{event.data.ticketUrl && (
+										{event.ticketUrl && (
 											<a
-												href={event.data.ticketUrl}
+												href={event.ticketUrl}
 												target="_blank"
 												rel="noopener noreferrer"
 												class="inline-flex items-center gap-1 mt-2.5 text-xs font-semibold text-(--primary) hover:underline py-1"
 											>
 												<span>Tickets</span>
-												<span class="sr-only"> for {event.data.title}</span>
+												<span class="sr-only"> for {event.title}</span>
 												<Icon
 													name="material-symbols:open-in-new-rounded"
 													class="text-sm"
@@ -268,28 +276,36 @@ const infoboxRows: InfoboxRow[] = [
 					{past.length > 0 ? (
 						<ul role="list" class="flex flex-col gap-3 list-none p-0 m-0">
 							{past.map((event) => {
-								const statusMeta = getEventStatusMeta(event.data.status);
+								const statusMeta = getEventStatusMeta(event.status);
 								const admissionMeta = getAdmissionMeta(
-									event.data.entryType,
-									event.data.htm,
+									event.entryType,
+									event.htm,
 								);
 								return (
 									<li class="rounded-xl border border-(--line-divider) p-4 bg-(--page-bg)/60 dark:bg-white/[0.03]">
 										<div class="flex flex-wrap items-center justify-between gap-2">
 											<a
-												href={getEventUrl(event.id)}
+												href={event.href}
+												data-no-swup={event.isEdition ? "" : undefined}
 												class="text-base font-bold text-neutral-900 dark:text-neutral-100 hover:text-(--primary) transition-colors"
 											>
-												{event.data.title}
+												{event.title}
 											</a>
-											<span class={`px-2 py-0.5 rounded-md text-xs font-medium ${statusMeta.className}`}>
-												{statusMeta.label}
-											</span>
+											<div class="flex flex-wrap items-center gap-1.5">
+												{event.isEdition && (
+													<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-[#2f3550] text-white dark:bg-[#0c6fc4]">
+														Official Project
+													</span>
+												)}
+												<span class={`px-2 py-0.5 rounded-md text-xs font-medium ${statusMeta.className}`}>
+													{statusMeta.label}
+												</span>
+											</div>
 										</div>
 										<div class="flex flex-wrap items-center gap-1.5 mt-2">
-											{event.data.eventType && (
+											{event.eventType && (
 												<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-neutral-200/75 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200">
-													{event.data.eventType}
+													{event.eventType}
 												</span>
 											)}
 											<span class={`px-2 py-0.5 rounded-md text-xs font-semibold ${admissionMeta.className}`}>
@@ -297,12 +313,12 @@ const infoboxRows: InfoboxRow[] = [
 											</span>
 										</div>
 										<p class="text-sm text-neutral-600 dark:text-neutral-300 mt-1.5">
-											<time datetime={event.data.startDate.toISOString()}>
-												{formatEventDateRange(event.data.startDate, event.data.endDate)}
+											<time datetime={event.startDate.toISOString()}>
+												{formatEventDateRange(event.startDate, event.endDate)}
 											</time>
 											{" · "}
-											{event.data.venue}, {event.data.city}
-											{event.data.region ? ` (${event.data.region})` : ""}
+											{event.venue}, {event.city}
+											{event.region ? ` (${event.region})` : ""}
 										</p>
 									</li>
 								);

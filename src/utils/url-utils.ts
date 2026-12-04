@@ -46,6 +46,11 @@ export function getPerformerUrl(slug: string): string {
 
 export function getEventUrl(slug: string): string {
 	const slugWithoutExt = removeFileExtension(slug);
+	return url(`/eventcalendar/${slugWithoutExt}/`);
+}
+
+export function getEventEditionUrl(slug: string): string {
+	const slugWithoutExt = removeFileExtension(slug);
 	return url(`/events/${slugWithoutExt}/`);
 }
 
@@ -118,6 +123,7 @@ const CONTENT_DETAIL_PATH_PATTERNS = [
 	/\/posts\/.+/,
 	/\/post\/.+/,
 	/\/projects\/.+/,
+	/\/eventcalendar\/.+/,
 	/\/events\/.+/,
 	/\/wiki\/performers\/.+/,
 	/\/wiki\/(?!performers\/?$|events\/?$).+/,

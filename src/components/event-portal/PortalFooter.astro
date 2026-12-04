@@ -1,0 +1,82 @@
+---
+import { Icon } from "astro-icon/components";
+import { eventPortalConfig } from "@/config/eventPortalConfig";
+import { url } from "@/utils/url-utils";
+
+interface Props {
+	brandTitle?: string;
+	footerNote?: string;
+	extraLinks?: Array<{ label: string; href: string; external?: boolean }>;
+}
+
+const {
+	brandTitle = eventPortalConfig.brandName,
+	footerNote = eventPortalConfig.footerNote,
+	extraLinks = [],
+} = Astro.props;
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="border-t border-(--ep-border) bg-(--ep-surface) text-(--ep-text) py-10">
+	<div class="ep-container flex flex-col gap-6">
+		<div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+			<div class="max-w-xl">
+				<p class="ep-heading-font font-extrabold text-base uppercase tracking-wider m-0">
+					{brandTitle}
+				</p>
+				{footerNote && (
+					<p class="text-sm text-(--ep-muted) mt-1.5 mb-0">
+						{footerNote}
+					</p>
+				)}
+			</div>
+
+			<nav aria-label="Event portal footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold">
+				<a href={url("/events/")} class="min-h-[44px] inline-flex items-center text-(--ep-text) hover:text-(--ep-accent) no-underline">
+					Event Portal
+				</a>
+				<a href={url("/eventcalendar/")} class="min-h-[44px] inline-flex items-center text-(--ep-text) hover:text-(--ep-accent) no-underline">
+					Event Calendar
+				</a>
+				<a href={url("/wiki/performers/")} class="min-h-[44px] inline-flex items-center text-(--ep-text) hover:text-(--ep-accent) no-underline">
+					Performers Wiki
+				</a>
+				<a href={url("/")} class="min-h-[44px] inline-flex items-center text-(--ep-muted) hover:text-(--ep-accent) no-underline">
+					Axia Zone ID
+				</a>
+				{extraLinks.map((item) => (
+					<a
+						href={item.href}
+						target={item.external ? "_blank" : undefined}
+						rel={item.external ? "noopener noreferrer" : undefined}
+						class="min-h-[44px] inline-flex items-center text-(--ep-muted) hover:text-(--ep-accent) no-underline"
+					>
+						{item.label}
+					</a>
+				))}
+			</nav>
+		</div>
+
+		<div class="pt-5 border-t border-(--ep-border) flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-(--ep-muted)">
+			<p class="m-0">
+				&copy; {currentYear} {brandTitle}. Part of Axia Zone ID.
+			</p>
+			{eventPortalConfig.socials.length > 0 && (
+				<div class="flex flex-wrap items-center gap-2">
+					{eventPortalConfig.socials.map((social) => (
+						<a
+							href={social.url}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3 rounded-lg border border-(--ep-border) text-(--ep-text) hover:border-(--ep-accent) no-underline text-xs font-semibold"
+						>
+							{social.icon && <Icon name={social.icon} class="text-sm" aria-hidden="true" />}
+							<span>{social.label}</span>
+						</a>
+					))}
+				</div>
+			)}
+		</div>
+	</div>
+</footer>

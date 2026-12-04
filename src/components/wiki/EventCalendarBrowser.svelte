@@ -690,10 +690,15 @@ function selectDayCell(cell: CalendarCell): void {
 													<div class="p-5 flex-1 flex flex-col gap-3 min-w-0">
 														<div class="flex flex-wrap items-center gap-2">
 															<h5 class="text-lg font-bold text-[#2b314a] dark:text-slate-100 leading-snug">
-																<a href={ev.href} class="hover:text-[#0c6fc4] dark:hover:text-[#7ee8ff] transition-colors">
+																<a href={ev.href} data-no-swup={ev.isEdition ? "" : undefined} class="hover:text-[#0c6fc4] dark:hover:text-[#7ee8ff] transition-colors">
 																	{ev.title}
 																</a>
 															</h5>
+															{#if ev.isEdition}
+																<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#2f3550] text-white dark:bg-[#0c6fc4]">
+																	Official Project
+																</span>
+															{/if}
 															{#if countdown}
 																<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-900 border border-sky-300 dark:bg-sky-950/70 dark:text-sky-200 dark:border-sky-700/60">
 																	{countdown}
@@ -753,10 +758,11 @@ function selectDayCell(cell: CalendarCell): void {
 														<div class="mt-auto pt-3 border-t border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
 															<a
 																href={ev.href}
+																data-no-swup={ev.isEdition ? "" : undefined}
 																class="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[36px] text-xs font-bold uppercase tracking-wider text-[#0c6fc4] dark:text-[#7ee8ff] hover:underline"
 																style="font-family: var(--font-montserrat, sans-serif)"
 															>
-																<span>Event Details</span>
+																<span>{ev.isEdition ? "Open Microsite" : "Event Details"}</span>
 																<Icon icon="material-symbols:chevron-right-rounded" class="text-base" />
 															</a>
 
@@ -833,10 +839,15 @@ function selectDayCell(cell: CalendarCell): void {
 													<div class="p-5 flex-1 flex flex-col gap-3 min-w-0">
 														<div class="flex flex-wrap items-center gap-2">
 															<h5 class="text-lg font-bold text-[#2b314a] dark:text-slate-100 leading-snug">
-																<a href={ev.href} class="hover:text-[#0c6fc4] dark:hover:text-[#7ee8ff] transition-colors">
+																<a href={ev.href} data-no-swup={ev.isEdition ? "" : undefined} class="hover:text-[#0c6fc4] dark:hover:text-[#7ee8ff] transition-colors">
 																	{ev.title}
 																</a>
 															</h5>
+															{#if ev.isEdition}
+																<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#2f3550] text-white dark:bg-[#0c6fc4]">
+																	Official Project
+																</span>
+															{/if}
 															<span class={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${ev.admissionClass}`}>
 																{ev.admissionLabel}
 															</span>
@@ -875,10 +886,11 @@ function selectDayCell(cell: CalendarCell): void {
 														<div class="mt-auto pt-3 border-t border-black/8 dark:border-white/10 flex items-center justify-between gap-2">
 															<a
 																href={ev.href}
+																data-no-swup={ev.isEdition ? "" : undefined}
 																class="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[36px] text-xs font-bold uppercase tracking-wider text-[#0c6fc4] dark:text-[#7ee8ff] hover:underline"
 																style="font-family: var(--font-montserrat, sans-serif)"
 															>
-																<span>Event Details</span>
+																<span>{ev.isEdition ? "Open Microsite" : "Event Details"}</span>
 																<Icon icon="material-symbols:chevron-right-rounded" class="text-base" />
 															</a>
 															<button
@@ -1034,10 +1046,15 @@ function selectDayCell(cell: CalendarCell): void {
 											<div class="min-w-0">
 												<div class="flex flex-wrap items-center gap-2">
 													<h5 class="text-base font-bold text-neutral-900 dark:text-neutral-100">
-														<a href={ev.href} class="hover:text-(--primary) transition-colors">
+														<a href={ev.href} data-no-swup={ev.isEdition ? "" : undefined} class="hover:text-(--primary) transition-colors">
 															{ev.title}
 														</a>
 													</h5>
+													{#if ev.isEdition}
+														<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-[#2f3550] text-white dark:bg-[#0c6fc4]">
+															Official Project
+														</span>
+													{/if}
 													{#if ev.eventType}
 														<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-neutral-200/75 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200">
 															{ev.eventType}
@@ -1080,9 +1097,10 @@ function selectDayCell(cell: CalendarCell): void {
 												</button>
 												<a
 													href={ev.href}
+													data-no-swup={ev.isEdition ? "" : undefined}
 													class="min-h-[44px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-(--line-divider) hover:border-(--primary) hover:text-(--primary) inline-flex items-center"
 												>
-													Details
+													{ev.isEdition ? "Open Microsite" : "Details"}
 												</a>
 												{#if ev.ticketUrl}
 													<a
