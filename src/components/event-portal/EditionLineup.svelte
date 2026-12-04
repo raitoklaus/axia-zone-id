@@ -82,8 +82,8 @@ function handlePointerUp(e: PointerEvent): void {
 		</div>
 	{/if}
 
-	<!-- 4-Column Vertical Poster Grid (2-Column on Mobile) -->
-	<div class="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+	<!-- 4-Column Vertical Poster Grid (1-Column on Mobile) -->
+	<div class="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
 		{#each filteredMembers as member}
 			<article class="axia-sekai-card ep-guest-card flex flex-col min-w-0">
 				<div class="axia-split-bar text-[0.65rem] sm:text-xs">
