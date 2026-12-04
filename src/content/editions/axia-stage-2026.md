@@ -93,10 +93,12 @@ guests:
     tier: Guest Star
     day: Day 2
     photo: /uploads/ZEL_4311 (2).webp
+    logo: /uploads/Logo TTS.webp
+    nameDisplay: both
     bio: Barudak Tracen yang akan tampil!
     wikiSlug: ''
-    socialLabel: ''
-    socialUrl: ''
+    socialLabel: Instagram
+    socialUrl: instagram.com/aroundsenkai
 rundown:
   - day: Day 1 (Sat)
     time: 10:00 - 11:00
@@ -149,40 +151,13 @@ tickets:
     buyUrl: ''
     note: Kuota terbatas untuk paket merchandise.
 registrations:
-  - title: Early Bird Creator Booth
-    category: Tenant / Circle
-    status: closed
-    deadline: 2026-12-01
-    fee: Rp 200.000 / meja
-    prizePool: ''
-    description: Gelombang pendaftaran awal circle kreator (contoh status Closed).
-    formUrl: ''
-    rulesUrl: ''
-  - title: Creator Market & Circle Booth
-    category: Tenant / Circle
+  - title: Cover Sing Competition
+    category: Competition
     status: open
     deadline: 2027-01-20
-    fee: Rp 250.000 / meja
+    fee: Rp. 40.000 / peserta
     prizePool: ''
-    description: Pendaftaran circle ilustrator, komik, kerajinan, dan merchandise komunitas ACG.
-    formUrl: ''
-    rulesUrl: ''
-  - title: UtaOdo & Idol Stage Performer
-    category: Performer Audition
-    status: open
-    deadline: 2027-01-15
-    fee: Gratis
-    prizePool: ''
-    description: Audisi terbuka untuk solois utaite, grup dance cover odottemita, dan unit idol lokal.
-    formUrl: ''
-    rulesUrl: ''
-  - title: Cosplay Competition
-    category: Competition
-    status: tba
-    deadline: TBA
-    fee: TBA
-    prizePool: TBA
-    description: Detail kategori lomba dan ketentuan properti akan diumumkan pada gelombang informasi berikutnya.
+    description: Lomba Cover Sing
     formUrl: ''
     rulesUrl: ''
 floorMap:
@@ -207,12 +182,6 @@ tenants:
     day: Day 1 & 2
     summary: Art print, keychain akrilik, dan stiker karakter orisinal.
     link: ''
-  - boothCode: B-02
-    name: Hayu UtaOdo Merch Desk
-    category: Community Booth
-    day: Day 1 & 2
-    summary: Info komunitas, lightstick guide, dan rilisan fisik komunitas.
-    link: https://www.instagram.com/hayu_utaodo/
 merch: []
 access:
   address: Jl. Dr. Djunjunan No.126-128, Sukagalih, Kec. Sukajadi, Kota Bandung, Jawa Barat 40173
