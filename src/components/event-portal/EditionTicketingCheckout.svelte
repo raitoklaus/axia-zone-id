@@ -3,13 +3,10 @@ import { onMount } from "svelte";
 import type { EditionTicketTier } from "@/types/eventPortal";
 import type {
 	OrderCartItem,
-	OrderStatusRecord,
-	OrderStatusResult,
 	OrderSubmitPayload,
 	OrderSubmitResponse,
 	PromoValidationResult,
 	PublicTicketConfig,
-	SavedLocalOrder,
 	TicketCatalogItem,
 	TicketCatalogResponse,
 } from "@/types/ticketing";
@@ -34,7 +31,6 @@ let {
 	fallbackTiers = [],
 }: Props = $props();
 
-const LOCAL_ORDERS_KEY = "axia-ticket-orders-v1";
 const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = new Set([
 	"image/jpeg",
@@ -99,9 +95,6 @@ let promoResult = $state<PromoValidationResult | null>(null);
 let appliedPromoCode = $state<string>("");
 let lastValidatedSubtotal = $state<number>(-1);
 
-// Unique code (3 digits 101-999 when payable > 0)
-let sessionUniqueCode = $state<number>(0);
-
 // QRIS image state
 let qrisLoadError = $state<boolean>(false);
 
@@ -127,15 +120,6 @@ let confirmedBuyerSummary = $state<{
 // Copy feedback
 let copiedNominal = $state<boolean>(false);
 let copiedOrderId = $state<boolean>(false);
-
-// Local order history & status lookup
-let savedOrders = $state<SavedLocalOrder[]>([]);
-let statusOrderId = $state<string>("");
-let statusEmail = $state<string>("");
-let statusLoading = $state<boolean>(false);
-let statusError = $state<string>("");
-let statusRecord = $state<OrderStatusRecord | null>(null);
-let statusNotFound = $state<boolean>(false);
 
 function formatIdr(amount: number): string {
 	return new Intl.NumberFormat("id-ID", {
@@ -166,10 +150,6 @@ function formatWhatsappPreview(normalized: string): string {
 		return `+62 ${normalized.slice(2)}`;
 	}
 	return `+${normalized}`;
-}
-
-function generateUniqueCode(): number {
-	return Math.floor(Math.random() * 899) + 101;
 }
 
 function getFallbackPerks(tierName: string): string[] {
@@ -222,30 +202,13 @@ const discountAmount = $derived<number>(
 		: 0,
 );
 
-const netBeforeUnique = $derived<number>(
-	Math.max(0, cartSubtotal - discountAmount),
-);
-
-const activeUniqueCode = $derived<number>(
-	netBeforeUnique > 0 ? sessionUniqueCode : 0,
-);
-
-const totalPrice = $derived<number>(netBeforeUnique + activeUniqueCode);
+const totalPrice = $derived<number>(Math.max(0, cartSubtotal - discountAmount));
 
 const normalizedWhatsapp = $derived<string>(normalizeWhatsapp(buyerWhatsapp));
 
 const effectiveQrisUrl = $derived<string>(
 	remoteConfig?.qrisImageUrl || qrisImageUrl || "",
 );
-
-// Keep unique code initialized when cart becomes payable
-$effect(() => {
-	if (netBeforeUnique > 0 && sessionUniqueCode === 0) {
-		sessionUniqueCode = generateUniqueCode();
-	} else if (netBeforeUnique === 0 && sessionUniqueCode !== 0) {
-		sessionUniqueCode = 0;
-	}
-});
 
 // Auto-revalidate promo when cart subtotal changes
 $effect(() => {
@@ -264,42 +227,6 @@ $effect(() => {
 		}
 	}
 });
-
-function loadSavedOrders(): void {
-	if (typeof window === "undefined") return;
-	try {
-		const raw = window.localStorage.getItem(LOCAL_ORDERS_KEY);
-		if (!raw) {
-			savedOrders = [];
-			return;
-		}
-		const parsed: unknown = JSON.parse(raw);
-		if (Array.isArray(parsed)) {
-			savedOrders = parsed.filter(
-				(entry): entry is SavedLocalOrder =>
-					typeof entry === "object" &&
-					entry !== null &&
-					typeof (entry as SavedLocalOrder).orderId === "string",
-			);
-		}
-	} catch {
-		savedOrders = [];
-	}
-}
-
-function saveOrderLocally(order: SavedLocalOrder): void {
-	if (typeof window === "undefined") return;
-	const updated = [
-		order,
-		...savedOrders.filter((item) => item.orderId !== order.orderId),
-	].slice(0, 10);
-	savedOrders = updated;
-	try {
-		window.localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(updated));
-	} catch {
-		// Ignore storage quota errors
-	}
-}
 
 async function fetchCatalog(): Promise<void> {
 	mode = "loading";
@@ -367,7 +294,6 @@ async function fetchCatalog(): Promise<void> {
 }
 
 onMount(() => {
-	loadSavedOrders();
 	void fetchCatalog();
 });
 
@@ -630,7 +556,7 @@ async function handleSubmit(event: SubmitEvent): Promise<void> {
 			subtotal: item.price * item.quantity,
 		})),
 		redeemCode: appliedPromoCode,
-		uniqueCode: activeUniqueCode,
+		uniqueCode: 0,
 		receiptBase64,
 		receiptFileName,
 		receiptMimeType,
@@ -656,7 +582,6 @@ async function handleSubmit(event: SubmitEvent): Promise<void> {
 			.join(", ");
 
 		const finalTotal = data.totalPrice ?? totalPrice;
-		const orderId = data.orderId || "";
 
 		confirmedOrder = {
 			...data,
@@ -668,18 +593,6 @@ async function handleSubmit(event: SubmitEvent): Promise<void> {
 			whatsapp: formatWhatsappPreview(normalizedWhatsapp),
 			itemsSummary,
 		};
-
-		if (orderId) {
-			saveOrderLocally({
-				orderId,
-				createdAt: new Date().toISOString(),
-				totalPrice: finalTotal,
-				email: buyerEmail.trim(),
-				itemsSummary,
-			});
-			statusOrderId = orderId;
-			statusEmail = buyerEmail.trim();
-		}
 
 		confirmDialogEl?.showModal();
 	} catch {
@@ -700,99 +613,10 @@ function resetAfterOrder(): void {
 	errors = { cart: "", name: "", email: "", whatsapp: "", receipt: "" };
 	handleRemovePromo();
 	clearReceipt();
-	sessionUniqueCode = 0;
 	submitError = "";
 	confirmedOrder = null;
 	confirmedBuyerSummary = null;
 	void fetchCatalog();
-}
-
-async function lookupOrderStatus(
-	orderIdInput?: string,
-	emailInput?: string,
-): Promise<void> {
-	const id = (orderIdInput ?? statusOrderId).trim();
-	const email = (emailInput ?? statusEmail).trim();
-
-	statusError = "";
-	statusRecord = null;
-	statusNotFound = false;
-
-	if (!id || !email) {
-		statusError = "Masukkan Order ID dan Email yang digunakan saat memesan.";
-		return;
-	}
-
-	statusOrderId = id;
-	statusEmail = email;
-	statusLoading = true;
-
-	try {
-		let data: OrderStatusResult | null = null;
-		try {
-			const response = await fetch(scriptUrl, {
-				method: "POST",
-				headers: { "Content-Type": "text/plain;charset=utf-8" },
-				body: JSON.stringify({
-					action: "orderStatus",
-					orderId: id,
-					email,
-				}),
-			});
-			data = (await response.json()) as OrderStatusResult;
-		} catch {
-			const sep = scriptUrl.includes("?") ? "&" : "?";
-			const fallbackRes = await fetch(
-				`${scriptUrl}${sep}action=orderStatus&orderId=${encodeURIComponent(id)}&email=${encodeURIComponent(email)}`,
-			);
-			data = (await fallbackRes.json()) as OrderStatusResult;
-		}
-
-		if (!data?.ok) {
-			statusError = data?.message || "Gagal memeriksa status pesanan saat ini.";
-			return;
-		}
-
-		if (!data.found || !data.order) {
-			statusNotFound = true;
-			return;
-		}
-
-		statusRecord = data.order;
-	} catch {
-		statusError = "Terjadi gangguan jaringan saat memeriksa status pesanan.";
-	} finally {
-		statusLoading = false;
-	}
-}
-
-function getOrderStatusBadge(status: string): {
-	label: string;
-	toneClass: string;
-} {
-	const normalized = status.trim().toUpperCase();
-	if (normalized === "APPROVED") {
-		return {
-			label: "Disetujui (E-Ticket Terkirim)",
-			toneClass: "ep-status-approved",
-		};
-	}
-	if (normalized === "APPROVED_QUEUED") {
-		return {
-			label: "Disetujui (Antrean Pengiriman)",
-			toneClass: "ep-status-approved",
-		};
-	}
-	if (normalized === "REJECTED") {
-		return {
-			label: "Ditolak / Perlu Konfirmasi",
-			toneClass: "ep-status-rejected",
-		};
-	}
-	return {
-		label: "Menunggu Verifikasi Panitia",
-		toneClass: "ep-status-pending",
-	};
 }
 </script>
 
@@ -1310,13 +1134,6 @@ function getOrderStatusBadge(status: string): {
 								</div>
 							{/if}
 
-							{#if activeUniqueCode > 0}
-								<div class="flex items-center justify-between gap-2">
-									<span class="text-(--ep-muted)">Kode Unik Verifikasi</span>
-									<span class="font-bold text-(--ep-ink)">+{formatIdr(activeUniqueCode)}</span>
-								</div>
-							{/if}
-
 							<div class="pt-2 mt-1 border-t border-(--ep-border) flex flex-wrap items-center justify-between gap-2">
 								<div>
 									<span class="block text-xs font-bold uppercase tracking-wider text-(--ep-muted) ep-heading-font">
@@ -1481,122 +1298,6 @@ function getOrderStatusBadge(status: string): {
 			</aside>
 		</form>
 	{/if}
-
-	<!-- Local Order History & Live Order Status Lookup -->
-	<details class="ep-faq-item">
-		<summary class="ep-faq-summary ep-heading-font">
-			Cek Status Pesanan & Riwayat Perangkat
-		</summary>
-		<div class="ep-faq-answer flex flex-col gap-5 !pl-4 sm:!pl-6">
-			{#if savedOrders.length > 0}
-				<div class="flex flex-col gap-2">
-					<p class="m-0 text-xs font-extrabold uppercase tracking-wider text-(--ep-muted) ep-heading-font">
-						Pesanan Tersimpan di Perangkat Ini
-					</p>
-					<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-						{#each savedOrders as saved (saved.orderId)}
-							<button
-								type="button"
-								onclick={() => void lookupOrderStatus(saved.orderId, saved.email)}
-								class="text-left p-3 rounded-lg border ep-control-border bg-(--ep-surface-alt) hover:border-(--ep-accent) transition-colors min-h-[44px]"
-							>
-								<div class="flex items-center justify-between gap-2">
-									<span class="font-extrabold text-xs sm:text-sm text-(--ep-accent-text) ep-heading-font">
-										{saved.orderId}
-									</span>
-									<span class="text-xs font-bold text-(--ep-ink)">
-										{formatIdr(saved.totalPrice)}
-									</span>
-								</div>
-								<p class="mt-1 mb-0 text-xs text-(--ep-muted) truncate">
-									{saved.itemsSummary}
-								</p>
-							</button>
-						{/each}
-					</div>
-				</div>
-			{/if}
-
-			<div class="flex flex-col gap-3">
-				<p class="m-0 text-sm text-(--ep-ink) font-semibold">
-					Periksa Status Verifikasi Pesanan
-				</p>
-				<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-					<div class="flex flex-col gap-1">
-						<label for="ep-status-order-id" class="text-xs font-bold text-(--ep-ink)">
-							Order ID
-						</label>
-						<input
-							id="ep-status-order-id"
-							type="text"
-							bind:value={statusOrderId}
-							placeholder="Contoh: AXIA-2026-001"
-							class="w-full min-h-[48px] px-3.5 py-2 rounded-lg border ep-control-border bg-(--ep-surface-alt) text-(--ep-ink) text-base"
-						/>
-					</div>
-					<div class="flex flex-col gap-1">
-						<label for="ep-status-email" class="text-xs font-bold text-(--ep-ink)">
-							Email Pemesan
-						</label>
-						<input
-							id="ep-status-email"
-							type="email"
-							bind:value={statusEmail}
-							placeholder="nama@email.com"
-							class="w-full min-h-[48px] px-3.5 py-2 rounded-lg border ep-control-border bg-(--ep-surface-alt) text-(--ep-ink) text-base"
-						/>
-					</div>
-				</div>
-				<div>
-					<button
-						type="button"
-						onclick={() => void lookupOrderStatus()}
-						disabled={statusLoading}
-						class="ep-btn-outline"
-					>
-						{statusLoading ? "Memeriksa Status..." : "Cek Status Pesanan"}
-					</button>
-				</div>
-
-				{#if statusError}
-					<p role="alert" class="m-0 text-xs sm:text-sm font-semibold text-red-700 dark:text-red-300">
-						{statusError}
-					</p>
-				{:else if statusNotFound}
-					<p role="status" class="m-0 text-xs sm:text-sm font-semibold text-(--ep-muted)">
-						Pesanan tidak ditemukan. Pastikan Order ID dan alamat email sudah sesuai.
-					</p>
-				{:else if statusRecord}
-					{@const badge = getOrderStatusBadge(statusRecord.status)}
-					<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-4 flex flex-col gap-2">
-						<div class="flex flex-wrap items-center justify-between gap-2">
-							<span class="font-extrabold text-sm text-(--ep-ink) ep-heading-font">
-								{statusRecord.orderId}
-							</span>
-							<span class={`px-2.5 py-0.5 rounded text-xs font-bold ${badge.toneClass}`}>
-								{badge.label}
-							</span>
-						</div>
-						<p class="m-0 text-sm font-bold text-(--ep-accent-text)">
-							Total: {formatIdr(statusRecord.totalPrice)}
-						</p>
-						{#if statusRecord.items && statusRecord.items.length > 0}
-							<ul class="m-0 pl-4 text-xs sm:text-sm text-(--ep-muted)">
-								{#each statusRecord.items as item}
-									<li>{item.name} x{item.quantity}</li>
-								{/each}
-							</ul>
-						{/if}
-						{#if statusRecord.verifiedAt}
-							<p class="m-0 text-xs text-(--ep-muted)">
-								Diverifikasi pada: {statusRecord.verifiedAt}
-							</p>
-						{/if}
-					</div>
-				{/if}
-			</div>
-		</div>
-	</details>
 </div>
 
 <!-- Native <dialog closedby="any"> for Legacy v1 HTML Form Fallback -->
@@ -1718,7 +1419,7 @@ function getOrderStatusBadge(status: string): {
 
 			<p class="m-0 text-xs sm:text-sm text-(--ep-muted)">
 				{confirmedOrder.message ||
-					"Panitia akan memverifikasi bukti pembayaran Anda dan mengirimkan e-ticket ke email terdaftar. Simpan Order ID untuk memantau status pesanan."}
+					"Panitia akan memverifikasi bukti pembayaran Anda dan mengirimkan e-ticket ke email terdaftar. Simpan Order ID sebagai bukti pemesanan Anda."}
 			</p>
 
 			<button
@@ -1769,24 +1470,8 @@ function getOrderStatusBadge(status: string): {
 		background-color: #fef3c7;
 		color: #92400e;
 	}
-	.ep-status-approved {
-		background-color: #d1fae5;
-		color: #065f46;
-	}
-	.ep-status-rejected {
-		background-color: #fee2e2;
-		color: #991b1b;
-	}
 	:global(:root.dark) .ep-status-pending {
 		background-color: rgba(245, 158, 11, 0.22);
 		color: #fde68a;
-	}
-	:global(:root.dark) .ep-status-approved {
-		background-color: rgba(16, 185, 129, 0.22);
-		color: #a7f3d0;
-	}
-	:global(:root.dark) .ep-status-rejected {
-		background-color: rgba(239, 68, 68, 0.22);
-		color: #fecaca;
 	}
 </style>

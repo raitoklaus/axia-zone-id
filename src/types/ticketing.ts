@@ -65,32 +65,3 @@ export type OrderSubmitResponse = {
 	status?: string;
 	message: string;
 };
-
-export type OrderStatusItem = {
-	name: string;
-	quantity: number;
-};
-
-export type OrderStatusRecord = {
-	orderId: string;
-	timestamp: string;
-	status: string;
-	totalPrice: number;
-	verifiedAt: string;
-	items: OrderStatusItem[];
-};
-
-export type OrderStatusResult = {
-	ok: boolean;
-	found: boolean;
-	order?: OrderStatusRecord;
-	message?: string;
-};
-
-export type SavedLocalOrder = {
-	orderId: string;
-	createdAt: string;
-	totalPrice: number;
-	email: string;
-	itemsSummary: string;
-};
