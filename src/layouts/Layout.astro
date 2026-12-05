@@ -639,7 +639,7 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
           var vh = window.innerHeight || 1;
           var maxScroll = Math.max(1, root.scrollHeight - vh);
           var progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-          root.style.setProperty("--axia-parallax-y", (-36 * progress).toFixed(3) + "vh");
+          root.style.setProperty("--axia-parallax-y", (-85 * progress).toFixed(3) + "vh");
 
           if (root.getAttribute("data-wallpaper-mode") === "banner") {
             var wrap = document.getElementById("wallpaper-wrapper");
@@ -648,7 +648,7 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
               var r = wrap.getBoundingClientRect();
               var p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
               inner.style.transform =
-                "translate3d(0, " + (-4 + 26 * p).toFixed(2) + "%, 0) scale(1.12)";
+                "translate3d(0, " + (-6 + 38 * p).toFixed(2) + "%, 0) scale(1.18)";
             }
           }
         };
