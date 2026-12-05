@@ -79,6 +79,15 @@ collections:
       - { label: "Official Instagram", name: "instagram", widget: "string", required: false }
       - { label: "Official URL", name: "officialUrl", widget: "string", required: false }
       - { label: "Ticket URL", name: "ticketUrl", widget: "string", required: false }
+      - label: "In-Site Ticketing Checkout"
+        name: "ticketing"
+        widget: "object"
+        collapsed: true
+        required: false
+        fields:
+          - { label: "Checkout Mode", name: "mode", widget: "select", options: ["auto", "appscript", "external"], default: "auto", required: false }
+          - { label: "Google Apps Script Web App URL", name: "appScriptUrl", widget: "string", required: false }
+          - { label: "QRIS Payment Image", name: "qrisImage", widget: "image", required: false }
       - { label: "Featured on Portal Hero", name: "featured", widget: "boolean", default: false, required: false }
       - { label: "Sync to Event Calendar & Home Schedule", name: "syncToCalendar", widget: "boolean", default: true, required: false }
       - { label: "Major Event Priority", name: "majorEvent", widget: "boolean", default: true, required: false }

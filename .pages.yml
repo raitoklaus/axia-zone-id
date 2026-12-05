@@ -368,6 +368,22 @@ content:
       - name: ticketUrl
         label: Ticket URL
         type: string
+      - name: ticketing
+        label: In-Site Ticketing Checkout
+        type: object
+        fields:
+          - name: mode
+            label: Checkout Mode
+            type: select
+            default: auto
+            options:
+              values: [auto, appscript, external]
+          - name: appScriptUrl
+            label: Google Apps Script Web App URL
+            type: string
+          - name: qrisImage
+            label: QRIS Payment Image URL
+            type: string
       - name: status
         label: Status
         type: select

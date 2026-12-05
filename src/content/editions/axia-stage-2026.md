@@ -19,6 +19,10 @@ organizer: Wibu Baleendah
 instagram: '@wibu_baleendah'
 officialUrl: https://axia.zone.id/events/2.5D-Fanstage/
 ticketUrl: https://script.google.com/macros/s/AKfycbxWzDKVw0OWdQAzkEJ-vRJROtNBeaHlpe8UhXqBos2wtTthfz1akkTNqd6oFb5l4vzF/exec
+ticketing:
+  mode: appscript
+  appScriptUrl: https://script.google.com/macros/s/AKfycbxWzDKVw0OWdQAzkEJ-vRJROtNBeaHlpe8UhXqBos2wtTthfz1akkTNqd6oFb5l4vzF/exec
+  qrisImage: https://i.imgur.com/DwFXqHB.png
 featured: true
 syncToCalendar: true
 majorEvent: true
@@ -372,6 +376,9 @@ partners:
     logo: /assets/images/partners/hayu-utaodo.svg
     url: https://www.instagram.com/hayu_utaodo/
 faq:
+  - category: Tickets
+    question: Bagaimana cara membeli tiket dan proses verifikasi QRIS di halaman ini?
+    answer: Pilih jenis dan jumlah tiket langsung di bagian Tickets & Passes pada halaman ini, masukkan kode promo jika ada, lalu isi data pemesan. Setelah itu pindai kode QRIS dengan nominal yang tertera, unggah bukti pembayaran, dan kirim pesanan. Panitia akan memverifikasi pembayaran Anda secara manual; setelah disetujui, E-Ticket dengan kode QR akan dikirim ke email Anda dan status pesanan juga dapat dicek langsung di halaman ini.
   - category: Tickets
     question: Apakah tiket tersedia On The Spot (OTS) di lokasi acara?
     answer: Ya, tiket OTS disiapkan selama kuota harian venue masih tersedia. Pembelian presale disarankan untuk menghindari antrean.

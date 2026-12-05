@@ -154,6 +154,14 @@ export type EditionRundownItem = {
 
 export type EditionTicketStatus = "available" | "limited" | "sold-out" | "tba";
 
+export type EditionTicketingMode = "auto" | "appscript" | "external";
+
+export type EditionTicketingConfig = {
+	mode: EditionTicketingMode;
+	appScriptUrl: string;
+	qrisImage: string;
+};
+
 export type EditionTicketTier = {
 	name: string;
 	price: string;
@@ -265,6 +273,7 @@ export type EventEditionData = {
 	instagram: string;
 	officialUrl: string;
 	ticketUrl: string;
+	ticketing: EditionTicketingConfig;
 	status: EventStatus;
 	featured: boolean;
 	syncToCalendar: boolean;

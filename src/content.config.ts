@@ -496,6 +496,21 @@ const editionsCollection: ContentCollection<EventEditionData> =
 			instagram: z.string().optional().default(""),
 			officialUrl: z.string().optional().default(""),
 			ticketUrl: z.string().optional().default(""),
+			ticketing: z
+				.object({
+					mode: z
+						.enum(["auto", "appscript", "external"])
+						.optional()
+						.default("auto"),
+					appScriptUrl: z.string().optional().default(""),
+					qrisImage: z.string().optional().default(""),
+				})
+				.optional()
+				.default({
+					mode: "auto",
+					appScriptUrl: "",
+					qrisImage: "",
+				}),
 			status: z
 				.enum(["upcoming", "ongoing", "completed", "cancelled", "postponed"])
 				.optional()

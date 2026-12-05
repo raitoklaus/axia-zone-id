@@ -8,6 +8,7 @@ import EditionLineup from "@/components/event-portal/EditionLineup.svelte";
 import EditionRundown from "@/components/event-portal/EditionRundown.svelte";
 import EditionTbaCard from "@/components/event-portal/EditionTbaCard.astro";
 import EditionTenantCatalog from "@/components/event-portal/EditionTenantCatalog.svelte";
+import EditionTicketingCheckout from "@/components/event-portal/EditionTicketingCheckout.svelte";
 import PortalFooter from "@/components/event-portal/PortalFooter.astro";
 import PortalFullscreenHero, {
 	type HeroActionLink,
@@ -194,26 +195,43 @@ const mapAnchor = d.sections.floorMap
 		? "#access"
 		: "#top";
 
-const primaryHeroCta: HeroActionLink | undefined = d.ticketUrl
+const resolvedAppScriptUrl =
+	d.ticketing.appScriptUrl ||
+	(d.ticketUrl.startsWith("https://script.google.com/macros/s/")
+		? d.ticketUrl
+		: "");
+const useInSiteAppScript =
+	d.sections.tickets &&
+	Boolean(resolvedAppScriptUrl) &&
+	d.ticketing.mode !== "external";
+
+const primaryHeroCta: HeroActionLink | undefined = useInSiteAppScript
 	? {
 			label: "Buy Your Ticket Now",
-			href: d.ticketUrl,
-			external: true,
-			icon: "material-symbols:open-in-new-rounded",
+			href: "#tickets",
+			external: false,
+			icon: "material-symbols:confirmation-number-outline-rounded",
 		}
-	: d.sections.tickets
+	: d.ticketUrl
 		? {
 				label: "Buy Your Ticket Now",
-				href: "#tickets",
-				icon: "material-symbols:confirmation-number-outline-rounded",
+				href: d.ticketUrl,
+				external: true,
+				icon: "material-symbols:open-in-new-rounded",
 			}
-		: d.sections.lineup
+		: d.sections.tickets
 			? {
-					label: "View Lineup",
-					href: "#lineup",
-					icon: "material-symbols:arrow-downward-rounded",
+					label: "Buy Your Ticket Now",
+					href: "#tickets",
+					icon: "material-symbols:confirmation-number-outline-rounded",
 				}
-			: undefined;
+			: d.sections.lineup
+				? {
+						label: "View Lineup",
+						href: "#lineup",
+						icon: "material-symbols:arrow-downward-rounded",
+					}
+				: undefined;
 
 const secondaryHeroCtas: HeroActionLink[] = [
 	...(d.sections.registration
@@ -263,9 +281,9 @@ const secondaryHeroCtas: HeroActionLink[] = [
 			brandHref="#top"
 			navLinks={primaryNavLinks}
 			drawerLinks={drawerNavLinks}
-			primaryActionLabel={d.ticketUrl ? "Get Tickets" : d.sections.tickets ? "Tickets" : undefined}
-			primaryActionHref={d.ticketUrl || (d.sections.tickets ? "#tickets" : undefined)}
-			primaryActionExternal={Boolean(d.ticketUrl)}
+			primaryActionLabel={useInSiteAppScript ? "Get Tickets" : d.ticketUrl ? "Get Tickets" : d.sections.tickets ? "Tickets" : undefined}
+			primaryActionHref={useInSiteAppScript ? "#tickets" : d.ticketUrl || (d.sections.tickets ? "#tickets" : undefined)}
+			primaryActionExternal={!useInSiteAppScript && Boolean(d.ticketUrl)}
 			isEditionPage={true}
 			overDarkHero={d.heroArtStyle === "fullbleed"}
 		/>
@@ -565,7 +583,18 @@ const secondaryHeroCtas: HeroActionLink[] = [
 								Tickets &amp; Passes
 							</h2>
 						</div>
-						{d.tickets.length > 0 ? (
+						{useInSiteAppScript ? (
+							<EditionTicketingCheckout
+								client:visible
+								scriptUrl={resolvedAppScriptUrl}
+								eventTitle={d.title}
+								dateRange={dateRange}
+								venueLine={`${d.venue}, ${d.city}`}
+								htmLabel={d.htm}
+								qrisImageUrl={d.ticketing.qrisImage}
+								fallbackTiers={d.tickets}
+							/>
+						) : d.tickets.length > 0 ? (
 							<div class={ticketGridClass}>
 								{d.tickets.map((tier) => (
 									<article class="axia-sekai-card flex flex-col overflow-hidden">
