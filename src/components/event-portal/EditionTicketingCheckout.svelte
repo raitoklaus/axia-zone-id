@@ -42,6 +42,7 @@ const ALLOWED_MIME_TYPES = new Set([
 type CatalogMode = "loading" | "live" | "empty" | "fallback";
 
 let mode = $state<CatalogMode>("loading");
+let isRefreshing = $state<boolean>(false);
 let fallbackReason = $state<string>("");
 let remoteConfig = $state<PublicTicketConfig | null>(null);
 let catalog = $state<TicketCatalogItem[]>([]);
@@ -228,24 +229,35 @@ $effect(() => {
 	}
 });
 
-async function fetchCatalog(): Promise<void> {
-	mode = "loading";
-	fallbackReason = "";
-	qrisLoadError = false;
+async function fetchCatalog(options?: { background?: boolean }): Promise<void> {
+	const isBackground = Boolean(options?.background) || catalog.length > 0;
+	if (isBackground) {
+		isRefreshing = true;
+	} else {
+		mode = "loading";
+		fallbackReason = "";
+		qrisLoadError = false;
+	}
 
 	if (!scriptUrl?.trim()) {
-		mode = "fallback";
-		fallbackReason =
-			"Endpoint pemesanan belum dikonfigurasi. Gunakan informasi tier di bawah ini.";
+		if (!isBackground || catalog.length === 0) {
+			mode = "fallback";
+			fallbackReason =
+				"Endpoint pemesanan belum dikonfigurasi. Gunakan informasi tier di bawah ini.";
+		}
+		isRefreshing = false;
 		return;
 	}
 
 	try {
 		const separator = scriptUrl.includes("?") ? "&" : "?";
-		const response = await fetch(`${scriptUrl}${separator}action=catalog`, {
-			method: "GET",
-			headers: { Accept: "application/json, text/html;q=0.9" },
-		});
+		const response = await fetch(
+			`${scriptUrl}${separator}action=catalog&_t=${Date.now()}`,
+			{
+				method: "GET",
+				headers: { Accept: "application/json, text/html;q=0.9" },
+			},
+		);
 
 		const contentType = (
 			response.headers.get("content-type") ?? ""
@@ -253,18 +265,22 @@ async function fetchCatalog(): Promise<void> {
 		const text = await response.text();
 
 		if (contentType.includes("text/html") || text.trim().startsWith("<")) {
-			mode = "fallback";
-			fallbackReason =
-				"Sistem pemesanan masih menggunakan form v1. Klik tombol di bawah untuk membuka form pemesanan.";
+			if (!isBackground || catalog.length === 0) {
+				mode = "fallback";
+				fallbackReason =
+					"Sistem pemesanan masih menggunakan form v1. Klik tombol di bawah untuk membuka form pemesanan.";
+			}
 			return;
 		}
 
 		const data = JSON.parse(text) as TicketCatalogResponse;
 		if (!response.ok || !data.ok) {
-			mode = "fallback";
-			fallbackReason =
-				data.message ||
-				"Layanan katalog tiket sedang tidak merespons. Anda dapat menggunakan form alternatif.";
+			if (!isBackground || catalog.length === 0) {
+				mode = "fallback";
+				fallbackReason =
+					data.message ||
+					"Layanan katalog tiket sedang tidak merespons. Anda dapat menggunakan form alternatif.";
+			}
 			return;
 		}
 
@@ -287,9 +303,13 @@ async function fetchCatalog(): Promise<void> {
 
 		mode = items.length > 0 ? "live" : "empty";
 	} catch {
-		mode = "fallback";
-		fallbackReason =
-			"Gagal terhubung ke server kuota tiket. Periksa koneksi internet atau buka form pemesanan langsung.";
+		if (!isBackground || catalog.length === 0) {
+			mode = "fallback";
+			fallbackReason =
+				"Gagal terhubung ke server kuota tiket. Periksa koneksi internet atau buka form pemesanan langsung.";
+		}
+	} finally {
+		isRefreshing = false;
 	}
 }
 
@@ -604,7 +624,11 @@ async function handleSubmit(event: SubmitEvent): Promise<void> {
 }
 
 function resetAfterOrder(): void {
-	confirmDialogEl?.close();
+	confirmedOrder = null;
+	confirmedBuyerSummary = null;
+	if (confirmDialogEl?.open) {
+		confirmDialogEl.close();
+	}
 	quantities = {};
 	buyerName = "";
 	buyerEmail = "";
@@ -614,9 +638,14 @@ function resetAfterOrder(): void {
 	handleRemovePromo();
 	clearReceipt();
 	submitError = "";
-	confirmedOrder = null;
-	confirmedBuyerSummary = null;
-	void fetchCatalog();
+	void fetchCatalog({ background: true });
+	catalogSectionEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function handleConfirmDialogClose(): void {
+	if (confirmedOrder) {
+		resetAfterOrder();
+	}
 }
 </script>
 
@@ -790,10 +819,11 @@ function resetAfterOrder(): void {
 							</div>
 							<button
 								type="button"
-								onclick={() => void fetchCatalog()}
+								onclick={() => void fetchCatalog({ background: true })}
+								disabled={isRefreshing}
 								class="ep-btn-outline text-xs py-1.5 px-3"
 							>
-								Muat Ulang Kuota
+								{isRefreshing ? "Memperbarui..." : "Muat Ulang Kuota"}
 							</button>
 						</div>
 
@@ -1349,6 +1379,7 @@ function resetAfterOrder(): void {
 <dialog
 	bind:this={confirmDialogEl}
 	closedby="any"
+	onclose={handleConfirmDialogClose}
 	class="ep-dialog w-full max-w-lg"
 	aria-labelledby="ep-confirm-title"
 >
