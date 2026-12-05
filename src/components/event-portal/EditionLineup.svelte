@@ -105,7 +105,7 @@ function handlePointerUp(e: PointerEvent): void {
 							class="ep-guest-photo w-full h-full object-cover block"
 						/>
 					{:else if member.logo}
-						<div class="axia-event-stage is-editorial h-full w-full flex items-center justify-center p-8">
+						<div class="axia-event-stage is-editorial h-full w-full flex items-center justify-center p-5">
 							<img
 								src={resolveUploadThumbUrl(member.logo)}
 								alt={member.name}
@@ -135,11 +135,11 @@ function handlePointerUp(e: PointerEvent): void {
 							<img
 								src={resolveUploadThumbUrl(member.logo)}
 								alt=""
-								width="160"
-								height="80"
+								width="240"
+								height="120"
 								loading="lazy"
 								decoding="async"
-								class="w-full h-full object-contain block"
+								class="h-full w-auto max-w-full object-contain block"
 							/>
 						</span>
 					</div>
@@ -279,7 +279,7 @@ function handlePointerUp(e: PointerEvent): void {
 								height="64"
 								loading="lazy"
 								decoding="async"
-								class="max-h-16 w-auto max-w-full object-contain block"
+								class="max-h-20 sm:max-h-24 w-auto max-w-full object-contain block"
 							/>
 						</div>
 					{/if}
@@ -360,6 +360,8 @@ function handlePointerUp(e: PointerEvent): void {
 	/* Chibicon-inspired Hover Animation in Axia Project SEKAI Style */
 	.ep-guest-card {
 		position: relative;
+		container-type: inline-size;
+		--ep-badge-h: clamp(4.75rem, 28cqi, 6.25rem);
 		transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
 			box-shadow 0.28s ease,
 			border-color 0.28s ease;
@@ -394,11 +396,13 @@ function handlePointerUp(e: PointerEvent): void {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 5.25rem;
-		height: 3.25rem;
-		margin-top: -2.25rem;
-		padding: 0.3rem 0.45rem;
-		border-radius: 0.75rem;
+		width: fit-content;
+		min-width: clamp(6rem, 42cqi, 8.75rem);
+		max-width: min(86cqi, 14rem);
+		height: var(--ep-badge-h);
+		margin-top: calc(var(--ep-badge-h) * -0.56);
+		padding: 0.35rem 0.65rem;
+		border-radius: 0.9rem;
 		background: var(--ep-surface, #ffffff);
 		border: 2px solid var(--ep-accent, #0c6fc4);
 		box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
@@ -406,30 +410,17 @@ function handlePointerUp(e: PointerEvent): void {
 			box-shadow 0.3s ease;
 	}
 
-	@media (min-width: 640px) {
-		.ep-guest-logo-badge {
-			width: 6.75rem;
-			height: 4.25rem;
-			margin-top: -2.85rem;
-			padding: 0.4rem 0.55rem;
-			border-radius: 0.9rem;
-		}
-	}
-
 	.ep-guest-body {
 		padding: 0.85rem 0.75rem;
 	}
 
 	.ep-guest-body.has-logo-badge {
-		padding-top: 2.75rem;
+		padding-top: calc(var(--ep-badge-h) * 0.48 + 0.9rem);
 	}
 
 	@media (min-width: 640px) {
 		.ep-guest-body {
 			padding: 1rem;
-		}
-		.ep-guest-body.has-logo-badge {
-			padding-top: 3.5rem;
 		}
 	}
 
@@ -446,7 +437,7 @@ function handlePointerUp(e: PointerEvent): void {
 	}
 
 	.ep-guest-logo-img {
-		max-height: 3.1rem;
+		max-height: clamp(3.5rem, 18cqi, 4.75rem);
 		width: auto;
 		max-width: 100%;
 		object-fit: contain;

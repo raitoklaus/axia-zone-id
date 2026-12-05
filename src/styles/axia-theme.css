@@ -39,11 +39,10 @@
 	cursor: pointer;
 }
 
-/* Project SEKAI iridescent prism backdrop with sparse geometric confetti */
+/* Project SEKAI iridescent prism backdrop with GPU-composited confetti parallax layer */
 body {
 	background-color: var(--page-bg);
 	background-image:
-		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Ccircle cx='46' cy='54' r='11' fill='none' stroke='%231898f2' stroke-opacity='0.14' stroke-width='2'/%3E%3Cpolygon points='280,38 296,66 264,64' fill='none' stroke='%23c22774' stroke-opacity='0.13' stroke-width='2'/%3E%3Cpolygon points='115,210 132,202 126,220' fill='%233ee6d0' fill-opacity='0.18'/%3E%3Ccircle cx='310' cy='215' r='4.5' fill='%231898f2' fill-opacity='0.16'/%3E%3Ccircle cx='195' cy='125' r='7' fill='none' stroke='%237048d6' stroke-opacity='0.13' stroke-width='1.8'/%3E%3Cpolygon points='62,315 76,330 56,334' fill='none' stroke='%231898f2' stroke-opacity='0.14' stroke-width='1.8'/%3E%3Ccircle cx='248' cy='312' r='3.5' fill='%23c22774' fill-opacity='0.16'/%3E%3C/svg%3E"),
 		repeating-linear-gradient(
 			-28deg,
 			rgba(255, 255, 255, 0.34) 0px,
@@ -58,7 +57,6 @@ body {
 :root.dark body {
 	background-color: var(--page-bg);
 	background-image:
-		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Ccircle cx='46' cy='54' r='11' fill='none' stroke='%235ce1ff' stroke-opacity='0.09' stroke-width='2'/%3E%3Cpolygon points='280,38 296,66 264,64' fill='none' stroke='%23e879f9' stroke-opacity='0.08' stroke-width='2'/%3E%3Cpolygon points='115,210 132,202 126,220' fill='%233ee6d0' fill-opacity='0.09'/%3E%3Ccircle cx='310' cy='215' r='4.5' fill='%235ce1ff' fill-opacity='0.10'/%3E%3Ccircle cx='195' cy='125' r='7' fill='none' stroke='%23818cf8' stroke-opacity='0.09' stroke-width='1.8'/%3E%3Cpolygon points='62,315 76,330 56,334' fill='none' stroke='%2338bdf8' stroke-opacity='0.09' stroke-width='1.8'/%3E%3C/svg%3E"),
 		repeating-linear-gradient(
 			-28deg,
 			rgba(255, 255, 255, 0.022) 0px,
@@ -79,6 +77,60 @@ body {
 	body,
 	:root.dark body {
 		background-attachment: fixed;
+	}
+}
+
+body::before {
+	content: "";
+	position: fixed;
+	inset: -18vh 0;
+	z-index: -1;
+	pointer-events: none;
+	background-repeat: repeat;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Ccircle cx='46' cy='54' r='11' fill='none' stroke='%231898f2' stroke-opacity='0.14' stroke-width='2'/%3E%3Cpolygon points='280,38 296,66 264,64' fill='none' stroke='%23c22774' stroke-opacity='0.13' stroke-width='2'/%3E%3Cpolygon points='115,210 132,202 126,220' fill='%233ee6d0' fill-opacity='0.18'/%3E%3Ccircle cx='310' cy='215' r='4.5' fill='%231898f2' fill-opacity='0.16'/%3E%3Ccircle cx='195' cy='125' r='7' fill='none' stroke='%237048d6' stroke-opacity='0.13' stroke-width='1.8'/%3E%3Cpolygon points='62,315 76,330 56,334' fill='none' stroke='%231898f2' stroke-opacity='0.14' stroke-width='1.8'/%3E%3Ccircle cx='248' cy='312' r='3.5' fill='%23c22774' fill-opacity='0.16'/%3E%3C/svg%3E");
+}
+
+:root.dark body::before {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Ccircle cx='46' cy='54' r='11' fill='none' stroke='%235ce1ff' stroke-opacity='0.09' stroke-width='2'/%3E%3Cpolygon points='280,38 296,66 264,64' fill='none' stroke='%23e879f9' stroke-opacity='0.08' stroke-width='2'/%3E%3Cpolygon points='115,210 132,202 126,220' fill='%233ee6d0' fill-opacity='0.09'/%3E%3Ccircle cx='310' cy='215' r='4.5' fill='%235ce1ff' fill-opacity='0.10'/%3E%3Ccircle cx='195' cy='125' r='7' fill='none' stroke='%23818cf8' stroke-opacity='0.09' stroke-width='1.8'/%3E%3Cpolygon points='62,315 76,330 56,334' fill='none' stroke='%2338bdf8' stroke-opacity='0.09' stroke-width='1.8'/%3E%3C/svg%3E");
+}
+
+@keyframes axia-prism-parallax {
+	from {
+		transform: translate3d(0, 0, 0);
+	}
+	to {
+		transform: translate3d(0, -14vh, 0);
+	}
+}
+
+@keyframes axia-banner-parallax {
+	from {
+		transform: translate3d(0, 0, 0) scale(1.04);
+	}
+	to {
+		transform: translate3d(0, 16%, 0) scale(1.04);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	@supports ((animation-timeline: scroll()) and (animation-range: entry)) {
+		body::before {
+			animation: axia-prism-parallax linear both;
+			animation-timeline: scroll(root block);
+		}
+	}
+
+	@supports ((animation-timeline: view()) and (animation-range: entry)) {
+		html[data-wallpaper-mode="banner"] #wallpaper-wrapper {
+			view-timeline: --axia-banner-parallax block;
+		}
+
+		html[data-wallpaper-mode="banner"] #wallpaper-wrapper #banner-images-container {
+			animation: axia-banner-parallax linear both;
+			animation-timeline: --axia-banner-parallax;
+			animation-range: exit 0% exit 100%;
+			will-change: transform;
+		}
 	}
 }
 
@@ -276,6 +328,12 @@ widget-layout .widget-name {
 
 :root.dark .axia-panel-watermark {
 	-webkit-text-stroke: 1.4px rgba(126, 232, 255, 0.11);
+}
+
+.axia-panel-watermark-center {
+	left: 50%;
+	right: auto;
+	transform: translate(-50%, -50%);
 }
 
 .axia-prism-bar {
@@ -610,6 +668,7 @@ body.wallpaper-transparent .axia-split-card {
 	.axia-split-bar {
 		border: 1px solid CanvasText !important;
 	}
+	body::before,
 	.axia-panel-watermark,
 	.axia-prism-bar {
 		display: none;

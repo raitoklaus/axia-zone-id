@@ -472,8 +472,45 @@ const marqueeItems =
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
-		overflow: hidden;
+		overflow: clip;
+		view-timeline: --ep-hero-parallax block;
 		padding-top: 5rem;
+	}
+
+	@keyframes ep-hero-bg-parallax {
+		from {
+			transform: translate3d(0, -4%, 0) scale(1.1);
+		}
+		to {
+			transform: translate3d(0, 14%, 0) scale(1.1);
+		}
+	}
+
+	@keyframes ep-hero-render-parallax {
+		from {
+			transform: translate3d(0, 0, 0);
+		}
+		to {
+			transform: translate3d(0, 5%, 0);
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		@supports ((animation-timeline: view()) and (animation-range: entry)) {
+			.ep-hero-backdrop-img,
+			.ep-hero-bg-img {
+				animation: ep-hero-bg-parallax linear both;
+				animation-timeline: --ep-hero-parallax;
+				animation-range: exit 0% exit 100%;
+				will-change: transform;
+			}
+
+			.ep-hero-render-img {
+				animation: ep-hero-render-parallax linear both;
+				animation-timeline: --ep-hero-parallax;
+				animation-range: exit 0% exit 100%;
+			}
+		}
 	}
 
 	@media (min-width: 768px) {
