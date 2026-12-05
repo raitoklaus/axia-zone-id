@@ -648,17 +648,7 @@ const editionsCollection: ContentCollection<EventEditionData> =
 							.optional()
 							.default("title"),
 						role: z.string().optional().default(""),
-						tier: z
-							.enum([
-								"Guest Star",
-								"Special Performer",
-								"Performer",
-								"DJ / Anikura",
-								"Cosplay Judge",
-								"MC / Host",
-							])
-							.optional()
-							.default("Performer"),
+						tier: z.string().optional().default("Performer"),
 						day: z.string().optional().default(""),
 						photo: z.string().optional().default(""),
 						bio: z.string().optional().default(""),

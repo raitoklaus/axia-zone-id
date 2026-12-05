@@ -323,7 +323,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 				<section id="registration" class="ep-section">
 					<div class="ep-container">
 						<div class="axia-sekai-card overflow-hidden">
-							<div class="axia-panel-header p-5 md:p-7 border-b border-(--ep-border) flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+							<div class="axia-panel-header p-5 md:p-7 border-b border-(--ep-border)">
 								<span class="axia-panel-watermark" aria-hidden="true">REGISTER</span>
 								<div class="relative z-10">
 									<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent-text) m-0">
@@ -333,9 +333,6 @@ const secondaryHeroCtas: HeroActionLink[] = [
 										Join The Stage
 									</h2>
 								</div>
-								<p class="relative z-10 text-sm text-(--ep-muted) m-0 max-w-md">
-									Pilih kategori pendaftaran untuk berpartisipasi sebagai tenant, performer, maupun peserta kompetisi.
-								</p>
 							</div>
 
 							<div class="p-5 md:p-7">
@@ -443,7 +440,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 			{d.sections.lineup && (
 				<section id="lineup" class="ep-section pt-0">
 					<div class="ep-container flex flex-col gap-5">
-						<div class="axia-panel-header flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-(--ep-border)">
+						<div class="axia-panel-header pb-2 border-b border-(--ep-border)">
 							<span class="axia-panel-watermark" aria-hidden="true">LINEUP</span>
 							<div class="relative z-10">
 								<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent-text) m-0">
@@ -453,9 +450,6 @@ const secondaryHeroCtas: HeroActionLink[] = [
 									Guest Stars &amp; Performers
 								</h2>
 							</div>
-							<p class="relative z-10 text-sm text-(--ep-muted) m-0">
-								Klik Read More pada kartu untuk membuka profil lengkap performer.
-							</p>
 						</div>
 
 						{lineupMembers.length > 0 ? (

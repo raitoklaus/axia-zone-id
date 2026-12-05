@@ -200,7 +200,7 @@ collections:
         fields:
           - { label: "Name", name: "name", widget: "string", required: true }
           - { label: "Role", name: "role", widget: "string", required: false }
-          - { label: "Tier", name: "tier", widget: "select", options: ["Guest Star", "Special Performer", "Performer", "DJ / Anikura", "Cosplay Judge", "MC / Host"], default: "Performer" }
+          - { label: "Category / Tier", name: "tier", widget: "string", default: "Performer", required: false, hint: "Custom category shown on the card badge and lineup filter tabs (e.g. Guest Star, Performer, MC / Host, Band)." }
           - { label: "Day", name: "day", widget: "string", required: false }
           - { label: "Photo", name: "photo", widget: "image", required: false }
           - { label: "Performer Logo (optional)", name: "logo", widget: "image", required: false }

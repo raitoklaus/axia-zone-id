@@ -119,13 +119,7 @@ export type EditionNewsItem = {
 	url: string;
 };
 
-export type EditionGuestTier =
-	| "Guest Star"
-	| "Special Performer"
-	| "Performer"
-	| "DJ / Anikura"
-	| "Cosplay Judge"
-	| "MC / Host";
+export type EditionGuestTier = string;
 
 export type EditionGuestNameDisplay = "title" | "logo" | "both";
 

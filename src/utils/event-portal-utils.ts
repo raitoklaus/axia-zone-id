@@ -173,7 +173,8 @@ export async function resolveEditionLineup(
 			? validWiki.find((p) => removeFileExtension(p.id) === cleanWikiSlug)
 			: undefined;
 
-		const tier: EditionGuestTier = guest.tier || "Performer";
+		const tier: EditionGuestTier = (guest.tier || "").trim() || "Performer";
+		const tierLower = tier.toLowerCase();
 		result.push({
 			name: guest.name || matchedWiki?.data.name || "Performer",
 			logo: guest.logo || "",
@@ -187,7 +188,10 @@ export async function resolveEditionLineup(
 			socialLabel:
 				guest.socialLabel || matchedWiki?.data.socials?.[0]?.label || "",
 			socialUrl: guest.socialUrl || matchedWiki?.data.socials?.[0]?.url || "",
-			isHeadliner: tier === "Guest Star" || tier === "Special Performer",
+			isHeadliner:
+				tierLower === "guest star" ||
+				tierLower === "special performer" ||
+				tierLower === "headliner",
 		});
 	}
 
