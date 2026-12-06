@@ -1,0 +1,169 @@
+---
+import { Icon } from "astro-icon/components";
+import UpcomingEventSchedule from "@/components/wiki/UpcomingEventSchedule.astro";
+import WikiSpotlightSection from "@/components/wiki/WikiSpotlightSection.astro";
+import { siteConfig } from "@/config";
+import siteSettings from "@/data/settings/site.json";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { getSortedPosts } from "@/utils/content-utils";
+import { formatDateToYYYYMMDD } from "@/utils/date-utils";
+import { getPostUrlBySlug, removeFileExtension } from "@/utils/url-utils";
+import "@/styles/banner-home.css";
+import "@/styles/pages/common.css";
+import "@/styles/pages/sponsor.css";
+import "@/styles/admin-preview-prose.css";
+
+export const prerender = true;
+
+const recentPosts = (await getSortedPosts()).slice(0, 3);
+const initialShowSchedule = siteSettings.site.showHomeSchedule !== false;
+const initialShowWiki = siteSettings.site.showHomeWikiSpotlight === true;
+---
+
+<MainGridLayout
+	heading={siteConfig.title}
+	previewAsHome={true}
+>
+	<meta slot="head" name="robots" content="noindex, nofollow" />
+
+	<div data-pagefind-ignore="all" class="flex flex-col gap-4 w-full">
+		<div
+			data-home-sponsor-preview
+			data-preview-field="sponsor"
+			hidden
+			class="flex flex-col gap-4"
+		>
+			<div class="card-base z-10 px-9 py-6 relative w-full">
+				<div class="mb-6">
+					<div class="page-heading">
+						<div class="page-icon" aria-hidden="true">
+							<Icon name="material-symbols:favorite" />
+						</div>
+						<div>
+							<h2 data-sponsor-title>Support &amp; Sponsor</h2>
+							<p data-sponsor-desc>
+								Dukungan komunitas untuk perawatan situs dan dokumentasi event Axia Zone ID.
+							</p>
+						</div>
+					</div>
+
+					<div
+						data-sponsor-usage-box
+						class="mt-4 p-4 rounded-lg bg-(--primary)/8 dark:bg-(--btn-regular-bg) border border-(--primary)/30 dark:border-none usage-info-box"
+					>
+						<div class="flex items-start gap-2">
+							<Icon
+								name="material-symbols:info-outline"
+								class="text-(--primary) text-lg shrink-0 mt-0.5"
+							/>
+							<p
+								data-sponsor-usage-text
+								class="text-sm text-neutral-700 dark:text-neutral-200 leading-relaxed"
+							></p>
+						</div>
+					</div>
+				</div>
+
+				<div data-sponsor-methods class="grid grid-cols-1 sm:grid-cols-2 gap-6"></div>
+			</div>
+
+			<div
+				data-sponsor-supporters-panel
+				class="card-base z-10 px-9 py-6 relative w-full"
+			>
+				<div class="flex items-center gap-3 mb-4">
+					<div class="h-8 w-8 rounded-lg bg-(--primary)/10 flex items-center justify-center">
+						<Icon
+							name="material-symbols:emoji-people-rounded"
+							class="text-[1.25rem] text-(--primary)"
+						/>
+					</div>
+					<h2 class="text-xl font-bold text-neutral-900 dark:text-neutral-100">
+						Supporters
+					</h2>
+				</div>
+				<div data-sponsor-supporters-grid class="sponsor-grid"></div>
+			</div>
+		</div>
+
+		<div
+			data-home-music-preview
+			data-preview-field="playlist"
+			hidden
+			class="card-base p-6 relative w-full"
+		>
+			<div class="flex items-center justify-between gap-3 mb-3">
+				<div class="flex items-center gap-2.5">
+					<Icon
+						name="material-symbols:music-note-rounded"
+						class="text-xl text-(--primary)"
+						aria-hidden="true"
+					/>
+					<h2 class="text-lg font-bold text-neutral-900 dark:text-neutral-100">
+						Music Player Preview
+					</h2>
+				</div>
+				<span
+					data-music-mode
+					class="text-xs font-semibold px-2.5 py-1 rounded-full bg-(--btn-regular-bg) text-(--btn-content)"
+				>
+					Mode: local
+				</span>
+			</div>
+			<ul data-music-playlist class="grid gap-2.5 sm:grid-cols-2 list-none p-0 m-0"></ul>
+		</div>
+
+		<div
+			data-home-schedule-wrap
+			data-preview-field="site"
+			hidden={!initialShowSchedule}
+		>
+			<UpcomingEventSchedule />
+		</div>
+
+		<div
+			data-home-wiki-spotlight-wrap
+			data-preview-field="site"
+			hidden={!initialShowWiki}
+		>
+			<WikiSpotlightSection />
+		</div>
+
+		<section
+			data-preview-field="site"
+			aria-label="Recent articles preview"
+			class="flex flex-col gap-3"
+		>
+			{recentPosts.map((post) => (
+				<article class="card-base p-5 md:p-6 flex flex-col gap-2">
+					<div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+						<time datetime={post.data.published.toISOString()}>
+							{formatDateToYYYYMMDD(post.data.published)}
+						</time>
+						{post.data.category && (
+							<span class="px-2 py-0.5 rounded bg-(--btn-regular-bg) text-(--btn-content)">
+								{post.data.category}
+							</span>
+						)}
+					</div>
+					<a
+						href={getPostUrlBySlug(removeFileExtension(post.id))}
+						class="text-lg md:text-xl font-bold text-neutral-900 dark:text-neutral-100 hover:text-(--primary) transition-colors"
+					>
+						{post.data.title}
+					</a>
+					{post.data.description && (
+						<p class="text-sm text-neutral-600 dark:text-neutral-300 line-clamp-2">
+							{post.data.description}
+						</p>
+					)}
+				</article>
+			))}
+		</section>
+	</div>
+
+	<script>
+		import { initMainAdminPreview } from "@/scripts/admin-preview-main";
+		initMainAdminPreview("settings-home");
+	</script>
+</MainGridLayout>

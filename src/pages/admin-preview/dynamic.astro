@@ -1,0 +1,118 @@
+---
+import { Icon } from "astro-icon/components";
+import { dynamicConfig, profileConfig } from "@/config";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { url } from "@/utils/url-utils";
+import "@/styles/pages/common.css";
+import "@/styles/pages/dynamic.css";
+import "@/styles/markdown.css";
+import "@/styles/markdown-extend.styl";
+import "@/styles/admin-preview-prose.css";
+
+export const prerender = true;
+
+const title = dynamicConfig.title || i18n(I18nKey.dynamic);
+const description =
+	dynamicConfig.description || i18n(I18nKey.dynamicDescription);
+const profileUrl = url(dynamicConfig.profileUrl || "/about/");
+---
+
+<MainGridLayout title={title} description={description}>
+	<meta slot="head" name="robots" content="noindex, nofollow" />
+
+	<section
+		data-pagefind-ignore="all"
+		class="page-shell"
+		aria-labelledby="dynamic-page-title"
+	>
+		<div>
+			<header class="page-header card-base mb-4">
+				<div class="page-heading">
+					<div class="page-icon" aria-hidden="true">
+						<Icon name="material-symbols:forum-rounded" />
+					</div>
+					<div>
+						<h2 id="dynamic-page-title">{title}</h2>
+						{description && <p>{description}</p>}
+					</div>
+				</div>
+			</header>
+
+			<dynamic-entry class="page-entry card-base block">
+				<article>
+					<header class="page-entry-header">
+						<a
+							href={profileUrl}
+							class="page-avatar overflow-hidden flex items-center justify-center bg-(--btn-regular-bg) text-(--btn-content) font-bold"
+							aria-label={profileConfig.name}
+						>
+							<img
+								data-dynamic-avatar-img
+								data-default-avatar={profileConfig.avatar || ""}
+								hidden
+								alt={profileConfig.name}
+								width="48"
+								height="48"
+								class="w-full h-full object-cover"
+							/>
+						</a>
+						<div class="page-identity">
+							<a href={profileUrl} class="page-author">
+								<strong>{profileConfig.name}</strong>
+							</a>
+							<div class="page-meta">
+								<span
+									class="page-time"
+									data-preview-field="published"
+								>
+									<time data-dynamic-time>2026-12-06 12:00:00</time>
+								</span>
+								<span
+									class="page-location"
+									data-dynamic-location
+									data-preview-field="location"
+									hidden
+								>
+									<Icon name="material-symbols:location-on-rounded" />
+									<span data-dynamic-location-text></span>
+								</span>
+							</div>
+						</div>
+						<span
+							class="page-pinned-badge"
+							data-dynamic-pinned
+							data-preview-field="pinned"
+							hidden
+						>
+							<Icon name="material-symbols:push-pin" class="size-3" />
+							{i18n(I18nKey.pinned)}
+						</span>
+						<span class="page-entry-decoration" aria-hidden="true">
+							<Icon name="material-symbols:format-quote-rounded" />
+						</span>
+					</header>
+
+					<div
+						data-dynamic-content
+						data-preview-field="body"
+						class="page-content prose dark:prose-invert prose-base max-w-none! custom-md markdown-content"
+					></div>
+
+					<div data-dynamic-gallery hidden class="mt-3">
+						<div
+							data-dynamic-gallery-grid
+							class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"
+						></div>
+					</div>
+				</article>
+			</dynamic-entry>
+		</div>
+	</section>
+
+	<script>
+		import { initMainAdminPreview } from "@/scripts/admin-preview-main";
+		initMainAdminPreview("dynamic");
+	</script>
+</MainGridLayout>

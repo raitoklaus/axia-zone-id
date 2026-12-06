@@ -1,0 +1,301 @@
+---
+import KatexManager from "@components/features/KatexManager.astro";
+import { Icon } from "astro-icon/components";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { url } from "@/utils/url-utils";
+import "@/styles/markdown.css";
+import "@/styles/markdown-extend.styl";
+import "@/styles/admin-preview-prose.css";
+
+export const prerender = true;
+---
+
+<MainGridLayout
+	title="Performer Preview"
+	description="Live 1:1 performer profile preview"
+>
+	<meta slot="head" name="robots" content="noindex, nofollow" />
+	<KatexManager slot="head" />
+
+	<div data-pagefind-ignore="all" class="flex flex-col gap-4 w-full">
+		<article class="card-base overflow-hidden relative w-full">
+			<div class="axia-split-bar">
+				<span
+					data-performer-split-cat
+					data-preview-field="category"
+					class="axia-split-date"
+				>
+					Performer
+				</span>
+				<span class="axia-split-type" data-cat-tone="blog">
+					<span
+						data-performer-split-role
+						data-preview-field="role"
+						class="truncate"
+					>
+						Performer
+					</span>
+				</span>
+			</div>
+
+			<div class="px-6 md:px-9 py-6">
+				<nav
+					aria-label="Wiki navigation"
+					class="flex flex-wrap items-center gap-2.5 mb-5 text-sm"
+				>
+					<a
+						href={url("/wiki/")}
+						class="inline-flex items-center gap-1.5 min-h-[44px] px-2 -ml-2 text-(--primary) font-medium hover:underline"
+					>
+						<Icon
+							name="material-symbols:arrow-back"
+							class="text-base"
+							aria-hidden="true"
+						/>
+						<span>Wiki Hub</span>
+					</a>
+					<span class="text-neutral-400 dark:text-neutral-500" aria-hidden="true">
+						/
+					</span>
+					<a
+						href={url("/wiki/performers/")}
+						class="inline-flex items-center min-h-[44px] px-2 text-(--primary) font-medium hover:underline"
+					>
+						Performers
+					</a>
+					<span class="text-neutral-400 dark:text-neutral-500" aria-hidden="true">
+						/
+					</span>
+					<a
+						href={url("/eventcalendar/")}
+						class="inline-flex items-center min-h-[44px] px-2 text-neutral-700 dark:text-neutral-300 hover:text-(--primary) hover:underline"
+					>
+						Event Calendar
+					</a>
+				</nav>
+
+				<header class="flex flex-col md:flex-row md:items-start gap-6 pb-6 border-b border-(--line-divider)">
+					<div class="min-w-0 flex-1">
+						<div class="flex flex-wrap items-center gap-2.5">
+							<h2
+								data-performer-name
+								data-preview-field="name"
+								class="text-2xl md:text-3xl font-extrabold text-[#2b314a] dark:text-slate-100 leading-tight"
+								style="font-family: var(--font-montserrat, sans-serif)"
+							>
+								Untitled Performer
+							</h2>
+							<span
+								data-performer-cat-pill
+								data-preview-field="category"
+								hidden
+								class="px-2.5 py-1 rounded-md text-xs font-semibold bg-(--btn-regular-bg) text-(--btn-content)"
+							></span>
+						</div>
+
+						<p
+							data-performer-role
+							data-preview-field="role"
+							class="text-base font-medium text-(--primary) mt-1"
+						>
+							Performer
+						</p>
+
+						<p
+							data-performer-bio
+							data-preview-field="bio"
+							hidden
+							class="mt-2.5 text-sm md:text-base text-[#4a5170] dark:text-slate-300 leading-relaxed"
+						></p>
+
+						<ul
+							data-performer-tags
+							data-preview-field="tags"
+							hidden
+							role="list"
+							aria-label="Performer tags"
+							class="flex flex-wrap gap-1.5 mt-3 list-none p-0 m-0"
+						></ul>
+					</div>
+
+					<aside
+						data-performer-infobox
+						data-preview-field="infobox"
+						aria-label="Performer infobox"
+						class="axia-sekai-card w-full md:w-72 lg:w-76 shrink-0 flex flex-col overflow-hidden"
+					>
+						<div class="axia-split-bar">
+							<span class="axia-split-date">Infobox</span>
+							<span
+								data-infobox-tone
+								data-cat-tone="blog"
+								class="axia-split-type"
+							>
+								<span data-infobox-category class="truncate">Performer</span>
+							</span>
+						</div>
+
+						<div class="p-4 flex flex-col gap-3">
+							<div
+								data-infobox-media
+								data-preview-field="avatar"
+								class="flex items-center gap-3"
+							>
+								<img
+									data-infobox-img
+									hidden
+									alt="Performer avatar"
+									width="64"
+									height="64"
+									class="w-16 h-16 rounded-lg object-cover shrink-0 bg-(--btn-regular-bg) border border-(--line-divider)"
+								/>
+								<div
+									data-infobox-initials
+									aria-hidden="true"
+									class="w-16 h-16 rounded-lg bg-(--btn-regular-bg) text-(--btn-content) flex items-center justify-center text-lg font-extrabold shrink-0 border border-(--line-divider)"
+									style="font-family: var(--font-montserrat, sans-serif)"
+								>
+									UP
+								</div>
+								<div class="min-w-0">
+									<div
+										data-infobox-title
+										class="font-bold text-base text-[#2b314a] dark:text-slate-100 leading-snug"
+										style="font-family: var(--font-montserrat, sans-serif)"
+									>
+										Untitled Performer
+									</div>
+									<div
+										data-infobox-subtitle
+										class="text-xs font-semibold text-(--primary) mt-0.5 leading-snug"
+									>
+										Performer
+									</div>
+								</div>
+							</div>
+
+							<dl
+								data-infobox-rows
+								class="grid grid-cols-1 divide-y divide-(--line-divider) text-xs border-t border-(--line-divider) pt-1"
+							></dl>
+
+							<div
+								data-infobox-links
+								data-preview-field="socials"
+								hidden
+								class="pt-2 border-t border-(--line-divider) flex flex-wrap gap-1.5"
+							></div>
+						</div>
+					</aside>
+				</header>
+
+				<div class="mt-6">
+					<div
+						data-performer-body
+						data-preview-field="body"
+						class="prose dark:prose-invert prose-base max-w-none! custom-md markdown-content"
+					></div>
+				</div>
+			</div>
+		</article>
+
+		<section
+			aria-labelledby="performer-appearances-heading"
+			class="card-base px-6 md:px-9 py-6 w-full"
+		>
+			<h2
+				id="performer-appearances-heading"
+				class="text-xl md:text-2xl font-bold text-neutral-900 dark:text-neutral-100"
+			>
+				Event Appearances
+			</h2>
+
+			<div class="grid gap-6 md:grid-cols-2 mt-4">
+				<div>
+					<h3 class="text-base font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2 mb-3">
+						<Icon
+							name="material-symbols:upcoming-rounded"
+							class="text-lg text-(--primary)"
+							aria-hidden="true"
+						/>
+						<span data-performer-upcoming-heading>
+							Upcoming Appearances (0)
+						</span>
+					</h3>
+					<ul
+						data-performer-upcoming-list
+						hidden
+						role="list"
+						class="flex flex-col gap-3 list-none p-0 m-0"
+					></ul>
+					<p
+						data-performer-upcoming-empty
+						class="text-sm text-neutral-600 dark:text-neutral-300 rounded-xl border border-dashed border-(--line-divider) p-4"
+					>
+						No upcoming events listed yet.
+					</p>
+				</div>
+
+				<div>
+					<h3 class="text-base font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2 mb-3">
+						<Icon
+							name="material-symbols:history-rounded"
+							class="text-lg text-neutral-600 dark:text-neutral-300"
+							aria-hidden="true"
+						/>
+						<span data-performer-past-heading>Past Appearances (0)</span>
+					</h3>
+					<ul
+						data-performer-past-list
+						hidden
+						role="list"
+						class="flex flex-col gap-3 list-none p-0 m-0"
+					></ul>
+					<p
+						data-performer-past-empty
+						class="text-sm text-neutral-600 dark:text-neutral-300 rounded-xl border border-dashed border-(--line-divider) p-4"
+					>
+						No past appearances recorded yet.
+					</p>
+				</div>
+			</div>
+		</section>
+
+		<section
+			data-performer-backlinks
+			hidden
+			aria-labelledby="wiki-backlinks-heading"
+			class="card-base p-5 md:p-7 w-full"
+		>
+			<div class="flex items-center justify-between gap-2 mb-4">
+				<div class="flex items-center gap-2.5">
+					<span class="axia-prism-bar" aria-hidden="true"></span>
+					<h2
+						id="wiki-backlinks-heading"
+						data-backlinks-heading
+						class="text-lg md:text-xl font-extrabold uppercase tracking-wide text-[#2b314a] dark:text-slate-100"
+						style="font-family: var(--font-montserrat, sans-serif)"
+					>
+						Referenced By (0)
+					</h2>
+				</div>
+				<Icon
+					name="material-symbols:link-rounded"
+					class="text-xl text-(--primary)"
+					aria-hidden="true"
+				/>
+			</div>
+			<ul
+				data-backlinks-list
+				role="list"
+				class="grid gap-3 list-none p-0 m-0"
+				style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));"
+			></ul>
+		</section>
+	</div>
+
+	<script>
+		import { initMainAdminPreview } from "@/scripts/admin-preview-main";
+		initMainAdminPreview("performer");
+	</script>
+</MainGridLayout>

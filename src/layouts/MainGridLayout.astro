@@ -48,6 +48,7 @@ interface Props {
 		minutes?: number;
 	};
 	heading?: string;
+	previewAsHome?: boolean;
 }
 
 const backgroundImages = getBackgroundImages();
@@ -68,9 +69,11 @@ const {
 	encrypted = false,
 	bannerPostMeta,
 	heading,
+	previewAsHome = false,
 } = Astro.props;
 
-const isHomePageCheck = isHomePage(Astro.url.pathname);
+const isHomePageCheck =
+	Boolean(previewAsHome) || isHomePage(Astro.url.pathname);
 const isPostPage = !!postSlug;
 const shouldRenderCategoryBar = !!siteConfig.categoryBar;
 const navbarWidthFull = siteConfig.navbar.widthFull ?? false;
@@ -95,7 +98,7 @@ const {
 } = sidebar;
 ---
 
-<Layout title={title} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} postSlug={postSlug} ogImagePath={ogImagePath} postCoverImage={postCoverImage} ogImageWidth={ogImageWidth} ogImageHeight={ogImageHeight} ogImageAlt={ogImageAlt} hasWallpaper={hasWallpaper}>
+<Layout title={title} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} postSlug={postSlug} ogImagePath={ogImagePath} postCoverImage={postCoverImage} ogImageWidth={ogImageWidth} ogImageHeight={ogImageHeight} ogImageAlt={ogImageAlt} hasWallpaper={hasWallpaper} previewAsHome={previewAsHome}>
 
 <slot slot="head" name="head" />
 <HeaderTopRow navbarMode={navbarMode} navbarWidthFull={navbarWidthFull} />

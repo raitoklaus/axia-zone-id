@@ -1,0 +1,96 @@
+---
+import { Icon } from "astro-icon/components";
+import { booknavPageConfig, friendsPageConfig } from "@/config";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import "@/styles/pages/common.css";
+import "@/styles/pages/friends.css";
+import "@/styles/pages/booknav.css";
+import "@/styles/pages/card-grid.css";
+import "@/styles/admin-preview-prose.css";
+
+export const prerender = true;
+
+const friendsTitle = friendsPageConfig.title || i18n(I18nKey.friends);
+const friendsDesc =
+	friendsPageConfig.description || i18n(I18nKey.friendsDescription);
+const booknavTitle = booknavPageConfig.title || i18n(I18nKey.booknav);
+const booknavDesc =
+	booknavPageConfig.description || i18n(I18nKey.booknavDescription);
+const galleryTitle = i18n(I18nKey.gallery);
+const galleryDesc = i18n(I18nKey.galleryDescription);
+---
+
+<MainGridLayout
+	title="Directory Preview"
+	description="Live 1:1 directory preview for Friends, Bookmark Nav, and Gallery"
+>
+	<meta slot="head" name="robots" content="noindex, nofollow" />
+
+	<div data-pagefind-ignore="all" class="page-shell">
+		<div
+			data-dir-friends
+			data-preview-field="friends"
+			class="card-base z-10 px-9 py-6 relative w-full"
+		>
+			<div class="mb-4">
+				<div class="page-heading">
+					<div class="page-icon" aria-hidden="true">
+						<Icon name="material-symbols:group" />
+					</div>
+					<div>
+						<h2>{friendsTitle}</h2>
+						{friendsDesc && <p>{friendsDesc}</p>}
+					</div>
+				</div>
+			</div>
+			<div data-dir-friends-grid class="friends-grid my-4"></div>
+		</div>
+
+		<div
+			data-dir-booknav
+			data-preview-field="booknav"
+			hidden
+			class="card-base z-10 px-9 py-6 relative w-full"
+		>
+			<div class="mb-4">
+				<div class="page-heading">
+					<div class="page-icon" aria-hidden="true">
+						<Icon name="material-symbols:bookmarks" />
+					</div>
+					<div>
+						<h2>{booknavTitle}</h2>
+						{booknavDesc && <p>{booknavDesc}</p>}
+					</div>
+				</div>
+			</div>
+			<div data-dir-booknav-pills class="flex flex-wrap gap-2 mb-6"></div>
+			<div data-dir-booknav-groups class="booknav-groups"></div>
+		</div>
+
+		<div data-dir-gallery data-preview-field="albums" hidden>
+			<div class="card-base z-10 px-9 py-6 mb-4 relative w-full">
+				<div class="page-heading">
+					<div class="page-icon" aria-hidden="true">
+						<Icon name="material-symbols:photo-library" />
+					</div>
+					<div>
+						<h2>{galleryTitle}</h2>
+						{galleryDesc && <p>{galleryDesc}</p>}
+					</div>
+				</div>
+			</div>
+			<div
+				data-dir-gallery-grid
+				class="card-grid"
+				style="--card-grid-min-width: 320px"
+			></div>
+		</div>
+	</div>
+
+	<script>
+		import { initMainAdminPreview } from "@/scripts/admin-preview-main";
+		initMainAdminPreview("directory");
+	</script>
+</MainGridLayout>
