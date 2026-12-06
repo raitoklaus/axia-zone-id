@@ -47,6 +47,7 @@ const {
 } = Astro.props;
 
 const configHue = siteConfig.themeColor.hue;
+const isAdminPreview = Astro.url.pathname.startsWith("/admin-preview/");
 const safeAccent = sanitizeHexColor(accentColor, "#0c6fc4");
 const safeSecondary = sanitizeHexColor(secondaryColor, "#c22774");
 const onAccent = getReadableOnColor(safeAccent);
@@ -97,9 +98,20 @@ const customFaviconType = customFaviconExt.endsWith(".svg")
 
 		<script is:inline define:vars={{ defaultEpTheme: themeMode }}>
 			(function () {
+				var queryTheme = null;
+				try {
+					var rawQueryTheme = new URLSearchParams(window.location.search).get(
+						"theme",
+					);
+					if (rawQueryTheme === "dark" || rawQueryTheme === "light") {
+						queryTheme = rawQueryTheme;
+					}
+				} catch (_err) {}
 				var stored = localStorage.getItem("theme");
 				var resolved = defaultEpTheme;
-				if (stored === "dark" || stored === "light") {
+				if (queryTheme) {
+					resolved = queryTheme;
+				} else if (stored === "dark" || stored === "light") {
 					resolved = stored;
 				} else if (stored === "system") {
 					resolved = window.matchMedia("(prefers-color-scheme: dark)").matches
@@ -112,6 +124,9 @@ const customFaviconType = customFaviconExt.endsWith(".svg")
 					"data-ep-theme",
 					isDark ? "dark" : "light",
 				);
+				if (queryTheme) {
+					document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+				}
 			})();
 		</script>
 
@@ -163,13 +178,13 @@ const customFaviconType = customFaviconExt.endsWith(".svg")
 			</>
 		)}
 
-		{analyticsConfig?.googleAnalyticsId && (
+		{!isAdminPreview && analyticsConfig?.googleAnalyticsId && (
 			<GoogleAnalytics analyticsId={analyticsConfig.googleAnalyticsId} />
 		)}
-		{analyticsConfig?.microsoftClarityId && (
+		{!isAdminPreview && analyticsConfig?.microsoftClarityId && (
 			<MicrosoftClarity clarityId={analyticsConfig.microsoftClarityId} />
 		)}
-		{analyticsConfig?.umamiAnalytics?.websiteId && (
+		{!isAdminPreview && analyticsConfig?.umamiAnalytics?.websiteId && (
 			<UmamiAnalytics
 				websiteId={analyticsConfig.umamiAnalytics.websiteId}
 				scriptUrl={analyticsConfig.umamiAnalytics.scriptUrl}
@@ -179,7 +194,7 @@ const customFaviconType = customFaviconExt.endsWith(".svg")
 				replays={analyticsConfig.umamiAnalytics.replays}
 			/>
 		)}
-		{analyticsConfig?.la51Analytics?.Id && (
+		{!isAdminPreview && analyticsConfig?.la51Analytics?.Id && (
 			<La51Analytics
 				analyticsId={analyticsConfig.la51Analytics.Id}
 				sdkUrl={analyticsConfig.la51Analytics?.sdkUrl}
@@ -199,8 +214,8 @@ const customFaviconType = customFaviconExt.endsWith(".svg")
 			<div class="ep-sekai-parallax-layer ep-sekai-parallax-layer--2" data-ep-parallax-speed="1.0"></div>
 			<div class="ep-sekai-parallax-layer ep-sekai-parallax-layer--1" data-ep-parallax-speed="1.2"></div>
 		</div>
-		{siteSettings.site.showLoadingScreen !== false && <AxiaLoadingScreen />}
-		{siteSettings.site.devGateEnabled === true && <AxiaPasswordGate />}
+		{!isAdminPreview && siteSettings.site.showLoadingScreen !== false && <AxiaLoadingScreen />}
+		{!isAdminPreview && siteSettings.site.devGateEnabled === true && <AxiaPasswordGate />}
 		<a href="#main-content" class="ep-skip-link">Skip to content</a>
 		<slot />
 

@@ -56,7 +56,24 @@ import { remarkPlantuml } from "./src/plugins/remark-plantuml.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { remarkWikiLink } from "./src/plugins/remark-wiki-link.js";
 import { collectUsedFontCssVars } from "./src/utils/fontHelper";
-import { axiaStudioPlugin } from "./studio/vite-studio-plugin";
+
+function axiaAdminRedirectPlugin() {
+	return {
+		name: "axia-admin-redirect",
+		configureServer(server) {
+			server.middlewares.use((req, res, next) => {
+				const pathname = (req.url || "").split("?")[0] || "";
+				if (pathname === "/__studio" || pathname.startsWith("/__studio/")) {
+					res.statusCode = 302;
+					res.setHeader("Location", "/admin/");
+					res.end();
+					return;
+				}
+				next();
+			});
+		},
+	};
+}
 
 if (process.env.NODE_ENV === "development") {
 	setMaxListeners(20);
@@ -252,6 +269,12 @@ export default defineConfig({
 					basePrefix && url.pathname.startsWith(basePrefix)
 						? url.pathname.slice(basePrefix.length) || "/"
 						: url.pathname;
+				if (
+					pathname === "/admin-preview" ||
+					pathname.startsWith("/admin-preview/")
+				) {
+					return false;
+				}
 				if (pathname === "/dynamic/" && !siteConfig.pages.dynamic) {
 					return false;
 				}
@@ -375,7 +398,7 @@ export default defineConfig({
 		}),
 	},
 	vite: {
-		plugins: [tailwindcss(), axiaStudioPlugin()],
+		plugins: [tailwindcss(), axiaAdminRedirectPlugin()],
 		server: {
 			watch: {
 				ignored: ["**/package/**", "**/Firefly-docs/**"],

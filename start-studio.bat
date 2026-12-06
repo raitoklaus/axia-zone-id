@@ -16,7 +16,7 @@ if errorlevel 1 (
 
 echo ============================================================
 echo   Axia Zone ID - Local Live Studio
-echo   Launching dev server at http://localhost:4321/__studio/
+echo   Launching dev server at http://localhost:4321/admin/
 echo   Press Ctrl+C in this window to stop the server.
 echo ============================================================
 echo.

@@ -1,11 +1,12 @@
 import type { APIRoute } from "astro";
 
-export const prerender = true;
+export const prerender: boolean = true;
 
 const robotsTxt = `
 User-agent: *
 Disallow: /_astro/
 Disallow: /admin/
+Disallow: /admin-preview/
 Disallow: /archive/?tag=
 Disallow: /archive/?category=
 Disallow: /archive/?uncategorized=

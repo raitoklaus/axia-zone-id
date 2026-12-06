@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const DIST_DIR = path.resolve("dist");
 const STRIP_BLOCKS = /<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi;
@@ -42,7 +43,7 @@ function decodePathSafe(pathname: string): string {
 		.join("/");
 }
 
-function resolveDistTarget(
+export function resolveDistTarget(
 	sourceHtml: string,
 	rawRef: string,
 ): { resolvedPath: string; skipped: boolean } {
@@ -64,7 +65,12 @@ function resolveDistTarget(
 				),
 			);
 
-	if (normalizedPosix === "/admin" || normalizedPosix.startsWith("/admin/")) {
+	if (
+		normalizedPosix === "/admin" ||
+		normalizedPosix.startsWith("/admin/") ||
+		normalizedPosix === "/admin-preview" ||
+		normalizedPosix.startsWith("/admin-preview/")
+	) {
 		return { resolvedPath: normalizedPosix, skipped: true };
 	}
 
@@ -144,4 +150,9 @@ function main(): void {
 	);
 }
 
-main();
+if (
+	process.argv[1] &&
+	path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
+) {
+	main();
+}
