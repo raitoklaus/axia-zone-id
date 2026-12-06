@@ -804,7 +804,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 							</div>
 						</div>
 
-						{(d.access.address || d.access.mapsUrl || d.access.transportTips.length > 0 || d.access.rules.length > 0) ? (
+						{(d.access.address || d.access.mapsUrl || d.access.mapsEmbedUrl || d.access.transportTips.length > 0 || d.access.rules.length > 0) ? (
 							<div class="grid gap-5 md:grid-cols-2">
 								<div class="axia-sekai-card p-5 md:p-6 flex flex-col gap-4">
 									<div>
@@ -822,6 +822,19 @@ const secondaryHeroCtas: HeroActionLink[] = [
 												<li>{tip}</li>
 											))}
 										</ul>
+									)}
+									{d.access.mapsEmbedUrl.startsWith("https://") && (
+										<div class="relative w-full aspect-video rounded-xl overflow-hidden border border-(--ep-border)">
+											<iframe
+												src={d.access.mapsEmbedUrl}
+												title={`Map for ${d.venue}`}
+												width="800"
+												height="450"
+												loading="lazy"
+												referrerpolicy="no-referrer-when-downgrade"
+												class="w-full h-full border-0 rounded-xl"
+											/>
+										</div>
 									)}
 									{d.access.mapsUrl && (
 										<div class="mt-auto pt-2">

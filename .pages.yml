@@ -75,7 +75,8 @@ content:
       - name: lang
         label: Language
         type: string
-        default: en
+        default: ""
+        description: Leave blank to inherit site default, or enter id / en.
       - name: pinned
         label: Pin to Top
         type: boolean
@@ -93,6 +94,7 @@ content:
       - name: body
         label: Content (Raw Markdown)
         type: code
+        required: false
         options:
           language: markdown
 
@@ -136,30 +138,34 @@ content:
       - name: region
         label: Region
         type: select
+        default: ""
         options:
           values:
-            - Jabodetabek
-            - Jawa Barat
-            - Jawa Tengah & DIY
-            - Jawa Timur
-            - Bali & Nusa Tenggara
-            - Sumatera
-            - Kalimantan
-            - Sulawesi
-            - Maluku & Papua
-            - Online
+            - { value: "", label: Unspecified }
+            - { value: Jabodetabek, label: Jabodetabek }
+            - { value: Jawa Barat, label: Jawa Barat }
+            - { value: "Jawa Tengah & DIY", label: "Jawa Tengah & DIY" }
+            - { value: Jawa Timur, label: Jawa Timur }
+            - { value: "Bali & Nusa Tenggara", label: "Bali & Nusa Tenggara" }
+            - { value: Sumatera, label: Sumatera }
+            - { value: Kalimantan, label: Kalimantan }
+            - { value: Sulawesi, label: Sulawesi }
+            - { value: "Maluku & Papua", label: "Maluku & Papua" }
+            - { value: Online, label: Online }
       - name: eventType
         label: Event Type
         type: select
+        default: ""
         options:
           values:
-            - Convention / Expo
-            - Matsuri / Bunkasai
-            - Idol / Anisong Live
-            - Anikura / DJ Night
-            - Cosplay Event
-            - Doujin / Creator Market
-            - Community Gathering
+            - { value: "", label: Unspecified }
+            - { value: "Convention / Expo", label: "Convention / Expo" }
+            - { value: "Matsuri / Bunkasai", label: "Matsuri / Bunkasai" }
+            - { value: "Idol / Anisong Live", label: "Idol / Anisong Live" }
+            - { value: "Anikura / DJ Night", label: "Anikura / DJ Night" }
+            - { value: Cosplay Event, label: Cosplay Event }
+            - { value: "Doujin / Creator Market", label: "Doujin / Creator Market" }
+            - { value: Community Gathering, label: Community Gathering }
       - name: entryType
         label: Admission Type
         type: select
@@ -175,11 +181,11 @@ content:
       - name: htm
         label: HTM / Ticket Price Label
         type: string
-        description: Examples - "Free Entry", "Rp 50.000", "Presale Rp 75.000 / OTS Rp 100.000"
+        description: 'Examples: "Free Entry", "Rp 50.000", "Presale Rp 75.000 / OTS Rp 100.000"'
       - name: time
         label: Open Gate / Hours
         type: string
-        description: Example - "10:00 - 21:00"
+        description: 'Example: "10:00 - 21:00"'
       - name: timezone
         label: Timezone
         type: select
@@ -255,6 +261,7 @@ content:
       - name: body
         label: Event Notes (Raw Markdown)
         type: code
+        required: false
         options:
           language: markdown
 
@@ -308,30 +315,34 @@ content:
       - name: region
         label: Region
         type: select
+        default: ""
         options:
           values:
-            - Jabodetabek
-            - Jawa Barat
-            - Jawa Tengah & DIY
-            - Jawa Timur
-            - Bali & Nusa Tenggara
-            - Sumatera
-            - Kalimantan
-            - Sulawesi
-            - Maluku & Papua
-            - Online
+            - { value: "", label: Unspecified }
+            - { value: Jabodetabek, label: Jabodetabek }
+            - { value: Jawa Barat, label: Jawa Barat }
+            - { value: "Jawa Tengah & DIY", label: "Jawa Tengah & DIY" }
+            - { value: Jawa Timur, label: Jawa Timur }
+            - { value: "Bali & Nusa Tenggara", label: "Bali & Nusa Tenggara" }
+            - { value: Sumatera, label: Sumatera }
+            - { value: Kalimantan, label: Kalimantan }
+            - { value: Sulawesi, label: Sulawesi }
+            - { value: "Maluku & Papua", label: "Maluku & Papua" }
+            - { value: Online, label: Online }
       - name: eventType
         label: Event Type
         type: select
+        default: ""
         options:
           values:
-            - Convention / Expo
-            - Matsuri / Bunkasai
-            - Idol / Anisong Live
-            - Anikura / DJ Night
-            - Cosplay Event
-            - Doujin / Creator Market
-            - Community Gathering
+            - { value: "", label: Unspecified }
+            - { value: "Convention / Expo", label: "Convention / Expo" }
+            - { value: "Matsuri / Bunkasai", label: "Matsuri / Bunkasai" }
+            - { value: "Idol / Anisong Live", label: "Idol / Anisong Live" }
+            - { value: "Anikura / DJ Night", label: "Anikura / DJ Night" }
+            - { value: Cosplay Event, label: Cosplay Event }
+            - { value: "Doujin / Creator Market", label: "Doujin / Creator Market" }
+            - { value: Community Gathering, label: Community Gathering }
       - name: entryType
         label: Admission Type
         type: select
@@ -376,14 +387,15 @@ content:
             label: Checkout Mode
             type: select
             default: auto
+            description: auto uses in-site QRIS checkout when appScriptUrl is set and external links otherwise; appscript forces in-site QRIS checkout; external links out to buyUrl or ticketUrl.
             options:
               values: [auto, appscript, external]
           - name: appScriptUrl
             label: Google Apps Script Web App URL
             type: string
           - name: qrisImage
-            label: QRIS Payment Image URL
-            type: string
+            label: QRIS Payment Image
+            type: image
       - name: status
         label: Status
         type: select
@@ -398,10 +410,12 @@ content:
         label: Sync to Event Calendar & Home Schedule
         type: boolean
         default: true
+        description: When enabled, syncs this flagship edition into /eventcalendar/ and the homepage upcoming schedule.
       - name: majorEvent
         label: Major Event Priority
         type: boolean
         default: true
+        description: Marks this edition as a priority highlight on the homepage schedule (including Jabodetabek big events).
       - name: themeMode
         label: Theme Mode
         type: select
@@ -416,6 +430,10 @@ content:
         label: Secondary Accent Color (Hex)
         type: string
         default: "#ff6b9d"
+      - name: surfaceTint
+        label: Custom Background Tint (optional Hex)
+        type: string
+        default: ""
       - name: logoImage
         label: Edition Logo
         type: image
@@ -425,11 +443,13 @@ content:
       - name: headerBrandDisplay
         label: Header Brand Display
         type: select
+        default: both
         options:
           values: [both, logo, title]
       - name: heroTitleDisplay
         label: Hero Headline Display
         type: select
+        default: text
         options:
           values: [text, logo]
       - name: heroLogoImage
@@ -458,11 +478,19 @@ content:
             - value: medallion
               label: Circular Graphic Medallion
       - name: heroImage
-        label: Hero Key Visual
+        label: Hero Key Visual (Desktop)
+        type: image
+      - name: heroMobileImage
+        label: Hero Key Visual (Mobile)
         type: image
       - name: heroBackdropImage
         label: Hero Backdrop Image (Optional behind Render/Medallion)
         type: image
+      - name: heroPosition
+        label: Hero Focal Position
+        type: string
+        default: "50% 25%"
+        description: "CSS object-position focal point as 'X% Y%' (e.g. '50% 25%' for upper third, '50% 50%' for center)."
       - name: illustratorCredit
         label: Illustrator Credit
         type: string
@@ -493,6 +521,22 @@ content:
           - { name: access, label: Venue Access & Rules, type: boolean, default: true }
           - { name: partners, label: Sponsors & Partners, type: boolean, default: true }
           - { name: faq, label: FAQ, type: boolean, default: true }
+      - name: tbaNotes
+        label: Custom Coming Soon / TBA Notes
+        type: object
+        fields:
+          - { name: news, label: Updates TBA Note, type: string }
+          - { name: mascot, label: Character TBA Note, type: string }
+          - { name: lineup, label: Lineup TBA Note, type: string }
+          - { name: rundown, label: Rundown TBA Note, type: string }
+          - { name: tickets, label: Tickets TBA Note, type: string }
+          - { name: registration, label: Registration TBA Note, type: string }
+          - { name: floorMap, label: Floor Map TBA Note, type: string }
+          - { name: tenants, label: Tenants TBA Note, type: string }
+          - { name: merch, label: Merch TBA Note, type: string }
+          - { name: access, label: Access TBA Note, type: string }
+          - { name: partners, label: Partners TBA Note, type: string }
+          - { name: faq, label: FAQ TBA Note, type: string }
       - name: wikiLineup
         label: Wiki Performer Lineup
         type: reference
@@ -502,6 +546,202 @@ content:
           search: name
           label: "{name}"
           value: "{filename}"
+      - name: guests
+        label: Edition Guest & Performer Cards
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Name, type: string, required: true }
+          - { name: role, label: Role, type: string }
+          - { name: tier, label: Category / Tier, type: string, default: Performer }
+          - { name: day, label: Day, type: string }
+          - { name: photo, label: Photo, type: image }
+          - { name: logo, label: Performer Logo (optional), type: image }
+          - name: nameDisplay
+            label: Name Display Style
+            type: select
+            default: title
+            options:
+              values:
+                - { value: title, label: Title Only }
+                - { value: logo, label: Logo Only }
+                - { value: both, label: Logo + Title }
+          - { name: bio, label: Bio, type: text }
+          - name: wikiSlug
+            label: Linked Wiki Performer (optional)
+            type: reference
+            required: false
+            options:
+              collection: performers
+              search: name
+              label: "{name}"
+              value: "{filename}"
+          - { name: socialLabel, label: Social Label, type: string }
+          - { name: socialUrl, label: Social URL, type: string }
+      - name: rundown
+        label: Stage Rundown
+        type: object
+        list: true
+        fields:
+          - { name: day, label: Day, type: string, default: "Day 1" }
+          - { name: time, label: Time, type: string, required: true }
+          - { name: stage, label: Stage, type: string, default: "Main Stage" }
+          - { name: title, label: Segment Title, type: string, required: true }
+          - { name: performer, label: Performer, type: string }
+          - { name: note, label: Note, type: string }
+      - name: news
+        label: Official Updates
+        type: object
+        list: true
+        fields:
+          - name: date
+            label: Date
+            type: date
+            required: true
+            options:
+              format: yyyy-MM-dd
+          - { name: category, label: Category, type: string, default: Update }
+          - { name: title, label: Headline, type: string, required: true }
+          - { name: summary, label: Summary, type: text }
+          - { name: url, label: Link URL, type: string }
+      - name: mascot
+        label: Character & Theme Song Showcase
+        type: object
+        fields:
+          - { name: name, label: Character Name, type: string }
+          - { name: title, label: Showcase Subtitle, type: string }
+          - { name: artwork, label: Character Artwork, type: image }
+          - { name: illustrator, label: Illustrator, type: string }
+          - { name: conceptNote, label: Concept Note, type: text }
+          - { name: themeSongTitle, label: Theme Song Title, type: string }
+          - { name: themeSongArtist, label: Theme Song Artist, type: string }
+          - { name: themeSongUrl, label: Theme Song YouTube URL, type: string }
+      - name: tickets
+        label: Tickets & Passes
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Tier Name, type: string, required: true }
+          - { name: price, label: Price, type: string, required: true }
+          - { name: badge, label: Badge, type: string }
+          - name: status
+            label: Status
+            type: select
+            default: available
+            options:
+              values: [available, limited, sold-out, tba]
+          - { name: perks, label: Perks, type: string, list: true }
+          - { name: buyUrl, label: Buy URL, type: string }
+          - { name: note, label: Note, type: string }
+      - name: registrations
+        label: Registrations & Open Calls
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Title, type: string, required: true }
+          - { name: category, label: Category, type: string, default: Competition }
+          - name: status
+            label: Status
+            type: select
+            default: open
+            options:
+              values: [open, closing-soon, closed, tba]
+          - name: deadline
+            label: Deadline
+            type: date
+            required: false
+            options:
+              format: yyyy-MM-dd
+          - { name: fee, label: Fee, type: string }
+          - { name: prizePool, label: Prize Pool, type: string }
+          - { name: description, label: Description, type: text }
+          - { name: formUrl, label: Registration Form URL, type: string }
+          - { name: rulesUrl, label: Rulebook URL, type: string }
+      - name: merch
+        label: Official Goods / Merch
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Item Name, type: string, required: true }
+          - { name: price, label: Price, type: string, required: true }
+          - { name: image, label: Image, type: image }
+          - name: status
+            label: Status
+            type: select
+            default: available
+            options:
+              values: [available, preorder, sold-out, tba]
+          - { name: description, label: Description, type: text }
+          - { name: buyUrl, label: Order URL, type: string }
+      - name: floorMap
+        label: Floor Map
+        type: object
+        fields:
+          - name: maps
+            label: Map Images
+            type: object
+            list: true
+            fields:
+              - { name: label, label: Label, type: string, default: "Main Hall" }
+              - { name: image, label: Map Image, type: image, required: true }
+              - { name: caption, label: Caption, type: string }
+          - name: zones
+            label: Zone Legend
+            type: object
+            list: true
+            fields:
+              - { name: code, label: Zone Code, type: string, required: true }
+              - { name: name, label: Zone Name, type: string, required: true }
+              - { name: description, label: Description, type: string }
+      - name: tenants
+        label: Tenant & Creator Catalog
+        type: object
+        list: true
+        fields:
+          - { name: boothCode, label: Booth Code, type: string, required: true }
+          - { name: name, label: Booth / Circle Name, type: string, required: true }
+          - { name: category, label: Category, type: string, default: "Creator Booth" }
+          - { name: day, label: Day, type: string }
+          - { name: summary, label: Summary, type: string }
+          - { name: link, label: Catalog / Social URL, type: string }
+      - name: access
+        label: Venue Access & Rules
+        type: object
+        fields:
+          - { name: address, label: Full Address, type: text }
+          - { name: mapsUrl, label: Google Maps URL, type: string }
+          - name: mapsEmbedUrl
+            label: Embedded Map URL (HTTPS)
+            type: string
+            description: Optional Google Maps or OpenStreetMap HTTPS iframe embed URL.
+          - { name: transportTips, label: Transport Tips, type: string, list: true }
+          - { name: rules, label: Event & Cosplay Rules, type: string, list: true }
+      - name: partners
+        label: Sponsors & Media Partners
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Partner Name, type: string, required: true }
+          - name: tier
+            label: Tier
+            type: select
+            default: Media Partner
+            options:
+              values:
+                - Main Sponsor
+                - Official Partner
+                - Media Partner
+                - Community Partner
+          - { name: logo, label: Logo, type: image }
+          - { name: url, label: Website / Social URL, type: string }
+      - name: faq
+        label: FAQ
+        type: object
+        list: true
+        fields:
+          - { name: category, label: Category, type: string, default: General }
+          - { name: question, label: Question, type: string, required: true }
+          - { name: answer, label: Answer, type: text, required: true }
       - name: draft
         label: Draft
         type: boolean
@@ -509,6 +749,7 @@ content:
       - name: body
         label: Edition Body (Raw Markdown)
         type: code
+        required: false
         options:
           language: markdown
 
@@ -537,16 +778,18 @@ content:
       - name: category
         label: Category
         type: select
+        default: ""
         options:
           values:
-            - Anisong Vocalist
-            - Band
-            - Chika Idol
-            - Fandom Idol
-            - Anikura DJ
-            - Collective Group
-            - Cosplayer
-            - Creator / Other
+            - { value: "", label: Unspecified }
+            - { value: Anisong Vocalist, label: Anisong Vocalist }
+            - { value: Band, label: Band }
+            - { value: Chika Idol, label: Chika Idol }
+            - { value: Fandom Idol, label: Fandom Idol }
+            - { value: Anikura DJ, label: Anikura DJ }
+            - { value: Collective Group, label: Collective Group }
+            - { value: Cosplayer, label: Cosplayer }
+            - { value: "Creator / Other", label: "Creator / Other" }
       - name: aliases
         label: Aliases / Stage Names
         type: string
@@ -601,8 +844,9 @@ content:
             type: string
             required: true
           - name: icon
-            label: Iconify Icon (e.g. fa7-brands:youtube)
+            label: Iconify Icon
             type: string
+            description: "Format prefix:icon-name from bundled sets: fa7-brands, fa7-solid, fa7-regular, material-symbols, mingcute, mdi, simple-icons (e.g. fa7-brands:youtube)."
       - name: draft
         label: Draft
         type: boolean
@@ -610,6 +854,7 @@ content:
       - name: body
         label: Bio & Notes (Raw Markdown)
         type: code
+        required: false
         options:
           language: markdown
 
@@ -662,6 +907,8 @@ content:
       - name: updated
         label: Last Updated
         type: date
+        options:
+          format: yyyy-MM-dd
       - name: featured
         label: Feature on Wiki Hub
         type: boolean
@@ -698,6 +945,7 @@ content:
           - name: icon
             label: Iconify Icon
             type: string
+            description: "Format prefix:icon-name from bundled sets: fa7-brands, fa7-solid, fa7-regular, material-symbols, mingcute, mdi, simple-icons (e.g. fa7-brands:instagram)."
       - name: tags
         label: Tags
         type: string
@@ -709,6 +957,7 @@ content:
       - name: body
         label: Wiki Content (Raw Markdown)
         type: code
+        required: false
         options:
           language: markdown
 
@@ -727,6 +976,7 @@ content:
       - name: body
         label: Page Content (Raw Markdown)
         type: code
+        required: false
         options:
           language: markdown
 
@@ -745,6 +995,26 @@ content:
       - name: body
         label: Page Content (Raw Markdown)
         type: code
+        required: false
+        options:
+          language: markdown
+
+  - name: friends
+    label: Friends Page
+    type: file
+    path: src/content/spec/friends.mdx
+    format: yaml-frontmatter
+    fields:
+      - name: title
+        label: Page Title
+        type: string
+      - name: description
+        label: Page Description
+        type: text
+      - name: body
+        label: Page Content (Raw MDX)
+        type: code
+        required: false
         options:
           language: markdown
 
@@ -756,18 +1026,19 @@ content:
     filename: "{year}-{month}-{day}-{hour}{minute}.md"
     view:
       fields: [published, location, pinned]
-      primary: location
+      primary: published
       sort: [published]
       default:
         sort: published
         order: desc
     fields:
       - name: published
-        label: Published Date
+        label: Published Date & Time
         type: date
         required: true
         options:
-          format: yyyy-MM-dd
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm:ss"
       - name: pinned
         label: Pin Moment
         type: boolean
@@ -778,6 +1049,7 @@ content:
       - name: body
         label: Moment Text (Raw Markdown)
         type: code
+        required: false
         options:
           language: markdown
 
@@ -839,7 +1111,8 @@ content:
       - name: lang
         label: Language
         type: string
-        default: en
+        default: ""
+        description: Leave blank to inherit site default, or enter id / en.
       - name: link
         label: Project Links
         type: object
@@ -852,6 +1125,7 @@ content:
           - name: icon
             label: Iconify Icon
             type: string
+            description: "Format prefix:icon-name from bundled sets: fa7-brands, fa7-solid, fa7-regular, material-symbols, mingcute, mdi, simple-icons (e.g. fa7-brands:github)."
           - name: value
             label: URL
             type: string
@@ -859,6 +1133,7 @@ content:
       - name: body
         label: Project Details (Raw Markdown)
         type: code
+        required: false
         options:
           language: markdown
 
@@ -939,15 +1214,16 @@ content:
           - name: showHomeWikiSpotlight
             label: Show Homepage Wiki Spotlight
             type: boolean
+            default: false
           - name: showLoadingScreen
             label: Show Loading Screen
             type: boolean
-            default: false
+            default: true
           - name: devGateEnabled
             label: Under Development Password Gate
             type: boolean
             default: true
-            description: When enabled, visitors see a password prompt (password axiazone) after the loading screen.
+            description: When enabled, visitors see an access password gate after the loading screen.
       - name: pages
         label: Page Toggles
         type: object
@@ -1048,7 +1324,8 @@ content:
           - name: position
             label: Wallpaper Focal Position (CSS object-position)
             type: string
-            description: Examples - "0% 20%", "center", "top"
+            default: "50% 20%"
+            description: 'Examples: "50% 20%", "center", "top"'
           - name: wavesEnable
             label: Show Animated Waves
             type: boolean
@@ -1104,17 +1381,31 @@ content:
       - { name: mascotTitle, label: Mascot Title, type: string }
       - { name: mascotImage, label: Mascot Artwork, type: image }
       - { name: mascotBio, label: Mascot Bio, type: text }
-      - { name: themeMode, label: Portal Theme Mode, type: select, options: { values: [dark, light] }, default: dark }
-      - { name: accentColor, label: Accent Color (Hex), type: string, default: "#38bdf8" }
-      - { name: secondaryColor, label: Secondary Color (Hex), type: string, default: "#ff6b9d" }
-      - { name: featuredEditionSlug, label: Featured Edition Slug Override, type: string }
+      - { name: themeMode, label: Portal Theme Mode, type: select, options: { values: [dark, light] }, default: light }
+      - { name: accentColor, label: Accent Color (Hex), type: string, default: "#0c6fc4" }
+      - { name: secondaryColor, label: Secondary Color (Hex), type: string, default: "#c22774" }
+      - name: featuredEditionSlug
+        label: Featured Hero Edition
+        type: reference
+        required: false
+        description: Optional override for the portal hero. Leave blank to auto-select the next upcoming or featured edition.
+        options:
+          collection: editions
+          search: title
+          label: "{title}"
+          value: "{filename}"
       - { name: heroFallbackImage, label: Hero Fallback Image, type: image }
       - name: announcements
         label: Portal Announcements
         type: object
         list: true
         fields:
-          - { name: date, label: Date, type: string, required: true }
+          - name: date
+            label: Date
+            type: date
+            required: true
+            options:
+              format: yyyy-MM-dd
           - { name: category, label: Category, type: string }
           - { name: title, label: Headline, type: string, required: true }
           - { name: url, label: Link URL, type: string }
@@ -1125,7 +1416,10 @@ content:
         fields:
           - { name: label, label: Label, type: string, required: true }
           - { name: url, label: URL, type: string, required: true }
-          - { name: icon, label: Iconify Icon, type: string }
+          - name: icon
+            label: Iconify Icon
+            type: string
+            description: "Format prefix:icon-name from bundled sets: fa7-brands, fa7-solid, fa7-regular, material-symbols, mingcute, mdi, simple-icons (e.g. fa7-brands:instagram)."
       - { name: footerNote, label: Footer Note, type: string }
 
   - name: settings_music
@@ -1223,8 +1517,8 @@ content:
             label: Profile Bio
             type: text
           - name: avatar
-            label: Avatar Path / URL
-            type: string
+            label: Avatar Image
+            type: image
           - name: links
             label: Profile Social Links
             type: object
@@ -1238,6 +1532,7 @@ content:
                 label: Iconify Icon
                 type: string
                 required: true
+                description: "Format prefix:icon-name from bundled sets: fa7-brands, fa7-solid, fa7-regular, material-symbols, mingcute, mdi, simple-icons (e.g. fa7-brands:instagram)."
               - name: url
                 label: URL
                 type: string
@@ -1267,6 +1562,52 @@ content:
           - name: showButtonInPost
             label: Show Support Button in Posts
             type: boolean
+          - name: methods
+            label: Support Methods
+            type: object
+            list: true
+            fields:
+              - name: name
+                label: Method Name
+                type: string
+                required: true
+              - name: icon
+                label: Iconify Icon
+                type: string
+                description: "Format prefix:icon-name from bundled sets: fa7-brands, fa7-solid, fa7-regular, material-symbols, mingcute, mdi, simple-icons (e.g. material-symbols:qr-code-2-rounded)."
+              - name: qrCode
+                label: QR Code Image
+                type: image
+              - name: link
+                label: Support URL
+                type: string
+              - name: description
+                label: Description
+                type: text
+              - name: enabled
+                label: Enabled
+                type: boolean
+                default: true
+          - name: sponsors
+            label: Supporters List
+            type: object
+            list: true
+            fields:
+              - name: name
+                label: Supporter Name
+                type: string
+                required: true
+              - name: avatar
+                label: Avatar Image
+                type: image
+              - name: amount
+                label: Amount
+                type: string
+              - name: date
+                label: Date
+                type: date
+                options:
+                  format: yyyy-MM-dd
 
   - name: settings_friends
     label: "Settings: Friends Directory"
@@ -1284,8 +1625,8 @@ content:
             type: string
             required: true
           - name: imgurl
-            label: Avatar Image URL
-            type: string
+            label: Avatar Image
+            type: image
             required: true
           - name: desc
             label: Description
@@ -1302,10 +1643,12 @@ content:
           - name: weight
             label: Weight
             type: number
+            default: 10
             required: true
           - name: enabled
             label: Enabled
             type: boolean
+            default: true
             required: true
 
   - name: settings_booknav
@@ -1330,15 +1673,18 @@ content:
           - name: icon
             label: Group Icon
             type: string
+            description: "Format prefix:icon-name from bundled sets: fa7-brands, fa7-solid, fa7-regular, material-symbols, mingcute, mdi, simple-icons (e.g. material-symbols:groups-rounded)."
           - name: desc
             label: Description
             type: string
           - name: weight
             label: Weight
             type: number
+            default: 10
           - name: enabled
             label: Enabled
             type: boolean
+            default: true
           - name: items
             label: Bookmark Items
             type: object
@@ -1358,12 +1704,15 @@ content:
               - name: icon
                 label: Icon
                 type: string
+                description: "Format prefix:icon-name from bundled sets: fa7-brands, fa7-solid, fa7-regular, material-symbols, mingcute, mdi, simple-icons (e.g. fa7-brands:github)."
               - name: weight
                 label: Weight
                 type: number
+                default: 10
               - name: enabled
                 label: Enabled
                 type: boolean
+                default: true
 
   - name: settings_gallery
     label: "Settings: Gallery Albums"
@@ -1374,6 +1723,7 @@ content:
       - name: columnWidth
         label: Column Width (px)
         type: number
+        default: 240
       - name: albums
         label: Albums
         type: object
@@ -1383,6 +1733,7 @@ content:
             label: Album ID / Folder
             type: string
             required: true
+            description: "Matches folder name under public/gallery/<id>/ where album photos are stored (e.g. axia-showcase)."
           - name: name
             label: Album Title
             type: string
@@ -1392,7 +1743,9 @@ content:
             type: text
           - name: date
             label: Date
-            type: string
+            type: date
+            options:
+              format: yyyy-MM-dd
           - name: location
             label: Location
             type: string
@@ -1402,7 +1755,7 @@ content:
             list: true
           - name: cover
             label: Cover Image
-            type: string
+            type: image
           - name: password
             label: Album Password
             type: string
