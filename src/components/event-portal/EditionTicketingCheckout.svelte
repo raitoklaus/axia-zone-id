@@ -32,6 +32,9 @@ let {
 }: Props = $props();
 
 const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
+const MAX_RAW_IMAGE_BYTES = 12 * 1024 * 1024;
+const COMPRESS_THRESHOLD_BYTES = 350 * 1024;
+const MAX_RECEIPT_DIMENSION = 1600;
 const ALLOWED_MIME_TYPES = new Set([
 	"image/jpeg",
 	"image/png",
@@ -98,6 +101,7 @@ let lastValidatedSubtotal = $state<number>(-1);
 
 // QRIS image state
 let qrisLoadError = $state<boolean>(false);
+let qrisFallbackActive = $state<boolean>(false);
 
 // Receipt file state
 let receiptFileName = $state<string>("");
@@ -106,8 +110,11 @@ let receiptFileSize = $state<number>(0);
 let receiptBase64 = $state<string>("");
 let receiptPreviewUrl = $state<string>("");
 let isDraggingFile = $state<boolean>(false);
+let isCompressingReceipt = $state<boolean>(false);
+let receiptWasCompressed = $state<boolean>(false);
 
 // Submit state
+let checkoutIdempotencyKey = $state<string>(createIdempotencyKey());
 let isSubmitting = $state<boolean>(false);
 let submitError = $state<string>("");
 let confirmedOrder = $state<OrderSubmitResponse | null>(null);
@@ -121,6 +128,16 @@ let confirmedBuyerSummary = $state<{
 // Copy feedback
 let copiedNominal = $state<boolean>(false);
 let copiedOrderId = $state<boolean>(false);
+
+function createIdempotencyKey(): string {
+	if (
+		typeof crypto !== "undefined" &&
+		typeof crypto.randomUUID === "function"
+	) {
+		return crypto.randomUUID();
+	}
+	return `ord-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
 
 function formatIdr(amount: number): string {
 	return new Intl.NumberFormat("id-ID", {
@@ -207,9 +224,31 @@ const totalPrice = $derived<number>(Math.max(0, cartSubtotal - discountAmount));
 
 const normalizedWhatsapp = $derived<string>(normalizeWhatsapp(buyerWhatsapp));
 
-const effectiveQrisUrl = $derived<string>(
-	remoteConfig?.qrisImageUrl || qrisImageUrl || "",
-);
+const effectiveQrisUrl = $derived.by<string>(() => {
+	if (qrisFallbackActive && qrisImageUrl) {
+		return qrisImageUrl;
+	}
+	const remote = remoteConfig?.qrisImageUrl ?? "";
+	if (remote) {
+		if (remote.toLowerCase().includes("imgur.com") && qrisImageUrl) {
+			return qrisImageUrl;
+		}
+		return remote;
+	}
+	return qrisImageUrl || "";
+});
+
+function handleQrisError(): void {
+	if (
+		!qrisFallbackActive &&
+		qrisImageUrl &&
+		effectiveQrisUrl !== qrisImageUrl
+	) {
+		qrisFallbackActive = true;
+		return;
+	}
+	qrisLoadError = true;
+}
 
 // Auto-revalidate promo when cart subtotal changes
 $effect(() => {
@@ -237,6 +276,7 @@ async function fetchCatalog(options?: { background?: boolean }): Promise<void> {
 		mode = "loading";
 		fallbackReason = "";
 		qrisLoadError = false;
+		qrisFallbackActive = false;
 	}
 
 	if (!scriptUrl?.trim()) {
@@ -322,6 +362,9 @@ function updateQuantity(item: TicketCatalogItem, delta: number): void {
 	const maxAllowed = item.isSoldOut ? 0 : Math.max(0, item.remainingQuota);
 	const next = Math.max(0, Math.min(maxAllowed, current + delta));
 	quantities = { ...quantities, [item.ticketId]: next };
+	if (next !== current) {
+		checkoutIdempotencyKey = createIdempotencyKey();
+	}
 	if (next > 0 && errors.cart) {
 		errors.cart = "";
 	}
@@ -427,6 +470,7 @@ async function handleApplyPromo(): Promise<void> {
 		return;
 	}
 	promoInput = code;
+	checkoutIdempotencyKey = createIdempotencyKey();
 	await revalidatePromo(code, cartSubtotal);
 }
 
@@ -435,9 +479,72 @@ function handleRemovePromo(): void {
 	appliedPromoCode = "";
 	promoResult = null;
 	lastValidatedSubtotal = -1;
+	checkoutIdempotencyKey = createIdempotencyKey();
 }
 
-function processReceiptFile(file: File | null | undefined): void {
+function estimateBase64Bytes(base64: string): number {
+	const clean = base64.replace(/=+$/, "");
+	return Math.floor((clean.length * 3) / 4);
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onload = () => {
+			if (typeof reader.result === "string" && reader.result) {
+				resolve(reader.result);
+			} else {
+				reject(new Error("Empty file result"));
+			}
+		};
+		reader.onerror = () => reject(new Error("File read error"));
+		reader.readAsDataURL(file);
+	});
+}
+
+function compressImageDataUrl(
+	dataUrl: string,
+): Promise<{ dataUrl: string; byteLength: number } | null> {
+	return new Promise((resolve) => {
+		const img = new Image();
+		img.onload = () => {
+			try {
+				const maxSide = Math.max(img.width, img.height);
+				const scale =
+					maxSide > MAX_RECEIPT_DIMENSION ? MAX_RECEIPT_DIMENSION / maxSide : 1;
+				const targetWidth = Math.max(1, Math.round(img.width * scale));
+				const targetHeight = Math.max(1, Math.round(img.height * scale));
+				const canvas = document.createElement("canvas");
+				canvas.width = targetWidth;
+				canvas.height = targetHeight;
+				const ctx = canvas.getContext("2d");
+				if (!ctx) {
+					resolve(null);
+					return;
+				}
+				ctx.fillStyle = "#ffffff";
+				ctx.fillRect(0, 0, targetWidth, targetHeight);
+				ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+				const compressedUrl = canvas.toDataURL("image/jpeg", 0.84);
+				const commaIndex = compressedUrl.indexOf(",");
+				const b64 =
+					commaIndex >= 0 ? compressedUrl.slice(commaIndex + 1) : compressedUrl;
+				resolve({
+					dataUrl: compressedUrl,
+					byteLength: estimateBase64Bytes(b64),
+				});
+			} catch {
+				resolve(null);
+			}
+		};
+		img.onerror = () => resolve(null);
+		img.src = dataUrl;
+	});
+}
+
+async function processReceiptFile(
+	file: File | null | undefined,
+): Promise<void> {
 	if (!file) return;
 	errors.receipt = "";
 
@@ -447,42 +554,78 @@ function processReceiptFile(file: File | null | undefined): void {
 		liveAnnouncement = errors.receipt;
 		return;
 	}
-	if (file.size > MAX_RECEIPT_BYTES) {
-		errors.receipt = "Ukuran file melebihi batas maksimal 5 MB.";
+
+	const isImage = file.type.startsWith("image/");
+	if (isImage && file.size > MAX_RAW_IMAGE_BYTES) {
+		errors.receipt = "Ukuran gambar mentah melebihi batas maksimal 12 MB.";
+		liveAnnouncement = errors.receipt;
+		return;
+	}
+	if (!isImage && file.size > MAX_RECEIPT_BYTES) {
+		errors.receipt = "Ukuran file PDF melebihi batas maksimal 5 MB.";
 		liveAnnouncement = errors.receipt;
 		return;
 	}
 
-	const reader = new FileReader();
-	reader.onload = () => {
-		const result = typeof reader.result === "string" ? reader.result : "";
-		if (!result) {
-			errors.receipt = "Gagal membaca file bukti pembayaran.";
+	isCompressingReceipt = isImage && file.size > COMPRESS_THRESHOLD_BYTES;
+	try {
+		const rawDataUrl = await readFileAsDataUrl(file);
+		let finalDataUrl = rawDataUrl;
+		let finalMimeType = file.type;
+		let finalFileName = file.name;
+		let finalSize = file.size;
+		let wasCompressed = false;
+
+		if (isImage && file.size > COMPRESS_THRESHOLD_BYTES) {
+			const compressed = await compressImageDataUrl(rawDataUrl);
+			if (compressed && compressed.byteLength < file.size) {
+				finalDataUrl = compressed.dataUrl;
+				finalMimeType = "image/jpeg";
+				finalFileName = /\.(png|webp|jpe?g)$/i.test(file.name)
+					? file.name.replace(/\.(png|webp|jpe?g)$/i, ".jpg")
+					: `${file.name}.jpg`;
+				finalSize = compressed.byteLength;
+				wasCompressed = true;
+			}
+		}
+
+		const commaIndex = finalDataUrl.indexOf(",");
+		const base64Body =
+			commaIndex >= 0 ? finalDataUrl.slice(commaIndex + 1) : finalDataUrl;
+		const encodedBytes = estimateBase64Bytes(base64Body);
+
+		if (encodedBytes > MAX_RECEIPT_BYTES) {
+			errors.receipt =
+				"Ukuran file setelah optimasi masih melebihi batas maksimal 5 MB.";
+			liveAnnouncement = errors.receipt;
 			return;
 		}
-		const commaIndex = result.indexOf(",");
-		receiptBase64 = commaIndex >= 0 ? result.slice(commaIndex + 1) : result;
-		receiptFileName = file.name;
-		receiptMimeType = file.type;
-		receiptFileSize = file.size;
-		receiptPreviewUrl = file.type.startsWith("image/") ? result : "";
+
+		receiptBase64 = base64Body;
+		receiptFileName = finalFileName;
+		receiptMimeType = finalMimeType;
+		receiptFileSize = finalSize;
+		receiptPreviewUrl = isImage ? finalDataUrl : "";
+		receiptWasCompressed = wasCompressed;
+		checkoutIdempotencyKey = createIdempotencyKey();
 		errors.receipt = "";
-	};
-	reader.onerror = () => {
-		errors.receipt = "Terjadi kesalahan saat membaca file.";
-	};
-	reader.readAsDataURL(file);
+	} catch {
+		errors.receipt = "Terjadi kesalahan saat membaca file bukti pembayaran.";
+		liveAnnouncement = errors.receipt;
+	} finally {
+		isCompressingReceipt = false;
+	}
 }
 
 function handleFileInputChange(event: Event): void {
 	const target = event.currentTarget as HTMLInputElement;
-	processReceiptFile(target.files?.[0]);
+	void processReceiptFile(target.files?.[0]);
 }
 
 function handleFileDrop(event: DragEvent): void {
 	event.preventDefault();
 	isDraggingFile = false;
-	processReceiptFile(event.dataTransfer?.files?.[0]);
+	void processReceiptFile(event.dataTransfer?.files?.[0]);
 }
 
 function clearReceipt(): void {
@@ -491,7 +634,9 @@ function clearReceipt(): void {
 	receiptFileSize = 0;
 	receiptBase64 = "";
 	receiptPreviewUrl = "";
+	receiptWasCompressed = false;
 	errors.receipt = "";
+	checkoutIdempotencyKey = createIdempotencyKey();
 	if (receiptInputEl) {
 		receiptInputEl.value = "";
 	}
@@ -577,6 +722,7 @@ async function handleSubmit(event: SubmitEvent): Promise<void> {
 		})),
 		redeemCode: appliedPromoCode,
 		uniqueCode: 0,
+		idempotencyKey: checkoutIdempotencyKey,
 		receiptBase64,
 		receiptFileName,
 		receiptMimeType,
@@ -637,6 +783,7 @@ function resetAfterOrder(): void {
 	errors = { cart: "", name: "", email: "", whatsapp: "", receipt: "" };
 	handleRemovePromo();
 	clearReceipt();
+	checkoutIdempotencyKey = createIdempotencyKey();
 	submitError = "";
 	void fetchCatalog({ background: true });
 	catalogSectionEl?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1198,9 +1345,7 @@ function handleConfirmDialogClose(): void {
 										width="224"
 										height="224"
 										loading="lazy"
-										onerror={() => {
-											qrisLoadError = true;
-										}}
+										onerror={handleQrisError}
 										class="w-56 h-56 object-contain rounded"
 									/>
 									<span class="text-xs font-bold text-slate-700">
@@ -1220,7 +1365,7 @@ function handleConfirmDialogClose(): void {
 								Unggah Bukti Pembayaran <span class="text-red-600 dark:text-red-400" aria-hidden="true">*</span>
 							</label>
 							<p id="ep-receipt-hint" class="m-0 text-xs text-(--ep-muted)">
-								Format JPG, PNG, WEBP, atau PDF (maksimal 5 MB).
+								Format JPG, PNG, WEBP (maks. 12 MB, dioptimalkan otomatis ke maks. 5 MB) atau PDF (maks. 5 MB).
 							</p>
 
 							<input
@@ -1281,7 +1426,7 @@ function handleConfirmDialogClose(): void {
 											{receiptFileName}
 										</p>
 										<p class="m-0 text-xs text-(--ep-muted)">
-											{formatFileSize(receiptFileSize)}
+											{formatFileSize(receiptFileSize)}{receiptWasCompressed ? " (Dioptimalkan)" : ""}
 										</p>
 									</div>
 									<button
@@ -1312,10 +1457,12 @@ function handleConfirmDialogClose(): void {
 
 						<button
 							type="submit"
-							disabled={isSubmitting}
+							disabled={isSubmitting || isCompressingReceipt}
 							class="ep-btn-primary w-full min-h-[48px] text-center"
 						>
-							{#if isSubmitting}
+							{#if isCompressingReceipt}
+								Mengoptimalkan Gambar...
+							{:else if isSubmitting}
 								Mengirim Pesanan...
 							{:else if totalPrice > 0}
 								Kirim Bukti Pembayaran ({formatIdr(totalPrice)})

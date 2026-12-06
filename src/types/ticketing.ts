@@ -49,6 +49,7 @@ export type OrderSubmitPayload = {
 	items: OrderCartItem[];
 	redeemCode: string;
 	uniqueCode: number;
+	idempotencyKey?: string;
 	receiptBase64: string;
 	receiptFileName: string;
 	receiptMimeType: string;

@@ -22,7 +22,7 @@ ticketUrl: https://script.google.com/macros/s/AKfycbxWzDKVw0OWdQAzkEJ-vRJROtNBea
 ticketing:
   mode: appscript
   appScriptUrl: https://script.google.com/macros/s/AKfycbxWzDKVw0OWdQAzkEJ-vRJROtNBeaHlpe8UhXqBos2wtTthfz1akkTNqd6oFb5l4vzF/exec
-  qrisImage: https://i.imgur.com/DwFXqHB.png
+  qrisImage: /uploads/qris-2.5d-fanstage.png
 featured: true
 syncToCalendar: true
 majorEvent: true
