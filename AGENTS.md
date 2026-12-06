@@ -30,6 +30,8 @@
 - `src/utils/wiki-utils.ts` & `src/utils/url-utils.ts`: Collection queries, date/status/countdown helpers, backlink resolver (`getBacklinksForTarget`), and route builders (`url`, `getEventUrl`, `getPerformerUrl`, `getWikiUrl`)
 - `src/plugins/remark-wiki-link.js`: Obsidian-style `[[Wiki Links]]` resolver across `posts`, `performers`, `wiki`, and `events`
 - `src/config/`: Split site configuration (`siteConfig.ts`, `navBarConfig.ts`, `musicConfig.ts`, `backgroundWallpaper.ts`, etc.) backed by modular JSON files in `src/data/settings/` with types in `src/types/`
+- `src/pages/admin-preview/`: 11 build-time `noindex` 1:1 Fake Live View shells (`post`, `event`, `wiki`, `performer`, `dynamic`, `project`, `spec`, `settings-home`, `directory`, `edition`, `event-portal`) plus `context.json.ts` (`/admin-preview/context.json`), hydrated client-side via `src/scripts/admin-preview-main.ts` and `src/scripts/admin-preview-portal.ts` over same-origin `postMessage` (`Disallow: /admin-preview/` in `robots.txt`, excluded from sitemap and Pagefind)
+- `public/admin/`: Modular Sveltia Studio CMS (`index.html`, `config.yml`, `wp-theme.css`, `wp-preview.css`, `studio-prose.js`, `studio-preview.js`, `studio-tools.js`, `wp-editor.js`)
 - `public/`: Static assets served verbatim (`public/favicon/axia-{32,180,192}.png`, `public/assets/images/partners/`, `public/gallery/axia-showcase/`); `src/assets/`: source-managed images optimized at build time
 
 ## Top Navbar Architecture
@@ -147,13 +149,15 @@ All schemas live in `src/content.config.ts`.
 ## Standard Commands
 
 - `pnpm dev` or `pnpm start`: Start the local Astro dev server
+- `pnpm studio`: Start the local Astro dev server and open `/admin/` (`/__studio*` redirects `302` to `/admin/`)
 - `pnpm check`: Run `astro check` diagnostics
+- `pnpm check:links`: Check internal links across built `dist/` HTML (skips `/admin-preview/`)
 - `pnpm type-check`: Run `tsc --noEmit --isolatedDeclarations` (all exported TS symbols must have explicit types)
 - `pnpm format`: Format `src` and `scripts` with Biome
 - `pnpm lint`: Run Biome checks and safe fixes on `src` and `scripts`
 - `pnpm build`: Run asset generators, `astro build --force`, font subsetting, script minification, and Pagefind indexing into `dist/`
 - `pnpm preview`: Preview the production build locally
-- `pnpm new-post`: Scaffold a new blog post
+- `pnpm new-post`: Scaffold a new `.mdx` blog post in `src/content/posts/`
 - **Windows PowerShell Note**: If ExecutionPolicy or `.npmrc` `manage-package-manager-versions` shim fails on another Windows machine, invoke pnpm via:
   `$env:npm_config_manage_package_manager_versions='false'; pnpm.cmd <command>`
 
@@ -183,8 +187,9 @@ All schemas live in `src/content.config.ts`.
   - `src/config/siteConfig.ts` sets `site_url: "https://axia.zone.id"`.
   - `astro.config.mjs` sets `BASE_PATH = "/"`, passed to `base`, `remarkWikiLink`, and Pagefind (`baseUrl`), and uses `build: { inlineStylesheets: "auto" }`.
 - **Dual Online / Mobile CMS (Swappable Anytime)**:
-  - **Pages CMS**: Open `https://app.pagescms.org` on desktop or mobile and connect `raitoklaus/axia-zone-id`. Configured in `.pages.yml` with zero OAuth server needed.
-  - **Sveltia CMS**: Open `https://axia.zone.id/admin/` (configured in `public/admin/index.html`, `public/admin/config.yml`, `public/admin/wp-theme.css`, `public/admin/wp-preview.css`, and `public/admin/wp-editor.js`). Styled with the Axia Studio theme, featuring 4 sidebar collection groups with dividers, list thumbnails/filters/grouping/sorting, sticky Jump-to-Section navigator (`Alt+J`) with `Expand / Collapse All`, custom block inserters (`Wiki Link Card`, `Callout Box`, `Spoiler Text`, `Image Gallery Grid`, `GitHub Repository Card`, `YouTube Embed`, `Mermaid Diagram`), live preview templates (`Live Draft` + `Published Site (1:1)`) across collections and modular settings, and searchable `relation` dropdowns for `events.lineup` and `editions.wikiLineup` / `guests.wikiSlug`; sign in directly with a GitHub Personal Access Token (PAT) or add an external OAuth proxy `base_url` later.
-  - **CMS Coverage & Site Settings**: Both `.pages.yml` and `public/admin/config.yml` cover `editions`, `events`, `posts`, `dynamic` (`Moments`), `projects`, `performers` (including Infobox fields and 8 curated categories), `wiki`, `pages` (`src/content/spec/about.md`, `src/content/spec/guestbook.md`), and the 8 CMS-managed modular settings files under `src/data/settings/` (`site.json`, `banner.json`, `event-portal.json`, `music.json`, `profile-sponsor.json`, `friends.json`, `booknav.json`, `gallery.json`; `sidebar.json` remains code-managed).
+  - **Pages CMS**: Open `https://app.pagescms.org` on desktop or mobile and connect `raitoklaus/axia-zone-id`. Configured in `.pages.yml` with zero OAuth server needed and full schema parity with Sveltia Studio (including all 13 `editions` modules, `src/content/spec/friends.mdx`, and `sponsor.methods` / `sponsor.sponsors`).
+  - **Sveltia CMS (Axia Studio)**: Open `https://axia.zone.id/admin/` or run `pnpm studio` locally, powered by the modular Studio architecture in `public/admin/{index.html,config.yml,wp-theme.css,wp-preview.css,studio-prose.js,studio-preview.js,studio-tools.js,wp-editor.js}`. Includes 4 sidebar collection groups with dividers, list thumbnails/filters/grouping/sorting, Command Palette (`Ctrl+K`), Jumpbar (`Alt+J`) with safe `Expand / Collapse All`, Quick Focus (`Essentials` / `All Fields`), non-destructive Starter Presets, `[[Wiki Link]]` / Iconify (7 bundled sets) / Hero Focal Point pickers, Markdown & MDX block inserters (`wiki-link-card`, `callout`, `spoiler`, `image-grid`, `github-card`, `youtube-embed`, `mermaid`, plus MDX-scoped `mdx-badge`, `mdx-steps`, `mdx-timeline`, `mdx-tab-group`), Live Readiness Assistant, and searchable `relation` dropdowns (`events.lineup`, `editions.wikiLineup` / `guests.wikiSlug`, `featuredEditionSlug`); sign in directly with a GitHub Personal Access Token (PAT) or add an external OAuth proxy `base_url` later.
+  - **1:1 Fake Live View Shells**: `PreviewStageDock` (`1:1 Live View`, `Focus Card`, `Published Site` tabs with `Fit`/`1280`/`820`/`390` viewports, `Inspect` click-to-focus, and `Dark Mode` toggle) maps all 18 CMS targets to 11 build-time `noindex` shells under `/admin-preview/*` plus `/admin-preview/context.json`, hydrated client-side via same-origin `postMessage`.
+  - **CMS Coverage & Site Settings**: Both `.pages.yml` and `public/admin/config.yml` cover `editions` (all 13 modules), `events`, `posts`, `dynamic` (`Moments`), `projects`, `performers` (including Infobox fields and 8 curated categories), `wiki`, `pages` (`src/content/spec/about.md`, `src/content/spec/guestbook.md`, `src/content/spec/friends.mdx`), and the 8 CMS-managed modular settings files under `src/data/settings/` (`site.json`, `banner.json`, `event-portal.json`, `music.json`, `profile-sponsor.json` with `sponsor.methods` and `sponsor.sponsors`, `friends.json`, `booknav.json`, `gallery.json`; `sidebar.json` remains code-managed).
   - **Media Uploads**: Both CMSs upload assets to `public/uploads/` and reference them as `/uploads/...` (served directly from `/uploads/...` at the root domain).
-  - **Cover Image & Raw Markdown Safety**: Leave `image` blank and toggle `useRandomCover: true` for Firefly's random cover API (`resolvePostCoverInput()` in `src/utils/image-utils.ts`). Pages CMS uses raw Markdown code editors, while Sveltia CMS defaults to `rich_text` with the WordPress-style formatting toolbar + block inserter and a 1-click toggle to `raw` Markdown mode.
+  - **Cover Image & Raw Markdown Safety**: Leave `image` blank and toggle `useRandomCover: true` for Firefly's random cover API (`resolvePostCoverInput()` in `src/utils/image-utils.ts`). Pages CMS uses raw Markdown code editors, while Sveltia CMS defaults to `rich_text` with the formatting toolbar + block inserter and a 1-click toggle to `raw` Markdown mode.
