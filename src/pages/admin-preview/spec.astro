@@ -1,0 +1,125 @@
+---
+import KatexManager from "@components/features/KatexManager.astro";
+import { Icon } from "astro-icon/components";
+import { friendsPageConfig, getEnabledFriends } from "@/config";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import "@/styles/pages/common.css";
+import "@/styles/pages/friends.css";
+import "@/styles/markdown.css";
+import "@/styles/markdown-extend.styl";
+import "@/styles/admin-preview-prose.css";
+
+export const prerender = true;
+
+const friendItems = getEnabledFriends();
+const friendsTitle = friendsPageConfig.title || i18n(I18nKey.friends);
+const friendsDesc =
+	friendsPageConfig.description || i18n(I18nKey.friendsDescription);
+const guestbookTitle = i18n(I18nKey.guestbook);
+const guestbookDesc = i18n(I18nKey.guestbookDescription);
+---
+
+<MainGridLayout
+	title="Page Preview"
+	description="Live 1:1 standalone page preview"
+>
+	<meta slot="head" name="robots" content="noindex, nofollow" />
+	<KatexManager slot="head" />
+
+	<div data-pagefind-ignore="all" class="flex flex-col gap-4 w-full">
+		<div
+			data-spec-friends-panel
+			hidden
+			class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32"
+		>
+			<div class="card-base z-10 px-9 py-6 relative w-full">
+				<div class="mb-4">
+					<div class="page-heading">
+						<div class="page-icon" aria-hidden="true">
+							<Icon name="material-symbols:group" />
+						</div>
+						<div>
+							<h2>{friendsTitle}</h2>
+							{friendsDesc && <p>{friendsDesc}</p>}
+						</div>
+					</div>
+				</div>
+
+				<div class="friends-grid my-4">
+					{friendItems.map((item) => (
+						<a
+							href={item.siteurl || "#"}
+							class="friend-card group flex items-center gap-3 p-2.5 rounded-xl border border-(--line-divider) hover:border-(--primary) hover:bg-(--card-bg) transition-all duration-300 relative overflow-hidden"
+						>
+							<div class="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 border border-black/5 dark:border-white/5 flex items-center justify-center">
+								{item.imgurl ? (
+									<img
+										src={item.imgurl}
+										alt={item.title}
+										width="64"
+										height="64"
+										loading="lazy"
+										decoding="async"
+										class="w-full h-full object-cover"
+									/>
+								) : (
+									<Icon
+										name="material-symbols:groups-rounded"
+										class="text-2xl text-(--primary)"
+										aria-hidden="true"
+									/>
+								)}
+							</div>
+							<div class="grow min-w-0 flex flex-col justify-center gap-0.5">
+								<div class="font-bold text-base text-neutral-900 dark:text-neutral-100 truncate pr-4">
+									{item.title}
+								</div>
+								<div class="text-sm text-neutral-500 dark:text-neutral-400 line-clamp-1">
+									{item.desc}
+								</div>
+							</div>
+						</a>
+					))}
+				</div>
+			</div>
+		</div>
+
+		<div class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32">
+			<div class="card-base z-10 px-9 py-6 relative w-full">
+				<div data-spec-guestbook-heading hidden class="mb-8">
+					<div class="page-heading">
+						<div class="page-icon" aria-hidden="true">
+							<Icon name="material-symbols:chat" />
+						</div>
+						<div>
+							<h2>{guestbookTitle}</h2>
+							{guestbookDesc && <p>{guestbookDesc}</p>}
+						</div>
+					</div>
+				</div>
+
+				<div
+					data-spec-body
+					data-preview-field="body"
+					class="prose dark:prose-invert prose-base max-w-none! custom-md mt-2 markdown-content"
+				></div>
+			</div>
+		</div>
+
+		<div data-spec-guestbook-footer hidden class="card-base p-8 relative overflow-hidden">
+			<div class="text-center py-6 text-(--content-meta)">
+				<p class="text-base mb-1">{i18n(I18nKey.commentNotConfigured)}</p>
+				<p class="text-sm text-(--content-meta) opacity-75">
+					{i18n(I18nKey.guestbookCommentHint)}
+				</p>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		import { initMainAdminPreview } from "@/scripts/admin-preview-main";
+		initMainAdminPreview("spec");
+	</script>
+</MainGridLayout>

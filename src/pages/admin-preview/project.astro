@@ -1,0 +1,125 @@
+---
+import KatexManager from "@components/features/KatexManager.astro";
+import { Icon } from "astro-icon/components";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { url } from "@/utils/url-utils";
+import "@/styles/markdown.css";
+import "@/styles/markdown-extend.styl";
+import "@/styles/admin-preview-prose.css";
+
+export const prerender = true;
+---
+
+<MainGridLayout
+	title="Project Preview"
+	description="Live 1:1 project showcase preview"
+	setOGTypeArticle={true}
+>
+	<meta slot="head" name="robots" content="noindex, nofollow" />
+	<KatexManager slot="head" />
+
+	<div
+		data-pagefind-ignore="all"
+		class="flex w-full rounded-(--radius-large) overflow-hidden relative mb-4"
+	>
+		<div
+			id="post-container"
+			class="card-base z-10 px-6 md:px-9 pt-6 pb-4 relative w-full"
+		>
+			<a
+				href={url("/projects/")}
+				class="inline-flex items-center gap-1.5 text-sm text-(--primary) hover:underline mb-4"
+			>
+				<Icon name="material-symbols:arrow-back" class="text-base" />
+				{i18n(I18nKey.projectBack)}
+			</a>
+
+			<div class="mb-6">
+				<div class="flex items-center gap-3 flex-wrap">
+					<h2
+						data-project-title
+						data-preview-field="title"
+						class="text-3xl md:text-[2.25rem]/[2.75rem] font-bold leading-tight text-neutral-900 dark:text-neutral-100"
+					>
+						Untitled Project
+					</h2>
+					<span
+						data-project-status
+						data-preview-field="status"
+						hidden
+						class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold"
+					></span>
+				</div>
+
+				<div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3">
+					<div class="flex items-center" data-preview-field="published">
+						<div class="meta-icon">
+							<Icon
+								name="material-symbols:calendar-today-outline-rounded"
+								class="text-xl"
+							/>
+						</div>
+						<time data-project-date class="text-50 text-sm font-medium">
+							2026-12-06
+						</time>
+					</div>
+
+					<div
+						data-project-tags-wrap
+						data-preview-field="tags"
+						hidden
+						class="flex items-center"
+					>
+						<div class="meta-icon">
+							<Icon name="material-symbols:tag-rounded" class="text-xl" />
+						</div>
+						<span data-project-tags-list class="flex flex-wrap items-center"></span>
+					</div>
+				</div>
+
+				<p
+					data-project-description
+					data-preview-field="description"
+					hidden
+					class="mt-2 text-neutral-600 dark:text-neutral-400 leading-relaxed"
+				></p>
+
+				<div
+					data-project-links
+					data-preview-field="link"
+					hidden
+					class="flex flex-wrap items-center gap-2.5 mt-4"
+				></div>
+
+				<div
+					data-project-cover-wrap
+					data-preview-field="image"
+					hidden
+					class="mt-4 overflow-hidden rounded-xl"
+				>
+					<img
+						data-project-cover-img
+						hidden
+						alt="Project cover preview"
+						width="960"
+						height="540"
+						class="w-full h-auto rounded-xl"
+					/>
+				</div>
+			</div>
+
+			<div
+				data-project-body
+				data-preview-field="body"
+				class="prose dark:prose-invert prose-base max-w-none! custom-md mb-6 markdown-content"
+			></div>
+		</div>
+	</div>
+
+	<script>
+		import { initMainAdminPreview } from "@/scripts/admin-preview-main";
+		initMainAdminPreview("project");
+	</script>
+</MainGridLayout>

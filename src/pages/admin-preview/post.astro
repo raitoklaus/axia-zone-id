@@ -1,0 +1,302 @@
+---
+import KatexManager from "@components/features/KatexManager.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { Icon } from "astro-icon/components";
+import { licenseConfig } from "@/config/licenseConfig";
+import { profileConfig } from "@/config/profileConfig";
+import { siteConfig } from "@/config/siteConfig";
+import { sponsorConfig } from "@/config/sponsorConfig";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import "@/styles/banner-post.css";
+import "@/styles/markdown.css";
+import "@/styles/markdown-extend.styl";
+import "@/styles/admin-preview-prose.css";
+
+export const prerender = true;
+
+const showSponsorButton =
+	sponsorConfig.showButtonInPost && siteConfig.pages.sponsor;
+const showPostActionCard = siteConfig.post.share || showSponsorButton;
+const initialDate = new Date();
+---
+
+<MainGridLayout
+	title="Post Preview"
+	description="Live 1:1 blog post preview"
+	setOGTypeArticle={true}
+	postSlug="preview"
+	bannerPostMeta={{
+		title: "Post Preview",
+		description: "",
+		published: initialDate,
+		words: 0,
+		minutes: 0,
+	}}
+>
+	<meta slot="head" name="robots" content="noindex, nofollow" />
+	<KatexManager slot="head" />
+
+	<div
+		data-pagefind-ignore="all"
+		class="flex w-full rounded-(--radius-large) overflow-hidden relative mb-4"
+	>
+		<div
+			id="post-container"
+			class="card-base z-10 px-6 md:px-9 pt-6 pb-4 relative w-full"
+		>
+			<div
+				data-post-cover-overlay
+				data-preview-field="image"
+				hidden
+				class="-mx-6 md:-mx-9 -mt-6 mb-6 h-48 md:h-64 relative overflow-hidden"
+			>
+				<img
+					data-post-cover-img
+					hidden
+					alt="Post cover preview"
+					width="1200"
+					height="420"
+					fetchpriority="high"
+					class="w-full h-full object-cover"
+				/>
+				<div class="absolute inset-x-4 top-3 z-10 flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-xs font-medium text-white drop-shadow-[0_1px_2px_rgb(0_0_0/0.9)]">
+					<div class="flex items-center gap-1 whitespace-nowrap">
+						<Icon name="material-symbols:notes-rounded" class="text-base" />
+						<span data-post-words>0 words</span>
+					</div>
+					<div class="flex items-center gap-1 whitespace-nowrap">
+						<Icon name="material-symbols:schedule-outline-rounded" class="text-base" />
+						<span data-post-minutes>0 min</span>
+					</div>
+					<div data-post-lock-pill hidden class="flex items-center gap-1 whitespace-nowrap">
+						<Icon name="material-symbols:lock-outline" class="text-base" />
+						<span>{i18n(I18nKey.postEncrypted)}</span>
+					</div>
+				</div>
+				<div class="absolute inset-x-0 bottom-0 px-6 md:px-9 pt-10 pb-3 bg-gradient-to-t from-black/85 via-black/55 to-transparent">
+					<h2
+						data-post-overlay-title
+						data-preview-field="title"
+						class="mb-2 text-xl md:text-2xl font-bold leading-tight text-white"
+					>
+						Untitled Post
+					</h2>
+					<div
+						data-post-overlay-meta
+						data-preview-field="published"
+						class="post-meta-root post-meta-cover flex flex-wrap items-center gap-x-4 gap-y-1 text-white/90"
+					></div>
+				</div>
+			</div>
+
+			<div data-post-standard-header>
+				<div class="flex flex-row text-black/45 dark:text-white/45 gap-5 mb-3 transition">
+					<div class="flex flex-row items-center">
+						<div class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/60 dark:text-white/60 flex items-center justify-center mr-2">
+							<Icon name="material-symbols:notes-rounded" />
+						</div>
+						<div data-post-words class="text-sm">0 words</div>
+					</div>
+					<div class="flex flex-row items-center">
+						<div class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/60 dark:text-white/60 flex items-center justify-center mr-2">
+							<Icon name="material-symbols:schedule-outline-rounded" />
+						</div>
+						<div data-post-minutes class="text-sm">0 min</div>
+					</div>
+					<div data-post-lock-pill hidden class="flex flex-row items-center">
+						<div class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/60 dark:text-white/60 flex items-center justify-center mr-2">
+							<Icon name="material-symbols:lock-outline" />
+						</div>
+						<div class="text-sm">{i18n(I18nKey.postEncrypted)}</div>
+					</div>
+				</div>
+
+				<div class="relative">
+					<h2
+						data-post-standard-title
+						data-preview-field="title"
+						class="transition w-full block font-bold mb-3 text-3xl md:text-[2.25rem]/[2.75rem] text-black/90 dark:text-white/90 md:before:w-1 before:h-5 before:rounded-md before:bg-(--primary) before:absolute before:top-3 before:-left-4.5"
+					>
+						Untitled Post
+					</h2>
+				</div>
+
+				<div>
+					<div
+						data-post-standard-meta
+						data-preview-field="published"
+						class="post-meta-root flex flex-wrap items-center gap-4 gap-x-4 gap-y-2 text-neutral-600 dark:text-neutral-300 mb-5"
+					></div>
+					<div class="border-(--line-divider) border-dashed border-b mt-3 mb-5"></div>
+				</div>
+			</div>
+
+			<div
+				data-post-series
+				data-preview-field="series"
+				hidden
+				class="series-nav my-3 rounded-xl border border-(--primary)/25 overflow-hidden"
+			>
+				<div class="flex w-full items-center gap-2 px-3 py-2 rounded-lg bg-(--btn-plain-bg-hover)">
+					<Icon
+						name="material-symbols:format-list-bulleted"
+						aria-hidden="true"
+						class="shrink-0 text-lg text-(--primary)"
+					/>
+					<span
+						data-post-series-name
+						class="font-bold text-base text-black/80 dark:text-white/80"
+					>
+						Part of series
+					</span>
+					<span
+						data-post-series-count
+						class="ml-auto shrink-0 text-xs px-2 py-0.5 rounded-full bg-(--btn-regular-bg) text-(--btn-content)"
+					>
+						1
+					</span>
+				</div>
+			</div>
+
+			<div
+				data-post-encrypted-banner
+				data-preview-field="password"
+				hidden
+				class="mb-5 p-4 rounded-xl border border-amber-400/50 bg-amber-50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100 flex items-start gap-3"
+			>
+				<Icon
+					name="material-symbols:shield-lock"
+					class="text-2xl text-amber-700 dark:text-amber-300 shrink-0 mt-0.5"
+					aria-hidden="true"
+				/>
+				<p data-post-encrypted-hint class="text-sm m-0 leading-relaxed">
+					Password protection enabled. Body remains unlocked below for authoring.
+				</p>
+			</div>
+
+			<div
+				data-post-body
+				data-preview-field="body"
+				class="prose dark:prose-invert prose-base max-w-none! custom-md mb-6 markdown-content"
+			></div>
+
+			{showPostActionCard && (
+				<div class="mb-6 rounded-xl">
+					<div class="p-6 bg-(--license-block-bg) rounded-xl">
+						<div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+							<div class="flex items-center gap-3 flex-1">
+								<div class="h-12 w-12 rounded-lg bg-(--primary) flex items-center justify-center text-white dark:text-black/70 shrink-0">
+									<Icon
+										name={
+											showSponsorButton
+												? "material-symbols:favorite"
+												: "material-symbols:share"
+										}
+										class="text-2xl"
+									/>
+								</div>
+								<div>
+									<h3 class="text-lg font-semibold text-neutral-900 dark:text-neutral-100 mb-1">
+										{showSponsorButton
+											? i18n(I18nKey.sponsorButton)
+											: i18n(I18nKey.shareOnSocial)}
+									</h3>
+									<p class="text-sm text-neutral-600 dark:text-neutral-400">
+										{showSponsorButton
+											? i18n(I18nKey.sponsorButtonText)
+											: i18n(I18nKey.shareOnSocialDescription)}
+									</p>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			)}
+
+			{licenseConfig.enable && (
+				<div
+					data-preview-field="licenseName"
+					class="relative transition overflow-hidden bg-(--license-block-bg) py-5 px-6 mb-6 rounded-xl license-container"
+				>
+					<div
+						data-post-license-title
+						class="transition font-bold text-black/75 dark:text-white/75"
+					>
+						Untitled Post
+					</div>
+					<a
+						href="#"
+						data-post-license-source
+						class="link text-(--primary) break-all"
+					>
+						https://axia.zone.id/posts/draft/
+					</a>
+					<div class="flex flex-col sm:flex-row gap-3 sm:gap-6 mt-2">
+						<div>
+							<div class="transition text-black/45 dark:text-white/45 text-sm">
+								{i18n(I18nKey.author)}
+							</div>
+							<div
+								data-post-license-author
+								class="transition text-black/75 dark:text-white/75 line-clamp-2"
+							>
+								{profileConfig.name}
+							</div>
+						</div>
+						<div>
+							<div class="transition text-black/45 dark:text-white/45 text-sm">
+								{i18n(I18nKey.publishedAt)}
+							</div>
+							<div
+								data-post-license-date
+								class="transition text-black/75 dark:text-white/75 line-clamp-2"
+							>
+								2026-12-06
+							</div>
+						</div>
+						<div>
+							<div class="transition text-black/45 dark:text-white/45 text-sm">
+								{i18n(I18nKey.license)}
+							</div>
+							<a
+								href="#"
+								data-post-license-name
+								class="link text-(--primary) line-clamp-2"
+							>
+								{licenseConfig.name}
+							</a>
+						</div>
+					</div>
+				</div>
+			)}
+		</div>
+	</div>
+
+	{siteConfig.post.showLastModified && (
+		<div
+			id="outdated-card"
+			data-pagefind-ignore="all"
+			data-preview-field="updated"
+			class="card-base p-6 mb-4"
+		>
+			<div class="flex items-center gap-2">
+				<div class="transition h-9 w-9 rounded-lg overflow-hidden relative flex items-center justify-center">
+					<Icon
+						name="material-symbols:history-rounded"
+						class="text-4xl text-(--primary) bg-(--enter-btn-bg) p-2 rounded-md"
+					/>
+				</div>
+				<div class="text-[1.0rem] leading-tight text-black/75 dark:text-white/75">
+					{i18n(I18nKey.lastModifiedPrefix)}
+					<span data-post-modified-date>2026-12-06</span>
+				</div>
+			</div>
+		</div>
+	)}
+
+	<script>
+		import { initMainAdminPreview } from "@/scripts/admin-preview-main";
+		initMainAdminPreview("post");
+	</script>
+</MainGridLayout>

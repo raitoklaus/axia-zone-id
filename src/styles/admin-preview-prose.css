@@ -1,0 +1,368 @@
+/* Unscoped Firefly MDX component parity for 1:1 CMS preview shells */
+
+.steps {
+	--steps-marker-size: 1.5rem;
+	counter-reset: step;
+	position: relative;
+	list-style: none;
+	margin: var(--spacing-2xl, 2rem) 0;
+	padding: 0;
+}
+
+.steps::before {
+	content: "";
+	position: absolute;
+	left: calc(var(--steps-marker-size) / 2 - 1px);
+	top: var(--spacing-xs, 0.25rem);
+	bottom: var(--spacing-xs, 0.25rem);
+	width: 2px;
+	background: var(--line-divider);
+	border-radius: 9999px;
+}
+
+.step-item {
+	--step-bg: var(--primary);
+	--step-ring: color-mix(in oklab, var(--primary) 22%, transparent);
+	counter-increment: step;
+	position: relative;
+	z-index: 1;
+	display: flex;
+	gap: var(--spacing-lg, 1rem);
+	margin: 0;
+	padding: 0 0 var(--spacing-2xl, 2rem);
+}
+
+.step-item[data-type="tip"] {
+	--step-bg: var(--admonitions-color-tip, #006857);
+	--step-ring: color-mix(in oklab, var(--step-bg) 22%, transparent);
+}
+
+.step-item[data-type="note"] {
+	--step-bg: var(--admonitions-color-note, #00589c);
+	--step-ring: color-mix(in oklab, var(--step-bg) 22%, transparent);
+}
+
+.step-item[data-type="important"] {
+	--step-bg: var(--admonitions-color-important, #6d3791);
+	--step-ring: color-mix(in oklab, var(--step-bg) 22%, transparent);
+}
+
+.step-item[data-type="warning"] {
+	--step-bg: var(--admonitions-color-warning, #8a4d00);
+	--step-ring: color-mix(in oklab, var(--step-bg) 22%, transparent);
+}
+
+.step-item[data-type="caution"] {
+	--step-bg: var(--admonitions-color-caution, #a81c22);
+	--step-ring: color-mix(in oklab, var(--step-bg) 22%, transparent);
+}
+
+.step-item:last-child {
+	padding-bottom: 0;
+}
+
+.step-marker {
+	flex-shrink: 0;
+	width: var(--steps-marker-size, 1.5rem);
+	height: var(--steps-marker-size, 1.5rem);
+	margin-top: 0.25rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 9999px;
+	background: var(--step-bg);
+	box-shadow: 0 0 0 3px var(--step-ring);
+	color: #ffffff;
+	font-size: 0.8rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.step-marker::before {
+	content: counter(step);
+}
+
+.step-item:has(.step-marker-icon) .step-marker::before {
+	content: none;
+}
+
+.step-marker-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+}
+
+.step-marker-icon svg {
+	width: 0.8rem;
+	height: 0.8rem;
+}
+
+.step-content {
+	flex: 1;
+	min-width: 0;
+}
+
+.step-item-title {
+	margin-top: 0.125rem;
+	font-size: 1.0625rem;
+	font-weight: 600;
+	line-height: 1.5;
+	color: var(--deep-text, #1e293b);
+}
+
+.dark .step-item-title {
+	color: var(--btn-content, #e2e8f0);
+}
+
+.step-item-body {
+	margin-top: var(--spacing-sm, 0.5rem);
+}
+
+.step-item-body > :first-child {
+	margin-top: 0;
+}
+
+.step-item-body > :last-child {
+	margin-bottom: 0;
+}
+
+.timeline {
+	--timeline-marker-size: 1.25rem;
+	position: relative;
+	list-style: none;
+	margin: var(--spacing-2xl, 2rem) 0;
+	padding: 0;
+}
+
+.timeline::before {
+	content: "";
+	position: absolute;
+	left: calc(var(--timeline-marker-size) / 2 - 1px);
+	top: var(--spacing-xs, 0.25rem);
+	bottom: var(--spacing-xs, 0.25rem);
+	width: 2px;
+	background: var(--line-divider);
+	border-radius: 9999px;
+}
+
+.timeline-item {
+	--node-bg: var(--primary);
+	--node-ring: color-mix(in oklab, var(--primary) 22%, transparent);
+	display: flex;
+	gap: var(--spacing-lg, 1rem);
+	margin: 0;
+	padding: 0 0 var(--spacing-2xl, 2rem);
+}
+
+.timeline-item[data-type="tip"] {
+	--node-bg: var(--admonitions-color-tip, #006857);
+	--node-ring: color-mix(in oklab, var(--node-bg) 22%, transparent);
+}
+
+.timeline-item[data-type="note"] {
+	--node-bg: var(--admonitions-color-note, #00589c);
+	--node-ring: color-mix(in oklab, var(--node-bg) 22%, transparent);
+}
+
+.timeline-item[data-type="important"] {
+	--node-bg: var(--admonitions-color-important, #6d3791);
+	--node-ring: color-mix(in oklab, var(--node-bg) 22%, transparent);
+}
+
+.timeline-item[data-type="warning"] {
+	--node-bg: var(--admonitions-color-warning, #8a4d00);
+	--node-ring: color-mix(in oklab, var(--node-bg) 22%, transparent);
+}
+
+.timeline-item[data-type="caution"] {
+	--node-bg: var(--admonitions-color-caution, #a81c22);
+	--node-ring: color-mix(in oklab, var(--node-bg) 22%, transparent);
+}
+
+.timeline-item:last-child {
+	padding-bottom: 0;
+}
+
+.timeline-marker {
+	position: relative;
+	flex-shrink: 0;
+	width: var(--timeline-marker-size, 1.25rem);
+	display: flex;
+	justify-content: center;
+	align-items: flex-start;
+}
+
+.timeline-marker::before {
+	content: "";
+	width: 0.625rem;
+	height: 0.625rem;
+	margin-top: var(--spacing-xs, 0.25rem);
+	border-radius: 9999px;
+	background: var(--node-bg);
+	box-shadow: 0 0 0 3px var(--node-ring);
+}
+
+.timeline-marker:has(.timeline-marker-icon)::before {
+	content: none;
+}
+
+.timeline-marker-icon {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.25rem;
+	height: 1.25rem;
+	margin-top: var(--spacing-xs, 0.25rem);
+	border-radius: 9999px;
+	background: var(--node-bg);
+	box-shadow: 0 0 0 3px var(--node-ring);
+	color: #ffffff;
+}
+
+.timeline-marker-icon svg {
+	width: 0.7rem;
+	height: 0.7rem;
+}
+
+.timeline-content {
+	flex: 1;
+	min-width: 0;
+}
+
+.timeline-item-date {
+	font-size: 0.8125rem;
+	font-weight: 500;
+	line-height: 1.5;
+	color: var(--btn-content);
+	font-variant-numeric: tabular-nums;
+}
+
+.timeline-item-title {
+	margin-top: 0.125rem;
+	font-size: 1.0625rem;
+	font-weight: 600;
+	line-height: 1.5;
+	color: var(--deep-text, #1e293b);
+}
+
+.dark .timeline-item-title {
+	color: var(--btn-content, #e2e8f0);
+}
+
+.timeline-item-body {
+	margin-top: var(--spacing-sm, 0.5rem);
+}
+
+.timeline-item-body > :first-child {
+	margin-top: 0;
+}
+
+.timeline-item-body > :last-child {
+	margin-bottom: 0;
+}
+
+.code-group {
+	margin: 1rem 0;
+}
+
+.code-group-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	border-bottom: 1px solid var(--line-divider);
+}
+
+.code-group-tab {
+	padding: 0.45rem 0.85rem;
+	min-height: 36px;
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--btn-content);
+	background: transparent;
+	border: none;
+	border-bottom: 2px solid transparent;
+	cursor: pointer;
+	transition:
+		color 120ms ease,
+		border-color 120ms ease;
+}
+
+.code-group-tab:hover {
+	color: var(--primary);
+}
+
+.code-group-tab.active,
+.code-group-tab[aria-selected="true"] {
+	color: var(--primary);
+	border-bottom-color: var(--primary);
+}
+
+.code-group-tab:focus-visible {
+	outline: 2px solid var(--primary);
+	outline-offset: 2px;
+}
+
+.post-meta-cover .text-50,
+.post-meta-cover .meta-divider {
+	color: rgb(255 255 255 / 0.92) !important;
+}
+
+.post-meta-cover .meta-icon {
+	width: 1.125rem;
+	height: 1.125rem;
+	margin-right: 0.375rem;
+	background: transparent;
+	color: rgb(255 255 255 / 0.92);
+}
+
+/* Click-to-Focus Field inspect affordance (Inspect mode or Alt+Hover) */
+:root[data-preview-inspect="true"] [data-preview-field],
+:root[data-preview-alt="true"] [data-preview-field] {
+	position: relative;
+	cursor: pointer;
+	border-radius: 0.375rem;
+	transition: outline-color 120ms ease;
+}
+
+:root[data-preview-inspect="true"] [data-preview-field]:hover,
+:root[data-preview-alt="true"] [data-preview-field]:hover {
+	outline: 2px dashed #0369a1;
+	outline-offset: 3px;
+}
+
+:root.dark[data-preview-inspect="true"] [data-preview-field]:hover,
+:root.dark[data-preview-alt="true"] [data-preview-field]:hover {
+	outline-color: #38bdf8;
+}
+
+:root[data-preview-inspect="true"] [data-preview-field]:hover::after,
+:root[data-preview-alt="true"] [data-preview-field]:hover::after {
+	content: "Focus: " attr(data-preview-field);
+	position: absolute;
+	top: -0.65rem;
+	right: 0.35rem;
+	z-index: 60;
+	padding: 0.15rem 0.45rem;
+	border-radius: 0.3rem;
+	background: #0f172a;
+	border: 1px solid #38bdf8;
+	color: #f8fafc;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 0.68rem;
+	font-weight: 700;
+	line-height: 1.25;
+	letter-spacing: 0.01em;
+	pointer-events: none;
+	white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.code-group-tab,
+	:root[data-preview-inspect="true"] [data-preview-field],
+	:root[data-preview-alt="true"] [data-preview-field] {
+		transition: none;
+	}
+}
