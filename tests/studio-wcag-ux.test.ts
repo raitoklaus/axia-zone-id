@@ -765,3 +765,610 @@ test("Task 7: studio-prose.js masks inline/fenced code first, resolves assets, s
 	assert.equal(ytParsed.id, "abc123XYZ");
 	assert.equal(ytParsed.title, "Reordered Title");
 });
+
+test("Task 8: studio-preview.js maps all 18 targets to exact 1:1 shells, enforces same-origin postMessage, accessible tablist/viewports, and R-27 states", () => {
+	const previewPath = path.join(ADMIN_DIR, "studio-preview.js");
+	assert.ok(
+		fs.existsSync(previewPath),
+		"public/admin/studio-preview.js must exist",
+	);
+	const code = fs.readFileSync(previewPath, "utf8");
+
+	assert.doesNotMatch(
+		code,
+		/\.postMessage\([^)]*,\s*["']\*["']\s*\)/,
+		"studio-preview.js must never pass '*' as postMessage targetOrigin",
+	);
+	assert.match(code, /window\.location\.origin/);
+	assert.match(code, /axia:preview:ready/);
+	assert.match(code, /axia:preview:update/);
+	assert.match(code, /axia:preview:focus-field/);
+	assert.match(code, /focusEditorField/);
+	assert.doesNotMatch(
+		code,
+		/aria-controls/,
+		"Preview mode tabs must not use aria-controls",
+	);
+	for (const label of [
+		"1:1 Live View",
+		"Focus Card",
+		"Published Site",
+		"Fit",
+		"1280",
+		"820",
+		"390",
+		"Inspect",
+		"Loading 1:1 preview shell...",
+		"Preview shell timed out or failed to load",
+		"Return to 1:1 Live View",
+	]) {
+		assert.ok(
+			code.includes(label),
+			`studio-preview.js missing UI copy: ${label}`,
+		);
+	}
+
+	const mockWindow: Record<string, unknown> = {
+		location: { hostname: "localhost", origin: "http://localhost:4321" },
+		addEventListener() {},
+		removeEventListener() {},
+		matchMedia: () => ({ matches: false }),
+	};
+	vm.runInNewContext(code, {
+		window: mockWindow,
+		document: { documentElement: { dataset: { theme: "light" } } },
+		URL,
+		encodeURIComponent,
+		console,
+	});
+
+	const api = mockWindow.AxiaStudioPreview as {
+		SHELL_TARGET_MAP: Record<
+			string,
+			{ shell: string; shellPath: string; collection: string; fileName: string }
+		>;
+		registerAllPreviewTemplates: (cms: {
+			React: Record<string, unknown>;
+			registerPreviewStyle: (href: string) => void;
+			registerPreviewTemplate: (name: string, comp: unknown) => void;
+		}) => void;
+	};
+	assert.ok(api, "window.AxiaStudioPreview must be defined");
+
+	const expectedShells: Record<string, string> = {
+		editions: "/admin-preview/edition/",
+		events: "/admin-preview/event/",
+		posts: "/admin-preview/post/",
+		performers: "/admin-preview/performer/",
+		wiki: "/admin-preview/wiki/",
+		dynamic: "/admin-preview/dynamic/",
+		projects: "/admin-preview/project/",
+		about: "/admin-preview/spec/",
+		guestbook: "/admin-preview/spec/",
+		friends: "/admin-preview/spec/",
+		settings_site: "/admin-preview/settings-home/",
+		settings_banner: "/admin-preview/settings-home/",
+		settings_music: "/admin-preview/settings-home/",
+		settings_profile_sponsor: "/admin-preview/settings-home/",
+		settings_event_portal: "/admin-preview/event-portal/",
+		settings_friends: "/admin-preview/directory/",
+		settings_booknav: "/admin-preview/directory/",
+		settings_gallery: "/admin-preview/directory/",
+	};
+
+	for (const [target, expectedPath] of Object.entries(expectedShells)) {
+		assert.equal(
+			api.SHELL_TARGET_MAP[target]?.shellPath,
+			expectedPath,
+			`Expected ${target} -> ${expectedPath}`,
+		);
+	}
+
+	const registeredTemplates: string[] = [];
+	api.registerAllPreviewTemplates({
+		React: {
+			createElement: () => ({}),
+			useState: (v: unknown) => [v, () => {}],
+			useEffect: () => {},
+			useRef: (v: unknown) => ({ current: v }),
+			useMemo: (fn: () => unknown) => fn(),
+			useCallback: (fn: unknown) => fn,
+		},
+		registerPreviewStyle() {},
+		registerPreviewTemplate(name) {
+			registeredTemplates.push(name);
+		},
+	});
+
+	for (const target of Object.keys(expectedShells)) {
+		assert.ok(
+			registeredTemplates.includes(target),
+			`registerAllPreviewTemplates must register ${target}`,
+		);
+	}
+});
+
+test("Task 8: studio-tools.js mounts outside .fields, covers all 18 views, ships dialogs/presets/pickers/readiness, and wp-editor.js is clean", () => {
+	const toolsPath = path.join(ADMIN_DIR, "studio-tools.js");
+	assert.ok(
+		fs.existsSync(toolsPath),
+		"public/admin/studio-tools.js must exist",
+	);
+	const toolsCode = fs.readFileSync(toolsPath, "utf8");
+
+	assert.doesNotMatch(
+		toolsCode,
+		/fieldsParent\.insertBefore/,
+		"studio-tools.js must NEVER insert sibling nodes inside .fields",
+	);
+	assert.doesNotMatch(
+		toolsCode,
+		/lorem ipsum/i,
+		"Starter presets must never include Lorem ipsum",
+	);
+	assert.match(toolsCode, /data-axia-sec-start/);
+	assert.match(toolsCode, /closedby/);
+	assert.match(toolsCode, /closedBy/);
+	assert.match(toolsCode, /\.sui\.text-editor/);
+	assert.match(toolsCode, /HTMLInputElement\.prototype/);
+	assert.match(toolsCode, /HTMLTextAreaElement\.prototype/);
+	assert.match(toolsCode, /HTMLSelectElement\.prototype/);
+
+	const mockWindow: Record<string, unknown> = {
+		location: { hash: "#/collections/pages/entries/friends" },
+		addEventListener() {},
+		removeEventListener() {},
+	};
+	vm.runInNewContext(toolsCode, {
+		window: mockWindow,
+		document: {
+			body: { appendChild() {}, querySelector: () => null },
+			documentElement: { dataset: { theme: "light" } },
+			getElementById: () => null,
+			querySelector: () => null,
+			querySelectorAll: () => [],
+			createElement: () => ({
+				setAttribute() {},
+				appendChild() {},
+				addEventListener() {},
+				classList: { add() {}, remove() {}, toggle() {} },
+				style: {},
+			}),
+			addEventListener() {},
+		},
+		MutationObserver: class {
+			observe() {}
+			disconnect() {}
+		},
+		Event: class {
+			type: string;
+			constructor(type: string) {
+				this.type = type;
+			}
+		},
+		requestAnimationFrame: () => 1,
+		cancelAnimationFrame() {},
+		URL,
+		console,
+	});
+
+	const toolsApi = mockWindow.AxiaStudioTools as {
+		SECTION_MAPS: Record<string, unknown[]>;
+		STARTER_PRESETS: Record<
+			string,
+			Array<{ label: string; values: Record<string, string> }>
+		>;
+		detectEditorKey: (hash?: string) => string;
+		inferIconFromUrl: (url: string) => string;
+		analyzeEntryReadiness: (
+			key: string,
+			values: Record<string, unknown>,
+		) => Array<{ id: string; kind: string; message: string }>;
+		focusEditorField: (fieldPath: string) => void;
+		initStudioProductivitySuite: () => void;
+	};
+	assert.ok(toolsApi, "window.AxiaStudioTools must be defined");
+
+	assert.equal(
+		toolsApi.detectEditorKey("#/collections/pages/entries/about"),
+		"about",
+	);
+	assert.equal(
+		toolsApi.detectEditorKey("#/collections/pages/entries/guestbook"),
+		"guestbook",
+	);
+	assert.equal(
+		toolsApi.detectEditorKey("#/collections/pages/entries/friends"),
+		"friends",
+	);
+	assert.equal(
+		toolsApi.detectEditorKey("#/collections/settings/entries/settings_gallery"),
+		"settings_gallery",
+	);
+	assert.equal(
+		toolsApi.detectEditorKey("#/collections/editions/entries/axia-stage-2026"),
+		"editions",
+	);
+
+	for (const key of [
+		"editions",
+		"events",
+		"posts",
+		"performers",
+		"wiki",
+		"projects",
+		"dynamic",
+		"about",
+		"guestbook",
+		"friends",
+		"settings_site",
+		"settings_banner",
+		"settings_event_portal",
+		"settings_music",
+		"settings_profile_sponsor",
+		"settings_friends",
+		"settings_booknav",
+		"settings_gallery",
+	]) {
+		assert.ok(
+			Array.isArray(toolsApi.SECTION_MAPS[key]) &&
+				toolsApi.SECTION_MAPS[key].length > 0,
+			`SECTION_MAPS must cover ${key}`,
+		);
+	}
+
+	assert.equal(
+		toolsApi.inferIconFromUrl("https://instagram.com/wibu_baleendah"),
+		"fa7-brands:instagram",
+	);
+	assert.equal(
+		toolsApi.inferIconFromUrl("https://youtu.be/abc123XYZ"),
+		"fa7-brands:youtube",
+	);
+	assert.equal(
+		toolsApi.inferIconFromUrl("https://x.com/axiazone"),
+		"fa7-brands:x-twitter",
+	);
+	assert.equal(
+		toolsApi.inferIconFromUrl("https://discord.gg/axia"),
+		"fa7-brands:discord",
+	);
+	assert.equal(
+		toolsApi.inferIconFromUrl("https://axia.zone.id/"),
+		"material-symbols:link-rounded",
+	);
+
+	const advisories = toolsApi.analyzeEntryReadiness("posts", {
+		title: "Liputan \u2014 Bandung",
+		body: '<Badge type="tip">Baru</Badge>',
+		image: "",
+		useRandomCover: false,
+		draft: true,
+	});
+	assert.ok(
+		advisories.some((a) => a.id.startsWith("emdash:")),
+		"Readiness assistant must flag U+2014 em dashes",
+	);
+	assert.ok(
+		advisories.some((a) => a.id === "mdx-missing-import"),
+		"Readiness assistant must flag missing @components/firefly-mdx import on .mdx",
+	);
+	assert.ok(
+		advisories.some((a) => a.id === "missing-cover"),
+		"Readiness assistant must flag missing cover when useRandomCover is false",
+	);
+
+	const eventAdvisories = toolsApi.analyzeEntryReadiness("events", {
+		title: "Matsuri",
+		startDate: "2026-12-20",
+		endDate: "2026-12-18",
+		body: '<Badge type="tip">JSX in MD</Badge>',
+		icons: ["lucide:sparkles"],
+	});
+	assert.ok(eventAdvisories.some((a) => a.id === "date-order"));
+	assert.ok(eventAdvisories.some((a) => a.id === "md-jsx-warning"));
+	assert.ok(eventAdvisories.some((a) => a.id.startsWith("unbundled-icon:")));
+
+	const entryCode = fs.readFileSync(
+		path.join(ADMIN_DIR, "wp-editor.js"),
+		"utf8",
+	);
+	assert.ok(
+		entryCode.split("\n").length <= 120,
+		"wp-editor.js should be a clean ~80-line bootstrap",
+	);
+
+	const adminFiles = [
+		"index.html",
+		"wp-theme.css",
+		"wp-preview.css",
+		"studio-prose.js",
+		"studio-preview.js",
+		"studio-tools.js",
+		"wp-editor.js",
+	];
+	for (const file of adminFiles) {
+		const content = fs.readFileSync(path.join(ADMIN_DIR, file), "utf8");
+		assert.ok(
+			!content.includes("\u2014") && !content.includes("\u2013"),
+			`${file} must contain zero U+2014 or U+2013 characters`,
+		);
+		assert.doesNotMatch(
+			content,
+			/^\s*(?:\/\/|\/\*)\s*(?:---|===)/m,
+			`${file} must contain zero decorative separator comments`,
+		);
+	}
+});
+
+test("Task 8 behavioral: PreviewStageDock enforces same-origin postMessage handshake and Starter Presets fill empty inputs non-destructively", () => {
+	const previewCode = fs.readFileSync(
+		path.join(ADMIN_DIR, "studio-preview.js"),
+		"utf8",
+	);
+	const toolsCode = fs.readFileSync(
+		path.join(ADMIN_DIR, "studio-tools.js"),
+		"utf8",
+	);
+
+	const messageListeners: Array<(ev: Record<string, unknown>) => void> = [];
+	const focusedFields: string[] = [];
+	const postedMessages: Array<{
+		payload: Record<string, unknown>;
+		origin: string;
+	}> = [];
+
+	const fakeFrameWin = {
+		postMessage(payload: Record<string, unknown>, origin: string) {
+			postedMessages.push({ payload, origin });
+		},
+	};
+
+	const mockWindow: Record<string, unknown> = {
+		location: {
+			hostname: "localhost",
+			origin: "http://localhost:4321",
+			hash: "#/collections/events/new",
+		},
+		addEventListener(type: string, fn: (ev: Record<string, unknown>) => void) {
+			if (type === "message") messageListeners.push(fn);
+		},
+		removeEventListener() {},
+		matchMedia: () => ({ matches: false }),
+		setTimeout: () => 1,
+		clearTimeout() {},
+		requestAnimationFrame: (cb: () => void) => {
+			cb();
+			return 1;
+		},
+		cancelAnimationFrame() {},
+	};
+
+	class FakeHTMLInputElement {
+		tagName = "INPUT";
+		private _val = "";
+		events: string[] = [];
+		get value(): string {
+			return this._val;
+		}
+		set value(v: string) {
+			this._val = String(v);
+		}
+		dispatchEvent(ev: { type: string }): boolean {
+			this.events.push(ev.type);
+			return true;
+		}
+	}
+
+	const sandbox = {
+		window: mockWindow,
+		document: {
+			body: { appendChild() {}, querySelector: () => null },
+			documentElement: {
+				dataset: { theme: "light" },
+				style: { setProperty() {} },
+			},
+			getElementById: () => null,
+			querySelector: () => null,
+			querySelectorAll: () => [],
+			createElement: () => ({
+				setAttribute() {},
+				appendChild() {},
+				addEventListener() {},
+				classList: { add() {}, remove() {}, toggle() {} },
+				style: {},
+			}),
+			addEventListener() {},
+		},
+		HTMLInputElement: FakeHTMLInputElement,
+		Event: class {
+			type: string;
+			constructor(type: string) {
+				this.type = type;
+			}
+		},
+		URL,
+		encodeURIComponent,
+		console,
+	};
+
+	vm.runInNewContext(toolsCode, sandbox);
+	const toolsApi = mockWindow.AxiaStudioTools as {
+		STARTER_PRESETS: Record<
+			string,
+			Array<{ label: string; values: Record<string, string> }>
+		>;
+		applyStarterPresetToContainer: (
+			root: unknown,
+			values: Record<string, string>,
+		) => number;
+		focusEditorField: (fp: string) => boolean;
+	};
+	toolsApi.focusEditorField = (fp: string) => {
+		focusedFields.push(fp);
+		return true;
+	};
+
+	const cityInput = new FakeHTMLInputElement();
+	cityInput.value = "";
+	const existingCityInput = new FakeHTMLInputElement();
+	existingCityInput.value = "Surabaya";
+
+	const mockEditorRoot = {
+		querySelectorAll(sel: string) {
+			if (sel === '[data-key-path="city"]') {
+				return [
+					{
+						parentElement: { closest: () => null },
+						querySelector: () => cityInput,
+					},
+				];
+			}
+			if (sel === '[data-key-path="time"]') {
+				return [
+					{
+						parentElement: { closest: () => null },
+						querySelector: () => existingCityInput,
+					},
+				];
+			}
+			return [];
+		},
+	};
+
+	const matsuriPreset = toolsApi.STARTER_PRESETS.events[0];
+	const filled = toolsApi.applyStarterPresetToContainer(
+		mockEditorRoot,
+		matsuriPreset.values,
+	);
+	assert.equal(filled, 1);
+	assert.equal(cityInput.value, "Kota Bandung");
+	assert.deepEqual(cityInput.events, ["input", "change"]);
+	assert.equal(
+		existingCityInput.value,
+		"Surabaya",
+		"Starter preset must never overwrite already-populated fields",
+	);
+
+	vm.runInNewContext(previewCode, sandbox);
+	const previewApi = mockWindow.AxiaStudioPreview as {
+		registerAllPreviewTemplates: (cms: Record<string, unknown>) => void;
+	};
+
+	const templates = new Map<
+		string,
+		(props: Record<string, unknown>) => unknown
+	>();
+	const effectQueue: Array<() => void> = [];
+
+	function walkVNode(node: unknown): void {
+		if (!node || typeof node !== "object") return;
+		if (Array.isArray(node)) {
+			for (const child of node) walkVNode(child);
+			return;
+		}
+		const v = node as {
+			type?: unknown;
+			props?: Record<string, unknown>;
+			children?: unknown[];
+		};
+		if (
+			v.type === "iframe" &&
+			typeof v.props?.ref === "object" &&
+			v.props.ref
+		) {
+			(v.props.ref as { current: unknown }).current = {
+				contentWindow: fakeFrameWin,
+			};
+		}
+		if (Array.isArray(v.children)) {
+			for (const c of v.children) walkVNode(c);
+		}
+	}
+
+	previewApi.registerAllPreviewTemplates({
+		React: {
+			createElement: (
+				type: unknown,
+				props: Record<string, unknown> | null,
+				...children: unknown[]
+			) => ({ type, props: props || {}, children }),
+			useState: (init: unknown) => [
+				typeof init === "function" ? (init as () => unknown)() : init,
+				() => {},
+			],
+			useRef: (init: unknown) => ({ current: init }),
+			useMemo: (fn: () => unknown) => fn(),
+			useCallback: (fn: unknown) => fn,
+			useEffect: (fn: () => void) => {
+				effectQueue.push(fn);
+			},
+		},
+		registerPreviewStyle() {},
+		registerPreviewTemplate(
+			name: string,
+			comp: (props: Record<string, unknown>) => unknown,
+		) {
+			templates.set(name, comp);
+		},
+	});
+
+	const EditionsComp = templates.get("editions");
+	assert.ok(EditionsComp);
+	const tree = EditionsComp({
+		entry: {
+			data: { title: "Axia Stage 2026", primaryColor: "#38bdf8" },
+			slug: "axia-stage-2026",
+		},
+		getAsset: (p: string) =>
+			p === "/uploads/kv.webp"
+				? { toString: () => "blob:http://localhost:4321/kv-1" }
+				: null,
+		document: {
+			documentElement: {
+				dataset: {},
+				style: { setProperty() {} },
+			},
+		},
+	});
+	walkVNode(tree);
+	for (const eff of effectQueue) eff();
+
+	assert.ok(messageListeners.length > 0);
+	for (const listener of messageListeners) {
+		listener({
+			origin: "https://evil.example",
+			source: fakeFrameWin,
+			data: { type: "axia:preview:ready", shell: "edition" },
+		});
+		listener({
+			origin: "https://evil.example",
+			source: fakeFrameWin,
+			data: { type: "axia:preview:focus-field", fieldPath: "title" },
+		});
+	}
+	assert.equal(
+		postedMessages.length,
+		0,
+		"Cross-origin messages must be ignored",
+	);
+	assert.equal(focusedFields.length, 0);
+
+	for (const listener of messageListeners) {
+		listener({
+			origin: "http://localhost:4321",
+			source: fakeFrameWin,
+			data: { type: "axia:preview:ready", shell: "edition" },
+		});
+		listener({
+			origin: "http://localhost:4321",
+			source: fakeFrameWin,
+			data: { type: "axia:preview:focus-field", fieldPath: "rundown" },
+		});
+	}
+	assert.equal(postedMessages.length, 1);
+	assert.equal(postedMessages[0].origin, "http://localhost:4321");
+	assert.equal(postedMessages[0].payload.type, "axia:preview:update");
+	assert.equal(postedMessages[0].payload.collection, "editions");
+	assert.deepEqual(focusedFields, ["rundown"]);
+});
