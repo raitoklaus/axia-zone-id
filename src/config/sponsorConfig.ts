@@ -8,6 +8,6 @@ export const sponsorConfig: SponsorConfig = {
 	showSponsorsList: profileSponsorSettings.sponsor.showSponsorsList,
 	showComment: profileSponsorSettings.sponsor.showComment,
 	showButtonInPost: profileSponsorSettings.sponsor.showButtonInPost,
-	methods: [],
-	sponsors: [],
+	methods: profileSponsorSettings.sponsor.methods ?? [],
+	sponsors: profileSponsorSettings.sponsor.sponsors ?? [],
 };

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import test from "node:test";
+import matter from "gray-matter";
 
 const rootRequire = createRequire(import.meta.url);
 const grayMatterEntry = rootRequire.resolve("gray-matter");
@@ -10,6 +12,17 @@ const grayMatterRequire = createRequire(grayMatterEntry);
 const yaml = grayMatterRequire("js-yaml") as {
 	load: (source: string) => unknown;
 };
+
+function parseFrontmatter(raw: string): {
+	data: Record<string, unknown>;
+	content: string;
+} {
+	return matter(raw, {
+		engines: {
+			yaml: (src: string) => (yaml.load(src) ?? {}) as Record<string, unknown>,
+		},
+	});
+}
 
 const ROOT = process.cwd();
 const CONFIG_YML_PATH = path.join(ROOT, "public/admin/config.yml");
@@ -674,4 +687,155 @@ test("datetime, lang defaults, optional enum clear values, featuredEditionSlug r
 	assert.ok(
 		String(getField(pagesTicketing, "mode").description ?? "").length > 10,
 	);
+});
+
+test("profile-sponsor.json defines sponsor.methods and sponsor.sponsors and sponsorConfig.ts wires both", async () => {
+	const rawJson = fs.readFileSync(
+		path.join(ROOT, "src/data/settings/profile-sponsor.json"),
+		"utf8",
+	);
+	const parsed = JSON.parse(rawJson) as {
+		sponsor: { methods?: unknown; sponsors?: unknown };
+	};
+	assert.equal(Array.isArray(parsed.sponsor.methods), true);
+	assert.equal(Array.isArray(parsed.sponsor.sponsors), true);
+
+	const configSrc = fs.readFileSync(
+		path.join(ROOT, "src/config/sponsorConfig.ts"),
+		"utf8",
+	);
+	assert.match(configSrc, /profileSponsorSettings\.sponsor\.methods/);
+	assert.match(configSrc, /profileSponsorSettings\.sponsor\.sponsors/);
+
+	const { sponsorConfig } = await import("../src/config/sponsorConfig.ts");
+	assert.equal(Array.isArray(sponsorConfig.methods), true);
+	assert.equal(Array.isArray(sponsorConfig.sponsors), true);
+});
+
+test("friends.mdx, axia-zone-wiki.md, and 2026-11-26-welcome.md contain honest Bahasa Indonesia copy with zero Lorem ipsum, export const site, or em/en dashes", () => {
+	const targets = [
+		"src/content/spec/friends.mdx",
+		"src/content/projects/axia-zone-wiki.md",
+		"src/content/dynamic/2026-11-26-welcome.md",
+	];
+	for (const relPath of targets) {
+		const raw = fs.readFileSync(path.join(ROOT, relPath), "utf8");
+		assert.equal(
+			/lorem ipsum/i.test(raw),
+			false,
+			`${relPath} must not contain Lorem ipsum`,
+		);
+		assert.equal(
+			/export const site/.test(raw),
+			false,
+			`${relPath} must not contain export const site`,
+		);
+		assert.equal(
+			raw.includes("\u2014"),
+			false,
+			`${relPath} must not contain U+2014 em dashes`,
+		);
+		assert.equal(
+			raw.includes("\u2013"),
+			false,
+			`${relPath} must not contain U+2013 en dashes`,
+		);
+
+		const parsed = parseFrontmatter(raw);
+		assert.ok(parsed.content.trim().length > 30);
+	}
+
+	const friendsRaw = fs.readFileSync(
+		path.join(ROOT, "src/content/spec/friends.mdx"),
+		"utf8",
+	);
+	assert.match(friendsRaw, /Axia Zone ID/);
+	assert.match(friendsRaw, /https:\/\/axia\.zone\.id\//);
+	assert.match(friendsRaw, /@wibu_baleendah/);
+	assert.match(friendsRaw, /@hayu_utaodo/);
+
+	const wikiProject = parseFrontmatter(
+		fs.readFileSync(
+			path.join(ROOT, "src/content/projects/axia-zone-wiki.md"),
+			"utf8",
+		),
+	);
+	assert.equal(wikiProject.data.title, "Axia Zone ID Event & Performer Wiki");
+});
+
+test("events/[slug].astro wires d.access.mapsEmbedUrl in the #access gate and renders a responsive HTTPS iframe", () => {
+	const astroSrc = fs.readFileSync(
+		path.join(ROOT, "src/pages/events/[slug].astro"),
+		"utf8",
+	);
+	const accessStart = astroSrc.indexOf('id="access"');
+	const accessEnd = astroSrc.indexOf('id="partners"');
+	assert.ok(accessStart > 0 && accessEnd > accessStart);
+	const accessSection = astroSrc.slice(accessStart, accessEnd);
+
+	assert.match(
+		accessSection,
+		/d\.access\.address\s*\|\|\s*d\.access\.mapsUrl\s*\|\|\s*d\.access\.mapsEmbedUrl/,
+	);
+	assert.match(accessSection, /<iframe[\s\S]*src=\{d\.access\.mapsEmbedUrl\}/);
+	assert.match(accessSection, /startsWith\("https:\/\/"\)/);
+});
+
+test("scripts/new-post.js scaffolds .mdx with JSON-quoted YAML title, lang '', and no slug field (Review Focus #4)", async () => {
+	const newPostMod = (await import("../scripts/new-post.js")) as {
+		buildNewPostSpec?: (
+			rawArg: string,
+			dateStr?: string,
+		) => {
+			fileName: string;
+			fullPath: string;
+			content: string;
+		};
+	};
+	assert.equal(typeof newPostMod.buildNewPostSpec, "function");
+	const buildNewPostSpec = newPostMod.buildNewPostSpec;
+	if (typeof buildNewPostSpec !== "function") {
+		throw new Error("Expected buildNewPostSpec export");
+	}
+
+	const spec = buildNewPostSpec("Liputan: Axia Stage 2026", "2026-12-06");
+	assert.match(spec.fileName, /\.mdx$/);
+	assert.equal(spec.fileName.includes(":"), false);
+
+	const parsed = parseFrontmatter(spec.content);
+	assert.equal(parsed.data.title, "Liputan: Axia Stage 2026");
+	assert.equal(parsed.data.lang, "");
+	assert.equal(parsed.data.useRandomCover, false);
+	assert.equal(parsed.data.pinned, false);
+	assert.equal(parsed.data.comment, true);
+	assert.equal("slug" in parsed.data, false);
+
+	// Verify Chinese segment normalization before fullPath computation
+	const chineseSpec = buildNewPostSpec("活动回顾", "2026-12-06");
+	assert.equal(chineseSpec.fileName, "huo-dong-hui-gu.mdx");
+	assert.equal(parseFrontmatter(chineseSpec.content).data.title, "活动回顾");
+
+	// Verify real CLI invocation with a colon/quote title cleaned up in finally
+	const cliArg = '_test-liputan-colon: "Axia Stage 2026"';
+	const cliSpec = buildNewPostSpec(cliArg);
+	const createdPath = path.resolve(ROOT, cliSpec.fullPath);
+	try {
+		if (fs.existsSync(createdPath)) {
+			fs.rmSync(createdPath, { force: true });
+		}
+		execFileSync(
+			process.execPath,
+			[path.join(ROOT, "scripts/new-post.js"), cliArg],
+			{ cwd: ROOT, stdio: "pipe" },
+		);
+		assert.equal(fs.existsSync(createdPath), true);
+		const diskParsed = parseFrontmatter(fs.readFileSync(createdPath, "utf8"));
+		assert.equal(diskParsed.data.title, cliArg);
+		assert.equal(diskParsed.data.lang, "");
+		assert.equal("slug" in diskParsed.data, false);
+	} finally {
+		if (fs.existsSync(createdPath)) {
+			fs.rmSync(createdPath, { force: true });
+		}
+	}
 });

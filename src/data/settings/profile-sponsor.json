@@ -36,6 +36,8 @@
 		"usage": "Dukungan digunakan untuk biaya domain, perawatan situs, dan dokumentasi jadwal serta liputan event komunitas ACG.",
 		"showSponsorsList": false,
 		"showComment": false,
-		"showButtonInPost": false
+		"showButtonInPost": false,
+		"methods": [],
+		"sponsors": []
 	}
 }
