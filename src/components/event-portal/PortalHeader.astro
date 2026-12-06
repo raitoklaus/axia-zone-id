@@ -250,8 +250,12 @@ const showTitleOnly = brandDisplay === "title" || !resolvedLogoImage;
 		if (openBtn && dialog instanceof HTMLDialogElement) {
 			openBtn.addEventListener("click", function () {
 				if (!dialog.open) {
+					document.body.classList.add("ep-drawer-open");
 					dialog.showModal();
 				}
+			});
+			dialog.addEventListener("close", function () {
+				document.body.classList.remove("ep-drawer-open");
 			});
 			dialog.querySelectorAll("[data-ep-drawer-link]").forEach(function (link) {
 				link.addEventListener("click", function () {
