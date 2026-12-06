@@ -1870,8 +1870,9 @@
 				sub: "Switch workspace color scheme",
 				run: () => {
 					const cur = document.documentElement.dataset.theme;
-					document.documentElement.dataset.theme =
-						cur === "dark" ? "light" : "dark";
+					const next = cur === "dark" ? "light" : "dark";
+					document.documentElement.dataset.theme = next;
+					document.documentElement.classList?.toggle?.("dark", next === "dark");
 				},
 			},
 		);
@@ -1985,6 +1986,7 @@
 				);
 				const top = Math.min(rect.bottom + 6, window.innerHeight - 220);
 				pop.style.position = "fixed";
+				pop.style.inset = "auto";
 				pop.style.margin = "0";
 				pop.style.left = `${left}px`;
 				pop.style.top = `${top}px`;
@@ -2272,14 +2274,11 @@
 		const allBtn = dock.querySelector('[data-axia-focus-btn="all"]');
 		const essBtn = dock.querySelector('[data-axia-focus-btn="essentials"]');
 		if (essBtn && allBtn) {
-			essBtn.setAttribute(
-				"aria-pressed",
-				currentFocusMode === "essentials" ? "true" : "false",
-			);
-			allBtn.setAttribute(
-				"aria-pressed",
-				currentFocusMode === "all" ? "true" : "false",
-			);
+			const isEss = currentFocusMode === "essentials";
+			essBtn.setAttribute("aria-pressed", isEss ? "true" : "false");
+			essBtn.tabIndex = isEss ? 0 : -1;
+			allBtn.setAttribute("aria-pressed", !isEss ? "true" : "false");
+			allBtn.tabIndex = !isEss ? 0 : -1;
 			allBtn.textContent =
 				hiddenCount > 0 ? `All Fields (+${hiddenCount})` : "All Fields";
 		}
@@ -2473,12 +2472,8 @@
 				"aria-pressed",
 				currentFocusMode === "essentials" ? "true" : "false",
 			);
+			essBtn.tabIndex = currentFocusMode === "essentials" ? 0 : -1;
 			essBtn.textContent = "Essentials";
-			essBtn.addEventListener("click", () => {
-				currentFocusMode = "essentials";
-				refreshDockBadges(editorRoot);
-				announceStatus("Switched to Essentials view");
-			});
 
 			const allBtn = document.createElement("button");
 			allBtn.type = "button";
@@ -2488,12 +2483,42 @@
 				"aria-pressed",
 				currentFocusMode === "all" ? "true" : "false",
 			);
+			allBtn.tabIndex = currentFocusMode === "all" ? 0 : -1;
 			allBtn.textContent = "All Fields";
-			allBtn.addEventListener("click", () => {
-				currentFocusMode = "all";
+
+			const applyFocusMode = (mode, shouldFocus) => {
+				currentFocusMode = mode;
 				refreshDockBadges(editorRoot);
-				announceStatus("Switched to All Fields view");
-			});
+				if (shouldFocus) {
+					(mode === "essentials" ? essBtn : allBtn).focus();
+				}
+				announceStatus(
+					mode === "essentials"
+						? "Switched to Essentials view"
+						: "Switched to All Fields view",
+				);
+			};
+
+			essBtn.addEventListener("click", () =>
+				applyFocusMode("essentials", false),
+			);
+			allBtn.addEventListener("click", () => applyFocusMode("all", false));
+
+			const onFocusBarKeyDown = (ev) => {
+				if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
+					ev.preventDefault();
+					const next = currentFocusMode === "essentials" ? "all" : "essentials";
+					applyFocusMode(next, true);
+				} else if (ev.key === "Home") {
+					ev.preventDefault();
+					applyFocusMode("essentials", true);
+				} else if (ev.key === "End") {
+					ev.preventDefault();
+					applyFocusMode("all", true);
+				}
+			};
+			essBtn.addEventListener("keydown", onFocusBarKeyDown);
+			allBtn.addEventListener("keydown", onFocusBarKeyDown);
 
 			focusBar.appendChild(essBtn);
 			focusBar.appendChild(allBtn);

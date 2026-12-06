@@ -427,17 +427,32 @@ export function isAllowedEmbedUrl(rawUrl: string): boolean {
 	return false;
 }
 
+function stripControlAndWhitespace(value: string): string {
+	let out = "";
+	for (let i = 0; i < value.length; i++) {
+		const code = value.charCodeAt(i);
+		if (code <= 0x20 || code === 0x7f) continue;
+		out += value[i];
+	}
+	return out;
+}
+
 export function isAllowedPreviewUrl(rawUrl: string): boolean {
 	const trimmed = (rawUrl || "").trim();
 	if (!trimmed) return false;
-	if (trimmed.startsWith("#") || trimmed.startsWith("/")) {
-		return !trimmed.startsWith("//");
-	}
-	const schemeMatch = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(trimmed);
+
+	const compact = stripControlAndWhitespace(trimmed);
+	if (!compact) return false;
+
+	if (compact.startsWith("#")) return true;
+	if (compact.startsWith("/") && !compact.startsWith("//")) return true;
+	if (compact.startsWith("./") || compact.startsWith("../")) return true;
+
+	const schemeMatch = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(compact);
 	if (!schemeMatch) {
-		return true;
+		return !compact.startsWith("//");
 	}
-	const scheme = `${schemeMatch[1].toLowerCase()}:`;
+	const scheme = `${(schemeMatch[1] || "").toLowerCase()}:`;
 	return (
 		scheme === "https:" ||
 		scheme === "http:" ||
@@ -445,6 +460,49 @@ export function isAllowedPreviewUrl(rawUrl: string): boolean {
 		scheme === "tel:" ||
 		scheme === "blob:"
 	);
+}
+
+export function safePreviewHref(rawUrl: string, fallback = "#"): string {
+	const trimmed = (rawUrl || "").trim();
+	return isAllowedPreviewUrl(trimmed) ? trimmed : fallback;
+}
+
+function attachSafariDialogLightDismiss(dialog: HTMLDialogElement): void {
+	if (
+		typeof HTMLDialogElement !== "undefined" &&
+		"closedBy" in HTMLDialogElement.prototype
+	) {
+		return;
+	}
+	let downOutside = false;
+	dialog.addEventListener("pointerdown", (ev: PointerEvent) => {
+		if (ev.target !== dialog) {
+			downOutside = false;
+			return;
+		}
+		const r = dialog.getBoundingClientRect();
+		downOutside =
+			ev.clientX < r.left ||
+			ev.clientX > r.right ||
+			ev.clientY < r.top ||
+			ev.clientY > r.bottom;
+	});
+	dialog.addEventListener("pointerup", (ev: PointerEvent) => {
+		if (!downOutside || ev.target !== dialog) {
+			downOutside = false;
+			return;
+		}
+		const r = dialog.getBoundingClientRect();
+		const upOutside =
+			ev.clientX < r.left ||
+			ev.clientX > r.right ||
+			ev.clientY < r.top ||
+			ev.clientY > r.bottom;
+		downOutside = false;
+		if (upOutside && dialog.open) {
+			dialog.close();
+		}
+	});
 }
 
 export function resolvePreviewAssetUrl(
@@ -1119,7 +1177,7 @@ function renderHeaderDom(opts: {
 		primaryNav.replaceChildren();
 		for (const link of opts.primaryLinks) {
 			const a = createEl("a", "ep-nav-link", link.label);
-			a.href = link.href || "#top";
+			a.href = safePreviewHref(link.href || "#top", "#top");
 			if (link.current) a.setAttribute("aria-current", "page");
 			primaryNav.appendChild(a);
 		}
@@ -1138,7 +1196,7 @@ function renderHeaderDom(opts: {
 				"a",
 				"flex items-center justify-between min-h-[44px] px-3.5 rounded-lg text-sm font-semibold text-(--ep-ink) hover:bg-(--ep-surface-alt) no-underline border border-transparent aria-[current=page]:border-(--ep-accent)",
 			);
-			a.href = link.href || "#top";
+			a.href = safePreviewHref(link.href || "#top", "#top");
 			a.setAttribute("data-ep-drawer-link", "");
 			if (link.current) a.setAttribute("aria-current", "page");
 			a.appendChild(createEl("span", undefined, link.label));
@@ -1152,7 +1210,7 @@ function renderHeaderDom(opts: {
 		if (opts.primaryActionLabel && opts.primaryActionHref) {
 			drawerCta.classList.remove("hidden");
 			const a = createEl("a", "ep-btn-primary w-full justify-center");
-			a.href = opts.primaryActionHref;
+			a.href = safePreviewHref(opts.primaryActionHref, "#top");
 			a.appendChild(createEl("span", undefined, opts.primaryActionLabel));
 			drawerCta.appendChild(a);
 		} else {
@@ -1289,7 +1347,7 @@ function renderHeroDom(opts: HeroRenderOptions): void {
 		);
 		if (opts.primaryCta) {
 			const primary = createEl("a", "ep-hero-primary-btn");
-			primary.href = opts.primaryCta.href || "#top";
+			primary.href = safePreviewHref(opts.primaryCta.href || "#top", "#top");
 			if (opts.primaryCta.field) {
 				primary.setAttribute("data-preview-field", opts.primaryCta.field);
 			}
@@ -1305,7 +1363,7 @@ function renderHeroDom(opts: HeroRenderOptions): void {
 						? "ep-hero-secondary-btn ep-hero-secondary-btn-alt"
 						: "ep-hero-secondary-btn",
 				);
-				a.href = cta.href || "#top";
+				a.href = safePreviewHref(cta.href || "#top", "#top");
 				a.appendChild(createEl("span", undefined, cta.label));
 				secRow.appendChild(a);
 			});
@@ -1681,13 +1739,13 @@ function openGuestDetailModal(member: ResolvedPortalPreviewMember): void {
 		);
 		if (member.wikiUrl) {
 			const wikiA = createEl("a", "ep-btn-primary text-xs");
-			wikiA.href = member.wikiUrl;
+			wikiA.href = safePreviewHref(member.wikiUrl);
 			wikiA.appendChild(createEl("span", undefined, "View Wiki Profile"));
 			linksRow.appendChild(wikiA);
 		}
 		if (member.socialUrl) {
 			const socA = createEl("a", "ep-btn-outline text-xs");
-			socA.href = member.socialUrl;
+			socA.href = safePreviewHref(member.socialUrl);
 			socA.appendChild(
 				createEl("span", undefined, member.socialLabel || "Official Link"),
 			);
@@ -1850,7 +1908,7 @@ function renderEditionModules(opts: {
 						"a",
 						"ep-btn-primary w-full justify-center text-xs",
 					);
-					a.href = formUrl;
+					a.href = safePreviewHref(formUrl);
 					a.appendChild(createEl("span", undefined, "Fill Out Form"));
 					actions.appendChild(a);
 				} else {
@@ -1870,7 +1928,7 @@ function renderEditionModules(opts: {
 						"text-center text-xs font-bold text-(--ep-accent-text) hover:underline py-1 no-underline",
 						"View Rulebook",
 					);
-					rLink.href = rulesUrl;
+					rLink.href = safePreviewHref(rulesUrl);
 					actions.appendChild(rLink);
 				}
 				art.appendChild(actions);
@@ -2217,6 +2275,7 @@ function renderEditionModules(opts: {
 
 				const dlg = createEl("dialog", "ep-dialog w-full");
 				dlg.setAttribute("closedby", "any");
+				attachSafariDialogLightDismiss(dlg);
 				const dlgTitleId = `ep-preview-map-title-${idx}`;
 				dlg.setAttribute("aria-labelledby", dlgTitleId);
 				const dlgHead = createEl(
@@ -2925,7 +2984,7 @@ function renderEditionModules(opts: {
 						"a",
 						"ep-btn-primary w-full justify-center text-xs",
 					);
-					a.href = buyUrl;
+					a.href = safePreviewHref(buyUrl);
 					a.appendChild(createEl("span", undefined, `Select ${tName}`));
 					ctaWrap.appendChild(a);
 					body.appendChild(ctaWrap);
@@ -3100,7 +3159,7 @@ function renderEditionModules(opts: {
 								"inline-flex items-center min-h-[44px] sm:min-h-[32px] text-xs font-bold text-(--ep-accent-text) hover:underline no-underline",
 								"View Catalog",
 							);
-							a.href = t.link;
+							a.href = safePreviewHref(t.link);
 							lWrap.appendChild(a);
 							art.appendChild(lWrap);
 						}
@@ -3236,7 +3295,7 @@ function renderEditionModules(opts: {
 						"a",
 						"axia-stage-btn axia-stage-btn-outline w-full justify-center text-xs",
 					);
-					a.href = buyUrl;
+					a.href = safePreviewHref(buyUrl);
 					a.appendChild(createEl("span", undefined, "Order Info"));
 					ctaWrap.appendChild(a);
 					body.appendChild(ctaWrap);
@@ -3324,7 +3383,7 @@ function renderEditionModules(opts: {
 						"a",
 						"ep-btn-outline text-xs py-2 px-3.5 shrink-0",
 					);
-					a.href = linkUrl;
+					a.href = safePreviewHref(linkUrl);
 					a.appendChild(createEl("span", undefined, "Details"));
 					li.appendChild(a);
 				}
@@ -3427,7 +3486,7 @@ function renderEditionModules(opts: {
 			if (mapsUrl) {
 				const btnWrap = createEl("div", "mt-auto pt-2");
 				const a = createEl("a", "ep-btn-outline text-xs");
-				a.href = mapsUrl;
+				a.href = safePreviewHref(mapsUrl);
 				a.appendChild(createEl("span", undefined, "Open in Google Maps"));
 				btnWrap.appendChild(a);
 				locCard.appendChild(btnWrap);
@@ -3549,7 +3608,7 @@ function renderEditionModules(opts: {
 						? createEl("a", `${plateClass} hover:opacity-90 transition-opacity`)
 						: createEl("div", plateClass);
 					if (plate instanceof HTMLAnchorElement) {
-						plate.href = partner.url;
+						plate.href = safePreviewHref(partner.url);
 					}
 					if (partner.logo) {
 						const img = createEl("img", "max-h-11 w-auto object-contain");
@@ -3705,22 +3764,58 @@ function bindCodeGroupTabs(container: HTMLElement): void {
 		if (tabs.length === 0 || !blocksWrap) return;
 		const blocks = Array.from(blocksWrap.children) as HTMLElement[];
 
-		const activate = (idx: number): void => {
+		const activate = (nextIdx: number, focusBtn: boolean): void => {
+			const clamped = ((nextIdx % tabs.length) + tabs.length) % tabs.length;
 			tabs.forEach((t, i) => {
-				const active = i === idx;
+				const active = i === clamped;
 				t.classList.toggle("active", active);
 				t.setAttribute("aria-selected", active ? "true" : "false");
 				t.tabIndex = active ? 0 : -1;
+				if (active && focusBtn) t.focus();
 			});
 			blocks.forEach((b, i) => {
-				b.style.display = i === idx ? "" : "none";
+				const active = i === clamped;
+				b.classList.toggle("is-active", active);
+				b.hidden = !active;
+				b.style.display = active ? "" : "none";
 			});
 		};
-		activate(0);
+		activate(0, false);
 		tabs.forEach((tab, idx) => {
-			tab.addEventListener("click", () => activate(idx));
+			tab.addEventListener("click", () => activate(idx, false));
+			tab.addEventListener("keydown", (ev: KeyboardEvent) => {
+				if (ev.key === "ArrowRight") {
+					ev.preventDefault();
+					activate(idx + 1, true);
+				} else if (ev.key === "ArrowLeft") {
+					ev.preventDefault();
+					activate(idx - 1, true);
+				} else if (ev.key === "Home") {
+					ev.preventDefault();
+					activate(0, true);
+				} else if (ev.key === "End") {
+					ev.preventDefault();
+					activate(tabs.length - 1, true);
+				}
+			});
 		});
 	});
+
+	for (const spoiler of Array.from(
+		container.querySelectorAll<HTMLElement>(".axia-spoiler"),
+	)) {
+		const toggle = (): void => {
+			const revealed = spoiler.classList.toggle("is-revealed");
+			spoiler.setAttribute("aria-pressed", revealed ? "true" : "false");
+		};
+		spoiler.addEventListener("click", toggle);
+		spoiler.addEventListener("keydown", (ev: KeyboardEvent) => {
+			if (ev.key === "Enter" || ev.key === " ") {
+				ev.preventDefault();
+				toggle();
+			}
+		});
+	}
 }
 
 function renderEditionShell(
@@ -3937,7 +4032,7 @@ function renderEditionShell(
 				"min-h-[44px] inline-flex items-center text-(--ep-muted) hover:text-(--ep-accent-text) no-underline",
 				"Official Info",
 			);
-			a.href = officialUrl;
+			a.href = safePreviewHref(officialUrl);
 			extraLinks.appendChild(a);
 		}
 	}
@@ -4071,7 +4166,7 @@ function renderEditionsDirectoryWidget(
 						"a",
 						"block relative aspect-16/9 bg-(--ep-surface-alt) overflow-hidden group",
 					);
-					posterLink.href = ed.href || "#top";
+					posterLink.href = safePreviewHref(ed.href || "#top", "#top");
 					const img = createEl(
 						"img",
 						"w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 block",
@@ -4105,7 +4200,7 @@ function renderEditionsDirectoryWidget(
 					"text-(--ep-ink) hover:text-(--ep-accent-text) no-underline transition-colors",
 					ed.title,
 				);
-				hLink.href = ed.href || "#top";
+				hLink.href = safePreviewHref(ed.href || "#top", "#top");
 				h3.appendChild(hLink);
 
 				const meta = createEl(
@@ -4129,12 +4224,12 @@ function renderEditionsDirectoryWidget(
 					"a",
 					"axia-stage-btn axia-stage-btn-cyan text-xs",
 				);
-				openBtn.href = ed.href || "#top";
+				openBtn.href = safePreviewHref(ed.href || "#top", "#top");
 				openBtn.appendChild(createEl("span", undefined, "Open Edition Site"));
 				actions.appendChild(openBtn);
 				if (ed.ticketUrl) {
 					const tBtn = createEl("a", "ep-btn-outline text-xs py-2 px-4");
-					tBtn.href = ed.ticketUrl;
+					tBtn.href = safePreviewHref(ed.ticketUrl);
 					tBtn.appendChild(createEl("span", undefined, "Tickets"));
 					actions.appendChild(tBtn);
 				}
@@ -4405,7 +4500,7 @@ function renderEventPortalShell(
 					"inline-flex items-center gap-1 min-h-[44px] sm:min-h-[34px] text-xs font-bold uppercase tracking-wider text-(--ep-accent-text) hover:underline no-underline shrink-0 ep-heading-font",
 					"Details",
 				);
-				a.href = linkUrl;
+				a.href = safePreviewHref(linkUrl);
 				li.appendChild(a);
 			}
 			ul.appendChild(li);
@@ -4514,7 +4609,7 @@ function renderEventPortalShell(
 				"a",
 				"inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 rounded-full bg-(--btn-regular-bg) text-(--btn-content) hover:bg-(--btn-regular-bg-hover) no-underline text-xs font-bold uppercase tracking-wider ep-heading-font",
 			);
-			a.href = sUrl;
+			a.href = safePreviewHref(sUrl);
 			a.appendChild(createEl("span", undefined, label));
 			socialsHost.appendChild(a);
 		}
@@ -4562,6 +4657,13 @@ export function initPortalAdminPreview(
 
 	const openMenuBtn = document.getElementById("ep-mobile-menu-open");
 	const mobileDialog = document.getElementById("ep-mobile-nav-dialog");
+	if (mobileDialog instanceof HTMLDialogElement) {
+		attachSafariDialogLightDismiss(mobileDialog);
+	}
+	const guestDialog = document.getElementById("ep-guest-detail-dialog");
+	if (guestDialog instanceof HTMLDialogElement) {
+		attachSafariDialogLightDismiss(guestDialog);
+	}
 	if (openMenuBtn && mobileDialog instanceof HTMLDialogElement) {
 		openMenuBtn.addEventListener("click", () => {
 			if (!mobileDialog.open) {
@@ -4647,6 +4749,20 @@ export function initPortalAdminPreview(
 		.catch(() => {
 			// Context endpoint may not exist before full build; draft scalar fields still render
 		});
+
+	const syncAltAttribute = (pressed: boolean): void => {
+		document.documentElement.setAttribute(
+			"data-preview-alt",
+			pressed ? "true" : "false",
+		);
+	};
+	window.addEventListener("keydown", (e: KeyboardEvent) => {
+		if (e.key === "Alt") syncAltAttribute(true);
+	});
+	window.addEventListener("keyup", (e: KeyboardEvent) => {
+		if (e.key === "Alt") syncAltAttribute(false);
+	});
+	window.addEventListener("blur", () => syncAltAttribute(false));
 
 	document.addEventListener(
 		"click",

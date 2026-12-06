@@ -4,9 +4,10 @@ const port = 4336;
 const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
-	testDir: "src/components/features",
-	testMatch: "CodeGroupManager.spec.ts",
-	timeout: 60000,
+	// Upstream CodeGroupManager.spec.ts targets /posts/code-examples/ removed in 62004d35.
+	testDir: "tests",
+	testMatch: "**/*.spec.ts",
+	timeout: 180000,
 	expect: { timeout: 10000 },
 	workers: 1,
 	retries: process.env.CI ? 1 : 0,

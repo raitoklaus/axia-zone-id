@@ -305,6 +305,37 @@
 	outline-offset: 2px;
 }
 
+.axia-tab-panel {
+	display: none;
+	padding: 12px 14px;
+}
+
+.axia-tab-panel.is-active {
+	display: block;
+}
+
+.axia-spoiler {
+	display: inline;
+	padding: 2px 7px;
+	border-radius: 5px;
+	background-color: var(--deep-text, #0f172a);
+	color: transparent;
+	cursor: pointer;
+	user-select: none;
+}
+
+.dark .axia-spoiler {
+	background-color: #cbd5e1;
+}
+
+.axia-spoiler:hover,
+.axia-spoiler:focus-visible,
+.axia-spoiler.is-revealed {
+	background-color: var(--btn-regular-bg);
+	color: var(--btn-content);
+	user-select: text;
+}
+
 .post-meta-cover .text-50,
 .post-meta-cover .meta-divider {
 	color: rgb(255 255 255 / 0.92) !important;

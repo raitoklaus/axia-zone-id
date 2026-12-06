@@ -255,13 +255,15 @@
 
 	function detectInitialTheme() {
 		try {
-			const studioTheme = document?.documentElement?.dataset?.theme;
+			const root = document?.documentElement;
+			const studioTheme = root?.dataset?.theme;
 			if (studioTheme === "dark" || studioTheme === "light") {
 				return studioTheme;
 			}
-		} catch {
-			// Fallback to media query below.
-		}
+			if (root?.classList?.contains?.("dark")) {
+				return "dark";
+			}
+		} catch {}
 		return window.matchMedia?.("(prefers-color-scheme: dark)")?.matches
 			? "dark"
 			: "light";
@@ -309,36 +311,88 @@
 			React.useEffect(() => {
 				const root = proseContainerRef.current;
 				if (!root || !rendered) return;
+				const activateGroupTab = (group, nextIdx, focusBtn) => {
+					const tabs = Array.from(
+						group.querySelectorAll(".code-group-tab, .axia-tab-btn"),
+					);
+					const panels = Array.from(group.querySelectorAll(".axia-tab-panel"));
+					if (tabs.length === 0) return;
+					const clamped = ((nextIdx % tabs.length) + tabs.length) % tabs.length;
+					tabs.forEach((btn, i) => {
+						const active = i === clamped;
+						btn.setAttribute("aria-selected", active ? "true" : "false");
+						btn.setAttribute("tabindex", active ? "0" : "-1");
+						btn.classList.toggle("active", active);
+						if (active && focusBtn) btn.focus();
+					});
+					panels.forEach((panel, i) => {
+						const active = i === clamped;
+						panel.classList.toggle("is-active", active);
+						panel.hidden = !active;
+					});
+				};
+				root.querySelectorAll(".code-group, .axia-tabs").forEach((group) => {
+					activateGroupTab(group, 0, false);
+				});
+				const toggleSpoiler = (spoilerEl) => {
+					const revealed = spoilerEl.classList.toggle("is-revealed");
+					spoilerEl.setAttribute("aria-pressed", revealed ? "true" : "false");
+				};
 				const handleClick = (ev) => {
 					const tabBtn = ev.target?.closest?.(".code-group-tab, .axia-tab-btn");
 					if (tabBtn && root.contains(tabBtn)) {
 						const group = tabBtn.closest(".code-group, .axia-tabs");
-						const idx = tabBtn.getAttribute("data-tab-index");
 						if (group) {
-							group
-								.querySelectorAll(".code-group-tab, .axia-tab-btn")
-								.forEach((btn) => {
-									const active = btn.getAttribute("data-tab-index") === idx;
-									btn.setAttribute("aria-selected", active ? "true" : "false");
-									btn.setAttribute("tabindex", active ? "0" : "-1");
-									btn.classList.toggle("active", active);
-								});
-							group.querySelectorAll(".axia-tab-panel").forEach((panel) => {
-								panel.classList.toggle(
-									"is-active",
-									panel.getAttribute("data-tab-index") === idx,
-								);
-							});
+							const tabs = Array.from(
+								group.querySelectorAll(".code-group-tab, .axia-tab-btn"),
+							);
+							const idx = tabs.indexOf(tabBtn);
+							if (idx >= 0) activateGroupTab(group, idx, false);
 						}
 						return;
 					}
 					const spoilerEl = ev.target?.closest?.(".axia-spoiler");
 					if (spoilerEl && root.contains(spoilerEl)) {
-						spoilerEl.classList.toggle("is-revealed");
+						toggleSpoiler(spoilerEl);
+					}
+				};
+				const handleKeyDown = (ev) => {
+					const tabBtn = ev.target?.closest?.(".code-group-tab, .axia-tab-btn");
+					if (tabBtn && root.contains(tabBtn)) {
+						const group = tabBtn.closest(".code-group, .axia-tabs");
+						if (!group) return;
+						const tabs = Array.from(
+							group.querySelectorAll(".code-group-tab, .axia-tab-btn"),
+						);
+						const cur = tabs.indexOf(tabBtn);
+						if (cur < 0) return;
+						let next = -1;
+						if (ev.key === "ArrowRight") next = cur + 1;
+						else if (ev.key === "ArrowLeft") next = cur - 1;
+						else if (ev.key === "Home") next = 0;
+						else if (ev.key === "End") next = tabs.length - 1;
+						if (next >= 0) {
+							ev.preventDefault();
+							activateGroupTab(group, next, true);
+						}
+						return;
+					}
+					const spoilerEl = ev.target?.closest?.(".axia-spoiler");
+					if (
+						spoilerEl &&
+						root.contains(spoilerEl) &&
+						(ev.key === "Enter" || ev.key === " ")
+					) {
+						ev.preventDefault();
+						toggleSpoiler(spoilerEl);
 					}
 				};
 				root.addEventListener("click", handleClick);
-				return () => root.removeEventListener("click", handleClick);
+				root.addEventListener("keydown", handleKeyDown);
+				return () => {
+					root.removeEventListener("click", handleClick);
+					root.removeEventListener("keydown", handleKeyDown);
+				};
 			}, [rendered]);
 
 			const title =
@@ -611,7 +665,6 @@
 				const [viewport, setViewport] = React.useState("fit");
 				const [inspectMode, setInspectMode] = React.useState(false);
 				const [theme, setTheme] = React.useState(detectInitialTheme);
-				const [userToggledTheme, setUserToggledTheme] = React.useState(false);
 				const [shellStatus, setShellStatus] = React.useState("loading");
 				const [retryNonce, setRetryNonce] = React.useState(0);
 				const [publishedReloadKey, setPublishedReloadKey] = React.useState(0);
@@ -645,14 +698,13 @@
 				}, []);
 
 				React.useEffect(() => {
-					if (userToggledTheme) return undefined;
 					const rootEl = document?.documentElement;
 					if (!rootEl || typeof MutationObserver !== "function")
 						return undefined;
 					const obs = new MutationObserver(() => {
 						const next = rootEl.dataset?.theme;
 						if (next === "dark" || next === "light") {
-							setTheme(next);
+							setTheme((prev) => (prev === next ? prev : next));
 						}
 					});
 					obs.observe(rootEl, {
@@ -660,7 +712,7 @@
 						attributeFilter: ["data-theme"],
 					});
 					return () => obs.disconnect();
-				}, [userToggledTheme]);
+				}, []);
 
 				React.useEffect(() => {
 					if (iframeDoc?.documentElement) {
@@ -999,8 +1051,25 @@
 										className: "axia-theme-toggle",
 										"aria-pressed": theme === "dark" ? "true" : "false",
 										onClick: () => {
-											setUserToggledTheme(true);
-											setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+											const next = theme === "dark" ? "light" : "dark";
+											const rootEl = document?.documentElement;
+											if (rootEl) {
+												if (rootEl.dataset) rootEl.dataset.theme = next;
+												rootEl.classList?.toggle?.("dark", next === "dark");
+											}
+											try {
+												const parentRoot =
+													window.parent?.document?.documentElement;
+												if (parentRoot && parentRoot !== rootEl) {
+													if (parentRoot.dataset)
+														parentRoot.dataset.theme = next;
+													parentRoot.classList?.toggle?.(
+														"dark",
+														next === "dark",
+													);
+												}
+											} catch {}
+											setTheme(next);
 										},
 									},
 									"Dark Mode",

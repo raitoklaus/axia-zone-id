@@ -1012,12 +1012,35 @@ const currentYear = new Date().getFullYear();
 		color: var(--ep-accent-text);
 	}
 
-	html[data-axia-inspect="true"] [data-preview-field] {
+	html[data-axia-inspect="true"] [data-preview-field],
+	html[data-preview-alt="true"] [data-preview-field] {
+		position: relative;
 		cursor: pointer;
 	}
-	html[data-axia-inspect="true"] [data-preview-field]:hover {
+	html[data-axia-inspect="true"] [data-preview-field]:hover,
+	html[data-preview-alt="true"] [data-preview-field]:hover {
 		outline: 2px dashed var(--ep-accent-text);
 		outline-offset: 3px;
+	}
+	html[data-axia-inspect="true"] [data-preview-field]:hover::after,
+	html[data-preview-alt="true"] [data-preview-field]:hover::after {
+		content: "Focus: " attr(data-preview-field);
+		position: absolute;
+		top: -0.65rem;
+		right: 0.35rem;
+		z-index: 60;
+		padding: 0.15rem 0.45rem;
+		border-radius: 0.3rem;
+		background: #0f172a;
+		border: 1px solid #38bdf8;
+		color: #f8fafc;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		font-size: 0.68rem;
+		font-weight: 700;
+		line-height: 1.25;
+		letter-spacing: 0.01em;
+		pointer-events: none;
+		white-space: nowrap;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

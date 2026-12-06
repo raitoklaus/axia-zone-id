@@ -119,7 +119,6 @@ body {
 	min-block-size: 0;
 }
 
-/* Preview Stage Dock Topbar */
 .axia-preview-topbar {
 	display: flex;
 	flex-wrap: wrap;
@@ -211,7 +210,6 @@ body {
 	border-radius: 2px;
 }
 
-/* Viewport Switcher & Stateful Toggles */
 .axia-viewport-group {
 	display: inline-flex;
 	align-items: center;
@@ -378,7 +376,6 @@ body {
 	font-size: 14px;
 }
 
-/* Focus Card Layout */
 .axia-focus-wrap {
 	max-width: 880px;
 	width: 100%;
@@ -782,7 +779,6 @@ body {
 	padding: 0;
 }
 
-/* Callouts (.callout and .axia-callout) */
 .callout,
 .axia-callout {
 	margin: 1rem 0;
@@ -837,7 +833,6 @@ body {
 	color: var(--admonition-caution);
 }
 
-/* MDX Badges */
 .axia-mdx-badge {
 	display: inline-flex;
 	align-items: center;
@@ -872,7 +867,6 @@ body {
 	border-color: var(--admonition-caution);
 }
 
-/* MDX Steps, Timeline & TabGroup */
 .steps,
 .axia-steps {
 	counter-reset: step;
@@ -957,6 +951,15 @@ body {
 .axia-tab-btn[aria-selected="true"] {
 	background-color: var(--btn-regular-bg);
 	color: var(--btn-content);
+}
+
+.axia-tab-panel {
+	display: none;
+	padding: 12px 14px;
+}
+
+.axia-tab-panel.is-active {
+	display: block;
 }
 
 /* Wiki Link Card & Inline Wiki Link (Zero decorative left stripe) */
@@ -1068,7 +1071,6 @@ a.card-github {
 	border-radius: 0.75rem;
 }
 
-/* Raw Editor Component Modal Preview Blocks */
 .wp-preview-block {
 	border: 1px solid var(--line-divider);
 	background-color: var(--surface-subtle);

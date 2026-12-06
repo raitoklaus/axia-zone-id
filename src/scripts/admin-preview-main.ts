@@ -669,17 +669,60 @@ function mountProseBody(
 		const blocks = blocksWrap
 			? (Array.from(blocksWrap.children) as HTMLElement[])
 			: [];
-		tabs.forEach((tab, idx) => {
-			tab.addEventListener("click", () => {
-				tabs.forEach((t, j) => {
-					const active = j === idx;
-					t.classList.toggle("active", active);
-					t.setAttribute("aria-selected", active ? "true" : "false");
-				});
-				blocks.forEach((b, j) => {
-					b.style.display = j === idx ? "" : "none";
-				});
+		if (tabs.length === 0) continue;
+
+		const activate = (nextIdx: number, focusBtn: boolean): void => {
+			const clamped = ((nextIdx % tabs.length) + tabs.length) % tabs.length;
+			tabs.forEach((t, j) => {
+				const active = j === clamped;
+				t.classList.toggle("active", active);
+				t.setAttribute("aria-selected", active ? "true" : "false");
+				t.tabIndex = active ? 0 : -1;
+				if (active && focusBtn) t.focus();
 			});
+			blocks.forEach((b, j) => {
+				const active = j === clamped;
+				b.classList.toggle("is-active", active);
+				b.hidden = !active;
+				b.style.display = active ? "" : "none";
+			});
+		};
+
+		activate(0, false);
+
+		tabs.forEach((tab, idx) => {
+			tab.addEventListener("click", () => activate(idx, false));
+			tab.addEventListener("keydown", (ev: KeyboardEvent) => {
+				if (ev.key === "ArrowRight") {
+					ev.preventDefault();
+					activate(idx + 1, true);
+				} else if (ev.key === "ArrowLeft") {
+					ev.preventDefault();
+					activate(idx - 1, true);
+				} else if (ev.key === "Home") {
+					ev.preventDefault();
+					activate(0, true);
+				} else if (ev.key === "End") {
+					ev.preventDefault();
+					activate(tabs.length - 1, true);
+				}
+			});
+		});
+	}
+
+	for (const spoiler of Array.from(
+		container.querySelectorAll<HTMLElement>(".axia-spoiler"),
+	)) {
+		const toggle = (): void => {
+			const revealed = spoiler.classList.toggle("is-revealed");
+			spoiler.setAttribute("aria-pressed", revealed ? "true" : "false");
+		};
+		spoiler.addEventListener("click", toggle);
+		spoiler.addEventListener("keydown", (ev: KeyboardEvent) => {
+			if (ev.key === "Enter" || ev.key === " ") {
+				ev.preventDefault();
+				toggle();
+			}
 		});
 	}
 }
@@ -902,6 +945,7 @@ function buildPostMetaContent(
 			if (idx > 0) {
 				const sep = document.createElement("span");
 				sep.className = "meta-divider mx-1 text-(--meta-divider) text-sm";
+				sep.setAttribute("aria-hidden", "true");
 				sep.textContent = "/";
 				tagsWrap.appendChild(sep);
 			}
@@ -1639,7 +1683,6 @@ function renderPerformerShell(
 		msg.renderedBodyHtml,
 	);
 
-	// Appearances from context.json (events.lineupSlugs + editions.wikiLineupSlugs + guestWikiSlugs)
 	const cleanSlug = (msg.slug || "")
 		.trim()
 		.replace(/\.(?:md|mdx|markdown)$/i, "")
@@ -1991,6 +2034,7 @@ function renderProjectShell(
 			if (idx > 0) {
 				const sep = document.createElement("span");
 				sep.className = "mx-1.5 text-sm font-medium text-(--meta-divider)";
+				sep.setAttribute("aria-hidden", "true");
 				sep.textContent = "/";
 				tagsList.appendChild(sep);
 			}
@@ -2277,7 +2321,6 @@ function renderSettingsHomeShell(
 		musicWrap.hidden = fileName !== "settings_music";
 	}
 
-	// 1. Site settings
 	const site = asRecord(d.site);
 	if (Object.keys(site).length > 0 || fileName === "settings_site") {
 		const themeHue = Number(site.themeHue);
@@ -2324,7 +2367,6 @@ function renderSettingsHomeShell(
 		}
 	}
 
-	// 2. Banner & Announcement settings
 	const banner = asRecord(d.banner);
 	if (Object.keys(banner).length > 0 || fileName === "settings_banner") {
 		const mode = asStr(banner.mode).trim();
@@ -2406,28 +2448,28 @@ function renderSettingsHomeShell(
 
 	const announcement = asRecord(d.announcement);
 	if (Object.keys(announcement).length > 0 || fileName === "settings_banner") {
-		const annWidget = document.getElementById("announcement");
-		if (annWidget) {
-			const contentDiv = annWidget.querySelector<HTMLElement>(
-				"div.text-neutral-600",
-			);
-			if (contentDiv && "content" in announcement) {
-				contentDiv.textContent = asStr(announcement.content);
-			}
-			const linkEl =
-				annWidget.querySelector<HTMLAnchorElement>("a.btn-regular");
-			if (linkEl) {
-				const enabled = announcement.linkEnable !== false;
-				const text = asStr(announcement.linkText).trim();
-				const href = asStr(announcement.linkUrl).trim();
-				linkEl.hidden = !enabled || !text;
-				if (text) linkEl.textContent = text;
-				if (href && isAllowedPreviewUrl(href, "href")) linkEl.href = href;
-			}
-		}
+		document
+			.querySelectorAll<HTMLElement>('[id="announcement"]')
+			.forEach((annWidget) => {
+				const contentDiv = annWidget.querySelector<HTMLElement>(
+					"div.text-neutral-600",
+				);
+				if (contentDiv && "content" in announcement) {
+					contentDiv.textContent = asStr(announcement.content);
+				}
+				const linkEl =
+					annWidget.querySelector<HTMLAnchorElement>("a.btn-regular");
+				if (linkEl) {
+					const enabled = announcement.linkEnable !== false;
+					const text = asStr(announcement.linkText).trim();
+					const href = asStr(announcement.linkUrl).trim();
+					linkEl.hidden = !enabled || !text;
+					if (text) linkEl.textContent = text;
+					if (href && isAllowedPreviewUrl(href, "href")) linkEl.href = href;
+				}
+			});
 	}
 
-	// 3. Music settings
 	if (fileName === "settings_music" && musicWrap) {
 		const navMusicBtn = document.getElementById("music-player-switch");
 		if (navMusicBtn && "showInNavbar" in d) {
@@ -2487,41 +2529,41 @@ function renderSettingsHomeShell(
 		}
 	}
 
-	// 4. Profile & Sponsor settings
 	const profile = asRecord(d.profile);
 	if (
 		Object.keys(profile).length > 0 ||
 		fileName === "settings_profile_sponsor"
 	) {
-		const avatarImg = document.querySelector<HTMLImageElement>(
-			".profile-avatar-image img",
-		);
-		if (avatarImg && "avatar" in profile) {
-			const resolved = resolvePreviewAssetUrl(
-				asStr(profile.avatar),
-				msg.assetUrls,
-				ctx.assetMap,
-			);
-			if (resolved) {
-				avatarImg.src = resolved;
-				avatarImg.removeAttribute("srcset");
-				avatarImg.style.opacity = "1";
-			}
-		}
-		const profileCard = avatarImg?.closest(".card-base");
-		if (profileCard) {
-			const nameDiv =
-				profileCard.querySelector<HTMLElement>(".font-bold.text-xl");
-			if (nameDiv && "name" in profile) {
-				nameDiv.textContent = asStr(profile.name);
-			}
-			const bioDiv = profileCard.querySelector<HTMLElement>(
-				".text-center.text-sm",
-			);
-			if (bioDiv && "bio" in profile) {
-				bioDiv.textContent = asStr(profile.bio);
-			}
-		}
+		document
+			.querySelectorAll<HTMLImageElement>(".profile-avatar-image img")
+			.forEach((avatarImg) => {
+				if ("avatar" in profile) {
+					const resolved = resolvePreviewAssetUrl(
+						asStr(profile.avatar),
+						msg.assetUrls,
+						ctx.assetMap,
+					);
+					if (resolved) {
+						avatarImg.src = resolved;
+						avatarImg.removeAttribute("srcset");
+						avatarImg.style.opacity = "1";
+					}
+				}
+				const profileCard = avatarImg.closest(".card-base");
+				if (profileCard) {
+					const nameDiv =
+						profileCard.querySelector<HTMLElement>(".font-bold.text-xl");
+					if (nameDiv && "name" in profile) {
+						nameDiv.textContent = asStr(profile.name);
+					}
+					const bioDiv = profileCard.querySelector<HTMLElement>(
+						".text-center.text-sm",
+					);
+					if (bioDiv && "bio" in profile) {
+						bioDiv.textContent = asStr(profile.bio);
+					}
+				}
+			});
 	}
 
 	if (fileName === "settings_profile_sponsor") {
@@ -2913,6 +2955,24 @@ export function initMainAdminPreview(shell: string): void {
 	// Belt-and-suspenders removal of fullscreen gates inside preview shells
 	document.getElementById("axia-dev-gate")?.remove();
 	document.getElementById("axia-loading-screen")?.remove();
+
+	const eventSaveBtn = document.querySelector<HTMLButtonElement>(
+		"[data-event-save-btn]",
+	);
+	if (eventSaveBtn) {
+		eventSaveBtn.addEventListener("click", () => {
+			const nextSaved = eventSaveBtn.getAttribute("aria-pressed") !== "true";
+			eventSaveBtn.setAttribute("aria-pressed", nextSaved ? "true" : "false");
+			const labelEl = eventSaveBtn.querySelector<HTMLElement>(
+				"[data-event-save-label]",
+			);
+			if (labelEl) {
+				labelEl.textContent = nextSaved
+					? "Saved to Schedule"
+					: "Save to My Schedule";
+			}
+		});
+	}
 
 	let cachedContext: AdminPreviewContext = EMPTY_CONTEXT;
 	let latestMessage: AxiaPreviewUpdateMessage | null = null;

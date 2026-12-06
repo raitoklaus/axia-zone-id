@@ -208,6 +208,7 @@ export const prerender = true;
 					<div class="mt-5 flex flex-wrap items-center gap-2.5">
 						<button
 							type="button"
+							data-event-save-btn
 							aria-pressed="false"
 							class="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-semibold border border-(--line-divider) bg-(--card-bg) text-neutral-800 dark:text-neutral-200 cursor-pointer transition-colors"
 						>
@@ -216,7 +217,7 @@ export const prerender = true;
 								class="text-base"
 								aria-hidden="true"
 							/>
-							<span>Save to My Schedule</span>
+							<span data-event-save-label>Save to My Schedule</span>
 						</button>
 
 						<a

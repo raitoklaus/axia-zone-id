@@ -41,7 +41,7 @@ Configured in `src/config/navBarConfig.ts` with 5 public top-level slots:
 - `Events` (`/events/`)
 - `Wiki` dropdown (`Wiki Hub`, `Performers`, `Event Series & EO`, `Axia Lore`, `ACG Scene`, `Communities`)
 - `Articles` dropdown (`Archive`, `Categories`, `Tags`, `Series`)
-- `More` dropdown (`Moments`, `Gallery`, `Friends`, `Bookmark Nav`, `Projects`, `Guestbook`, `About`) — admin/repo links (`Sveltia CMS`, `Pages CMS`, `GitHub`) stay in Footer/Bookmarks, not the navbar dropdown
+- `More` dropdown (`Moments`, `Gallery`, `Friends`, `Bookmark Nav`, `Projects`, `Guestbook`, `About`): admin/repo links (`Sveltia CMS`, `Pages CMS`, `GitHub`) stay in Footer/Bookmarks, not the navbar dropdown
 
 ## Content Frontmatter Schemas
 

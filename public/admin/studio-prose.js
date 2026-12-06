@@ -485,6 +485,9 @@
 				"repo",
 				"role",
 				"tabindex",
+				"hidden",
+				"aria-label",
+				"aria-pressed",
 				"aria-selected",
 				"aria-hidden",
 				"viewBox",
@@ -534,7 +537,7 @@
 
 		let text = rawBody.replace(/\r\n/g, "\n");
 
-		// 1. Mask fenced code blocks first so inner [[Wiki Links]] or MDX tags remain literal.
+		// Mask fenced code blocks first so inner [[Wiki Links]] or MDX tags remain literal.
 		text = text.replace(
 			/^[ \t]*(`{3,}|~{3,})([a-zA-Z0-9_-]*)([^\n]*)\n([\s\S]*?)^[ \t]*\1[ \t]*$/gm,
 			(_m, _fence, lang, meta, code) => {
@@ -563,7 +566,7 @@
 			},
 		);
 
-		// 2. Mask inline backtick code spans before any inline or block regex runs.
+		// Mask inline backtick code spans before any inline or block regex runs.
 		text = text.replace(
 			/(`+)([^\n`]|[\s\S]*?[^\n`])\1|`([^\n`]+)`/g,
 			(full, f1, c1, c2) => {
@@ -575,7 +578,7 @@
 			},
 		);
 
-		// 3. Strip top-level MDX import statements outside code blocks.
+		// Strip top-level MDX import statements outside code blocks.
 		text = text.replace(
 			/^\s*import\s+[\s\S]*?\s+from\s+["'][^"']+["'];?\s*$/gm,
 			"",
@@ -621,7 +624,7 @@
 			out = out.replace(
 				/:spoiler\[([^\]]+)\]/g,
 				(_m, txt) =>
-					`<spoiler class="axia-spoiler" tabindex="0">${escapeHtml(txt)}</spoiler>`,
+					`<spoiler class="axia-spoiler" role="button" tabindex="0" aria-pressed="false">${escapeHtml(txt)}</spoiler>`,
 			);
 
 			out = out.replace(
@@ -641,7 +644,6 @@
 			return out;
 		};
 
-		// 4. Block KaTeX $$...$$
 		if (window.katex && typeof window.katex.renderToString === "function") {
 			text = text.replace(/\$\$\n?([\s\S]*?)\n?\$\$/g, (_m, expr) => {
 				try {
@@ -658,7 +660,6 @@
 			});
 		}
 
-		// 5. MDX <TabGroup labels={[...]}>
 		text = text.replace(
 			/<TabGroup\s+labels=\{\[([^\]]+)\]\}\s*[^>]*>([\s\S]*?)<\/TabGroup>/gi,
 			(_m, labelsRaw, inner) => {
@@ -680,7 +681,7 @@
 						const compiledChunk = parseMarkdownBlock(
 							runInlineTransforms(rawChunk),
 						);
-						return `<div class="axia-tab-panel${idx === 0 ? " is-active" : ""}" data-tab-index="${idx}">${compiledChunk}</div>`;
+						return `<div class="axia-tab-panel${idx === 0 ? " is-active" : ""}" role="tabpanel"${idx === 0 ? "" : " hidden"} data-tab-index="${idx}">${compiledChunk}</div>`;
 					})
 					.join("");
 				const btnsHtml = labels
@@ -690,12 +691,11 @@
 					)
 					.join("");
 				return pushBlock(
-					`<div class="code-group axia-tabs"><div class="code-group-tabs axia-tabs-header" role="tablist">${btnsHtml}</div><div class="code-group-blocks">${panelsHtml}</div></div>`,
+					`<div class="code-group axia-tabs"><div class="code-group-tabs axia-tabs-header" role="tablist" aria-label="Content tabs">${btnsHtml}</div><div class="code-group-blocks">${panelsHtml}</div></div>`,
 				);
 			},
 		);
 
-		// 6. MDX <Steps><StepItem>
 		text = text.replace(/<Steps[^>]*>([\s\S]*?)<\/Steps>/gi, (_m, inner) => {
 			const items = [];
 			const itemRegex = /<StepItem([^>]*)>([\s\S]*?)<\/StepItem>/gi;
@@ -717,7 +717,6 @@
 			return pushBlock(`<ol class="steps axia-steps">${items.join("")}</ol>`);
 		});
 
-		// 7. MDX <Timeline><TimelineItem>
 		text = text.replace(
 			/<Timeline[^>]*>([\s\S]*?)<\/Timeline>/gi,
 			(_m, inner) => {
@@ -745,7 +744,6 @@
 			},
 		);
 
-		// 8. Firefly [grid]...[/grid]
 		text = text.replace(
 			/^[ \t]*\[grid\][ \t]*\n([\s\S]*?)\n[ \t]*\[\/grid\][ \t]*$/gm,
 			(_m, inner) => {
@@ -774,7 +772,6 @@
 			},
 		);
 
-		// 9. Firefly ::github{repo="owner/repo"}
 		text = text.replace(
 			/^::github\{repo=["']([^"']+)["']\}[ \t]*$/gm,
 			(_m, rawRepo) => {
@@ -786,7 +783,6 @@
 			},
 		);
 
-		// 10. Standalone [[Wiki Link]] summary cards
 		text = text.replace(
 			/^[ \t]*\[\[([^\]|\n#]+?)(?:\|([^\]\n]+))?\]\][ \t]*$/gm,
 			(_m, target, alias) => {
@@ -839,7 +835,6 @@
 			return `<div class="callout axia-callout axia-callout-${escapeHtml(kind)}" data-callout="${escapeHtml(kind)}" data-collapsible="false"><div class="callout-title axia-callout-title"><div class="callout-title-text">${escapeHtml(heading)}</div></div><div class="callout-content axia-callout-body">${bodyHtml}</div></div>`;
 		};
 
-		// 11. Container directive callouts :::note[Title] ... :::
 		text = text.replace(
 			/^:::([a-zA-Z-]+)(?:\[([^\]]*)\]|[ \t]+([^\n]*))?\n([\s\S]*?)^:::[ \t]*$/gm,
 			(full, rawType, bracketTitle, spaceTitle, body) => {
@@ -851,7 +846,6 @@
 			},
 		);
 
-		// 12. GitHub blockquote callouts > [!TYPE] Optional Custom Title
 		text = text.replace(
 			/^>[ \t]*\[!([a-zA-Z-]+)\][+-]?[ \t]*([^\n]*)\n((?:>.*(?:\n|$))*)/gm,
 			(full, rawType, customTitle, bodyLines) => {
@@ -866,10 +860,9 @@
 			},
 		);
 
-		// 13. Parse remaining Markdown + inline transforms
 		let html = parseMarkdownBlock(runInlineTransforms(text));
 
-		// 14. Restore masked blocks & inline code tokens across nested structures
+		// Restore masked blocks & inline code tokens across nested structures
 		for (let pass = 0; pass < 4; pass += 1) {
 			html = html.replace(
 				/(?:<p>\s*)?@@AXIABLOCK(\d+)@@(?:\s*<\/p>)?/g,

@@ -545,3 +545,22 @@ test("scrubPreviewHtmlFragment strips XSS vectors and non-allowlisted iframes wh
 	);
 	assert.equal(cleanHtml.includes("<svg"), true);
 });
+
+test("isAllowedPreviewUrl and safePreviewHref block control-char scheme bypasses, protocol-relative URLs, and dynamic javascript: CTAs", async () => {
+	const mod = await import("../src/scripts/admin-preview-portal.ts");
+
+	assert.equal(mod.isAllowedPreviewUrl("java\tscript:alert(1)"), false);
+	assert.equal(mod.isAllowedPreviewUrl("java\nscript:alert(1)"), false);
+	assert.equal(mod.isAllowedPreviewUrl("\u0000javascript:alert(1)"), false);
+	assert.equal(mod.isAllowedPreviewUrl("//evil.example/payload"), false);
+	assert.equal(mod.isAllowedPreviewUrl("   //evil.example/payload"), false);
+
+	assert.equal(mod.safePreviewHref("javascript:alert(1)"), "#");
+	assert.equal(mod.safePreviewHref("java\tscript:alert(1)", "#top"), "#top");
+	assert.equal(mod.safePreviewHref("//evil.example/hijack"), "#");
+	assert.equal(
+		mod.safePreviewHref("https://axia.zone.id/events/"),
+		"https://axia.zone.id/events/",
+	);
+	assert.equal(mod.safePreviewHref("#tickets"), "#tickets");
+});

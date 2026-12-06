@@ -1205,14 +1205,60 @@ const currentYear = new Date().getFullYear();
 		color: var(--ep-accent-text);
 		border-bottom-color: var(--ep-accent-text);
 	}
+	.markdown-content .axia-tab-panel {
+		display: none;
+		padding: 12px 14px;
+	}
+	.markdown-content .axia-tab-panel.is-active {
+		display: block;
+	}
+	.markdown-content .axia-spoiler {
+		display: inline;
+		padding: 2px 7px;
+		border-radius: 5px;
+		background-color: var(--ep-ink);
+		color: transparent;
+		cursor: pointer;
+		user-select: none;
+	}
+	.markdown-content .axia-spoiler:hover,
+	.markdown-content .axia-spoiler:focus-visible,
+	.markdown-content .axia-spoiler.is-revealed {
+		background-color: var(--ep-surface-alt);
+		color: var(--ep-ink);
+		user-select: text;
+	}
 
 	/* Click-to-Focus Inspect Mode affordance */
-	html[data-axia-inspect="true"] [data-preview-field] {
+	html[data-axia-inspect="true"] [data-preview-field],
+	html[data-preview-alt="true"] [data-preview-field] {
+		position: relative;
 		cursor: pointer;
 	}
-	html[data-axia-inspect="true"] [data-preview-field]:hover {
+	html[data-axia-inspect="true"] [data-preview-field]:hover,
+	html[data-preview-alt="true"] [data-preview-field]:hover {
 		outline: 2px dashed var(--ep-accent-text);
 		outline-offset: 3px;
+	}
+	html[data-axia-inspect="true"] [data-preview-field]:hover::after,
+	html[data-preview-alt="true"] [data-preview-field]:hover::after {
+		content: "Focus: " attr(data-preview-field);
+		position: absolute;
+		top: -0.65rem;
+		right: 0.35rem;
+		z-index: 60;
+		padding: 0.15rem 0.45rem;
+		border-radius: 0.3rem;
+		background: #0f172a;
+		border: 1px solid #38bdf8;
+		color: #f8fafc;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		font-size: 0.68rem;
+		font-weight: 700;
+		line-height: 1.25;
+		letter-spacing: 0.01em;
+		pointer-events: none;
+		white-space: nowrap;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
