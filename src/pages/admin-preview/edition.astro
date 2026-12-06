@@ -1,0 +1,1238 @@
+---
+import { eventPortalConfig } from "@/config/eventPortalConfig";
+import EventPortalLayout from "@/layouts/EventPortalLayout.astro";
+import "@/styles/markdown.css";
+import "@/styles/markdown-extend.styl";
+import "@rehype-callouts-theme";
+
+export const prerender = true;
+
+const currentYear = new Date().getFullYear();
+---
+
+<EventPortalLayout
+	title={`Edition Preview | ${eventPortalConfig.brandName}`}
+	description={eventPortalConfig.description}
+	themeMode="light"
+	accentColor="#0c6fc4"
+	secondaryColor="#c22774"
+>
+	<meta slot="head" name="robots" content="noindex, nofollow" />
+
+	<div id="top" class="flex flex-col min-h-dvh">
+		<header id="ep-sticky-header" class="ep-header ep-header-over-dark">
+			<div class="ep-container flex items-center justify-between gap-4 h-16 md:h-20">
+				<a
+					id="ep-preview-header-brand"
+					href="#top"
+					data-preview-field="headerBrandDisplay"
+					class="ep-header-brand flex items-center gap-2.5 min-h-[44px] min-w-0 no-underline"
+				>
+					<span class="ep-heading-font font-extrabold text-sm md:text-base tracking-wider uppercase truncate">
+						{eventPortalConfig.brandName}
+					</span>
+				</a>
+
+				<div class="flex items-center gap-6 shrink-0">
+					<nav
+						id="ep-preview-primary-nav"
+						aria-label="Event portal navigation"
+						class="hidden lg:flex items-center gap-6"
+					></nav>
+
+					<button
+						type="button"
+						id="ep-mobile-menu-open"
+						aria-label="Open navigation menu"
+						aria-haspopup="dialog"
+						aria-controls="ep-mobile-nav-dialog"
+						class="ep-menu-trigger inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-2.5 sm:px-3.5 rounded-full text-xs font-extrabold uppercase tracking-widest transition-all"
+					>
+						<svg
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<path d="M4 6h16" />
+							<path d="M4 12h16" />
+							<path d="M4 18h16" />
+						</svg>
+						<span class="hidden sm:inline">Menu</span>
+					</button>
+				</div>
+			</div>
+		</header>
+
+		<dialog
+			id="ep-mobile-nav-dialog"
+			closedby="any"
+			aria-labelledby="ep-mobile-nav-title"
+			class="ep-dialog ep-drawer-dialog"
+		>
+			<div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-(--ep-border)">
+				<h2
+					id="ep-mobile-nav-title"
+					class="ep-heading-font font-extrabold text-sm uppercase tracking-wider m-0 text-(--ep-ink)"
+				>
+					{eventPortalConfig.brandName}
+				</h2>
+				<form method="dialog">
+					<button
+						type="submit"
+						aria-label="Close navigation menu"
+						class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-(--ep-border) bg-transparent text-(--ep-ink)"
+					>
+						<svg
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<path d="M18 6 6 18" />
+							<path d="m6 6 12 12" />
+						</svg>
+					</button>
+				</form>
+			</div>
+
+			<nav
+				aria-label="Drawer event navigation"
+				class="flex-1 overflow-y-auto p-4 flex flex-col gap-1.5"
+			>
+				<div id="ep-preview-drawer-links" class="flex flex-col gap-1.5"></div>
+
+				<hr class="my-2 border-(--ep-border)" />
+
+				<a
+					href="#top"
+					class="flex items-center gap-2 min-h-[44px] px-3.5 rounded-lg text-sm font-semibold text-(--ep-ink) hover:bg-(--ep-surface-alt) no-underline"
+				>
+					<span>All Event Editions</span>
+				</a>
+				<a
+					href="#top"
+					class="flex items-center gap-2 min-h-[44px] px-3.5 rounded-lg text-sm font-semibold text-(--ep-ink) hover:bg-(--ep-surface-alt) no-underline"
+				>
+					<span>Event Calendar</span>
+				</a>
+				<a
+					href="#top"
+					class="flex items-center gap-2 min-h-[44px] px-3.5 rounded-lg text-sm font-semibold text-(--ep-muted) hover:bg-(--ep-surface-alt) no-underline"
+				>
+					<span>Back to Axia Zone ID</span>
+				</a>
+
+				<button
+					type="button"
+					id="ep-theme-toggle"
+					aria-label="Toggle light or dark theme"
+					class="flex items-center justify-between min-h-[44px] px-3.5 rounded-lg text-sm font-semibold text-(--ep-ink) hover:bg-(--ep-surface-alt) bg-transparent border border-(--ep-border) mt-1"
+				>
+					<span>Appearance</span>
+					<span class="text-xs font-bold uppercase tracking-wider text-(--ep-muted)">
+						<span class="dark:hidden">Light</span>
+						<span class="hidden dark:inline">Dark</span>
+					</span>
+				</button>
+
+				<div id="ep-preview-drawer-cta" class="pt-3 hidden"></div>
+			</nav>
+		</dialog>
+
+		<main id="main-content" class="flex-1" data-pagefind-ignore="all">
+			<section
+				id="ep-preview-hero"
+				data-preview-field="heroImage"
+				class="ep-hero-stage ep-hero-shown ep-hero-fullbleed ep-hero-split"
+			>
+				<div id="ep-preview-hero-bg-mount">
+					<div class="ep-hero-bg-layer" aria-hidden="true">
+						<div class="ep-hero-scrim"></div>
+					</div>
+				</div>
+
+				<div id="ep-preview-hero-stage-mount" class="ep-container ep-hero-inner-split">
+					<div class="ep-hero-copy-col">
+						<div
+							data-preview-field="startDate"
+							class="axia-split-bar ep-hero-date-pill shadow-sm max-w-full"
+						>
+							<span class="axia-split-date">
+								<span>Edition Preview</span>
+							</span>
+							<span class="axia-split-type ep-hero-venue-seg" data-cat-tone="expo">
+								<span>Waiting for CMS draft payload...</span>
+							</span>
+						</div>
+
+						<h1
+							data-preview-field="title"
+							class="ep-heading-font ep-hero-title"
+						>
+							{eventPortalConfig.brandName}
+						</h1>
+
+						<div data-preview-field="subtitle" class="ep-hero-glass-strip">
+							<p class="ep-hero-subtitle m-0">
+								Open an Edition entry in Sveltia Studio to preview all hero layouts, color tokens, and 12 microsite modules live.
+							</p>
+						</div>
+					</div>
+					<div class="ep-hero-art-col"></div>
+				</div>
+
+				<div
+					id="ep-preview-hero-ribbon"
+					data-preview-field="highlights"
+					class="ep-highlight-ribbon shrink-0 overflow-hidden flex items-center"
+					aria-label="Event highlights"
+				>
+					<div class="flex-1 min-w-0 overflow-hidden">
+						<div id="ep-marquee-track" class="ep-marquee-track">
+							<span class="ep-marquee-item">
+								<span class="text-white/45" aria-hidden="true">/</span>
+								<span>{eventPortalConfig.brandName}</span>
+							</span>
+							<span class="ep-marquee-item">
+								<span class="text-white/45" aria-hidden="true">/</span>
+								<span>1:1 Live Preview Shell</span>
+							</span>
+						</div>
+					</div>
+					<button
+						type="button"
+						id="ep-marquee-toggle"
+						aria-pressed="false"
+						aria-label="Pause highlights ticker"
+						class="ep-marquee-pause-btn shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-2.5 text-white/90 hover:text-white bg-black/25 hover:bg-black/40 border-l border-white/15 transition-colors"
+					>
+						<svg
+							class="ep-icon-pause"
+							width="18"
+							height="18"
+							viewBox="0 0 24 24"
+							fill="currentColor"
+							aria-hidden="true"
+						>
+							<rect x="6" y="4" width="4" height="16" rx="1" />
+							<rect x="14" y="4" width="4" height="16" rx="1" />
+						</svg>
+						<svg
+							class="ep-icon-play hidden"
+							width="18"
+							height="18"
+							viewBox="0 0 24 24"
+							fill="currentColor"
+							aria-hidden="true"
+						>
+							<path d="M8 5v14l11-7z" />
+						</svg>
+					</button>
+				</div>
+			</section>
+
+			<section
+				id="registration"
+				data-preview-field="registrations"
+				class="ep-section ep-reveal is-shown is-settled hidden"
+			>
+				<div id="ep-mod-registration" class="ep-container"></div>
+			</section>
+
+			<section
+				id="lineup"
+				data-preview-field="guests"
+				class="ep-section pt-0 ep-reveal is-shown is-settled hidden"
+			>
+				<div id="ep-mod-lineup" class="ep-container flex flex-col gap-5"></div>
+			</section>
+
+			<section
+				id="floormap"
+				data-preview-field="floorMap"
+				class="ep-section pt-0 ep-reveal is-shown is-settled hidden"
+			>
+				<div id="ep-mod-floormap" class="ep-container"></div>
+			</section>
+
+			<section
+				id="mascot"
+				data-preview-field="mascot"
+				class="ep-section pt-0 ep-reveal is-shown is-settled hidden"
+			>
+				<div id="ep-mod-mascot" class="ep-container"></div>
+			</section>
+
+			<section
+				id="rundown"
+				data-preview-field="rundown"
+				class="ep-section pt-0 ep-reveal is-shown is-settled hidden"
+			>
+				<div id="ep-mod-rundown" class="ep-container flex flex-col gap-5"></div>
+			</section>
+
+			<section
+				id="tickets"
+				data-preview-field="tickets"
+				class="ep-section pt-0 ep-reveal is-shown is-settled hidden"
+			>
+				<div id="ep-mod-tickets" class="ep-container flex flex-col gap-5"></div>
+			</section>
+
+			<section
+				id="tenants"
+				data-preview-field="tenants"
+				class="ep-section pt-0 ep-reveal is-shown is-settled hidden"
+			>
+				<div id="ep-mod-tenants" class="ep-container flex flex-col gap-5"></div>
+			</section>
+
+			<section
+				id="merch"
+				data-preview-field="merch"
+				class="ep-section pt-0 ep-reveal is-shown is-settled hidden"
+			>
+				<div id="ep-mod-merch" class="ep-container flex flex-col gap-5"></div>
+			</section>
+
+			<section
+				id="news"
+				data-preview-field="news"
+				class="ep-section pt-0 ep-reveal is-shown is-settled hidden"
+			>
+				<div id="ep-mod-news" class="ep-container"></div>
+			</section>
+
+			<section
+				id="access"
+				data-preview-field="access"
+				class="ep-section pt-0 ep-reveal is-shown is-settled hidden"
+			>
+				<div id="ep-mod-access" class="ep-container flex flex-col gap-5"></div>
+			</section>
+
+			<section
+				id="partners"
+				data-preview-field="partners"
+				class="ep-section pt-0 ep-reveal is-shown is-settled hidden"
+			>
+				<div id="ep-mod-partners" class="ep-container flex flex-col gap-5"></div>
+			</section>
+
+			<section
+				id="faq"
+				data-preview-field="faq"
+				class="ep-section pt-0 ep-reveal is-shown is-settled hidden"
+			>
+				<div id="ep-mod-faq" class="ep-container"></div>
+			</section>
+
+			<section
+				id="edition-body-section"
+				data-preview-field="body"
+				class="ep-section pt-0 ep-reveal is-shown is-settled hidden"
+			>
+				<div class="ep-container">
+					<div class="axia-sekai-card p-5 md:p-7">
+						<div
+							id="ep-edition-markdown"
+							class="prose dark:prose-invert prose-base max-w-none! custom-md markdown-content"
+						></div>
+					</div>
+				</div>
+			</section>
+
+			<dialog
+				id="ep-guest-detail-dialog"
+				closedby="any"
+				aria-labelledby="ep-guest-modal-title"
+				class="ep-dialog ep-guest-dialog"
+			>
+				<div id="ep-guest-detail-body"></div>
+			</dialog>
+		</main>
+
+		<footer
+			id="ep-preview-footer"
+			data-preview-field="organizer"
+			class="relative overflow-hidden border-t border-(--ep-border) bg-(--ep-surface) text-(--ep-ink) py-10"
+		>
+			<div
+				aria-hidden="true"
+				class="absolute inset-x-0 top-0 h-[3px]"
+				style="background: linear-gradient(90deg, var(--axia-slate, #2f3550) 0%, var(--ep-accent) 52%, var(--axia-mint, #3ee6d0) 100%);"
+			></div>
+			<div class="ep-container flex flex-col gap-6">
+				<div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+					<div class="max-w-xl">
+						<div class="flex items-center gap-2.5">
+							<span class="axia-prism-bar" aria-hidden="true"></span>
+							<p
+								id="ep-footer-brand"
+								class="ep-heading-font font-extrabold text-base uppercase tracking-wider m-0"
+							>
+								{eventPortalConfig.brandName}
+							</p>
+						</div>
+						<p id="ep-footer-note" class="text-sm text-(--ep-muted) mt-1.5 mb-0">
+							{eventPortalConfig.footerNote}
+						</p>
+					</div>
+
+					<nav
+						id="ep-footer-nav"
+						aria-label="Event portal footer navigation"
+						class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-bold uppercase tracking-wider ep-heading-font"
+					>
+						<a
+							href="#top"
+							class="min-h-[44px] inline-flex items-center text-(--ep-ink) hover:text-(--ep-accent-text) no-underline"
+						>
+							Event Portal
+						</a>
+						<a
+							href="#top"
+							class="min-h-[44px] inline-flex items-center text-(--ep-ink) hover:text-(--ep-accent-text) no-underline"
+						>
+							Event Calendar
+						</a>
+						<a
+							href="#top"
+							class="min-h-[44px] inline-flex items-center text-(--ep-ink) hover:text-(--ep-accent-text) no-underline"
+						>
+							Performers Wiki
+						</a>
+						<a
+							href="#top"
+							class="min-h-[44px] inline-flex items-center text-(--ep-muted) hover:text-(--ep-accent-text) no-underline"
+						>
+							Axia Zone ID
+						</a>
+						<span id="ep-footer-extra-links" class="contents"></span>
+					</nav>
+				</div>
+
+				<div class="pt-5 border-t border-(--ep-border) flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-(--ep-muted)">
+					<p id="ep-footer-copy" class="m-0">
+						&copy; {currentYear} {eventPortalConfig.brandName} · Part of Axia Zone ID.
+					</p>
+					<div id="ep-footer-socials" class="flex flex-wrap items-center gap-2"></div>
+				</div>
+			</div>
+		</footer>
+	</div>
+</EventPortalLayout>
+
+<style is:global>
+	.ep-hero-stage {
+		position: relative;
+		min-height: 100svh;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		overflow: clip;
+		padding-top: 5rem;
+	}
+	@media (min-width: 768px) {
+		.ep-hero-stage {
+			padding-top: 5.25rem;
+		}
+	}
+	.ep-hero-bg-layer {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+	}
+	.ep-hero-bg-img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+	.ep-hero-split .ep-hero-scrim {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			180deg,
+			rgba(10, 15, 30, 0.45) 0%,
+			rgba(10, 15, 30, 0.72) 55%,
+			rgba(10, 15, 30, 0.88) 100%
+		);
+	}
+	@media (min-width: 1024px) {
+		.ep-hero-split .ep-hero-scrim {
+			background: linear-gradient(
+				90deg,
+				rgba(10, 15, 30, 0.86) 0%,
+				rgba(10, 15, 30, 0.62) 44%,
+				rgba(10, 15, 30, 0.12) 100%
+			);
+		}
+	}
+	.ep-hero-centerpiece .ep-hero-scrim {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			180deg,
+			rgba(10, 15, 30, 0.34) 0%,
+			rgba(10, 15, 30, 0.18) 42%,
+			rgba(10, 15, 30, 0.88) 100%
+		);
+	}
+	.ep-hero-canvas-layer {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+		overflow: hidden;
+	}
+	.ep-hero-backdrop-img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		opacity: 0.28;
+	}
+	.ep-hero-canvas-wash {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			180deg,
+			rgba(255, 255, 255, 0.25) 0%,
+			rgba(255, 255, 255, 0.1) 50%,
+			rgba(255, 255, 255, 0.35) 100%
+		);
+	}
+	.dark .ep-hero-canvas-wash {
+		background: linear-gradient(
+			180deg,
+			rgba(15, 23, 42, 0.45) 0%,
+			rgba(15, 23, 42, 0.25) 50%,
+			rgba(15, 23, 42, 0.55) 100%
+		);
+	}
+	.ep-hero-inner-split {
+		position: relative;
+		z-index: 2;
+		flex: 1;
+		display: grid;
+		gap: 2.25rem;
+		align-items: center;
+		padding-block: 1.5rem 2rem;
+	}
+	@media (max-width: 639px) {
+		.ep-hero-inner-split {
+			padding-inline: 1.5rem;
+		}
+	}
+	@media (min-width: 1024px) {
+		.ep-hero-inner-split {
+			grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+			gap: 2.5rem;
+			padding-block: 1.5rem 2.25rem;
+		}
+	}
+	.ep-hero-copy-col {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		gap: 1.5rem;
+		min-width: 0;
+	}
+	@media (min-width: 1024px) {
+		.ep-hero-copy-col {
+			align-items: flex-start;
+			text-align: left;
+			gap: 1.15rem;
+		}
+	}
+	.ep-hero-date-pill {
+		display: inline-flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		border-radius: 0.9rem;
+		overflow: hidden;
+		max-width: 100%;
+		align-self: center;
+	}
+	.ep-hero-date-pill .axia-split-date {
+		justify-content: center;
+	}
+	.ep-hero-venue-seg {
+		white-space: normal;
+		text-align: center;
+		justify-content: center;
+		line-height: 1.3;
+	}
+	@media (max-width: 639px) {
+		.ep-hero-date-pill {
+			width: 100%;
+			border-radius: 0.85rem;
+		}
+		.ep-hero-date-pill .axia-split-date,
+		.ep-hero-date-pill .ep-hero-venue-seg {
+			flex: 1 1 auto;
+			padding-block: 0.45rem;
+			font-size: 0.72rem;
+		}
+	}
+	@media (min-width: 640px) {
+		.ep-hero-date-pill {
+			flex-wrap: nowrap;
+			border-radius: 9999px;
+			width: auto;
+		}
+		.ep-hero-venue-seg {
+			text-align: left;
+			justify-content: flex-start;
+		}
+	}
+	@media (min-width: 1024px) {
+		.ep-hero-copy-col .ep-hero-date-pill {
+			align-self: flex-start;
+		}
+	}
+	.ep-hero-logo-wrap {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+	}
+	@media (min-width: 1024px) {
+		.ep-hero-logo-wrap:not(.ep-hero-logo-center) {
+			justify-content: flex-start;
+		}
+	}
+	.ep-hero-logo-img {
+		max-height: 76px;
+		max-width: min(76vw, 280px);
+		width: auto;
+		height: auto;
+		object-fit: contain;
+		display: block;
+		filter: drop-shadow(0 8px 20px rgba(15, 23, 42, 0.14));
+	}
+	@media (min-width: 640px) {
+		.ep-hero-logo-img {
+			max-height: 112px;
+			max-width: min(80vw, 420px);
+		}
+	}
+	@media (min-width: 1024px) {
+		.ep-hero-logo-img {
+			max-height: 128px;
+			max-width: 460px;
+		}
+		.ep-hero-logo-img-center {
+			max-height: 140px;
+			max-width: 500px;
+		}
+	}
+	.ep-hero-title {
+		margin: 0;
+		font-size: clamp(2.15rem, 5vw, 4.25rem);
+		font-weight: 900;
+		line-height: 1.04;
+		letter-spacing: -0.02em;
+		text-transform: uppercase;
+		color: var(--ep-ink);
+	}
+	.ep-hero-fullbleed .ep-hero-title {
+		color: #ffffff;
+		text-shadow: 0 4px 24px rgba(8, 12, 24, 0.55);
+	}
+	.ep-hero-glass-strip {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.55rem;
+		padding: 1.15rem 1.25rem;
+		border-radius: 0.9rem;
+		background: rgba(255, 255, 255, 0.94);
+		border: 1px solid var(--ep-border);
+		max-width: 36rem;
+		width: 100%;
+	}
+	@media (min-width: 1024px) {
+		.ep-hero-glass-strip {
+			align-items: flex-start;
+			padding: 0.95rem 1.15rem;
+		}
+	}
+	.dark .ep-hero-glass-strip {
+		background: rgba(20, 27, 48, 0.92);
+	}
+	.ep-hero-fullbleed .ep-hero-glass-strip {
+		background: rgba(12, 18, 36, 0.84);
+		border-color: rgba(255, 255, 255, 0.22);
+	}
+	.ep-hero-subtitle {
+		font-size: 0.94rem;
+		line-height: 1.55;
+		font-weight: 500;
+		color: var(--ep-ink);
+	}
+	.ep-hero-fullbleed .ep-hero-subtitle {
+		color: rgba(248, 250, 252, 0.95);
+	}
+	.ep-hero-meta-row {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.45rem 0.9rem;
+		margin-top: 0.25rem;
+		font-size: 0.75rem;
+		line-height: 1.45;
+		font-weight: 600;
+		color: var(--ep-muted);
+	}
+	@media (min-width: 1024px) {
+		.ep-hero-meta-row {
+			justify-content: flex-start;
+		}
+	}
+	.ep-hero-fullbleed .ep-hero-meta-row {
+		color: rgba(226, 232, 240, 0.9);
+	}
+	.ep-hero-cta-group {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.95rem;
+		margin-top: 0.25rem;
+		width: 100%;
+	}
+	.ep-hero-secondary-row {
+		display: flex;
+		flex-direction: column;
+		gap: 0.95rem;
+		width: 100%;
+	}
+	@media (min-width: 640px) {
+		.ep-hero-cta-group {
+			align-items: center;
+			gap: 0.75rem;
+			margin-top: 0;
+			width: auto;
+		}
+		.ep-hero-secondary-row {
+			flex-direction: row;
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: 0.75rem;
+			width: auto;
+		}
+	}
+	@media (min-width: 1024px) {
+		.ep-hero-cta-group:not(.ep-hero-cta-group-center) {
+			align-items: flex-start;
+		}
+		.ep-hero-cta-group:not(.ep-hero-cta-group-center) .ep-hero-secondary-row {
+			justify-content: flex-start;
+		}
+	}
+	.ep-hero-primary-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		min-height: 50px;
+		padding: 0.65rem 1.55rem;
+		border-radius: 9999px;
+		font-family: var(--font-montserrat, "Montserrat", sans-serif);
+		font-size: 0.82rem;
+		font-weight: 800;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		text-decoration: none;
+		background-color: var(--ep-accent);
+		color: var(--ep-on-accent);
+		border: 2px solid transparent;
+		box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--ep-accent) 55%, transparent);
+		transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+	}
+	.ep-hero-primary-btn:hover {
+		filter: brightness(0.92);
+		transform: translateY(-1px);
+	}
+	.ep-hero-secondary-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.45rem;
+		min-height: 50px;
+		padding: 0.55rem 1.2rem;
+		border-radius: 0.75rem;
+		font-family: var(--font-montserrat, "Montserrat", sans-serif);
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		text-decoration: none;
+		color: var(--ep-ink);
+		background: rgba(255, 255, 255, 0.9);
+		border: 1.5px solid var(--ep-border);
+		transition: border-color 0.16s ease, transform 0.16s ease, background-color 0.16s ease;
+	}
+	.ep-hero-secondary-btn-alt {
+		color: #ffffff;
+		background: #1e293b;
+		border-color: #1e293b;
+	}
+	.ep-hero-secondary-btn-alt:hover {
+		background: #0f172a;
+		border-color: var(--ep-accent);
+	}
+	.dark .ep-hero-secondary-btn {
+		background: rgba(25, 32, 54, 0.88);
+	}
+	.dark .ep-hero-secondary-btn-alt {
+		color: #0f172a;
+		background: #f1f5f9;
+		border-color: #f1f5f9;
+	}
+	@media (min-width: 640px) {
+		.ep-hero-primary-btn,
+		.ep-hero-secondary-btn {
+			min-height: 44px;
+			width: auto;
+		}
+	}
+	.ep-hero-fullbleed .ep-hero-secondary-btn {
+		color: #ffffff;
+		background: rgba(15, 23, 42, 0.52);
+		border-color: rgba(255, 255, 255, 0.38);
+	}
+	.ep-hero-secondary-btn:hover {
+		border-color: var(--ep-accent);
+		transform: translateY(-1px);
+	}
+	.ep-hero-art-col {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		min-height: 200px;
+	}
+	.ep-hero-render-img {
+		max-height: 46svh;
+		width: auto;
+		max-width: 100%;
+		object-fit: contain;
+		filter: drop-shadow(0 24px 36px rgba(15, 23, 42, 0.24));
+	}
+	@media (min-width: 1024px) {
+		.ep-hero-render-img {
+			max-height: 70svh;
+		}
+	}
+	.ep-hero-medallion-wrap {
+		position: relative;
+		width: min(80vw, 420px);
+		aspect-ratio: 1 / 1;
+	}
+	.ep-hero-medallion-wrap::before {
+		content: "";
+		position: absolute;
+		inset: 10px -10px -10px 10px;
+		border-radius: 9999px;
+		background: linear-gradient(135deg, var(--ep-accent), var(--axia-mint, #3ee6d0));
+		opacity: 0.85;
+	}
+	.ep-hero-medallion-ring {
+		position: relative;
+		width: 100%;
+		height: 100%;
+		border-radius: 9999px;
+		overflow: hidden;
+		border: 4px solid #ffffff;
+		box-shadow: 0 22px 44px rgba(15, 23, 42, 0.22);
+		background: var(--ep-surface);
+	}
+	.dark .ep-hero-medallion-ring {
+		border-color: #1e293b;
+	}
+	.ep-hero-credit-pill {
+		align-self: center;
+		margin-top: 0.5rem;
+		padding: 0.3rem 0.75rem;
+		border-radius: 9999px;
+		font-size: 0.72rem;
+		font-weight: 600;
+		color: var(--ep-muted);
+		background: rgba(255, 255, 255, 0.78);
+		border: 1px solid var(--ep-border);
+	}
+	@media (min-width: 1024px) {
+		.ep-hero-credit-pill {
+			align-self: flex-end;
+			margin-top: 0.75rem;
+		}
+	}
+	.dark .ep-hero-credit-pill {
+		background: rgba(15, 23, 42, 0.72);
+	}
+	.ep-hero-fullbleed .ep-hero-credit-pill {
+		color: rgba(241, 245, 249, 0.92);
+		background: rgba(10, 15, 30, 0.56);
+		border-color: rgba(255, 255, 255, 0.24);
+	}
+	.ep-hero-inner-centerpiece {
+		position: relative;
+		z-index: 2;
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: flex-end;
+		text-align: center;
+		padding-block: 1rem 2.25rem;
+		gap: 1rem;
+	}
+	.ep-hero-floating-badge {
+		position: absolute;
+		top: 1rem;
+		right: 1.5rem;
+		padding: 0.5rem 1rem;
+		border-radius: 9999px;
+		font-family: var(--font-montserrat, "Montserrat", sans-serif);
+		font-size: 0.72rem;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #082f49;
+		background: linear-gradient(135deg, #38bdf8, #3ee6d0);
+		box-shadow: 0 10px 24px rgba(0, 200, 248, 0.28);
+	}
+	.ep-hero-center-art {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		margin-block: auto 0;
+	}
+	.ep-hero-center-render-img {
+		max-height: 58svh;
+		width: auto;
+		max-width: 100%;
+		object-fit: contain;
+		filter: drop-shadow(0 24px 36px rgba(15, 23, 42, 0.24));
+	}
+	.ep-hero-medallion-center {
+		width: min(72vw, 340px);
+	}
+	.ep-hero-center-overlay {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.85rem;
+		max-width: 48rem;
+	}
+	.ep-hero-title-center {
+		font-size: clamp(2.4rem, 6.2vw, 5rem);
+		line-height: 1.02;
+	}
+	.ep-hero-subtitle-center {
+		max-width: 38rem;
+	}
+	.ep-marquee-track {
+		display: flex;
+		align-items: center;
+		width: max-content;
+		gap: 2.25rem;
+		padding-block: 0.7rem;
+		padding-inline: 1rem;
+		animation: ep-marquee-scroll 34s linear infinite;
+	}
+	.ep-highlight-ribbon:hover .ep-marquee-track,
+	.ep-highlight-ribbon:focus-within .ep-marquee-track,
+	.ep-marquee-track.is-paused {
+		animation-play-state: paused;
+	}
+	.ep-marquee-item {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.7rem;
+		font-family: var(--font-montserrat, "Montserrat", sans-serif);
+		font-size: 0.75rem;
+		font-weight: 800;
+		letter-spacing: 0.09em;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+	@keyframes ep-marquee-scroll {
+		0% {
+			transform: translateX(0);
+		}
+		100% {
+			transform: translateX(-50%);
+		}
+	}
+
+	/* Interactive filter/tab states across Lineup, Floor Map, Rundown, and Tenants */
+	.ep-filter-active,
+	.ep-tab-active,
+	.ep-tenant-active,
+	.ep-map-tab-btn[aria-selected="true"] {
+		background-color: var(--axia-slate, #2f3550);
+		color: #ffffff;
+		border-color: var(--axia-slate, #2f3550);
+	}
+	:root.dark .ep-filter-active,
+	:root.dark .ep-tab-active,
+	:root.dark .ep-tenant-active,
+	:root.dark .ep-map-tab-btn[aria-selected="true"] {
+		background-color: var(--ep-accent);
+		color: var(--ep-on-accent);
+		border-color: var(--ep-accent);
+	}
+	.ep-filter-idle,
+	.ep-tab-idle,
+	.ep-tenant-idle {
+		background-color: var(--ep-surface);
+		color: var(--ep-ink);
+		border-color: var(--ep-border);
+	}
+	.ep-map-tab-btn[aria-selected="false"] {
+		background-color: var(--ep-surface-alt);
+		color: var(--ep-ink);
+	}
+	.ep-filter-idle:hover,
+	.ep-tab-idle:hover,
+	.ep-tenant-idle:hover {
+		border-color: var(--ep-accent-text);
+		color: var(--ep-accent-text);
+	}
+
+	/* EditionLineup guest cards & seam logo badges */
+	.ep-guest-card {
+		position: relative;
+		container-type: inline-size;
+		--ep-badge-h: clamp(4.75rem, 28cqi, 6.25rem);
+		transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+	}
+	.ep-guest-card:hover {
+		transform: translateY(-6px);
+		border-color: var(--ep-accent);
+		box-shadow: 0 18px 34px -10px rgba(12, 111, 196, 0.26), 0 0 0 1px rgba(62, 230, 208, 0.35);
+	}
+	.ep-guest-photo {
+		transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.ep-guest-card:hover .ep-guest-photo {
+		transform: scale(1.06);
+	}
+	.ep-guest-badge-row {
+		position: relative;
+		height: 0;
+		z-index: 3;
+		display: flex;
+		justify-content: center;
+		pointer-events: none;
+	}
+	.ep-guest-logo-badge {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: fit-content;
+		min-width: clamp(6rem, 42cqi, 8.75rem);
+		max-width: min(86cqi, 14rem);
+		height: var(--ep-badge-h);
+		margin-top: calc(var(--ep-badge-h) * -0.56);
+		padding: 0.35rem 0.65rem;
+		border-radius: 0.9rem;
+		background: var(--ep-surface, #ffffff);
+		border: 2px solid var(--ep-accent, #0c6fc4);
+		box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+		transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+	}
+	.ep-guest-body {
+		padding: 0.85rem 0.75rem;
+	}
+	.ep-guest-body.has-logo-badge {
+		padding-top: calc(var(--ep-badge-h) * 0.48 + 0.9rem);
+	}
+	@media (min-width: 640px) {
+		.ep-guest-body {
+			padding: 1rem;
+		}
+	}
+	.ep-guest-card:hover .ep-guest-logo-badge {
+		transform: translateY(-5px) scale(1.08);
+		box-shadow: 0 14px 26px rgba(12, 111, 196, 0.32);
+	}
+	.ep-guest-logo-wrap {
+		display: flex;
+		align-items: center;
+		min-height: 2.75rem;
+		padding-block: 0.15rem;
+	}
+	.ep-guest-logo-img {
+		max-height: clamp(3.5rem, 18cqi, 4.75rem);
+		width: auto;
+		max-width: 100%;
+		object-fit: contain;
+		display: block;
+	}
+	.ep-guest-title {
+		transition: color 0.2s ease;
+	}
+	.ep-guest-card:hover .ep-guest-title {
+		color: var(--ep-accent-text);
+	}
+
+	/* Unscoped Firefly MDX prose styles for preview body parity */
+	.markdown-content .steps {
+		--steps-marker-size: 1.5rem;
+		counter-reset: step;
+		position: relative;
+		list-style: none;
+		margin: 1.5rem 0;
+		padding: 0;
+	}
+	.markdown-content .steps::before {
+		content: "";
+		position: absolute;
+		left: calc(var(--steps-marker-size) / 2 - 1px);
+		top: 0.25rem;
+		bottom: 0.25rem;
+		width: 2px;
+		background: var(--ep-border);
+		border-radius: 9999px;
+	}
+	.markdown-content .step-item {
+		counter-increment: step;
+		position: relative;
+		z-index: 1;
+		display: flex;
+		gap: 1rem;
+		margin: 0;
+		padding: 0 0 1.5rem;
+	}
+	.markdown-content .step-item:last-child {
+		padding-bottom: 0;
+	}
+	.markdown-content .step-marker {
+		flex-shrink: 0;
+		width: 1.5rem;
+		height: 1.5rem;
+		margin-top: 0.25rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 9999px;
+		background: var(--ep-accent);
+		color: var(--ep-on-accent);
+		font-size: 0.8rem;
+		font-weight: 700;
+	}
+	.markdown-content .step-marker::before {
+		content: counter(step);
+	}
+	.markdown-content .timeline {
+		--timeline-marker-size: 1.25rem;
+		position: relative;
+		list-style: none;
+		margin: 1.5rem 0;
+		padding: 0;
+	}
+	.markdown-content .timeline::before {
+		content: "";
+		position: absolute;
+		left: calc(var(--timeline-marker-size) / 2 - 1px);
+		top: 0.25rem;
+		bottom: 0.25rem;
+		width: 2px;
+		background: var(--ep-border);
+		border-radius: 9999px;
+	}
+	.markdown-content .timeline-item {
+		display: flex;
+		gap: 1rem;
+		margin: 0;
+		padding: 0 0 1.5rem;
+	}
+	.markdown-content .timeline-marker {
+		position: relative;
+		flex-shrink: 0;
+		width: 1.25rem;
+		display: flex;
+		justify-content: center;
+		align-items: flex-start;
+	}
+	.markdown-content .timeline-marker::before {
+		content: "";
+		width: 0.625rem;
+		height: 0.625rem;
+		margin-top: 0.35rem;
+		border-radius: 9999px;
+		background: var(--ep-accent);
+	}
+	.markdown-content .code-group {
+		margin: 1rem 0;
+	}
+	.markdown-content .code-group-tabs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem;
+		border-bottom: 1px solid var(--ep-border);
+	}
+	.markdown-content .code-group-tab {
+		padding: 0.4rem 0.8rem;
+		font-size: 0.875rem;
+		color: var(--ep-ink);
+		background: transparent;
+		border: none;
+		border-bottom: 2px solid transparent;
+	}
+	.markdown-content .code-group-tab[aria-selected="true"],
+	.markdown-content .code-group-tab.active {
+		color: var(--ep-accent-text);
+		border-bottom-color: var(--ep-accent-text);
+	}
+
+	/* Click-to-Focus Inspect Mode affordance */
+	html[data-axia-inspect="true"] [data-preview-field] {
+		cursor: pointer;
+	}
+	html[data-axia-inspect="true"] [data-preview-field]:hover {
+		outline: 2px dashed var(--ep-accent-text);
+		outline-offset: 3px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ep-marquee-track {
+			animation: none;
+			flex-wrap: wrap;
+			width: 100%;
+			justify-content: center;
+		}
+		.ep-guest-card,
+		.ep-guest-photo,
+		.ep-guest-logo-badge,
+		.ep-hero-primary-btn,
+		.ep-hero-secondary-btn {
+			transition: none;
+		}
+		.ep-guest-card:hover,
+		.ep-guest-card:hover .ep-guest-photo,
+		.ep-guest-card:hover .ep-guest-logo-badge {
+			transform: none;
+		}
+	}
+</style>
