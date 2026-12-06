@@ -39,6 +39,12 @@
 	cursor: pointer;
 }
 
+/* Prevent mobile horizontal elastic pull & overscroll bounce */
+html {
+	overflow-x: clip;
+	overscroll-behavior: none;
+}
+
 /* Project SEKAI iridescent prism backdrop with GPU-composited confetti parallax layer */
 body {
 	background-color: var(--page-bg);
