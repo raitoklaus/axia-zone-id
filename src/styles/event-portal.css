@@ -36,6 +36,59 @@ body.ep-body {
 	overflow-x: clip;
 }
 
+body.ep-body::before {
+	display: none;
+}
+
+/* Project SEKAI 3-Layer Multi-Speed Inertial Geometric Parallax */
+.ep-sekai-parallax {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	overflow: hidden;
+}
+
+.ep-sekai-parallax-layer {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: -120vh;
+	height: max(420vh, 14000px);
+	background-repeat: repeat;
+	background-position: center top;
+	transform: translate3d(0, 0, 0);
+	transition: transform 1.2s 0s cubic-bezier(0.075, 0.82, 0.165, 1);
+	will-change: transform;
+}
+
+/* Layer 1: Foreground crisp accents (1.2x scroll speed) */
+.ep-sekai-parallax-layer--1 {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='780' height='780' viewBox='0 0 780 780'%3E%3Ccircle cx='120' cy='140' r='17' fill='none' stroke='%2300ccbb' stroke-opacity='0.34' stroke-width='2.6'/%3E%3Cpolygon points='640,390 666,434 614,430' fill='none' stroke='%23ff5fb4' stroke-opacity='0.30' stroke-width='2.5'/%3E%3Ccircle cx='280' cy='660' r='6' fill='%231898f2' fill-opacity='0.32'/%3E%3C/svg%3E");
+}
+
+/* Layer 2: Midground shards & prism dots (1.0x scroll speed) */
+.ep-sekai-parallax-layer--2 {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='860' height='860' viewBox='0 0 860 860'%3E%3Cpolygon points='580,150 612,136 600,172' fill='%233ee6d0' fill-opacity='0.28'/%3E%3Ccircle cx='170' cy='510' r='11' fill='none' stroke='%231898f2' stroke-opacity='0.26' stroke-width='2.2'/%3E%3Cpolygon points='710,700 726,720 706,736 690,716' fill='none' stroke='%237048d6' stroke-opacity='0.24' stroke-width='2'/%3E%3C/svg%3E");
+}
+
+/* Layer 3: Deep background large soft geometry (0.4x scroll speed) */
+.ep-sekai-parallax-layer--3 {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='960' viewBox='0 0 960 960'%3E%3Ccircle cx='770' cy='230' r='54' fill='none' stroke='%233ee6d0' stroke-opacity='0.20' stroke-width='3'/%3E%3Cpolygon points='190,620 264,740 120,730' fill='%231898f2' fill-opacity='0.09'/%3E%3Ccircle cx='540' cy='830' r='32' fill='%23ff5fb4' fill-opacity='0.09'/%3E%3C/svg%3E");
+}
+
+:root.dark .ep-sekai-parallax-layer--1 {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='780' height='780' viewBox='0 0 780 780'%3E%3Ccircle cx='120' cy='140' r='17' fill='none' stroke='%235ce1ff' stroke-opacity='0.22' stroke-width='2.6'/%3E%3Cpolygon points='640,390 666,434 614,430' fill='none' stroke='%23f472b6' stroke-opacity='0.20' stroke-width='2.5'/%3E%3Ccircle cx='280' cy='660' r='6' fill='%233ee6d0' fill-opacity='0.22'/%3E%3C/svg%3E");
+}
+
+:root.dark .ep-sekai-parallax-layer--2 {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='860' height='860' viewBox='0 0 860 860'%3E%3Cpolygon points='580,150 612,136 600,172' fill='%233ee6d0' fill-opacity='0.18'/%3E%3Ccircle cx='170' cy='510' r='11' fill='none' stroke='%2360a5fa' stroke-opacity='0.18' stroke-width='2.2'/%3E%3Cpolygon points='710,700 726,720 706,736 690,716' fill='none' stroke='%23a78bfa' stroke-opacity='0.18' stroke-width='2'/%3E%3C/svg%3E");
+}
+
+:root.dark .ep-sekai-parallax-layer--3 {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='960' viewBox='0 0 960 960'%3E%3Ccircle cx='770' cy='230' r='54' fill='none' stroke='%233ee6d0' stroke-opacity='0.13' stroke-width='3'/%3E%3Cpolygon points='190,620 264,740 120,730' fill='%2338bdf8' fill-opacity='0.07'/%3E%3Ccircle cx='540' cy='830' r='32' fill='%23e879f9' fill-opacity='0.07'/%3E%3C/svg%3E");
+}
+
 .ep-body :is(a[href], button:not(:disabled), summary, select:not(:disabled), label[for], [role="button"]:not([aria-disabled="true"]), [role="tab"]:not([aria-disabled="true"])) {
 	cursor: pointer;
 }
@@ -203,7 +256,7 @@ body.ep-body {
 	border-bottom: 2px solid var(--axia-mint, #3ee6d0);
 }
 
-/* Buttons */
+/* Buttons (Project SEKAI snappy shadow-flatten & navy/mint hover) */
 .ep-btn-primary {
 	display: inline-flex;
 	align-items: center;
@@ -221,13 +274,15 @@ body.ep-body {
 	text-transform: uppercase;
 	text-decoration: none;
 	border: 2px solid transparent;
-	box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--ep-accent) 42%, transparent);
-	transition: opacity 0.16s ease, transform 0.16s ease;
+	box-shadow: 0 6px 14px 2px rgba(68, 68, 102, 0.14);
+	transition: background-color 0.2s cubic-bezier(0.2, 0.65, 0.36, 1), color 0.2s cubic-bezier(0.2, 0.65, 0.36, 1), box-shadow 0.2s cubic-bezier(0.2, 0.65, 0.36, 1), transform 0.2s cubic-bezier(0.2, 0.65, 0.36, 1);
 }
 
 .ep-btn-primary:hover {
-	opacity: 0.92;
-	transform: translateY(-1px);
+	background-color: #444466;
+	color: #77eedd;
+	box-shadow: none;
+	transform: translateY(1px);
 }
 
 .ep-btn-outline {
@@ -247,13 +302,15 @@ body.ep-body {
 	text-transform: uppercase;
 	text-decoration: none;
 	border: 1.5px solid var(--ep-border);
-	transition: border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+	box-shadow: 0 5px 12px rgba(68, 68, 102, 0.08);
+	transition: border-color 0.2s cubic-bezier(0.2, 0.65, 0.36, 1), background-color 0.2s cubic-bezier(0.2, 0.65, 0.36, 1), color 0.2s cubic-bezier(0.2, 0.65, 0.36, 1), box-shadow 0.2s cubic-bezier(0.2, 0.65, 0.36, 1);
 }
 
 .ep-btn-outline:hover {
-	border-color: var(--ep-accent-text);
-	color: var(--ep-accent-text);
-	transform: translateY(-1px);
+	border-color: #444466;
+	background-color: #444466;
+	color: #77eedd;
+	box-shadow: none;
 }
 
 /* Partner Logo Matte Plate for legibility across dark/light themes */
@@ -262,6 +319,13 @@ body.ep-body {
 	color: #0f172a;
 	border: 1px solid rgba(15, 23, 42, 0.14);
 	border-radius: 0.75rem;
+	box-shadow: 0 8px 14px rgba(68, 68, 102, 0.08);
+	transition: box-shadow 0.2s cubic-bezier(0.2, 0.65, 0.36, 1), border-color 0.2s ease, opacity 0.2s ease;
+}
+
+a.ep-partner-plate:hover {
+	box-shadow: none;
+	border-color: var(--ep-accent);
 }
 
 /* Native <dialog> modals (Mobile Nav, Guest Detail Split-Pane, Floor Map Lightbox) */
@@ -364,12 +428,128 @@ dialog.ep-guest-dialog {
 	.ep-faq-item:not([open])::details-content {
 		block-size: 0;
 	}
+
+	/* Project SEKAI Drawer & Modal Slide/Scale Entrance (0.3s cubic-bezier(.2, .65, .36, 1)) */
+	dialog.ep-dialog[open] {
+		opacity: 1;
+		transform: translate3d(0, 0, 0) scale(1);
+		transition: opacity 0.28s cubic-bezier(0.2, 0.65, 0.36, 1), transform 0.28s cubic-bezier(0.2, 0.65, 0.36, 1), overlay 0.28s allow-discrete, display 0.28s allow-discrete;
+	}
+	@starting-style {
+		dialog.ep-dialog[open] {
+			opacity: 0;
+			transform: translate3d(0, 14px, 0) scale(0.98);
+		}
+		dialog.ep-drawer-dialog[open] {
+			opacity: 0;
+			transform: translate3d(100%, 0, 0);
+		}
+	}
+
+	/* Project SEKAI Staggered Hero Entrance Choreography (.js-catch + .js-top) */
+	html.ep-anim-ready .ep-hero-stage:not(.ep-hero-shown) .ep-hero-bg-img,
+	html.ep-anim-ready .ep-hero-stage:not(.ep-hero-shown) .ep-hero-render-img,
+	html.ep-anim-ready .ep-hero-stage:not(.ep-hero-shown) .ep-hero-medallion-frame {
+		opacity: 0;
+		transform: scale(1.07);
+	}
+
+	html.ep-anim-ready .ep-hero-stage .ep-hero-bg-img,
+	html.ep-anim-ready .ep-hero-stage .ep-hero-render-img,
+	html.ep-anim-ready .ep-hero-stage .ep-hero-medallion-frame {
+		transition: opacity 0.8s cubic-bezier(0.075, 0.82, 0.165, 1), transform 0.85s cubic-bezier(0.075, 0.82, 0.165, 1);
+	}
+
+	html.ep-anim-ready .ep-hero-stage:not(.ep-hero-shown) .ep-hero-copy-col > *,
+	html.ep-anim-ready .ep-hero-stage:not(.ep-hero-shown) .ep-hero-center-header > *,
+	html.ep-anim-ready .ep-hero-stage:not(.ep-hero-shown) .ep-hero-center-footer > * {
+		opacity: 0;
+		transform: translate3d(0, 20px, 0);
+	}
+
+	html.ep-anim-ready .ep-hero-stage.ep-hero-shown .ep-hero-copy-col > *,
+	html.ep-anim-ready .ep-hero-stage.ep-hero-shown .ep-hero-center-header > *,
+	html.ep-anim-ready .ep-hero-stage.ep-hero-shown .ep-hero-center-footer > * {
+		opacity: 1;
+		transform: none;
+		transition: opacity 0.65s cubic-bezier(0.2, 0.65, 0.36, 1), transform 0.65s cubic-bezier(0.2, 0.65, 0.36, 1);
+	}
+
+	html.ep-anim-ready .ep-hero-stage.ep-hero-shown .ep-hero-copy-col > :nth-child(1),
+	html.ep-anim-ready .ep-hero-stage.ep-hero-shown .ep-hero-center-header > :nth-child(1) {
+		transition-delay: 0.1s;
+	}
+	html.ep-anim-ready .ep-hero-stage.ep-hero-shown .ep-hero-copy-col > :nth-child(2),
+	html.ep-anim-ready .ep-hero-stage.ep-hero-shown .ep-hero-center-header > :nth-child(2) {
+		transition-delay: 0.2s;
+	}
+	html.ep-anim-ready .ep-hero-stage.ep-hero-shown .ep-hero-copy-col > :nth-child(3),
+	html.ep-anim-ready .ep-hero-stage.ep-hero-shown .ep-hero-center-header > :nth-child(3) {
+		transition-delay: 0.3s;
+	}
+	html.ep-anim-ready .ep-hero-stage.ep-hero-shown .ep-hero-copy-col > :nth-child(4),
+	html.ep-anim-ready .ep-hero-stage.ep-hero-shown .ep-hero-center-footer > :nth-child(1) {
+		transition-delay: 0.38s;
+	}
+	html.ep-anim-ready .ep-hero-stage.ep-hero-shown .ep-hero-copy-col > :nth-child(5),
+	html.ep-anim-ready .ep-hero-stage.ep-hero-shown .ep-hero-center-footer > :nth-child(2) {
+		transition-delay: 0.46s;
+	}
+
+	/* Project SEKAI Scroll-Triggered Section & Staggered Card Reveals (.js-common / .chara-unite__main) */
+	html.ep-anim-ready .ep-reveal {
+		opacity: 0;
+		transform: translate3d(0, 28px, 0);
+		will-change: opacity, transform;
+	}
+	html.ep-anim-ready .ep-reveal.is-shown {
+		opacity: 1;
+		transform: none;
+		transition: opacity 0.6s cubic-bezier(0.2, 0.65, 0.36, 1), transform 0.6s cubic-bezier(0.2, 0.65, 0.36, 1);
+	}
+
+	html.ep-anim-ready .ep-reveal-card {
+		opacity: 0;
+		transform: translate3d(0, 26px, 0);
+		will-change: opacity, transform;
+	}
+	html.ep-anim-ready .ep-reveal-card.is-shown {
+		opacity: 1;
+		transform: none;
+		transition: opacity 0.55s cubic-bezier(0.2, 0.65, 0.36, 1), transform 0.55s cubic-bezier(0.2, 0.65, 0.36, 1), box-shadow 0.2s cubic-bezier(0.2, 0.65, 0.36, 1), border-color 0.2s ease;
+	}
+	html.ep-anim-ready .ep-reveal-card.is-shown:nth-child(2) { transition-delay: 0.06s; }
+	html.ep-anim-ready .ep-reveal-card.is-shown:nth-child(3) { transition-delay: 0.12s; }
+	html.ep-anim-ready .ep-reveal-card.is-shown:nth-child(4) { transition-delay: 0.18s; }
+	html.ep-anim-ready .ep-reveal-card.is-shown:nth-child(5) { transition-delay: 0.24s; }
+	html.ep-anim-ready .ep-reveal-card.is-shown:nth-child(6) { transition-delay: 0.3s; }
+	html.ep-anim-ready .ep-reveal-card.is-shown:nth-child(7) { transition-delay: 0.36s; }
+	html.ep-anim-ready .ep-reveal-card.is-shown:nth-child(8) { transition-delay: 0.42s; }
+	html.ep-anim-ready .ep-reveal-card.is-settled {
+		transition-delay: 0s;
+		will-change: auto;
+	}
+}
+
+/* Soft bottom melt mask on hero artwork matching pjsekai.sega.jp */
+.ep-hero-stage .ep-hero-bg-layer,
+.ep-hero-stage .ep-hero-canvas-layer {
+	mask-image: linear-gradient(to bottom, #ffffff 0%, #ffffff 92%, rgba(255, 255, 255, 0.78) 96%, transparent 100%);
+	-webkit-mask-image: linear-gradient(to bottom, #ffffff 0%, #ffffff 92%, rgba(255, 255, 255, 0.78) 96%, transparent 100%);
+}
+
+@media (forced-colors: active) {
+	.ep-sekai-parallax {
+		display: none;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
+	.ep-sekai-parallax-layer,
 	.ep-faq-summary::before,
 	.ep-btn-primary,
 	.ep-btn-outline,
+	.ep-partner-plate,
 	.ep-nav-link,
 	.ep-header {
 		transition: none;
