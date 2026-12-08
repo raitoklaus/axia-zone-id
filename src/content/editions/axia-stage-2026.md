@@ -91,7 +91,7 @@ guests:
     role: 'Umamusume: Pretty Derby Cover Performer'
     tier: Performer
     day: Day 2
-    photo: /uploads/ZEL_4311 (2).webp
+    photo: /uploads/1.webp
     logo: /uploads/Logo TTS.webp
     nameDisplay: both
     bio: Barudak Tracen yang akan tampil!
@@ -230,6 +230,17 @@ guests:
     wikiSlug: ''
     socialLabel: ''
     socialUrl: https://instagram.com/hayu.utaodo
+  - name: Nashi Ari
+    role: GBC/TOGENASHI TOGEARI Cover Band
+    tier: Performer
+    day: '1'
+    photo: /uploads/Nashiari Web.webp
+    logo: /uploads/LOGO NASHI ARI.webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
 rundown:
   - day: Day 1 (Sat)
     time: 10:00 - 11:00
@@ -360,6 +371,7 @@ tenants:
 access:
   address: Jl. Dr. Djunjunan No.126-128, Sukagalih, Kec. Sukajadi, Kota Bandung, Jawa Barat 40173
   mapsUrl: https://maps.app.goo.gl/e6QjdhntoLJQswtM9
+  mapsEmbedUrl: ''
   transportTips:
     - Sangat dekat dengan banyak Travel di area pasteur.
     - Tersedia area parkir kendaraan roda dua dan roda empat di dalam kompleks venue. Parkir hanya Rp.2000 dan flat sepanjang hari.
@@ -367,7 +379,6 @@ access:
     - Dilarang membawa senjata tajam asli, replika logam berat, atau bahan mudah terbakar.
     - Patuhi area foto khusus dan selalu minta izin sebelum memotret cosplayer.
     - Jaga kebersihan area hall dan ikuti arahan panitia di sekitar panggung.
-  mapsEmbedUrl: ''
 partners:
   - name: Wibu_Baleendah
     tier: Community Partner
