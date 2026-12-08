@@ -1609,17 +1609,17 @@ function openGuestDetailModal(member: ResolvedPortalPreviewMember): void {
 	if (member.photo) {
 		const img = createEl(
 			"img",
-			"w-full max-w-[280px] aspect-4/5 object-cover rounded-xl shadow-lg block",
+			"w-full max-w-[320px] max-h-[74dvh] h-auto object-contain rounded-xl shadow-lg block",
 		);
 		img.src = member.photo;
 		img.alt = member.name;
-		img.width = 480;
+		img.width = 450;
 		img.height = 600;
 		mediaPane.appendChild(img);
 	} else if (member.logo) {
 		const logoBox = createEl(
 			"div",
-			"w-full max-w-[280px] aspect-4/5 rounded-xl bg-(--ep-surface) border border-(--ep-border) flex items-center justify-center p-8 shadow-lg",
+			"w-full max-w-[300px] aspect-3/4 rounded-xl bg-(--ep-surface) border border-(--ep-border) flex items-center justify-center p-8 shadow-lg",
 		);
 		const img = createEl(
 			"img",
@@ -2026,7 +2026,7 @@ function renderEditionModules(opts: {
 
 					const media = createEl(
 						"div",
-						"ep-guest-media relative aspect-4/5 bg-(--ep-surface-alt) overflow-hidden",
+						"ep-guest-media relative aspect-3/4 bg-(--ep-surface-alt) overflow-hidden",
 					);
 					if (member.photo) {
 						const img = createEl(
@@ -2035,7 +2035,7 @@ function renderEditionModules(opts: {
 						);
 						img.src = member.photo;
 						img.alt = member.name;
-						img.width = 480;
+						img.width = 450;
 						img.height = 600;
 						img.loading = "lazy";
 						img.decoding = "async";
@@ -2079,7 +2079,7 @@ function renderEditionModules(opts: {
 					card.append(split, media);
 
 					const hasSeamBadge = Boolean(
-						member.photo && member.logo && member.nameDisplay !== "logo",
+						member.photo && member.logo && member.nameDisplay === "both",
 					);
 					if (hasSeamBadge) {
 						const badgeRow = createEl("div", "ep-guest-badge-row");

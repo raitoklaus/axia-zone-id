@@ -93,12 +93,12 @@ function handlePointerUp(e: PointerEvent): void {
 					</span>
 				</div>
 
-				<div class="ep-guest-media relative aspect-4/5 bg-(--ep-surface-alt) overflow-hidden">
+				<div class="ep-guest-media relative aspect-3/4 bg-(--ep-surface-alt) overflow-hidden">
 					{#if member.photo}
 						<img
 							src={resolveUploadThumbUrl(member.photo)}
 							alt={member.name}
-							width="480"
+							width="450"
 							height="600"
 							loading="lazy"
 							decoding="async"
@@ -128,8 +128,8 @@ function handlePointerUp(e: PointerEvent): void {
 					{/if}
 				</div>
 
-				<!-- Floating Seam Emblem: Performer Logo (when photo + logo + not logo-only) -->
-				{#if member.photo && member.logo && member.nameDisplay !== "logo"}
+				<!-- Floating Seam Emblem: Performer Logo (only when photo + logo + nameDisplay === "both") -->
+				{#if member.photo && member.logo && member.nameDisplay === "both"}
 					<div class="ep-guest-badge-row" aria-hidden="true">
 						<span class="ep-guest-logo-badge">
 							<img
@@ -147,7 +147,7 @@ function handlePointerUp(e: PointerEvent): void {
 
 				<div
 					class="ep-guest-body flex-1 flex flex-col gap-1.5 sm:gap-2 min-w-0"
-					class:has-logo-badge={Boolean(member.photo && member.logo && member.nameDisplay !== "logo")}
+					class:has-logo-badge={Boolean(member.photo && member.logo && member.nameDisplay === "both")}
 				>
 					{#if member.photo && member.logo && member.nameDisplay === "logo"}
 						<div class="ep-guest-logo-wrap">
@@ -212,12 +212,12 @@ function handlePointerUp(e: PointerEvent): void {
 					<img
 						src={selectedMember.photo}
 						alt={selectedMember.name}
-						width="480"
+						width="450"
 						height="600"
-						class="w-full max-w-[280px] aspect-4/5 object-cover rounded-xl shadow-lg block"
+						class="w-full max-w-[320px] max-h-[74dvh] h-auto object-contain rounded-xl shadow-lg block"
 					/>
 				{:else if selectedMember.logo}
-					<div class="w-full max-w-[280px] aspect-4/5 rounded-xl bg-(--ep-surface) border border-(--ep-border) flex items-center justify-center p-8 shadow-lg">
+					<div class="w-full max-w-[300px] aspect-3/4 rounded-xl bg-(--ep-surface) border border-(--ep-border) flex items-center justify-center p-8 shadow-lg">
 						<img
 							src={selectedMember.logo}
 							alt={selectedMember.name}
