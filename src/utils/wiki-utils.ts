@@ -18,12 +18,11 @@ import {
 import { formatDateToYYYYMMDD, isDateOnly } from "@/utils/date-utils";
 import {
 	getAllEditions,
-	getEditionSlug,
+	getEditionHref,
 	isEditionUpcoming,
 	resolveEditionLineup,
 } from "@/utils/event-portal-utils";
 import {
-	getEventEditionUrl,
 	getEventUrl,
 	getPerformerUrl,
 	getPostUrlBySlug,
@@ -268,7 +267,7 @@ export async function getHomepageScheduleItems(
 							: "kota-bandung";
 				return {
 					id: ed.id,
-					href: getEventEditionUrl(getEditionSlug(ed)),
+					href: getEditionHref(ed),
 					isEdition: true,
 					title: ed.data.title,
 					startDate: ed.data.startDate,
@@ -377,7 +376,7 @@ export async function getEventsForPerformer(performerId: string): Promise<{
 		)
 		.map((ed) => ({
 			id: ed.id,
-			href: getEventEditionUrl(getEditionSlug(ed)),
+			href: getEditionHref(ed),
 			isEdition: true,
 			title: ed.data.title,
 			startDate: ed.data.startDate,
@@ -806,7 +805,7 @@ export async function serializeEventsForBrowser(): Promise<
 				return {
 					id: `edition-${ed.id}`,
 					slug: removeFileExtension(ed.id),
-					href: getEventEditionUrl(getEditionSlug(ed)),
+					href: getEditionHref(ed),
 					title: ed.data.title,
 					startYmd,
 					endYmd,
@@ -1019,7 +1018,7 @@ export async function getBacklinksForTarget(
 			addResult({
 				kind: "Event",
 				title: ed.data.title,
-				href: getEventEditionUrl(getEditionSlug(ed)),
+				href: getEditionHref(ed),
 				subtitle: `${formatEventDateRange(ed.data.startDate, ed.data.endDate)} · ${ed.data.city}`,
 			});
 		}

@@ -8,6 +8,7 @@ import {
 	getEventEditionUrl,
 	getPerformerUrl,
 	removeFileExtension,
+	url,
 } from "@/utils/url-utils";
 
 export type EditionJumpLink = {
@@ -111,12 +112,64 @@ export async function getAllEditions(): Promise<CollectionEntry<"editions">[]> {
 	});
 }
 
+const RESERVED_ROOT_SLUGS = new Set([
+	"404",
+	"about",
+	"admin",
+	"admin-preview",
+	"api",
+	"archive",
+	"atom",
+	"bangumi",
+	"bilibili",
+	"booknav",
+	"categories",
+	"dynamic",
+	"eventcalendar",
+	"events",
+	"friends",
+	"gallery",
+	"guestbook",
+	"myanimelist",
+	"og",
+	"posts",
+	"projects",
+	"rss",
+	"search",
+	"series",
+	"sponsor",
+	"tags",
+	"vndb",
+	"wiki",
+]);
+
 export function getEditionSlug(edition: CollectionEntry<"editions">): string {
 	const custom = (edition.data.urlSlug || "")
 		.trim()
 		.replace(/^\/+|\/+$/g, "")
 		.replace(/[^a-zA-Z0-9._-]+/g, "-");
 	return custom || removeFileExtension(edition.id);
+}
+
+export function isReservedRootSlug(slug: string): boolean {
+	const normalized = slug.trim().toLowerCase();
+	if (!normalized) return true;
+	if (/^\d+$/.test(normalized)) return true;
+	return RESERVED_ROOT_SLUGS.has(normalized);
+}
+
+export function canUseShortRootUrl(
+	edition: CollectionEntry<"editions">,
+): boolean {
+	if (!edition.data.shortUrl) return false;
+	return !isReservedRootSlug(getEditionSlug(edition));
+}
+
+export function getEditionHref(edition: CollectionEntry<"editions">): string {
+	const slug = getEditionSlug(edition);
+	return canUseShortRootUrl(edition)
+		? url(`/${slug}/`)
+		: getEventEditionUrl(slug);
 }
 
 export function getFeaturedEdition(

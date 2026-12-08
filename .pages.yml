@@ -289,7 +289,17 @@ content:
       - name: urlSlug
         label: Custom URL Slug (optional)
         type: string
-        description: "e.g. 2.5D-Fanstage -> /events/2.5D-Fanstage/. Leave blank to use filename."
+        description: "e.g. 2.5D-Fanstage -> /events/2.5D-Fanstage/ (or /2.5D-Fanstage/ when Short Root URL is enabled). Leave blank to use filename."
+      - name: shortUrl
+        label: Use Short Root URL (/<slug>/)
+        type: boolean
+        default: false
+        description: "Publish this microsite directly at /<slug>/ and redirect /events/<slug>/ to it."
+      - name: bypassPasswordGate
+        label: Public Access (Bypass Password Gate)
+        type: boolean
+        default: false
+        description: "Allow visitors to open this microsite directly without the under-development password screen."
       - name: subtitle
         label: Theme Subtitle
         type: string

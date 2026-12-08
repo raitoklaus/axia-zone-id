@@ -2,6 +2,8 @@
 title: 2.5D Fan Stage
 editionCode: 2.5D Fan Stage
 urlSlug: 2.5D-Fanstage
+shortUrl: true
+bypassPasswordGate: true
 subtitle: Event yang berfokus kepada penampilan 2.5D atau konten-konten yang memanjakan fandom di Kota Bandung.
 startDate: 2027-01-30
 endDate: 2027-01-31
@@ -17,7 +19,7 @@ time: 10:00 - 21:00
 timezone: WIB
 organizer: Wibu Baleendah
 instagram: '@wibu_baleendah'
-officialUrl: https://axia.zone.id/events/2.5D-Fanstage/
+officialUrl: https://axia.zone.id/2.5D-Fanstage/
 ticketUrl: https://script.google.com/macros/s/AKfycbxWzDKVw0OWdQAzkEJ-vRJROtNBeaHlpe8UhXqBos2wtTthfz1akkTNqd6oFb5l4vzF/exec
 ticketing:
   mode: appscript

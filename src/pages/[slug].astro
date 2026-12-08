@@ -1,0 +1,22 @@
+---
+import EditionMicrositePage from "@/components/event-portal/EditionMicrositePage.astro";
+import {
+	canUseShortRootUrl,
+	getAllEditions,
+	getEditionSlug,
+} from "@/utils/event-portal-utils";
+
+export async function getStaticPaths() {
+	const editions = await getAllEditions();
+	return editions
+		.filter((entry) => canUseShortRootUrl(entry))
+		.map((entry) => ({
+			params: { slug: getEditionSlug(entry) },
+			props: { entry },
+		}));
+}
+
+const { entry } = Astro.props;
+---
+
+<EditionMicrositePage entry={entry} />

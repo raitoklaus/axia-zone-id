@@ -31,6 +31,7 @@ interface Props {
 	secondaryColor?: string;
 	surfaceTint?: string;
 	favicon?: string;
+	bypassPasswordGate?: boolean;
 	lang?: string;
 }
 
@@ -43,6 +44,7 @@ const {
 	secondaryColor = "#c22774",
 	surfaceTint = "",
 	favicon = "",
+	bypassPasswordGate = false,
 	lang = "id",
 } = Astro.props;
 
@@ -215,7 +217,7 @@ const customFaviconType = customFaviconExt.endsWith(".svg")
 			<div class="ep-sekai-parallax-layer ep-sekai-parallax-layer--1" data-ep-parallax-speed="1.2"></div>
 		</div>
 		{!isAdminPreview && siteSettings.site.showLoadingScreen !== false && <AxiaLoadingScreen />}
-		{!isAdminPreview && siteSettings.site.devGateEnabled === true && <AxiaPasswordGate />}
+		{!isAdminPreview && !bypassPasswordGate && siteSettings.site.devGateEnabled === true && <AxiaPasswordGate />}
 		<a href="#main-content" class="ep-skip-link">Skip to content</a>
 		<slot />
 

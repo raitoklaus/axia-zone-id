@@ -1,0 +1,27 @@
+---
+interface Props {
+	target: string;
+	title: string;
+}
+
+const { target, title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Redirecting to {title}</title>
+		<meta name="robots" content="noindex" />
+		<link rel="canonical" href={target} />
+		<meta http-equiv="refresh" content={`0;url=${target}`} />
+		<script is:inline define:vars={{ target }}>
+			window.location.replace(target);
+		</script>
+	</head>
+	<body>
+		<p>
+			Moved to <a href={target}>{title}</a>.
+		</p>
+	</body>
+</html>

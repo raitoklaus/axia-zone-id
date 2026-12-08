@@ -1,0 +1,1071 @@
+---
+import { type CollectionEntry, render } from "astro:content";
+import Markdown from "@components/common/Markdown.astro";
+import { Icon } from "astro-icon/components";
+import EditionFaq from "@/components/event-portal/EditionFaq.astro";
+import EditionFloorMap from "@/components/event-portal/EditionFloorMap.astro";
+import EditionLineup from "@/components/event-portal/EditionLineup.svelte";
+import EditionRundown from "@/components/event-portal/EditionRundown.svelte";
+import EditionTbaCard from "@/components/event-portal/EditionTbaCard.astro";
+import EditionTenantCatalog from "@/components/event-portal/EditionTenantCatalog.svelte";
+import EditionTicketingCheckout from "@/components/event-portal/EditionTicketingCheckout.svelte";
+import PortalFooter from "@/components/event-portal/PortalFooter.astro";
+import PortalFullscreenHero, {
+	type HeroActionLink,
+} from "@/components/event-portal/PortalFullscreenHero.astro";
+import PortalHeader, {
+	type PortalNavLink,
+} from "@/components/event-portal/PortalHeader.astro";
+import { siteConfig } from "@/config";
+import { eventPortalConfig } from "@/config/eventPortalConfig";
+import EventPortalLayout from "@/layouts/EventPortalLayout.astro";
+import { formatDateToYYYYMMDD } from "@/utils/date-utils";
+import {
+	buildEditionCalendarUrls,
+	buildEditionJumpLinks,
+	extractYouTubeEmbedUrl,
+	getEditionHref,
+	getEditionSlug,
+	resolveEditionLineup,
+} from "@/utils/event-portal-utils";
+import { toAbsoluteUrl } from "@/utils/schema-utils";
+import { url } from "@/utils/url-utils";
+import {
+	formatEventDateRange,
+	getAdmissionMeta,
+	getEventStatusMeta,
+	normalizeInstagramLink,
+} from "@/utils/wiki-utils";
+
+interface Props {
+	entry: CollectionEntry<"editions">;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const slug = getEditionSlug(entry);
+
+const lineupMembers = await resolveEditionLineup(entry);
+const allJumpLinks = buildEditionJumpLinks(entry);
+const drawerNavLinks: PortalNavLink[] = allJumpLinks.map((item) => ({
+	label: item.label,
+	href: `#${item.id}`,
+}));
+
+const priorityOrder = [
+	"registration",
+	"lineup",
+	"floormap",
+	"rundown",
+	"tickets",
+	"mascot",
+	"tenants",
+	"merch",
+	"news",
+	"access",
+	"partners",
+	"faq",
+];
+const primaryNavLinks: PortalNavLink[] = [...allJumpLinks]
+	.sort((a, b) => priorityOrder.indexOf(a.id) - priorityOrder.indexOf(b.id))
+	.slice(0, 5)
+	.map((item) => ({ label: item.label, href: `#${item.id}` }));
+
+const dateRange = formatEventDateRange(d.startDate, d.endDate);
+const statusMeta = getEventStatusMeta(d.status);
+const admissionMeta = getAdmissionMeta(d.entryType, d.htm);
+const instagramLink = normalizeInstagramLink(d.instagram);
+const startYmd = formatDateToYYYYMMDD(d.startDate);
+const endYmd = d.endDate ? formatDateToYYYYMMDD(d.endDate) : startYmd;
+
+const heroSrc = d.heroImage
+	? d.heroImage.startsWith("/")
+		? url(d.heroImage)
+		: d.heroImage
+	: eventPortalConfig.heroFallbackImage.startsWith("/")
+		? url(eventPortalConfig.heroFallbackImage)
+		: eventPortalConfig.heroFallbackImage;
+
+const absoluteEditionUrl =
+	toAbsoluteUrl(getEditionHref(entry), siteConfig.site_url) ??
+	siteConfig.site_url;
+const ogEditionImagePath = `/og/events/${slug}.jpg`;
+const absoluteOgUrl =
+	toAbsoluteUrl(ogEditionImagePath, siteConfig.site_url) ?? siteConfig.site_url;
+
+const { googleCalendarUrl, icsContent } = buildEditionCalendarUrls(
+	entry,
+	absoluteEditionUrl,
+);
+
+const themeSongEmbed = extractYouTubeEmbedUrl(d.mascot.themeSongUrl);
+
+const schemaStatusMap: Record<string, string> = {
+	upcoming: "https://schema.org/EventScheduled",
+	ongoing: "https://schema.org/EventScheduled",
+	completed: "https://schema.org/EventScheduled",
+	cancelled: "https://schema.org/EventCancelled",
+	postponed: "https://schema.org/EventPostponed",
+};
+
+const eventJsonLd = {
+	"@context": "https://schema.org",
+	"@type": "Event",
+	name: d.title,
+	description:
+		d.description || d.subtitle || `${d.title} at ${d.venue}, ${d.city}`,
+	startDate: d.startDate.toISOString(),
+	endDate: (d.endDate ?? d.startDate).toISOString(),
+	url: absoluteEditionUrl,
+	image: [absoluteOgUrl],
+	eventStatus: schemaStatusMap[d.status] ?? "https://schema.org/EventScheduled",
+	eventAttendanceMode:
+		d.region === "Online"
+			? "https://schema.org/OnlineEventAttendanceMode"
+			: "https://schema.org/OfflineEventAttendanceMode",
+	location:
+		d.region === "Online"
+			? {
+					"@type": "VirtualLocation",
+					url: d.officialUrl || d.ticketUrl || absoluteEditionUrl,
+				}
+			: {
+					"@type": "Place",
+					name: d.venue,
+					address: {
+						"@type": "PostalAddress",
+						addressLocality: d.city,
+						...(d.region ? { addressRegion: d.region } : {}),
+						addressCountry: "ID",
+					},
+					...(d.access.mapsUrl ? { hasMap: d.access.mapsUrl } : {}),
+				},
+	...(d.organizer
+		? {
+				organizer: {
+					"@type": "Organization",
+					name: d.organizer,
+					...(d.officialUrl ? { url: d.officialUrl } : {}),
+				},
+			}
+		: {}),
+	...(lineupMembers.length > 0
+		? {
+				performer: lineupMembers.map((p) => ({
+					"@type": "PerformingGroup",
+					name: p.name,
+				})),
+			}
+		: {}),
+};
+
+const ticketGridClass =
+	d.tickets.length === 1
+		? "grid gap-4 max-w-lg"
+		: d.tickets.length === 2
+			? "grid gap-4 md:grid-cols-2"
+			: "grid gap-4 md:grid-cols-2 lg:grid-cols-3";
+
+const partnerTierOrder = [
+	"Main Sponsor",
+	"Official Partner",
+	"Media Partner",
+	"Community Partner",
+] as const;
+
+const hasBodyContent = Boolean(entry.body && entry.body.trim().length > 0);
+
+const registerAnchor = d.sections.registration
+	? "#registration"
+	: d.sections.lineup
+		? "#lineup"
+		: "#top";
+const mapAnchor = d.sections.floorMap
+	? "#floormap"
+	: d.sections.access
+		? "#access"
+		: "#top";
+
+const resolvedAppScriptUrl =
+	d.ticketing.appScriptUrl ||
+	(d.ticketUrl.startsWith("https://script.google.com/macros/s/")
+		? d.ticketUrl
+		: "");
+const useInSiteAppScript =
+	d.sections.tickets &&
+	Boolean(resolvedAppScriptUrl) &&
+	d.ticketing.mode !== "external";
+
+const primaryHeroCta: HeroActionLink | undefined = useInSiteAppScript
+	? {
+			label: "Buy Your Ticket Now",
+			href: "#tickets",
+			external: false,
+			icon: "material-symbols:confirmation-number-outline-rounded",
+		}
+	: d.ticketUrl
+		? {
+				label: "Buy Your Ticket Now",
+				href: d.ticketUrl,
+				external: true,
+				icon: "material-symbols:open-in-new-rounded",
+			}
+		: d.sections.tickets
+			? {
+					label: "Buy Your Ticket Now",
+					href: "#tickets",
+					icon: "material-symbols:confirmation-number-outline-rounded",
+				}
+			: d.sections.lineup
+				? {
+						label: "View Lineup",
+						href: "#lineup",
+						icon: "material-symbols:arrow-downward-rounded",
+					}
+				: undefined;
+
+const secondaryHeroCtas: HeroActionLink[] = [
+	...(d.sections.registration
+		? [
+				{
+					label: "Register Now",
+					href: registerAnchor,
+					icon: "material-symbols:how-to-reg-rounded",
+				},
+			]
+		: []),
+	...(d.sections.floorMap || d.sections.access
+		? [
+				{
+					label: "Location Info",
+					href: mapAnchor,
+					icon: "material-symbols:location-on-outline-rounded",
+				},
+			]
+		: []),
+];
+---
+
+<EventPortalLayout
+	title={`${d.title} | ${eventPortalConfig.brandName}`}
+	description={d.description || d.subtitle || `${d.title} at ${d.venue}, ${d.city}`}
+	ogImagePath={ogEditionImagePath}
+	themeMode={d.themeMode}
+	accentColor={d.primaryColor}
+	secondaryColor={d.secondaryColor}
+	surfaceTint={d.surfaceTint}
+	favicon={d.favicon}
+	bypassPasswordGate={d.bypassPasswordGate}
+>
+	<script
+		is:inline
+		type="application/ld+json"
+		slot="head"
+		set:html={JSON.stringify(eventJsonLd).replace(/</g, "\\u003c")}
+	/>
+
+	<div id="top" class="flex flex-col min-h-dvh">
+		<PortalHeader
+			brandTitle={d.editionCode || d.title}
+			brandSubtitle={d.title}
+			logoImage={d.logoImage || eventPortalConfig.logoImage}
+			brandDisplay={d.headerBrandDisplay}
+			brandHref="#top"
+			navLinks={primaryNavLinks}
+			drawerLinks={drawerNavLinks}
+			primaryActionLabel={useInSiteAppScript ? "Get Tickets" : d.ticketUrl ? "Get Tickets" : d.sections.tickets ? "Tickets" : undefined}
+			primaryActionHref={useInSiteAppScript ? "#tickets" : d.ticketUrl || (d.sections.tickets ? "#tickets" : undefined)}
+			primaryActionExternal={!useInSiteAppScript && Boolean(d.ticketUrl)}
+			isEditionPage={true}
+			overDarkHero={d.heroArtStyle === "fullbleed"}
+		/>
+
+		<main id="main-content" class="flex-1" data-pagefind-body>
+			<PortalFullscreenHero
+				heroLayout={d.heroLayout}
+				heroArtStyle={d.heroArtStyle}
+				heroImage={heroSrc}
+				heroMobileImage={d.heroMobileImage}
+				heroBackdropImage={d.heroBackdropImage}
+				heroPosition={d.heroPosition}
+				illustratorCredit={d.illustratorCredit}
+				title={d.title}
+				heroLogoImage={d.heroLogoImage || d.logoImage}
+				heroTitleDisplay={d.heroTitleDisplay}
+				subtitle={d.subtitle || d.description}
+				dateRange={dateRange}
+				venueLine={`${d.venue}, ${d.city}`}
+				countdownStart={startYmd}
+				countdownEnd={endYmd}
+				isEditionHero={true}
+				metaChips={[
+					d.time ? `${d.time} ${d.timezone}` : "",
+					admissionMeta.label,
+					d.organizer ? `by ${d.organizer}` : "",
+				].filter(Boolean)}
+				badgeLabel={statusMeta.label}
+				primaryCta={primaryHeroCta}
+				secondaryCtas={secondaryHeroCtas}
+				ribbonItems={d.highlights.length > 0 ? d.highlights : [d.editionCode || d.title, `${d.venue}, ${d.city}`, admissionMeta.label]}
+				pagefindMetaTitle={true}
+			/>
+
+			<!-- Open Calls & Registration (#registration) -->
+			{d.sections.registration && (
+				<section id="registration" class="ep-section">
+					<div class="ep-container">
+						<div class="axia-sekai-card overflow-hidden">
+							<div class="axia-panel-header p-5 md:p-7 border-b border-(--ep-border)">
+								<span class="axia-panel-watermark" aria-hidden="true">REGISTER</span>
+								<div class="relative z-10">
+									<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent-text) m-0">
+										Open Calls &amp; Submissions
+									</p>
+									<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide mt-1 mb-0 text-(--ep-ink)">
+										Join The Stage
+									</h2>
+								</div>
+							</div>
+
+							<div class="p-5 md:p-7">
+								{d.registrations.length > 0 ? (
+									<div class="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+										{d.registrations.map((reg) => {
+											const isClosed = reg.status === "closed";
+											const isTba = reg.status === "tba";
+											const badgeClass =
+												reg.status === "open"
+													? "bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-200 dark:border-emerald-700/60"
+													: reg.status === "closing-soon"
+														? "bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/70 dark:text-amber-200 dark:border-amber-700/60"
+														: "bg-neutral-200/80 text-neutral-800 border-neutral-300 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700";
+											const statusText =
+												reg.status === "open"
+													? "Open"
+													: reg.status === "closing-soon"
+														? "Closing Soon"
+														: reg.status === "closed"
+															? "Closed"
+															: "TBA";
+											return (
+												<article class:list={[
+													"rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-4 md:p-5 flex flex-col gap-3",
+													{ "opacity-75": isClosed },
+												]}>
+													<div class="flex items-center justify-between gap-2">
+														<p class="text-[0.7rem] font-extrabold uppercase tracking-wider text-(--ep-accent-text) m-0 ep-heading-font">
+															{reg.category || "Registration"}
+														</p>
+														<span class={`px-2.5 py-0.5 rounded-full text-[0.6875rem] font-extrabold uppercase tracking-wider border ${badgeClass}`}>
+															{statusText}
+														</span>
+													</div>
+
+													<div>
+														<h3 class="text-base md:text-lg font-extrabold text-(--ep-ink) mt-0 mb-1 ep-heading-font">
+															{reg.title}
+														</h3>
+														{reg.description && (
+															<p class="text-xs sm:text-sm text-(--ep-muted) m-0">
+																{reg.description}
+															</p>
+														)}
+													</div>
+
+													{(reg.deadline || reg.fee || reg.prizePool) && (
+														<div class="text-xs font-medium text-(--ep-muted) flex flex-col gap-0.5">
+															{reg.deadline && <span>Deadline: {reg.deadline}</span>}
+															{reg.fee && <span>Fee: {reg.fee}</span>}
+															{reg.prizePool && <span>Prize Pool: {reg.prizePool}</span>}
+														</div>
+													)}
+
+													<div class="mt-auto pt-2 flex flex-col gap-2">
+														{isClosed ? (
+															<button
+																type="button"
+																disabled
+																class="w-full min-h-[44px] px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-neutral-300/70 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-400 border border-(--ep-border) ep-heading-font"
+															>
+																Registration Closed
+															</button>
+														) : reg.formUrl ? (
+															<a
+																href={reg.formUrl}
+																target="_blank"
+																rel="noopener noreferrer"
+																class="ep-btn-primary w-full justify-center text-xs"
+															>
+																<span>Fill Out Form</span>
+															</a>
+														) : (
+															<span class="w-full min-h-[44px] px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-(--ep-surface) text-(--ep-muted) border border-(--ep-border) inline-flex items-center justify-center ep-heading-font">
+																{isTba ? "Coming Soon" : "Form Link TBA"}
+															</span>
+														)}
+
+														{reg.rulesUrl && (
+															<a
+																href={reg.rulesUrl}
+																target="_blank"
+																rel="noopener noreferrer"
+																class="text-center text-xs font-bold text-(--ep-accent-text) hover:underline py-1 no-underline"
+															>
+																View Rulebook
+															</a>
+														)}
+													</div>
+												</article>
+											);
+										})}
+									</div>
+								) : (
+									<EditionTbaCard title="Registration & Open Calls" note={d.tbaNotes.registration} />
+								)}
+							</div>
+						</div>
+					</div>
+				</section>
+			)}
+
+			<!-- Guest Stars & Performers (#lineup) - Open Editorial Header -->
+			{d.sections.lineup && (
+				<section id="lineup" class="ep-section pt-0">
+					<div class="ep-container flex flex-col gap-5">
+						<div class="axia-panel-header pb-2 border-b border-(--ep-border)">
+							<span class="axia-panel-watermark" aria-hidden="true">LINEUP</span>
+							<div class="relative z-10">
+								<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent-text) m-0">
+									Stage Lineup
+								</p>
+								<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide mt-1 mb-0 text-(--ep-ink)">
+									Guest Stars &amp; Performers
+								</h2>
+							</div>
+						</div>
+
+						{lineupMembers.length > 0 ? (
+							<EditionLineup client:load members={lineupMembers} />
+						) : (
+							<EditionTbaCard title="Guest Stars & Performers" note={d.tbaNotes.lineup} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- 3. 2-Column Split Floor Plan Showcase (#floormap) -->
+			{d.sections.floorMap && (
+				<section id="floormap" class="ep-section pt-0">
+					<div class="ep-container">
+						{d.floorMap.maps.length > 0 ? (
+							<EditionFloorMap floorMap={d.floorMap} editionTitle={d.title} />
+						) : (
+							<EditionTbaCard title="Venue Floor Map" note={d.tbaNotes.floorMap} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- Character & Theme Song Showcase (#mascot) -->
+			{d.sections.mascot && (
+				<section id="mascot" class="ep-section pt-0">
+					<div class="ep-container">
+						{(d.mascot.name || d.mascot.artwork || themeSongEmbed) ? (
+							<div class="axia-sekai-card overflow-hidden">
+								<div class="axia-split-bar">
+									<span class="axia-split-date">Character Spotlight</span>
+									<span class="axia-split-type" data-cat-tone="matsuri">
+										<span>{d.mascot.title || "Edition Concept"}</span>
+									</span>
+								</div>
+								<div class="p-5 md:p-7 grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.25fr)] items-center">
+									{d.mascot.artwork && (
+										<div class="overflow-hidden rounded-xl border border-(--ep-border) bg-(--ep-surface-alt)">
+											<img
+												src={d.mascot.artwork.startsWith("/") ? url(d.mascot.artwork) : d.mascot.artwork}
+												alt={d.mascot.name || `${d.title} mascot`}
+												width="800"
+												height="800"
+												loading="lazy"
+												decoding="async"
+												class="w-full h-auto aspect-square object-cover block"
+											/>
+										</div>
+									)}
+									<div class="flex flex-col gap-3.5">
+										{d.mascot.name && (
+											<h2 class="ep-heading-font text-2xl font-extrabold m-0 text-(--ep-ink)">
+												{d.mascot.name}
+											</h2>
+										)}
+										{d.mascot.conceptNote && (
+											<p class="text-sm md:text-base text-(--ep-muted) m-0 leading-relaxed">
+												{d.mascot.conceptNote}
+											</p>
+										)}
+										{d.mascot.illustrator && (
+											<p class="text-xs font-bold text-(--ep-muted) m-0">
+												Illustration: {d.mascot.illustrator}
+											</p>
+										)}
+										{themeSongEmbed && (
+											<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3.5 flex flex-col gap-2 mt-1">
+												<span class="text-xs font-extrabold uppercase tracking-wider text-(--ep-accent-text) ep-heading-font">
+													Official Theme Song{d.mascot.themeSongTitle ? `: ${d.mascot.themeSongTitle}` : ""}
+												</span>
+												<div class="relative w-full aspect-video rounded-lg overflow-hidden bg-black">
+													<iframe
+														src={themeSongEmbed}
+														title={d.mascot.themeSongTitle || "Official Theme Song PV"}
+														width="800"
+														height="450"
+														loading="lazy"
+														allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+														allowfullscreen
+														class="w-full h-full border-0"
+													/>
+												</div>
+											</div>
+										)}
+									</div>
+								</div>
+							</div>
+						) : (
+							<EditionTbaCard title="Character & Theme Concept" note={d.tbaNotes.mascot} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- Stage Rundown (#rundown) -->
+			{d.sections.rundown && (
+				<section id="rundown" class="ep-section pt-0">
+					<div class="ep-container flex flex-col gap-5">
+						<div class="axia-sekai-card axia-panel-header p-5 md:p-6">
+							<span class="axia-panel-watermark" aria-hidden="true">RUNDOWN</span>
+							<div class="relative z-10 flex items-center gap-2.5">
+								<span class="axia-prism-bar" aria-hidden="true"></span>
+								<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+									Stage Rundown
+								</h2>
+							</div>
+						</div>
+						{d.rundown.length > 0 ? (
+							<EditionRundown client:load items={d.rundown} />
+						) : (
+							<EditionTbaCard title="Stage Rundown" note={d.tbaNotes.rundown} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- Tickets & Passes (#tickets) -->
+			{d.sections.tickets && (
+				<section id="tickets" class="ep-section pt-0">
+					<div class="ep-container flex flex-col gap-5">
+						<div class="axia-panel-header pb-2 border-b border-(--ep-border)">
+							<span class="axia-panel-watermark" aria-hidden="true">TICKETS</span>
+							<div class="relative z-10">
+								<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent-text) m-0">
+									Admission
+								</p>
+								<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide mt-1 mb-0 text-(--ep-ink)">
+									Tickets &amp; Passes
+								</h2>
+							</div>
+						</div>
+						{useInSiteAppScript ? (
+							<EditionTicketingCheckout
+								client:load
+								scriptUrl={resolvedAppScriptUrl}
+								eventTitle={d.title}
+								dateRange={dateRange}
+								venueLine={`${d.venue}, ${d.city}`}
+								htmLabel={d.htm}
+								qrisImageUrl={d.ticketing.qrisImage}
+								fallbackTiers={d.tickets}
+							/>
+						) : d.tickets.length > 0 ? (
+							<div class={ticketGridClass}>
+								{d.tickets.map((tier) => (
+									<article class="axia-sekai-card flex flex-col overflow-hidden">
+										<div class="axia-split-bar">
+											<span class="axia-split-date">{tier.badge || "Pass"}</span>
+											<span class="axia-split-type" data-cat-tone="expo">
+												<span>{tier.status}</span>
+											</span>
+										</div>
+										<div class="p-5 md:p-6 flex-1 flex flex-col gap-3">
+											<h3 class="text-lg font-extrabold text-(--ep-ink) m-0 ep-heading-font">
+												{tier.name}
+											</h3>
+											<p class="ep-heading-font text-2xl font-extrabold text-(--ep-accent-text) m-0">
+												{tier.price}
+											</p>
+											{tier.perks.length > 0 && (
+												<ul class="flex flex-col gap-1.5 text-sm text-(--ep-muted) pl-4 m-0">
+													{tier.perks.map((perk) => (
+														<li>{perk}</li>
+													))}
+												</ul>
+											)}
+											{tier.note && (
+												<p class="text-xs text-(--ep-muted) m-0">{tier.note}</p>
+											)}
+											{tier.buyUrl && tier.status !== "sold-out" && (
+												<div class="mt-auto pt-3 border-t border-(--ep-border)">
+													<a
+														href={tier.buyUrl}
+														target="_blank"
+														rel="noopener noreferrer"
+														class="ep-btn-primary w-full justify-center text-xs"
+													>
+														<span>Select {tier.name}</span>
+													</a>
+												</div>
+											)}
+										</div>
+									</article>
+								))}
+							</div>
+						) : (
+							<EditionTbaCard title="Tickets & Passes" note={d.tbaNotes.tickets} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- Tenant & Creator Catalog (#tenants) -->
+			{d.sections.tenants && (
+				<section id="tenants" class="ep-section pt-0">
+					<div class="ep-container flex flex-col gap-5">
+						<div class="axia-sekai-card axia-panel-header p-5 md:p-6">
+							<span class="axia-panel-watermark" aria-hidden="true">TENANTS</span>
+							<div class="relative z-10 flex items-center gap-2.5">
+								<span class="axia-prism-bar" aria-hidden="true"></span>
+								<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+									Tenant &amp; Creator Catalog
+								</h2>
+							</div>
+						</div>
+						{d.tenants.length > 0 ? (
+							<EditionTenantCatalog client:load tenants={d.tenants} />
+						) : (
+							<EditionTbaCard title="Tenant & Creator Catalog" note={d.tbaNotes.tenants} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- Official Goods (#merch) -->
+			{d.sections.merch && (
+				<section id="merch" class="ep-section pt-0">
+					<div class="ep-container flex flex-col gap-5">
+						<div class="axia-sekai-card axia-panel-header p-5 md:p-6">
+							<span class="axia-panel-watermark" aria-hidden="true">GOODS</span>
+							<div class="relative z-10 flex items-center gap-2.5">
+								<span class="axia-prism-bar" aria-hidden="true"></span>
+								<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+									Official Goods
+								</h2>
+							</div>
+						</div>
+						{d.merch.length > 0 ? (
+							<div class="grid gap-4" style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));">
+								{d.merch.map((item) => (
+									<article class="axia-sekai-card overflow-hidden flex flex-col">
+										{item.image && (
+											<div class="aspect-square bg-(--ep-surface-alt) overflow-hidden">
+												<img
+													src={item.image.startsWith("/") ? url(item.image) : item.image}
+													alt={item.name}
+													width="480"
+													height="480"
+													loading="lazy"
+													decoding="async"
+													class="w-full h-full object-cover block"
+												/>
+											</div>
+										)}
+										<div class="p-4 flex-1 flex flex-col gap-2">
+											<div class="flex items-center justify-between gap-2">
+												<span class="ep-heading-font font-extrabold text-sm text-(--ep-accent-text)">
+													{item.price}
+												</span>
+												<span class="text-[0.6875rem] font-bold uppercase tracking-wider text-(--ep-muted)">
+													{item.status}
+												</span>
+											</div>
+											<h3 class="text-base font-bold text-(--ep-ink) m-0">
+												{item.name}
+											</h3>
+											{item.description && (
+												<p class="text-xs text-(--ep-muted) m-0">{item.description}</p>
+											)}
+											{item.buyUrl && item.status !== "sold-out" && (
+												<div class="mt-auto pt-2">
+													<a
+														href={item.buyUrl}
+														target="_blank"
+														rel="noopener noreferrer"
+														class="axia-stage-btn axia-stage-btn-outline w-full justify-center text-xs"
+													>
+														<span>Order Info</span>
+													</a>
+												</div>
+											)}
+										</div>
+									</article>
+								))}
+							</div>
+						) : (
+							<EditionTbaCard title="Official Goods" note={d.tbaNotes.merch} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- Official Updates (#news) -->
+			{d.sections.news && (
+				<section id="news" class="ep-section pt-0">
+					<div class="ep-container">
+						<div class="axia-sekai-card overflow-hidden">
+							<div class="axia-panel-header p-5 border-b border-(--ep-border)">
+								<span class="axia-panel-watermark" aria-hidden="true">NEWS</span>
+								<div class="relative z-10 flex items-center gap-2.5">
+									<span class="axia-prism-bar" aria-hidden="true"></span>
+									<h2 class="ep-heading-font text-xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+										Official Updates
+									</h2>
+								</div>
+							</div>
+							{d.news.length > 0 ? (
+								<ul role="list" class="divide-y divide-(--ep-border) list-none p-0 m-0">
+									{d.news.map((item) => (
+										<li class="p-4 md:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+											<div class="min-w-0">
+												<div class="flex flex-wrap items-center gap-2">
+													<time class="text-xs font-extrabold text-(--ep-accent-text) ep-heading-font">{item.date}</time>
+													<span class="px-2 py-0.5 rounded-full text-[0.6875rem] font-bold uppercase tracking-wider bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-muted)">
+														{item.category || "Update"}
+													</span>
+												</div>
+												<h3 class="text-base font-bold text-(--ep-ink) mt-1 mb-0">
+													{item.title}
+												</h3>
+												{item.summary && (
+													<p class="text-sm text-(--ep-muted) mt-1 mb-0">{item.summary}</p>
+												)}
+											</div>
+											{item.url && (
+												<a
+													href={item.url}
+													target={item.url.startsWith("http") ? "_blank" : undefined}
+													rel={item.url.startsWith("http") ? "noopener noreferrer" : undefined}
+													class="ep-btn-outline text-xs py-2 px-3.5 shrink-0"
+												>
+													<span>Details</span>
+												</a>
+											)}
+										</li>
+									))}
+								</ul>
+							) : (
+								<div class="p-5">
+									<EditionTbaCard title="Official Updates" note={d.tbaNotes.news} />
+								</div>
+							)}
+						</div>
+					</div>
+				</section>
+			)}
+
+			<!-- Venue Access & Guidelines (#access) -->
+			{d.sections.access && (
+				<section id="access" class="ep-section pt-0">
+					<div class="ep-container flex flex-col gap-5">
+						<div class="axia-panel-header pb-2 border-b border-(--ep-border)">
+							<span class="axia-panel-watermark" aria-hidden="true">ACCESS</span>
+							<div class="relative z-10">
+								<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent-text) m-0">
+									Venue &amp; Rules
+								</p>
+								<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide mt-1 mb-0 text-(--ep-ink)">
+									Venue Access &amp; Guidelines
+								</h2>
+							</div>
+						</div>
+
+						{(d.access.address || d.access.mapsUrl || d.access.mapsEmbedUrl || d.access.transportTips.length > 0 || d.access.rules.length > 0) ? (
+							<div class="grid gap-5 md:grid-cols-2">
+								<div class="axia-sekai-card p-5 md:p-6 flex flex-col gap-4">
+									<div>
+										<h3 class="ep-heading-font text-sm font-extrabold uppercase tracking-wider text-(--ep-accent-text) mt-0 mb-2">
+											Location &amp; Transport
+										</h3>
+										<p class="text-base font-bold text-(--ep-ink) m-0">{d.venue}</p>
+										{d.access.address && (
+											<p class="text-sm text-(--ep-muted) mt-1 mb-0">{d.access.address}</p>
+										)}
+									</div>
+									{d.access.transportTips.length > 0 && (
+										<ul class="flex flex-col gap-1.5 text-sm text-(--ep-muted) pl-4 m-0">
+											{d.access.transportTips.map((tip) => (
+												<li>{tip}</li>
+											))}
+										</ul>
+									)}
+									{d.access.mapsEmbedUrl.startsWith("https://") && (
+										<div class="relative w-full aspect-video rounded-xl overflow-hidden border border-(--ep-border)">
+											<iframe
+												src={d.access.mapsEmbedUrl}
+												title={`Map for ${d.venue}`}
+												width="800"
+												height="450"
+												loading="lazy"
+												referrerpolicy="no-referrer-when-downgrade"
+												class="w-full h-full border-0 rounded-xl"
+											/>
+										</div>
+									)}
+									{d.access.mapsUrl && (
+										<div class="mt-auto pt-2">
+											<a
+												href={d.access.mapsUrl}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="ep-btn-outline text-xs"
+											>
+												<Icon name="material-symbols:map-outline-rounded" class="text-lg" aria-hidden="true" />
+												<span>Open in Google Maps</span>
+											</a>
+										</div>
+									)}
+								</div>
+
+								<div class="axia-sekai-card p-5 md:p-6 flex flex-col gap-3">
+									<h3 class="ep-heading-font text-sm font-extrabold uppercase tracking-wider text-(--ep-accent-text) mt-0 mb-1">
+										Event &amp; Cosplay Rules
+									</h3>
+									{d.access.rules.length > 0 ? (
+										<ul class="flex flex-col gap-2 text-sm text-(--ep-muted) pl-4 m-0">
+											{d.access.rules.map((rule) => (
+												<li>{rule}</li>
+											))}
+										</ul>
+									) : (
+										<p class="text-sm text-(--ep-muted) m-0">
+											Ikuti arahan panitia dan keamanan venue selama acara berlangsung.
+										</p>
+									)}
+								</div>
+							</div>
+						) : (
+							<EditionTbaCard title="Venue Access & Guidelines" note={d.tbaNotes.access} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- Sponsors & Media Partners (#partners) -->
+			{d.sections.partners && (
+				<section id="partners" class="ep-section pt-0">
+					<div class="ep-container flex flex-col gap-5">
+						<div class="axia-section-banner-header text-center">
+							<div class="axia-section-watermark-strip" aria-hidden="true">
+								<span>PARTNERS</span>
+								<span>PARTNERS</span>
+								<span>PARTNERS</span>
+								<span>PARTNERS</span>
+								<span>PARTNERS</span>
+								<span>PARTNERS</span>
+								<span>PARTNERS</span>
+							</div>
+							<div class="relative z-10 px-4">
+								<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent-text) m-0">
+									Collaborations
+								</p>
+								<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide mt-1 mb-0 text-(--ep-ink)">
+									Sponsors &amp; Partners
+								</h2>
+							</div>
+						</div>
+
+						{d.partners.length > 0 ? (
+							<div class="flex flex-col gap-6">
+								{partnerTierOrder.map((tier) => {
+									const tierItems = d.partners.filter((p) => (p.tier || "Media Partner") === tier);
+									if (tierItems.length === 0) return null;
+									return (
+										<div class="flex flex-col gap-3">
+											<h3 class="ep-heading-font text-xs font-extrabold uppercase tracking-[0.12em] text-(--ep-muted) text-center m-0">
+												{tier}
+											</h3>
+											<div class="grid gap-3 max-w-4xl w-full mx-auto" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));">
+												{tierItems.map((partner) => {
+													const logoSrc = partner.logo
+														? partner.logo.startsWith("/")
+															? url(partner.logo)
+															: partner.logo
+														: "";
+													return partner.url ? (
+														<a
+															href={partner.url}
+															target="_blank"
+															rel="noopener noreferrer"
+															class="ep-partner-plate p-4 min-h-[84px] flex flex-col items-center justify-center gap-2 text-center no-underline hover:opacity-90 transition-opacity"
+														>
+															{logoSrc && (
+																<img
+																	src={logoSrc}
+																	alt={partner.name}
+																	width="160"
+																	height="48"
+																	loading="lazy"
+																	decoding="async"
+																	class="max-h-11 w-auto object-contain"
+																/>
+															)}
+															<span class="text-xs font-bold text-slate-800">{partner.name}</span>
+														</a>
+													) : (
+														<div class="ep-partner-plate p-4 min-h-[84px] flex flex-col items-center justify-center gap-2 text-center">
+															{logoSrc && (
+																<img
+																	src={logoSrc}
+																	alt={partner.name}
+																	width="160"
+																	height="48"
+																	loading="lazy"
+																	decoding="async"
+																	class="max-h-11 w-auto object-contain"
+																/>
+															)}
+															<span class="text-xs font-bold text-slate-800">{partner.name}</span>
+														</div>
+													);
+												})}
+											</div>
+										</div>
+									);
+								})}
+							</div>
+						) : (
+							<EditionTbaCard title="Sponsors & Partners" note={d.tbaNotes.partners} />
+						)}
+					</div>
+				</section>
+			)}
+
+			<!-- FAQ (#faq) & Editorial Notes - Narrow Measure -->
+			{d.sections.faq && (
+				<section id="faq" class="ep-section pt-0">
+					<div class="ep-container">
+						<div class="max-w-3xl mx-auto flex flex-col gap-5">
+							<div class="axia-section-banner-header text-center">
+								<div class="axia-section-watermark-strip" aria-hidden="true">
+									<span>FAQ</span>
+									<span>FAQ</span>
+									<span>FAQ</span>
+									<span>FAQ</span>
+									<span>FAQ</span>
+									<span>FAQ</span>
+									<span>FAQ</span>
+									<span>FAQ</span>
+									<span>FAQ</span>
+								</div>
+								<div class="relative z-10 px-4">
+									<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent-text) m-0">
+										Visitor Guide
+									</p>
+									<h2 class="ep-heading-font text-2xl md:text-3xl font-extrabold uppercase tracking-wide mt-1 mb-0 text-(--ep-ink)">
+										Frequently Asked Questions
+									</h2>
+								</div>
+							</div>
+							{d.faq.length > 0 ? (
+								<EditionFaq items={d.faq} />
+							) : (
+								<EditionTbaCard title="Frequently Asked Questions" note={d.tbaNotes.faq} />
+							)}
+						</div>
+					</div>
+				</section>
+			)}
+
+			{hasBodyContent && (
+				<section class="ep-section pt-0">
+					<div class="ep-container">
+						<div class="axia-sekai-card p-5 md:p-7">
+							<Markdown class="markdown-content" pagefindBody={false}>
+								<Content />
+							</Markdown>
+						</div>
+					</div>
+				</section>
+			)}
+		</main>
+
+		<PortalFooter
+			brandTitle={d.title}
+			footerNote={d.organizer ? `Presented by ${d.organizer}. ${eventPortalConfig.footerNote}` : eventPortalConfig.footerNote}
+			extraLinks={d.officialUrl ? [{ label: "Official Info", href: d.officialUrl, external: true }] : []}
+		/>
+	</div>
+
+	<script is:inline>
+		(function () {
+			function parseUtcDayMs(ymd) {
+				var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || "");
+				if (!m) return NaN;
+				return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+			}
+			var todayYmd;
+			try {
+				todayYmd = new Intl.DateTimeFormat("en-CA", {
+					timeZone: "Asia/Jakarta",
+				}).format(new Date());
+			} catch {
+				todayYmd = new Date().toISOString().slice(0, 10);
+			}
+			var todayMs = parseUtcDayMs(todayYmd);
+			document.querySelectorAll("[data-ep-edition-countdown-start]").forEach(function (el) {
+				var startMs = parseUtcDayMs(el.getAttribute("data-ep-edition-countdown-start"));
+				var endMs = parseUtcDayMs(el.getAttribute("data-ep-edition-countdown-end"));
+				if (Number.isNaN(startMs) || Number.isNaN(endMs)) return;
+				var diffStart = Math.round((startMs - todayMs) / 86400000);
+				var diffEnd = Math.round((endMs - todayMs) / 86400000);
+				var label = "";
+				if (diffEnd < 0) label = "Ended";
+				else if (diffStart <= 0 && diffEnd >= 0) label = diffStart === diffEnd ? "Today" : "Ongoing";
+				else if (diffStart === 1) label = "Tomorrow";
+				else if (diffStart <= 90) label = "H-" + diffStart;
+				if (label) {
+					el.textContent = label;
+					el.classList.remove("hidden");
+					el.classList.add("inline-flex");
+				}
+			});
+
+			document.addEventListener("click", function (e) {
+				var btn = e.target.closest("[data-ep-ics-download]");
+				if (!btn) return;
+				var content = btn.getAttribute("data-ep-ics-content");
+				var filename = btn.getAttribute("data-ep-ics-filename") || "event.ics";
+				if (!content) return;
+				var blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
+				var blobUrl = URL.createObjectURL(blob);
+				var a = document.createElement("a");
+				a.href = blobUrl;
+				a.download = filename;
+				document.body.appendChild(a);
+				a.click();
+				a.remove();
+				setTimeout(function () {
+					URL.revokeObjectURL(blobUrl);
+				}, 1000);
+			});
+		})();
+	</script>
+</EventPortalLayout>

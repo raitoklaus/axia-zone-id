@@ -763,9 +763,9 @@ test("friends.mdx, axia-zone-wiki.md, and 2026-11-26-welcome.md contain honest B
 	assert.equal(wikiProject.data.title, "Axia Zone ID Event & Performer Wiki");
 });
 
-test("events/[slug].astro wires d.access.mapsEmbedUrl in the #access gate and renders a responsive HTTPS iframe", () => {
+test("EditionMicrositePage.astro wires d.access.mapsEmbedUrl in the #access gate and renders a responsive HTTPS iframe", () => {
 	const astroSrc = fs.readFileSync(
-		path.join(ROOT, "src/pages/events/[slug].astro"),
+		path.join(ROOT, "src/components/event-portal/EditionMicrositePage.astro"),
 		"utf8",
 	);
 	const accessStart = astroSrc.indexOf('id="access"');

@@ -252,6 +252,8 @@ export type EventEditionData = {
 	title: string;
 	editionCode: string;
 	urlSlug: string;
+	shortUrl: boolean;
+	bypassPasswordGate: boolean;
 	subtitle: string;
 	startDate: Date;
 	endDate?: Date;

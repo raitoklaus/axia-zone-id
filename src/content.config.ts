@@ -481,6 +481,8 @@ const editionsCollection: ContentCollection<EventEditionData> =
 			title: z.string(),
 			editionCode: z.string().optional().default(""),
 			urlSlug: z.string().optional().default(""),
+			shortUrl: z.boolean().optional().default(false),
+			bypassPasswordGate: z.boolean().optional().default(false),
 			subtitle: z.string().optional().default(""),
 			startDate: z.coerce.date(),
 			endDate: optionalDate,
