@@ -10,14 +10,38 @@ import {
 
 export async function getStaticPaths() {
 	const editions = await getAllEditions();
-	return editions.map((entry) => ({
-		params: { slug: getEditionSlug(entry) },
-		props: { entry },
-	}));
+	const canonicalSlugs = new Set(editions.map((entry) => getEditionSlug(entry)));
+	const paths: Array<{
+		params: { slug: string };
+		props: { entry: (typeof editions)[number]; isLowercaseAlias: boolean };
+	}> = [];
+
+	for (const entry of editions) {
+		const slug = getEditionSlug(entry);
+		paths.push({
+			params: { slug },
+			props: { entry, isLowercaseAlias: false },
+		});
+
+		const lowerSlug = slug.toLowerCase();
+		if (
+			process.platform === "linux" &&
+			lowerSlug !== slug &&
+			!canonicalSlugs.has(lowerSlug)
+		) {
+			canonicalSlugs.add(lowerSlug);
+			paths.push({
+				params: { slug: lowerSlug },
+				props: { entry, isLowercaseAlias: true },
+			});
+		}
+	}
+
+	return paths;
 }
 
-const { entry } = Astro.props;
-const useShortRedirect = canUseShortRootUrl(entry);
+const { entry, isLowercaseAlias } = Astro.props;
+const useShortRedirect = isLowercaseAlias || canUseShortRootUrl(entry);
 const target = getEditionHref(entry);
 const title = entry.data.title;
 ---

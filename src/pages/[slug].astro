@@ -1,22 +1,57 @@
 ---
 import EditionMicrositePage from "@/components/event-portal/EditionMicrositePage.astro";
+import EditionRedirectPage from "@/components/event-portal/EditionRedirectPage.astro";
 import {
 	canUseShortRootUrl,
 	getAllEditions,
+	getEditionHref,
 	getEditionSlug,
+	isReservedRootSlug,
 } from "@/utils/event-portal-utils";
 
 export async function getStaticPaths() {
-	const editions = await getAllEditions();
-	return editions
-		.filter((entry) => canUseShortRootUrl(entry))
-		.map((entry) => ({
-			params: { slug: getEditionSlug(entry) },
-			props: { entry },
-		}));
+	const editions = (await getAllEditions()).filter((entry) =>
+		canUseShortRootUrl(entry),
+	);
+	const canonicalSlugs = new Set(editions.map((entry) => getEditionSlug(entry)));
+	const paths: Array<{
+		params: { slug: string };
+		props: { entry: (typeof editions)[number]; isLowercaseAlias: boolean };
+	}> = [];
+
+	for (const entry of editions) {
+		const slug = getEditionSlug(entry);
+		paths.push({
+			params: { slug },
+			props: { entry, isLowercaseAlias: false },
+		});
+
+		// Emit static lowercase redirect only on case-sensitive filesystems (Linux/CI)
+		// so Windows/macOS local builds never overwrite the canonical directory.
+		const lowerSlug = slug.toLowerCase();
+		if (
+			process.platform === "linux" &&
+			lowerSlug !== slug &&
+			!canonicalSlugs.has(lowerSlug) &&
+			!isReservedRootSlug(lowerSlug)
+		) {
+			canonicalSlugs.add(lowerSlug);
+			paths.push({
+				params: { slug: lowerSlug },
+				props: { entry, isLowercaseAlias: true },
+			});
+		}
+	}
+
+	return paths;
 }
 
-const { entry } = Astro.props;
+const { entry, isLowercaseAlias } = Astro.props;
+const target = getEditionHref(entry);
 ---
 
-<EditionMicrositePage entry={entry} />
+{isLowercaseAlias ? (
+	<EditionRedirectPage target={target} title={entry.data.title} />
+) : (
+	<EditionMicrositePage entry={entry} />
+)}

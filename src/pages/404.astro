@@ -5,10 +5,42 @@ import axia404Img from "@/assets/images/axia-404.webp";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
-import { url } from "@/utils/url-utils";
+import {
+	canUseShortRootUrl,
+	getAllEditions,
+	getEditionHref,
+	getEditionSlug,
+} from "@/utils/event-portal-utils";
+import { removeFileExtension, url } from "@/utils/url-utils";
+
+const editions = await getAllEditions();
+const editionRedirects: Record<string, string> = {};
+for (const entry of editions) {
+	const target = getEditionHref(entry);
+	const slugLower = getEditionSlug(entry).toLowerCase();
+	const idLower = removeFileExtension(entry.id).toLowerCase();
+	if (canUseShortRootUrl(entry)) {
+		editionRedirects[`/${slugLower}`] = target;
+	}
+	editionRedirects[`/events/${slugLower}`] = target;
+	editionRedirects[`/events/${idLower}`] = target;
+}
 ---
 
 <MainGridLayout title={i18n(I18nKey.notFound)} description={i18n(I18nKey.notFoundDescription)}>
+    <script is:inline slot="head" define:vars={{ editionRedirects }}>
+        (function () {
+            var rawPath = window.location.pathname || "/";
+            var normalized = rawPath.replace(/\/+$/, "").toLowerCase();
+            if (!normalized) return;
+            var target = editionRedirects[normalized];
+            if (target && rawPath !== target) {
+                window.location.replace(
+                    target + (window.location.search || "") + (window.location.hash || ""),
+                );
+            }
+        })();
+    </script>
     <div class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-96">
         <div class="card-base z-10 px-9 py-12 relative w-full flex flex-col items-center justify-center text-center">
             <!-- 404 大号数字 -->
