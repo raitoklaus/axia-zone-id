@@ -4,7 +4,7 @@ editionCode: 2.5D Fan Stage
 urlSlug: 2.5D-Fanstage
 shortUrl: true
 bypassPasswordGate: true
-subtitle: Event yang berfokus kepada penampilan 2.5D atau konten-konten yang memanjakan fandom di Kota Bandung.
+subtitle: Event 2 hari dari Wibu Baleendah yang penuh panggung cover 2.5D, band fandom, Random Play Dance, sampai lomba Cover Sing & Dance di Bhumi Kiwari, Bandung
 startDate: 2027-01-30
 endDate: 2027-01-31
 status: upcoming
@@ -40,6 +40,7 @@ highlights:
   - K-Pop Demon Hunter
   - HoneyWorks!
   - Bang Dream! MyGO!!!!!!
+  - 'Umamusume: Pretty Derby'
 tags:
   - 2.5D Fan Stage
   - Wibu Baleendah
@@ -48,17 +49,17 @@ primaryColor: '#0c6fc4'
 secondaryColor: '#c22774'
 surfaceTint: ''
 logoImage: /uploads/Logo.webp
-favicon: ''
+favicon: /uploads/DP.webp
 headerBrandDisplay: logo
 heroTitleDisplay: logo
 heroLogoImage: ''
 heroLayout: split
 heroArtStyle: render
-heroImage: /uploads/Hero.webp
-heroMobileImage: /uploads/Hero.webp
+heroImage: /uploads/Axia 2.5D.webp
+heroMobileImage: /uploads/Axia 2.5D.webp
 heroBackdropImage: /uploads/Background.webp
 heroPosition: 62% 28%
-illustratorCredit: Axia Visual Team
+illustratorCredit: ''
 sections:
   news: false
   mascot: false
@@ -305,18 +306,18 @@ registrations:
     status: open
     deadline: 2027-01-20
     fee: Rp. 40.000 / peserta
-    prizePool: ''
-    description: Lomba Cover Sing
-    formUrl: ''
+    prizePool: Total Up to Rp.450.000 + Certificate
+    description: Unjuk kebolehan nyanyi mu di lomba Cover Sing 2.5D Fan Stage!
+    formUrl: https://docs.google.com/forms/d/e/1FAIpQLSfD8zY_LwoR7QKpMpajwVCXrcq2nOmnLzCFVBwCYbmi-ttDAQ/viewform?usp=dialog
     rulesUrl: ''
   - title: Cover Dance Competition
     category: Competition
     status: open
     deadline: ''
-    fee: ''
-    prizePool: ''
-    description: ''
-    formUrl: ''
+    fee: Solo = Rp.50.000 | Group Rp.150.000
+    prizePool: Total Solo Up to Rp.450.000 | Total Group Up to Rp.775.000
+    description: Bawa koreografi terbaikmu (solo atau grup) dan ramaikan panggung lewat cover dance lagu 2.5D favoritmu!
+    formUrl: Bawa koreografi terbaikmu (solo atau grup) dan ramaikan panggung lewat cover dance lagu 2.5D favoritmu!
     rulesUrl: ''
   - title: Open Proposal
     category: ''
@@ -324,7 +325,7 @@ registrations:
     deadline: ''
     fee: ''
     prizePool: ''
-    description: ''
+    description: Pendaftaran proposal penampil untuk edisi kali ini sudah ditutup. Makasih banyak buat semua yang udah daftar!
     formUrl: ''
     rulesUrl: ''
   - title: Community Booth Registration
@@ -333,7 +334,7 @@ registrations:
     deadline: ''
     fee: ''
     prizePool: ''
-    description: ''
+    description: Mau buka booth komunitas, kumpul bareng sesama fandom, atau bikin aktivitas seru? Info pendaftaran segera dibuka!
     formUrl: ''
     rulesUrl: ''
   - title: Community & Media Partner Registration
@@ -342,7 +343,43 @@ registrations:
     deadline: ''
     fee: ''
     prizePool: ''
-    description: ''
+    description: Yuk kolaborasi bareng jadi community atau media partner resmi 2.5D Fan Stage. Info pendaftaran menyusul ya!
+    formUrl: ''
+    rulesUrl: ''
+  - title: Circle Booth Registration
+    category: Booth Registration
+    status: tba
+    deadline: ''
+    fee: ''
+    prizePool: ''
+    description: Mau buka booth buat jualan fanmerch, art print, doujin, atau karya orisinal bareng circle kamu? Info pendaftaran segera dibuka!
+    formUrl: ''
+    rulesUrl: ''
+  - title: VocaRibut MV Contribution
+    category: Vocaloid Tribute
+    status: open
+    deadline: 2027-01-09
+    fee: ''
+    prizePool: ''
+    description: Punya lagu orisinal Vocaloid/Voice Synth dalam format MV? Yuk kirim karyamu buat ikut meramaikan skena Vocaloid di sesi VocaRIbut MV Contribution!
+    formUrl: Pengen karya Vocaloid/Voice Synth kamu tampil live dalam format panggung hologram 3D? Yuk ikut berkontribusi di sesi 3D Hologram Contribution!
+    rulesUrl: ''
+  - title: VocaRibut 3D Hologram Contribution
+    category: Vocaloid Tribute
+    status: open
+    deadline: 2027-01-09
+    fee: ''
+    prizePool: ''
+    description: Pengen karya Vocaloid/Voice Synth kamu tampil live dalam format panggung hologram 3D? Yuk ikut berkontribusi di sesi 3D Hologram Contribution!
+    formUrl: Pengen karya Vocaloid/Voice Synth kamu tampil live dalam format panggung hologram 3D? Yuk ikut berkontribusi di sesi 3D Hologram Contribution!
+    rulesUrl: ''
+  - title: Volunteer Registration
+    category: Volunteer Calls
+    status: tba
+    deadline: ''
+    fee: ''
+    prizePool: ''
+    description: Mau ikut bantu di balik layar dan jadi bagian dari keseruan 2.5D Fan Stage? Yuk gabung jadi volunteer bareng tim panitia! Form akan dibuka nanti ya~
     formUrl: ''
     rulesUrl: ''
 merch: []
@@ -371,23 +408,22 @@ tenants:
 access:
   address: Jl. Dr. Djunjunan No.126-128, Sukagalih, Kec. Sukajadi, Kota Bandung, Jawa Barat 40173
   mapsUrl: https://maps.app.goo.gl/e6QjdhntoLJQswtM9
-  mapsEmbedUrl: ''
+  mapsEmbedUrl: https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.9684081875766!2d107.585477975883!3d-6.894382267469143!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e68e7000c069991%3A0x513a9e58f17ab0f2!2sBhumi%20Kiwari!5e0!3m2!1sen!2sid!4v1796780778531!5m2!1sen!2sid" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin">
   transportTips:
     - Sangat dekat dengan banyak Travel di area pasteur.
     - Tersedia area parkir kendaraan roda dua dan roda empat di dalam kompleks venue. Parkir hanya Rp.2000 dan flat sepanjang hari.
   rules:
-    - Dilarang membawa senjata tajam asli, replika logam berat, atau bahan mudah terbakar.
-    - Patuhi area foto khusus dan selalu minta izin sebelum memotret cosplayer.
-    - Jaga kebersihan area hall dan ikuti arahan panitia di sekitar panggung.
-partners:
-  - name: Wibu_Baleendah
-    tier: Community Partner
-    logo: /assets/images/partners/wibu-baleendah.svg
-    url: https://www.instagram.com/wibu_baleendah/
-  - name: Hayu UtaOdo
-    tier: Official Partner
-    logo: /assets/images/partners/hayu-utaodo.svg
-    url: https://www.instagram.com/hayu_utaodo/
+    - • Dilarang membawa makanan dan minuman dari luar ke dalam area venue, kecuali botol minum pribadi (tumbler).
+    - • Dilarang keras melakukan pelecehan verbal maupun fisik, termasuk menyentuh cosplayer, penampil, atau pengunjung lain tanpa izin.
+    - • Dilarang membawa senjata tajam asli, airsoft gun/replika senjata api yang berfungsi, properti logam berat/ujung tajam, serta bahan mudah terbakar. Properti wajib berbahan aman (busa EVA, plastik/PVC, atau kayu ringan) dan tidak membahayakan sekitar.
+    - • Gunakan kostum yang pantas untuk acara semua umur. Hindari pakaian terlalu terbuka/vulgar, atribut bermuatan SARA atau simbol kebencian, serta seragam dinas militer/kepolisian asli.
+    - • Selalu minta izin sebelum memotret atau merekam cosplayer maupun pengunjung lain, dan pastikan tidak menghalangi jalur jalan, antrean, atau pintu darurat saat berfoto.
+    - • Dilarang membawa minuman beralkohol, obat-obatan terlarang, hewan peliharaan, serta speaker/pengeras suara/alat musik pribadi yang mengganggu acara.
+    - • Dilarang naik ke panggung tanpa izin, melempar barang ke arah panggung, atau mengganggu penampil, kru, maupun penonton lain saat sesi live berlangsung.
+    - • Dilarang berjualan, membuka lapak liar, atau menyebarkan brosur di area venue tanpa izin resmi dari panitia.
+    - • Buang sampah pada tempatnya, jaga fasilitas venue, dan selalu awasi barang bawaan pribadi (panitia tidak bertanggung jawab atas kehilangan barang).
+    - • Semua pengunjung wajib mengikuti arahan panitia dan petugas keamanan. Pelanggaran aturan dapat berujung teguran hingga dikeluarkan dari lokasi acara tanpa pengembalian tiket.
+partners: []
 faq:
   - category: Tickets
     question: Bagaimana cara membeli tiket dan proses verifikasi QRIS di halaman ini?
@@ -396,6 +432,8 @@ faq:
     question: Apakah tiket tersedia On The Spot (OTS) di lokasi acara?
     answer: Ya, tiket OTS disiapkan selama kuota harian venue masih tersedia. Pembelian presale disarankan untuk menghindari antrean.
   - category: Cosplay
-    question: Apakah tersedia ruang ganti dan penitipan barang untuk cosplayer?
-    answer: Ruang ganti terpisah dan loker penitipan barang tersedia di Zona C sesuai jam operasional acara.
+    question: Apakah tersedia ruang ganti dan penitipan barang untuk cosplayer dan pengunjung?
+    answer: |-
+      Pengunjung dan Cosplayer bisa menggunakan Toilet Bhumi Kiwari untuk mengganti baju, dilarang untuk berlama-lama menggunakan toilet untuk mengganti baju atau makeup.
+      Untuk penitipan barang, kami sediakan dengan tarif Rp.5000 untuk tas ransel ukuran normal dan Rp.10.000 untuk tas ukuran besar seperti Koper.
 ---
