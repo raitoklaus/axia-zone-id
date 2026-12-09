@@ -90,7 +90,7 @@ wikiLineup: []
 guests:
   - name: Matsuri O Matsuki (MoM)
     role: Ensemble Stars Cover Performance
-    tier: Performer
+    tier: Ensemble Stars!
     day: Day 1
     photo: ''
     logo: /uploads/Picsart_26-11-25_21-27-43-209.webp
@@ -99,9 +99,20 @@ guests:
     wikiSlug: ''
     socialLabel: '@shine_ourstars Dan @Taku.Cos'
     socialUrl: ''
+  - name: GOU:PLAY!
+    role: Touken Ranbu Cover Performance
+    tier: Performer
+    day: Day 1
+    photo: ''
+    logo: /uploads/GOU_PLAY! LOGO.webp
+    nameDisplay: title
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
   - name: 'Climax: Mellow Affection'
     role: Ensemble Stars Cover Performer
-    tier: Performer
+    tier: Ensemble Stars!
     day: Day 1
     photo: /uploads/Untitled83_20261129195829.webp
     logo: /uploads/mellow affection logo.webp
@@ -112,7 +123,7 @@ guests:
     socialUrl: ''
   - name: Assemble Star !! Bandung Community
     role: Ensemble Stars! Cover Performer
-    tier: Performer
+    tier: Ensemble Stars!
     day: Day 1
     photo: /uploads/20261202_112346.webp
     logo: /uploads/assemble stars!! (1).webp
@@ -123,7 +134,7 @@ guests:
     socialUrl: ''
   - name: Kuru Kuru
     role: K-Pop Demon Hunter Band Performer
-    tier: Performer
+    tier: K-Pop Demon Hunter
     day: Day 1
     photo: /uploads/Foto Kuru-Kuru.webp
     logo: /uploads/Logo Kuru-Kuru.webp
@@ -134,7 +145,7 @@ guests:
     socialUrl: ''
   - name: Nashi Ari
     role: GBC/TOGENASHI TOGEARI Cover Band
-    tier: Performer
+    tier: Girls Band Cry
     day: Day 1
     photo: /uploads/Nashiari Web.webp
     logo: /uploads/LOGO NASHI ARI.webp
@@ -145,7 +156,7 @@ guests:
     socialUrl: ''
   - name: Madu Kerja
     role: HoneyWorks Cover Band
-    tier: Performer
+    tier: HoneyWorks
     day: Day 1
     photo: ''
     logo: /uploads/logo madu kerja-01.webp
@@ -156,7 +167,7 @@ guests:
     socialUrl: ''
   - name: The LOST
     role: MyGO!!!!! Cover Band
-    tier: Performer
+    tier: Bang Dream!
     day: Day 1
     photo: ''
     logo: /uploads/936770456_1856782392192704_865332643091924452_n.webp
@@ -166,8 +177,8 @@ guests:
     socialLabel: ''
     socialUrl: ''
   - name: Kawaneko
-    role: ''
-    tier: Performer
+    role: Aikatsu Cover Performer
+    tier: Aikatsu
     day: Day 2
     photo: /uploads/Kawaneko .webp
     logo: /uploads/Logo kawaneko baru.webp
@@ -177,8 +188,8 @@ guests:
     socialLabel: ''
     socialUrl: ''
   - name: Mirakuru
-    role: ''
-    tier: Performer
+    role: Project Sekai Cover Performer
+    tier: Project Sekai
     day: Day 2
     photo: ''
     logo: /uploads/Logo Mirakuru_20261023222047.webp
@@ -189,7 +200,7 @@ guests:
     socialUrl: ''
   - name: DYN4MIX
     role: D4DJ Cover Performer
-    tier: Performer
+    tier: D4DJ
     day: Day 2
     photo: ''
     logo: /uploads/1795622174198.webp
@@ -199,8 +210,8 @@ guests:
     socialLabel: ''
     socialUrl: ''
   - name: UltraFlow
-    role: Vivid Bad Squad Cover Performer
-    tier: Performer
+    role: Project Sekai Cover Performer
+    tier: Project Sekai
     day: Day 2
     photo: /uploads/Untitled2_20260820221130.webp
     logo: /uploads/ultra flow logo (1).webp
@@ -211,7 +222,7 @@ guests:
     socialUrl: ''
   - name: Tracen Top Stars
     role: 'Umamusume: Pretty Derby Cover Performer'
-    tier: Performer
+    tier: 'Umamusume: Pretty Derby'
     day: Day 2
     photo: /uploads/1.webp
     logo: /uploads/Logo TTS.webp
@@ -222,7 +233,7 @@ guests:
     socialUrl: https://instagram.com/aroundsenkai
   - name: Hyper Twinnie
     role: Vocaloid Cover Performer
-    tier: Performer
+    tier: Vocaloid
     day: Day 2
     photo: ''
     logo: /uploads/Hyper Twinnie Logo.webp
