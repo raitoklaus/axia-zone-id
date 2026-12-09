@@ -4,7 +4,7 @@ editionCode: 2.5D Fan Stage
 urlSlug: 2.5D-Fanstage
 shortUrl: true
 bypassPasswordGate: true
-subtitle: Event 2 hari dari Wibu Baleendah yang penuh panggung cover 2.5D, band fandom, Random Play Dance, sampai lomba Cover Sing & Dance di Bhumi Kiwari, Bandung
+subtitle: Event 2 hari dari Wibu Baleendah yang penuh panggung cover fandom, band fandom, Random Play Dance, sampai lomba Cover Sing & Dance di Bhumi Kiwari, Bandung
 startDate: 2027-01-30
 endDate: 2027-01-31
 status: upcoming
@@ -88,83 +88,6 @@ tbaNotes:
   faq: ''
 wikiLineup: []
 guests:
-  - name: Tracen Top Stars
-    role: 'Umamusume: Pretty Derby Cover Performer'
-    tier: Performer
-    day: Day 2
-    photo: /uploads/1.webp
-    logo: /uploads/Logo TTS.webp
-    nameDisplay: both
-    bio: ''
-    wikiSlug: ''
-    socialLabel: Instagram
-    socialUrl: https://instagram.com/aroundsenkai
-  - name: UltraFlow
-    role: Vivid Bad Squad Cover Performer
-    tier: Performer
-    day: Day 2
-    photo: /uploads/Untitled2_20260820221130.webp
-    logo: /uploads/ultra flow logo (1).webp
-    nameDisplay: both
-    bio: ''
-    wikiSlug: ''
-    socialLabel: ''
-    socialUrl: ''
-  - name: 'Climax: Mellow Affection'
-    role: Ensemble Stars Cover Performer
-    tier: Performer
-    day: Day 1
-    photo: /uploads/Untitled83_20261129195829.webp
-    logo: /uploads/mellow affection logo.webp
-    nameDisplay: both
-    bio: ''
-    wikiSlug: ''
-    socialLabel: ''
-    socialUrl: ''
-  - name: Kuru Kuru
-    role: K-Pop Demon Hunter Band Performer
-    tier: Performer
-    day: Day 1
-    photo: /uploads/Foto Kuru-Kuru.webp
-    logo: /uploads/Logo Kuru-Kuru.webp
-    nameDisplay: both
-    bio: ''
-    wikiSlug: ''
-    socialLabel: ''
-    socialUrl: ''
-  - name: Hyper Twinnie
-    role: Vocaloid Cover Performer
-    tier: Performer
-    day: Day 2
-    photo: ''
-    logo: /uploads/Hyper Twinnie Logo.webp
-    nameDisplay: both
-    bio: ''
-    wikiSlug: ''
-    socialLabel: ''
-    socialUrl: ''
-  - name: The LOST
-    role: MyGO!!!!! Cover Band
-    tier: Performer
-    day: Day 1
-    photo: ''
-    logo: /uploads/936770456_1856782392192704_865332643091924452_n.webp
-    nameDisplay: both
-    bio: ''
-    wikiSlug: ''
-    socialLabel: ''
-    socialUrl: ''
-  - name: Mirakuru
-    role: ''
-    tier: Performer
-    day: Day 2
-    photo: ''
-    logo: /uploads/Logo Mirakuru_20261023222047.webp
-    nameDisplay: both
-    bio: ''
-    wikiSlug: ''
-    socialLabel: ''
-    socialUrl: ''
   - name: Matsuri O Matsuki (MoM)
     role: Ensemble Stars Cover Performance
     tier: Performer
@@ -176,34 +99,12 @@ guests:
     wikiSlug: ''
     socialLabel: '@shine_ourstars Dan @Taku.Cos'
     socialUrl: ''
-  - name: Madu Kerja
-    role: HoneyWorks Cover Band
+  - name: 'Climax: Mellow Affection'
+    role: Ensemble Stars Cover Performer
     tier: Performer
     day: Day 1
-    photo: ''
-    logo: /uploads/logo madu kerja-01.webp
-    nameDisplay: both
-    bio: ''
-    wikiSlug: ''
-    socialLabel: ''
-    socialUrl: ''
-  - name: Kawaneko
-    role: ''
-    tier: Performer
-    day: Day 2
-    photo: /uploads/Kawaneko .webp
-    logo: /uploads/Logo kawaneko baru.webp
-    nameDisplay: both
-    bio: ''
-    wikiSlug: ''
-    socialLabel: ''
-    socialUrl: ''
-  - name: DYN4MIX
-    role: D4DJ Cover Performer
-    tier: Performer
-    day: Day 2
-    photo: ''
-    logo: /uploads/1795622174198.webp
+    photo: /uploads/Untitled83_20261129195829.webp
+    logo: /uploads/mellow affection logo.webp
     nameDisplay: both
     bio: ''
     wikiSlug: ''
@@ -220,17 +121,17 @@ guests:
     wikiSlug: ''
     socialLabel: ''
     socialUrl: ''
-  - name: UtaOdo
-    role: Random Play Dance
-    tier: Random Play Dance
-    day: Day 2
-    photo: ''
-    logo: /uploads/UtaOdo V3.webp
-    nameDisplay: title
-    bio: Inisiatif Project yang kebanyakan project nyanyi (Uta) dan nari (Odo), akan mengisi sesi RPD di Day 2!
+  - name: Kuru Kuru
+    role: K-Pop Demon Hunter Band Performer
+    tier: Performer
+    day: Day 1
+    photo: /uploads/Foto Kuru-Kuru.webp
+    logo: /uploads/Logo Kuru-Kuru.webp
+    nameDisplay: both
+    bio: ''
     wikiSlug: ''
     socialLabel: ''
-    socialUrl: https://instagram.com/hayu.utaodo
+    socialUrl: ''
   - name: Nashi Ari
     role: GBC/TOGENASHI TOGEARI Cover Band
     tier: Performer
@@ -242,6 +143,105 @@ guests:
     wikiSlug: ''
     socialLabel: ''
     socialUrl: ''
+  - name: Madu Kerja
+    role: HoneyWorks Cover Band
+    tier: Performer
+    day: Day 1
+    photo: ''
+    logo: /uploads/logo madu kerja-01.webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
+  - name: The LOST
+    role: MyGO!!!!! Cover Band
+    tier: Performer
+    day: Day 1
+    photo: ''
+    logo: /uploads/936770456_1856782392192704_865332643091924452_n.webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
+  - name: Kawaneko
+    role: ''
+    tier: Performer
+    day: Day 2
+    photo: /uploads/Kawaneko .webp
+    logo: /uploads/Logo kawaneko baru.webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
+  - name: Mirakuru
+    role: ''
+    tier: Performer
+    day: Day 2
+    photo: ''
+    logo: /uploads/Logo Mirakuru_20261023222047.webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
+  - name: DYN4MIX
+    role: D4DJ Cover Performer
+    tier: Performer
+    day: Day 2
+    photo: ''
+    logo: /uploads/1795622174198.webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
+  - name: UltraFlow
+    role: Vivid Bad Squad Cover Performer
+    tier: Performer
+    day: Day 2
+    photo: /uploads/Untitled2_20260820221130.webp
+    logo: /uploads/ultra flow logo (1).webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
+  - name: Tracen Top Stars
+    role: 'Umamusume: Pretty Derby Cover Performer'
+    tier: Performer
+    day: Day 2
+    photo: /uploads/1.webp
+    logo: /uploads/Logo TTS.webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: Instagram
+    socialUrl: https://instagram.com/aroundsenkai
+  - name: Hyper Twinnie
+    role: Vocaloid Cover Performer
+    tier: Performer
+    day: Day 2
+    photo: ''
+    logo: /uploads/Hyper Twinnie Logo.webp
+    nameDisplay: both
+    bio: ''
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: ''
+  - name: UtaOdo
+    role: Random Play Dance
+    tier: Random Play Dance
+    day: Day 2
+    photo: ''
+    logo: /uploads/UtaOdo V3.webp
+    nameDisplay: title
+    bio: Inisiatif Project yang kebanyakan project nyanyi (Uta) dan nari (Odo), akan mengisi sesi RPD di Day 2!
+    wikiSlug: ''
+    socialLabel: ''
+    socialUrl: https://instagram.com/hayu.utaodo
 rundown:
   - day: Day 1 (Sat)
     time: 10:00 - 11:00
