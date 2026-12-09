@@ -55,7 +55,7 @@ heroTitleDisplay: logo
 heroLogoImage: ''
 heroLayout: split
 heroArtStyle: render
-heroImage: /uploads/Axia 2.5D.webp
+heroImage: /uploads/Axia 2 Web.webp
 heroMobileImage: /uploads/Axia 2.5D.webp
 heroBackdropImage: /uploads/Background.webp
 heroPosition: 62% 28%
@@ -95,7 +95,7 @@ guests:
     photo: /uploads/1.webp
     logo: /uploads/Logo TTS.webp
     nameDisplay: both
-    bio: Barudak Tracen yang akan tampil!
+    bio: ''
     wikiSlug: ''
     socialLabel: Instagram
     socialUrl: https://instagram.com/aroundsenkai
@@ -191,8 +191,8 @@ guests:
     role: ''
     tier: Performer
     day: Day 2
-    photo: ''
-    logo: /uploads/kawnek logo-01.webp
+    photo: /uploads/Kawaneko .webp
+    logo: /uploads/Logo kawaneko baru.webp
     nameDisplay: both
     bio: ''
     wikiSlug: ''
@@ -222,19 +222,19 @@ guests:
     socialUrl: ''
   - name: UtaOdo
     role: Random Play Dance
-    tier: MC / Host
+    tier: Random Play Dance
     day: Day 2
     photo: ''
-    logo: ''
+    logo: /uploads/UtaOdo V3.webp
     nameDisplay: title
-    bio: ''
+    bio: Inisiatif Project yang kebanyakan project nyanyi (Uta) dan nari (Odo), akan mengisi sesi RPD di Day 2!
     wikiSlug: ''
     socialLabel: ''
     socialUrl: https://instagram.com/hayu.utaodo
   - name: Nashi Ari
     role: GBC/TOGENASHI TOGEARI Cover Band
     tier: Performer
-    day: '1'
+    day: Day 1
     photo: /uploads/Nashiari Web.webp
     logo: /uploads/LOGO NASHI ARI.webp
     nameDisplay: both
