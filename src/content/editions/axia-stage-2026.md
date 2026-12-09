@@ -317,7 +317,7 @@ registrations:
     fee: Solo = Rp.50.000 | Group Rp.150.000
     prizePool: Total Solo Up to Rp.450.000 | Total Group Up to Rp.775.000
     description: Bawa koreografi terbaikmu (solo atau grup) dan ramaikan panggung lewat cover dance lagu 2.5D favoritmu!
-    formUrl: ''
+    formUrl: https://docs.google.com/forms/d/e/1FAIpQLScfVvGJLWTr7tR-yCP8JZBo-nvvJdTr2NW547Qabkuy4L7Gnw/viewform?usp=dialog
     rulesUrl: ''
   - title: Open Proposal
     category: ''
@@ -362,7 +362,7 @@ registrations:
     fee: ''
     prizePool: ''
     description: Punya lagu orisinal Vocaloid/Voice Synth dalam format MV? Yuk kirim karyamu buat ikut meramaikan skena Vocaloid di sesi VocaRIbut MV Contribution!
-    formUrl: ''
+    formUrl: https://docs.google.com/forms/d/e/1FAIpQLSfRERQvFno9cn3LylguzvpoDUJCW3fwvU3nkvt70pzV8a_IJA/viewform?usp=dialog
     rulesUrl: ''
   - title: VocaRibut 3D Hologram Contribution
     category: Vocaloid Tribute
@@ -371,7 +371,7 @@ registrations:
     fee: ''
     prizePool: ''
     description: Pengen karya Vocaloid/Voice Synth kamu tampil live dalam format panggung hologram 3D? Yuk ikut berkontribusi di sesi 3D Hologram Contribution!
-    formUrl: ''
+    formUrl: https://docs.google.com/forms/d/e/1FAIpQLSfRERQvFno9cn3LylguzvpoDUJCW3fwvU3nkvt70pzV8a_IJA/viewform?usp=dialog
     rulesUrl: ''
   - title: Volunteer Registration
     category: Volunteer Calls
