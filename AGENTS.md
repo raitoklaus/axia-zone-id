@@ -4,7 +4,7 @@
 
 **Axia Zone ID** (`https://axia.zone.id/`) is an Astro 7 Indonesian ACG / Jejepangan blog, dedicated Bandung/Jabodetabek-first event schedule, and connected performer/lore wiki built on the Firefly theme (full dual-sidebar widget architecture) paired with a Project SEKAI / Colorful Stage visual aesthetic (`src/styles/axia-theme.css`).
 
-- **Site Identity**: Curated by **Raitoklaus**; part of **Wibu_Baleendah** (`@wibu_baleendah`) and **Hayu UtaOdo** (`@hayu_utaodo`), serving both the Axia community base and character lore.
+- **Site Identity**: Curated by **Raitoklaus**; part of **Wibu_Baleendah** (`@wibu_baleendah`) and **Hayu UtaOdo** (`@hayu.utaodo`), serving both the Axia community base and character lore.
 - **Language Convention (Hybrid)**: Clean English UI chrome (navbar, buttons, filters, stats labels) paired with Bahasa Indonesia editorial copy, announcements, articles, and wiki content. Avoid em dashes (`—`) in user-facing UI/copy.
 - **Framework**: Astro 7 (`astro.config.mjs`) with Swup page transitions, `@astrojs/mdx`, and `build: { inlineStylesheets: "auto" }` (keeps `<head>` compact around 20-26 KB so WhatsApp/social preview crawlers parse all OG tags reliably).
 - **UI & Styling**: Svelte 5 islands, Tailwind CSS 4 (`@tailwindcss/vite`), Stylus (`src/styles/markdown-extend.styl`), Firefly CSS custom properties (`src/styles/variables.styl`), and Project SEKAI x Axia accents (`src/styles/axia-theme.css`).

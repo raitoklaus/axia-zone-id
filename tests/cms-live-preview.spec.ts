@@ -1254,7 +1254,7 @@ test("post, event, performer, wiki, settings-home, event-portal, directory, spec
 			founded: "2024",
 			status: "Active",
 			infobox: [{ label: "Fokus", value: "Utaite & Odottemita" }],
-			links: [{ label: "Instagram", url: "https://instagram.com/hayu_utaodo" }],
+			links: [{ label: "Instagram", url: "https://instagram.com/hayu.utaodo" }],
 		},
 		renderedBodyHtml: "<p>Dokumentasi kegiatan rutin komunitas.</p>",
 	});

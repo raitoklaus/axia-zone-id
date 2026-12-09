@@ -2,7 +2,7 @@
 	"brandName": "Axia Stage",
 	"brandSubtitle": "Official Event Project Portal",
 	"tagline": "Perayaan musik anisong, panggung kreator, dan budaya ACG dari Bandung untuk komunitas Indonesia.",
-	"description": "Portal resmi proyek event utama dari Axia Zone ID bersama @wibu_baleendah dan @hayu_utaodo. Temukan edisi terbaru, arsip edisi terdahulu, lineup guest star, rundown panggung, tiket, hingga katalog kreator.",
+	"description": "Portal resmi proyek event utama dari Axia Zone ID bersama @wibu_baleendah dan @hayu.utaodo. Temukan edisi terbaru, arsip edisi terdahulu, lineup guest star, rundown panggung, tiket, hingga katalog kreator.",
 	"logoImage": "/favicon/axia-192.png",
 	"mascotName": "Axia",
 	"mascotTitle": "Official Stage Navigator",
@@ -29,8 +29,8 @@
 	],
 	"socials": [
 		{
-			"label": "Instagram @hayu_utaodo",
-			"url": "https://www.instagram.com/hayu_utaodo/",
+			"label": "Instagram @hayu.utaodo",
+			"url": "https://www.instagram.com/hayu.utaodo/",
 			"icon": "fa7-brands:instagram"
 		},
 		{

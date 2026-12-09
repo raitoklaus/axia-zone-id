@@ -11,4 +11,4 @@ Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor i
 ## Sed Do Eiusmod Tempor
 
 - **Wibu_Baleendah**: [@wibu_baleendah](https://www.instagram.com/wibu_baleendah/)
-- **Hayu UtaOdo**: [@hayu_utaodo](https://www.instagram.com/hayu_utaodo/)
+- **Hayu UtaOdo**: [@hayu.utaodo](https://www.instagram.com/hayu.utaodo/)

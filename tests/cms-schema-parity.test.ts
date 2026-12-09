@@ -752,7 +752,7 @@ test("friends.mdx, axia-zone-wiki.md, and 2026-11-26-welcome.md contain honest B
 	assert.match(friendsRaw, /Axia Zone ID/);
 	assert.match(friendsRaw, /https:\/\/axia\.zone\.id\//);
 	assert.match(friendsRaw, /@wibu_baleendah/);
-	assert.match(friendsRaw, /@hayu_utaodo/);
+	assert.match(friendsRaw, /@hayu.utaodo/);
 
 	const wikiProject = parseFrontmatter(
 		fs.readFileSync(

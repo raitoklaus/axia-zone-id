@@ -18,7 +18,7 @@ links:
     url: "https://www.instagram.com/wibu_baleendah/"
     icon: "fa7-brands:instagram"
   - label: "Hayu UtaOdo"
-    url: "https://www.instagram.com/hayu_utaodo/"
+    url: "https://www.instagram.com/hayu.utaodo/"
     icon: "fa7-brands:instagram"
 tags: ["Axia", "Lore", "Bandung", "Community"]
 image: "assets/images/axia-lore-keyvisual.webp"

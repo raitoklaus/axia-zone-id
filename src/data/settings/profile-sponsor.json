@@ -1,7 +1,7 @@
 {
 	"profile": {
 		"name": "Raitoklaus",
-		"bio": "Zona kecil penikmat ACG Bandung & Indonesia sekaligus situs base Axia. Bagian dari @wibu_baleendah & @hayu_utaodo.",
+		"bio": "Zona kecil penikmat ACG Bandung & Indonesia sekaligus situs base Axia. Bagian dari @wibu_baleendah & @hayu.utaodo.",
 		"avatar": "assets/images/axia-avatar.webp",
 		"links": [
 			{
@@ -11,9 +11,9 @@
 				"showName": false
 			},
 			{
-				"name": "Hayu UtaOdo (@hayu_utaodo)",
+				"name": "Hayu UtaOdo (@hayu.utaodo)",
 				"icon": "fa7-brands:instagram",
-				"url": "https://www.instagram.com/hayu_utaodo/",
+				"url": "https://www.instagram.com/hayu.utaodo/",
 				"showName": false
 			},
 			{

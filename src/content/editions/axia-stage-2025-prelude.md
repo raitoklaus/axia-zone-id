@@ -99,7 +99,7 @@ partners:
   - name: "Hayu UtaOdo"
     tier: "Official Partner"
     logo: "/assets/images/partners/hayu-utaodo.svg"
-    url: "https://www.instagram.com/hayu_utaodo/"
+    url: "https://www.instagram.com/hayu.utaodo/"
 draft: false
 ---
 

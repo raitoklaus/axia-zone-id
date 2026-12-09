@@ -18,7 +18,7 @@ status: "active"
 lang: "id"
 ---
 
-Proyek web statis berbasis Astro 7 dan tema Firefly yang dikelola oleh Raitoklaus bersama komunitas [@wibu_baleendah](https://www.instagram.com/wibu_baleendah/) dan [@hayu_utaodo](https://www.instagram.com/hayu_utaodo/) untuk mendokumentasikan skena ACG di Kota Bandung, Jabodetabek, dan Indonesia.
+Proyek web statis berbasis Astro 7 dan tema Firefly yang dikelola oleh Raitoklaus bersama komunitas [@wibu_baleendah](https://www.instagram.com/wibu_baleendah/) dan [@hayu.utaodo](https://www.instagram.com/hayu.utaodo/) untuk mendokumentasikan skena ACG di Kota Bandung, Jabodetabek, dan Indonesia.
 
 ## Fitur Utama yang Disediakan
 
