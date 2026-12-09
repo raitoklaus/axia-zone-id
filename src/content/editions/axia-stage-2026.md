@@ -415,7 +415,7 @@ access:
   rules:
     - • Dilarang membawa makanan dan minuman dari luar ke dalam area venue, kecuali botol minum pribadi (tumbler).
     - • Dilarang keras melakukan pelecehan verbal maupun fisik, termasuk menyentuh cosplayer, penampil, atau pengunjung lain tanpa izin.
-    - • Dilarang membawa senjata tajam asli, airsoft gun/replika senjata api yang berfungsi, properti logam berat/ujung tajam, serta bahan mudah terbakar. Properti wajib berbahan aman (busa EVA, plastik/PVC, atau kayu ringan) dan tidak membahayakan sekitar.
+    - • Dilarang membawa senjata tajam asli, senjata api, properti logam berat/ujung tajam, serta bahan mudah terbakar. Properti wajib berbahan aman (busa EVA, plastik/PVC, atau kayu ringan) dan tidak membahayakan sekitar.
     - • Gunakan kostum yang pantas untuk acara semua umur. Hindari pakaian terlalu terbuka/vulgar, atribut bermuatan SARA atau simbol kebencian, serta seragam dinas militer/kepolisian asli.
     - • Selalu minta izin sebelum memotret atau merekam cosplayer maupun pengunjung lain, dan pastikan tidak menghalangi jalur jalan, antrean, atau pintu darurat saat berfoto.
     - • Dilarang membawa minuman beralkohol, obat-obatan terlarang, hewan peliharaan, serta speaker/pengeras suara/alat musik pribadi yang mengganggu acara.
