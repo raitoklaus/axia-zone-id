@@ -175,6 +175,8 @@ const partnerTierOrder = [
 ] as const;
 
 const hasBodyContent = Boolean(entry.body && entry.body.trim().length > 0);
+const isValidLinkUrl = (value: string | undefined): boolean =>
+	/^(https?:\/\/|\/|#|mailto:)/i.test((value || "").trim());
 
 const registerAnchor = d.sections.registration
 	? "#registration"
@@ -390,9 +392,9 @@ const secondaryHeroCtas: HeroActionLink[] = [
 															>
 																Registration Closed
 															</button>
-														) : reg.formUrl ? (
+														) : isValidLinkUrl(reg.formUrl) ? (
 															<a
-																href={reg.formUrl}
+																href={reg.formUrl.trim()}
 																target="_blank"
 																rel="noopener noreferrer"
 																class="ep-btn-primary w-full justify-center text-xs"
@@ -405,9 +407,9 @@ const secondaryHeroCtas: HeroActionLink[] = [
 															</span>
 														)}
 
-														{reg.rulesUrl && (
+														{isValidLinkUrl(reg.rulesUrl) && (
 															<a
-																href={reg.rulesUrl}
+																href={reg.rulesUrl.trim()}
 																target="_blank"
 																rel="noopener noreferrer"
 																class="text-center text-xs font-bold text-(--ep-accent-text) hover:underline py-1 no-underline"
