@@ -12,5 +12,3 @@ Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor i
 
 - **Wibu_Baleendah**: [@wibu_baleendah](https://www.instagram.com/wibu_baleendah/)
 - **Hayu UtaOdo**: [@hayu_utaodo](https://www.instagram.com/hayu_utaodo/)
-
-::github{repo="raitoklaus/axia-zone-id"}

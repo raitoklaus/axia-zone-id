@@ -5,12 +5,6 @@
 		"avatar": "assets/images/axia-avatar.webp",
 		"links": [
 			{
-				"name": "GitHub",
-				"icon": "fa7-brands:github",
-				"url": "https://github.com/raitoklaus/axia-zone-id",
-				"showName": false
-			},
-			{
 				"name": "Wibu_Baleendah (@wibu_baleendah)",
 				"icon": "fa7-brands:instagram",
 				"url": "https://www.instagram.com/wibu_baleendah/",

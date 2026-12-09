@@ -14,9 +14,6 @@ link:
   - label: "Wiki Hub"
     icon: "material-symbols:menu-book-rounded"
     value: "https://axia.zone.id/wiki/"
-  - label: "GitHub"
-    icon: "fa7-brands:github"
-    value: "https://github.com/raitoklaus/axia-zone-id"
 status: "active"
 lang: "id"
 ---

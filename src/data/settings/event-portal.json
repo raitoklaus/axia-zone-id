@@ -37,11 +37,6 @@
 			"label": "Instagram @wibu_baleendah",
 			"url": "https://www.instagram.com/wibu_baleendah/",
 			"icon": "fa7-brands:instagram"
-		},
-		{
-			"label": "GitHub",
-			"url": "https://github.com/raitoklaus/axia-zone-id",
-			"icon": "fa7-brands:github"
 		}
 	],
 	"footerNote": "Axia Stage Portal dikelola bersama Axia Zone ID, Wibu_Baleendah, dan Hayu UtaOdo."

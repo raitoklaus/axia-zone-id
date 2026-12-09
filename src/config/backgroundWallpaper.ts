@@ -166,11 +166,6 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 					showName: true,
 				},
 				{
-					name: "GitHub",
-					icon: "fa7-brands:github",
-					url: "https://github.com/raitoklaus/axia-zone-id",
-				},
-				{
 					name: "RSS",
 					icon: "fa7-solid:rss",
 					url: "/rss/",
