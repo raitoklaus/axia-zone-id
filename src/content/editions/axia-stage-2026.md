@@ -101,7 +101,7 @@ guests:
     socialUrl: https://www.instagram.com/shine_ourstars/
   - name: GOU:PLAY!
     role: Touken Ranbu Cover Performance
-    tier: Performer
+    tier: Touken Ranbu
     day: Day 1
     photo: ''
     logo: /uploads/GOU_PLAY! LOGO.webp
