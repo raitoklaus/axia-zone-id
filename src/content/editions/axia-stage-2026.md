@@ -97,8 +97,8 @@ guests:
     nameDisplay: both
     bio: '𝘏𝘢𝘱𝘱𝘪𝘯𝘦𝘴𝘴 𝘢𝘯𝘥 𝘫𝘰𝘺 𝘢𝘳𝘦 𝘵𝘳𝘶𝘭𝘺 𝘸𝘰𝘯𝘥𝘦𝘳𝘧𝘶𝘭 𝘵𝘩𝘪𝘯𝘨𝘴—𝘢𝘯𝘥 𝘵𝘩𝘢𝘵 𝘪𝘴 𝘸𝘩𝘢𝘵 𝘔𝘰𝘔 𝘪𝘴 𝘢𝘭𝘭 𝘢𝘣𝘰𝘶𝘵: 𝘴𝘩𝘰𝘸𝘤𝘢𝘴𝘪𝘯𝘨 𝘵𝘩𝘦 𝘫𝘰𝘺 𝘢𝘯𝘥 𝘩𝘢𝘱𝘱𝘪𝘯𝘦𝘴𝘴 𝘧𝘰𝘶𝘯𝘥 𝘪𝘯 𝘧𝘦𝘴𝘵𝘪𝘷𝘢𝘭𝘴. 𝘚𝘰, 𝘦𝘷𝘦𝘳𝘺𝘰𝘯𝘦, 𝘥𝘰𝘯’𝘵 𝘧𝘰𝘳𝘨𝘦𝘵 𝘵𝘰 𝘤𝘰𝘮𝘦 𝘢𝘭𝘰𝘯𝘨; 𝘐 𝘩𝘰𝘱𝘦 𝘺𝘰𝘶 𝘤𝘰𝘯𝘵𝘪𝘯𝘶𝘦 𝘵𝘰 𝘣𝘦 𝘦𝘯𝘵𝘦𝘳𝘵𝘢𝘪𝘯𝘦𝘥 𝘣𝘺 𝘮𝘺 𝘱𝘦𝘳𝘧𝘰𝘳𝘮𝘢𝘯𝘤𝘦𝘴!'
     wikiSlug: ''
-    socialLabel: '@shine_ourstars Dan @Taku.Cos'
-    socialUrl: ''
+    socialLabel: Instagram
+    socialUrl: https://www.instagram.com/shine_ourstars/
   - name: GOU:PLAY!
     role: Touken Ranbu Cover Performance
     tier: Performer
@@ -106,10 +106,13 @@ guests:
     photo: ''
     logo: /uploads/GOU_PLAY! LOGO.webp
     nameDisplay: title
-    bio: ''
+    bio: |-
+      "Everyone's ready?! Okay then, let's open the stage NOW!"
+
+      GOU:PLAY merupakan grup dance yang berfokus membawakan lagu dari Touken Ranbu Musical, terutama dari school Gou. Meskipun mereka merupakan Tsukumogami, mereka sudah berpenampilan selayaknya idol dan siap untuk memeriahkan panggung!
     wikiSlug: ''
-    socialLabel: ''
-    socialUrl: ''
+    socialLabel: Instagram
+    socialUrl: https://www.instagram.com/azurememoir/
   - name: 'Climax: Mellow Affection'
     role: Ensemble Stars Cover Performer
     tier: Ensemble Stars!
@@ -117,10 +120,14 @@ guests:
     photo: /uploads/Untitled83_20261129195829.webp
     logo: /uploads/mellow affection logo.webp
     nameDisplay: both
-    bio: ''
+    bio: |-
+      Behold, for our Affection that sweet & addictive like chocolate 🍫. We're Climax:Mellow Affection
+
+      A Mellow Dear Us from Ensemble Star Cosplay Dance Group that is filled with sexiness.
+      Make sure you didn't miss our performance, because after you tasted our love, it'll be hard to cheer for the others.
     wikiSlug: ''
-    socialLabel: ''
-    socialUrl: ''
+    socialLabel: Instagram
+    socialUrl: https://www.instagram.com/climax.es_/
   - name: Assemble Star !! Bandung Community
     role: Ensemble Stars! Cover Performer
     tier: Ensemble Stars!
@@ -128,7 +135,14 @@ guests:
     photo: /uploads/20261202_112346.webp
     logo: /uploads/assemble stars!! (1).webp
     nameDisplay: both
-    bio: ''
+    bio: |-
+      "Let’s bring the stars!" ✨
+      𝐖𝐡𝐞𝐧 𝐭𝐡𝐞 𝐮𝐧𝐭𝐚𝐦𝐞𝐝 𝐫𝐨𝐚𝐫 𝐨𝐟 𝐭𝐡𝐞 𝐧𝐢𝐠𝐡𝐭 𝐦𝐞𝐞𝐭𝐬 𝐭𝐡𝐞 𝐬𝐰𝐞𝐞𝐭𝐞𝐬𝐭 𝐰𝐡𝐢𝐬𝐩𝐞𝐫 𝐨𝐟 𝐝𝐚𝐰𝐧. 🦇🐇
+      Two contrasting worlds collide on one stage—tonight, reach out and let’s pull every star down together! *ੈ✩‧₊˚
+
+      We're Ensemble Stars Community from Indonesia
+
+      Based in Bandung
     wikiSlug: ''
     socialLabel: ''
     socialUrl: ''
@@ -139,10 +153,10 @@ guests:
     photo: /uploads/Foto Kuru-Kuru.webp
     logo: /uploads/Logo Kuru-Kuru.webp
     nameDisplay: both
-    bio: ''
+    bio: A cycle begins within the emptiness
     wikiSlug: ''
-    socialLabel: ''
-    socialUrl: ''
+    socialLabel: Instagram
+    socialUrl: https://www.instagram.com/kurukuru_band/
   - name: Nashi Ari
     role: GBC/TOGENASHI TOGEARI Cover Band
     tier: Girls Band Cry
@@ -150,10 +164,13 @@ guests:
     photo: /uploads/Nashiari Web.webp
     logo: /uploads/LOGO NASHI ARI.webp
     nameDisplay: both
-    bio: ''
+    bio: |-
+      "Pour all your anger, joy, and sadness into the song!" 
+
+      Nashi Ari merupakan grup band asal Bandung yang terdiri dari enam orang anggota. Band ini berfokus pada membawakan lagu-lagu dari TOGENASHI TOGEARI, grup band fiksi dari anime GIRLS BAND CRY, sebagai bentuk apresiasi terhadap karya dan musik dari anime tersebut.
     wikiSlug: ''
-    socialLabel: ''
-    socialUrl: ''
+    socialLabel: Instagram
+    socialUrl: https://www.instagram.com/nashiari.band/
   - name: Madu Kerja
     role: HoneyWorks Cover Band
     tier: HoneyWorks
@@ -161,7 +178,7 @@ guests:
     photo: ''
     logo: /uploads/logo madu kerja-01.webp
     nameDisplay: both
-    bio: ''
+    bio: We"ll enhance your experience through our story and hardships
     wikiSlug: ''
     socialLabel: ''
     socialUrl: ''
@@ -172,7 +189,7 @@ guests:
     photo: ''
     logo: /uploads/936770456_1856782392192704_865332643091924452_n.webp
     nameDisplay: both
-    bio: ''
+    bio: Will you stay in a band with me for the rest of our lives?
     wikiSlug: ''
     socialLabel: ''
     socialUrl: ''
@@ -183,7 +200,7 @@ guests:
     photo: /uploads/Kawaneko .webp
     logo: /uploads/Logo kawaneko baru.webp
     nameDisplay: both
-    bio: ''
+    bio: Group dance cover jpop yang penuh energi dengan dua sisi seperti kucing yang kawaii menggemaskan namun terkadang kowaii menyeramkan! siap memanaskan panggung kalian! nyaa~! ♡
     wikiSlug: ''
     socialLabel: ''
     socialUrl: ''
@@ -216,10 +233,14 @@ guests:
     photo: /uploads/Untitled2_20260820221130.webp
     logo: /uploads/ultra flow logo (1).webp
     nameDisplay: both
-    bio: ''
+    bio: |-
+      "The rhythm is ultra, the movement is flow, watch us go! We are Ultra Flow!"
+
+      Berawal dari satu semangat di Bandung pada 17 Oktober 2025, UltraFlow hadir sebagai grup dance cover yang membawakan lagu-lagu dari Project SEKAI: Colorful Stage!. Mengusung konsep dinamis ala Vivid BAD SQUAD, kami memadukan ritme yang tajam dengan gerakan yang mengalir di setiap penampilan.
+      ​Don't miss out on our upcoming stage!!
     wikiSlug: ''
-    socialLabel: ''
-    socialUrl: ''
+    socialLabel: Instagram
+    socialUrl: https://www.instagram.com/ultraflow.ofc/
   - name: Tracen Top Stars
     role: 'Umamusume: Pretty Derby Cover Performer'
     tier: 'Umamusume: Pretty Derby'
@@ -227,7 +248,10 @@ guests:
     photo: /uploads/1.webp
     logo: /uploads/Logo TTS.webp
     nameDisplay: both
-    bio: ''
+    bio: |-
+      Where Every Step Tells a Story, and Every Star Shines on Stage!
+
+      Bringing the spirit of Uma Musume: Pretty Derby to life through cosplay and dance. We are more than just performers; we are a team of stars united by passion, music, and the love of the stage. Every performance is our race, every step is our story, and every spotlight is our chance to shine!
     wikiSlug: ''
     socialLabel: Instagram
     socialUrl: https://instagram.com/aroundsenkai
@@ -238,10 +262,16 @@ guests:
     photo: ''
     logo: /uploads/Hyper Twinnie Logo.webp
     nameDisplay: both
-    bio: ''
+    bio: |-
+      Two bodies with one soul,  
+      we are HYPE! HYPE! HYPER TWINNIE!
+
+      Kita adalah grup cosplay dance cover duo dengan Kagamine Rin dan Kagamine Len sebagai karakter utama. Menyatukan dua energi menjadi satu performance yang energik, menyegarkan, dan penuh chemistry, seolah dua orang memiliki satu jiwa yang sama.
+
+      Let's get hype together!
     wikiSlug: ''
-    socialLabel: ''
-    socialUrl: ''
+    socialLabel: Instagram
+    socialUrl: https://www.instagram.com/hyper.twinnie/
   - name: UtaOdo
     role: Random Play Dance
     tier: Random Play Dance
