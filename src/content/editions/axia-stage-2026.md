@@ -380,12 +380,12 @@ registrations:
     rulesUrl: ''
   - title: Community & Media Partner Registration
     category: Partner Registration
-    status: tba
+    status: open
     deadline: ''
     fee: ''
     prizePool: ''
-    description: Yuk kolaborasi bareng jadi community atau media partner resmi 2.5D Fan Stage. Info pendaftaran menyusul ya!
-    formUrl: ''
+    description: Yuk kolaborasi bareng jadi community atau media partner resmi 2.5D Fan Stage.
+    formUrl: https://docs.google.com/forms/d/e/1FAIpQLSfHgcAiu572CTlNJruycF5KeCKTjv69Z3HztdKwo0uASGwBEA/viewform?usp=publish-editor
     rulesUrl: ''
   - title: Circle Booth Registration
     category: Booth Registration
