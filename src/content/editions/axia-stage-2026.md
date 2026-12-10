@@ -121,7 +121,7 @@ guests:
     logo: /uploads/mellow affection logo.webp
     nameDisplay: both
     bio: |-
-      Behold, for our Affection that sweet & addictive like chocolate 🍫. We're Climax:Mellow Affection
+      "Behold, for our affection that is sweet & addictive like chocolate 🍫. We're Climax:Mellow Affection"
 
       A Mellow Dear Us from Ensemble Star Cosplay Dance Group that is filled with sexiness.
       Make sure you didn't miss our performance, because after you tasted our love, it'll be hard to cheer for the others.
