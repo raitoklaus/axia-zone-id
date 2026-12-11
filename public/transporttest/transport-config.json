@@ -1,0 +1,542 @@
+{
+	"generatedAt": "2026-12-11T02:58:34.931Z",
+	"source": {
+		"provider": "OpenStreetMap via Overpass API",
+		"bbox": "-7.12,107.40,-6.75,107.85",
+		"walkSpeedMetersPerMin": 80,
+		"distanceFormula": "Haversine (garis lurus permukaan bumi)",
+		"expectedCorridors": [
+			"1",
+			"2",
+			"3",
+			"4",
+			"5",
+			"6",
+			"FD1",
+			"FD2"
+		],
+		"foundCorridors": [
+			"1",
+			"2",
+			"3",
+			"4",
+			"5",
+			"6",
+			"FD1",
+			"FD2"
+		],
+		"missingCorridors": []
+	},
+	"venue": {
+		"name": "2.5D Fan Stage",
+		"shortAddress": "Jl. Dr. Djunjunan No.126-128, Sukagalih, Kec. Sukajadi, Kota Bandung, Jawa Barat 40173",
+		"lat": -6.894392868616841,
+		"lng": 107.58804829086489,
+		"googleMapsTransitUrl": "https://www.google.com/maps/dir/?api=1&destination=-6.894392868616841,107.58804829086489&travelmode=transit",
+		"pisUrl": "https://mjt.trans.my.id/pis"
+	},
+	"nearestCorridors": [
+		"3",
+		"4",
+		"5",
+		"FD2"
+	],
+	"nearestStops": [
+		{
+			"rank": 1,
+			"id": "node-10815563379",
+			"name": "SMK Negeri 12 Bandung",
+			"lat": -6.90702,
+			"lng": 107.59253,
+			"corridors": [
+				"FD2"
+			],
+			"corridorCodes": [
+				"FD2"
+			],
+			"types": [
+				"feeder"
+			],
+			"directions": [
+				"FD2: Elang -> Cicadas"
+			],
+			"distanceMeters": 1489,
+			"walkMinutes": 19
+		},
+		{
+			"rank": 2,
+			"id": "node-13121374560",
+			"name": "Samsat Pajajaran",
+			"lat": -6.90683,
+			"lng": 107.59375,
+			"corridors": [
+				"FD2"
+			],
+			"corridorCodes": [
+				"FD2"
+			],
+			"types": [
+				"feeder"
+			],
+			"directions": [
+				"FD2: Elang -> Cicadas"
+			],
+			"distanceMeters": 1520,
+			"walkMinutes": 19
+		},
+		{
+			"rank": 3,
+			"id": "node-13261248359",
+			"name": "Istana Plaza Pajajaran",
+			"lat": -6.90646,
+			"lng": 107.59605,
+			"corridors": [
+				"FD2"
+			],
+			"corridorCodes": [
+				"FD2"
+			],
+			"types": [
+				"feeder"
+			],
+			"directions": [
+				"FD2: Elang -> Cicadas"
+			],
+			"distanceMeters": 1606,
+			"walkMinutes": 21
+		},
+		{
+			"rank": 4,
+			"id": "node-2012970403",
+			"name": "Seberang Kantor Kelurahan Arjuna",
+			"lat": -6.90851,
+			"lng": 107.59189,
+			"corridors": [
+				"FD2"
+			],
+			"corridorCodes": [
+				"FD2"
+			],
+			"types": [
+				"feeder"
+			],
+			"directions": [
+				"FD2: Elang -> Cicadas"
+			],
+			"distanceMeters": 1627,
+			"walkMinutes": 21
+		},
+		{
+			"rank": 5,
+			"id": "node-13257407254",
+			"name": "Kantor Kelurahan Arjuna",
+			"lat": -6.90905,
+			"lng": 107.59202,
+			"corridors": [
+				"FD2"
+			],
+			"corridorCodes": [
+				"FD2"
+			],
+			"types": [
+				"feeder"
+			],
+			"directions": [
+				"FD2: Cicadas -> Elang"
+			],
+			"distanceMeters": 1687,
+			"walkMinutes": 22
+		}
+	],
+	"nearestMainBusStop": {
+		"id": "node-11138593914",
+		"name": "SDN Pajajaran",
+		"lat": -6.9068,
+		"lng": 107.60005,
+		"corridors": [
+			"3"
+		],
+		"corridorCodes": [
+			"K3"
+		],
+		"directions": [
+			"K3: Baleendah -> BEC"
+		],
+		"distanceMeters": 1912,
+		"walkMinutes": 24
+	},
+	"corridors": [
+		{
+			"ref": "1",
+			"code": "K1",
+			"label": "Koridor 1",
+			"type": "bus",
+			"color": "#008744",
+			"osmColor": "#00A64F",
+			"operator": "DAMRI",
+			"openingHours": "Mo-Su 04:40-19:30",
+			"directions": [
+				"Terminal Leuwipanjang -> Soreang",
+				"Soreang -> Leuwipanjang"
+			],
+			"relationIds": [
+				14365267,
+				18765871
+			],
+			"stopCount": 21,
+			"minRouteDistanceMeters": 3620,
+			"isNearestCorridor": false
+		},
+		{
+			"ref": "2",
+			"code": "K2",
+			"label": "Koridor 2",
+			"type": "bus",
+			"color": "#D91B24",
+			"osmColor": "#ED1C24",
+			"operator": "Big Bird Pusaka",
+			"openingHours": "",
+			"directions": [
+				"Alun-alun Bandung -> Kota Baru Parahyangan",
+				"Kota Baru Parahyangan -> Alun-alun Bandung"
+			],
+			"relationIds": [
+				18766205,
+				18766206
+			],
+			"stopCount": 59,
+			"minRouteDistanceMeters": 2352,
+			"isNearestCorridor": false
+		},
+		{
+			"ref": "3",
+			"code": "K3",
+			"label": "Koridor 3",
+			"type": "bus",
+			"color": "#6B21A8",
+			"osmColor": "#562B63",
+			"operator": "Big Bird Pusaka",
+			"openingHours": "Mo-Su 04:30-20:00",
+			"directions": [
+				"BEC -> Baleendah",
+				"Baleendah -> BEC"
+			],
+			"relationIds": [
+				18766207,
+				18766208
+			],
+			"stopCount": 60,
+			"minRouteDistanceMeters": 1721,
+			"isNearestCorridor": true
+		},
+		{
+			"ref": "4",
+			"code": "K4",
+			"label": "Koridor 4",
+			"type": "bus",
+			"color": "#1E3A8A",
+			"osmColor": "#2E3192",
+			"operator": "DAMRI",
+			"openingHours": "Mo-Su 04:30-19:30",
+			"directions": [
+				"Terminal Leuwipanjang -> UNPAD Dipatiukur",
+				"UNPAD Dipatiukur -> Terminal Leuwipanjang"
+			],
+			"relationIds": [
+				14298213,
+				18770906
+			],
+			"stopCount": 30,
+			"minRouteDistanceMeters": 2125,
+			"isNearestCorridor": true
+		},
+		{
+			"ref": "5",
+			"code": "K5",
+			"label": "Koridor 5",
+			"type": "bus",
+			"color": "#C2185B",
+			"osmColor": "#EC008C",
+			"operator": "DAMRI",
+			"openingHours": "Mo-Su 04:30-19:30",
+			"directions": [
+				"Jatinangor -> Dipatiukur",
+				"UNPAD Dipatiukur -> Pangkalan DAMRI Jatinangor"
+			],
+			"relationIds": [
+				14364569,
+				15660998
+			],
+			"stopCount": 37,
+			"minRouteDistanceMeters": 2253,
+			"isNearestCorridor": true
+		},
+		{
+			"ref": "6",
+			"code": "K6",
+			"label": "Koridor 6",
+			"type": "bus",
+			"color": "#C2410C",
+			"osmColor": "#F04B23",
+			"operator": "DAMRI",
+			"openingHours": "",
+			"directions": [
+				"Terminal Leuwipanjang -> Majalaya",
+				"Majalaya -> Terminal Leuwipanjang"
+			],
+			"relationIds": [
+				18771078,
+				18771079
+			],
+			"stopCount": 20,
+			"minRouteDistanceMeters": 4795,
+			"isNearestCorridor": false
+		},
+		{
+			"ref": "FD1",
+			"code": "FD1",
+			"label": "Feeder 1",
+			"type": "feeder",
+			"color": "#0F766E",
+			"osmColor": "#22B473",
+			"operator": "Kobanter Baru",
+			"openingHours": "",
+			"directions": [
+				"Simpang Soetta Kiaracondong -> Pasar Baru ABC",
+				"Pasar Baru ABC -> Simpang Soetta Kiaracondong"
+			],
+			"relationIds": [
+				19664371,
+				19664372
+			],
+			"stopCount": 105,
+			"minRouteDistanceMeters": 2794,
+			"isNearestCorridor": false
+		},
+		{
+			"ref": "FD2",
+			"code": "FD2",
+			"label": "Feeder 2",
+			"type": "feeder",
+			"color": "#0369A1",
+			"osmColor": "#C0282C",
+			"operator": "Kobanter Baru",
+			"openingHours": "",
+			"directions": [
+				"Elang -> Cicadas",
+				"Cicadas -> Elang"
+			],
+			"relationIds": [
+				19757704,
+				19757705
+			],
+			"stopCount": 119,
+			"minRouteDistanceMeters": 1486,
+			"isNearestCorridor": true
+		}
+	],
+	"origins": [
+		{
+			"id": "stasiun-bandung-alun-alun",
+			"label": "Stasiun Bandung / Alun-Alun",
+			"shortLabel": "Stasiun / Alun-Alun",
+			"summary": "Akses langsung tanpa transit menggunakan Feeder 2 menuju Jalan Arjuna atau Koridor 3 menuju Jalan Pajajaran.",
+			"corridors": [
+				"FD2",
+				"3"
+			],
+			"transferStop": null,
+			"recommendedStopName": "Kantor Kelurahan Arjuna",
+			"recommendedStopDistanceMeters": 1687,
+			"recommendedStopWalkMinutes": 22,
+			"steps": [
+				{
+					"corridorRef": "FD2",
+					"corridorCode": "FD2",
+					"type": "feeder",
+					"action": "Naik langsung tanpa transit",
+					"boardStop": "Halte Alun-alun Bandung / Stasiun Timur / Stasiun Bandung",
+					"directionLabel": "Cicadas -> Elang",
+					"alightStop": "Halte Kantor Kelurahan Arjuna"
+				}
+			],
+			"alternativeNote": "Alternatif Bus Utama: naik Koridor 3 (arah BEC) dari Halte Alun-alun Bandung atau Halte Stasiun Bandung, lalu turun di Halte SDN Pajajaran (1912 m, sekitar 24 menit jalan kaki)."
+		},
+		{
+			"id": "cimahi-kbp",
+			"label": "Cimahi / Kota Baru Parahyangan",
+			"shortLabel": "Cimahi / KBP",
+			"summary": "Naik Koridor 2 dari arah Padalarang/Cimahi lalu transit satu kali di Halte Plaza Telkom Rajawali ke Feeder 2.",
+			"corridors": [
+				"2",
+				"FD2"
+			],
+			"transferStop": "Plaza Telkom Rajawali",
+			"recommendedStopName": "SMK Negeri 12 Bandung",
+			"recommendedStopDistanceMeters": 1489,
+			"recommendedStopWalkMinutes": 19,
+			"steps": [
+				{
+					"corridorRef": "2",
+					"corridorCode": "K2",
+					"type": "bus",
+					"action": "Naik Bus Utama",
+					"boardStop": "Halte IKEA Kota Baru Parahyangan / Stasiun KCIC Padalarang / BRI Cimahi / RSUD Cibabat A",
+					"directionLabel": "Kota Baru Parahyangan -> Alun-alun Bandung",
+					"alightStop": "Halte Plaza Telkom Rajawali"
+				},
+				{
+					"corridorRef": "FD2",
+					"corridorCode": "FD2",
+					"type": "feeder",
+					"action": "Transit di halte yang sama",
+					"boardStop": "Halte Plaza Telkom Rajawali",
+					"directionLabel": "Elang -> Cicadas",
+					"alightStop": "Halte SMK Negeri 12 Bandung"
+				}
+			],
+			"alternativeNote": "Halte Samsat Pajajaran (1.520 m) dan Halte Istana Plaza Pajajaran (1.606 m) berada tepat setelah Halte SMK Negeri 12 Bandung pada rute Feeder 2 yang sama."
+		},
+		{
+			"id": "jatinangor",
+			"label": "Jatinangor",
+			"shortLabel": "Jatinangor",
+			"summary": "Naik Koridor 5 dari kawasan kampus Jatinangor/Cileunyi menuju koridor Laswi - Ahmad Yani lalu sambung Feeder 2 arah Elang.",
+			"corridors": [
+				"5",
+				"FD2"
+			],
+			"transferStop": "Bandung Creative Hub B / Dinas Perhubungan Provinsi Jawa Barat",
+			"recommendedStopName": "Kantor Kelurahan Arjuna",
+			"recommendedStopDistanceMeters": 1687,
+			"recommendedStopWalkMinutes": 22,
+			"steps": [
+				{
+					"corridorRef": "5",
+					"corridorCode": "K5",
+					"type": "bus",
+					"action": "Naik Bus Utama",
+					"boardStop": "Halte UNPAD Jatinangor / Jatinangor Town Square / Cileunyi B",
+					"directionLabel": "Jatinangor -> Dipatiukur",
+					"alightStop": "Halte Bandung Creative Hub B"
+				},
+				{
+					"corridorRef": "FD2",
+					"corridorCode": "FD2",
+					"type": "feeder",
+					"action": "Transit sekitar 145 m ke titik awal Feeder 2",
+					"boardStop": "Halte Dinas Perhubungan Provinsi Jawa Barat / Simpang Laswi Gatot Subroto 1",
+					"directionLabel": "Cicadas -> Elang",
+					"alightStop": "Halte Kantor Kelurahan Arjuna"
+				}
+			],
+			"alternativeNote": "Alternatif tanpa transit MJT: tetap di Koridor 5 hingga Halte ITB Ganesha B (2.366 m ke venue) lalu lanjut transportasi daring singkat melintasi Flyover Pasupati ke Pasteur."
+		},
+		{
+			"id": "baleendah-buah-batu",
+			"label": "Baleendah / Buah Batu",
+			"shortLabel": "Baleendah / Buah Batu",
+			"summary": "Rute langsung Koridor 3 dari Baleendah, Bojongsoang, dan Buah Batu menuju Jalan Pajajaran, atau transit ke Feeder 2 di Stasiun Bandung.",
+			"corridors": [
+				"3",
+				"FD2"
+			],
+			"transferStop": "Stasiun Bandung (opsional agar lebih dekat)",
+			"recommendedStopName": "SDN Pajajaran",
+			"recommendedStopDistanceMeters": 1912,
+			"recommendedStopWalkMinutes": 24,
+			"steps": [
+				{
+					"corridorRef": "3",
+					"corridorCode": "K3",
+					"type": "bus",
+					"action": "Naik langsung tanpa transit",
+					"boardStop": "Halte Baleendah / Borma Bojongsoang / Pasar Kordon A / Bangunan Mart A (Buah Batu)",
+					"directionLabel": "Baleendah -> BEC",
+					"alightStop": "Halte SDN Pajajaran"
+				}
+			],
+			"alternativeNote": "Ingin turun lebih dekat sekitar 225 m? Turun dari Koridor 3 di Halte Stasiun Bandung (halte bersama 0 m), lalu sambung Feeder 2 (arah Elang) ke Halte Kantor Kelurahan Arjuna (1687 m, sekitar 22 menit jalan kaki)."
+		},
+		{
+			"id": "soreang-leuwipanjang",
+			"label": "Soreang / Leuwipanjang",
+			"shortLabel": "Soreang / Leuwipanjang",
+			"summary": "Dari Soreang naik Koridor 1 via Tol Soroja ke Terminal Leuwipanjang, lanjut Koridor 4 dan sambung Feeder 2 di SMK Negeri 1 Bandung.",
+			"corridors": [
+				"1",
+				"4",
+				"FD2"
+			],
+			"transferStop": "Terminal Leuwipanjang & SMK Negeri 1 Bandung",
+			"recommendedStopName": "Kantor Kelurahan Arjuna",
+			"recommendedStopDistanceMeters": 1687,
+			"recommendedStopWalkMinutes": 22,
+			"steps": [
+				{
+					"corridorRef": "1",
+					"corridorCode": "K1",
+					"type": "bus",
+					"action": "Khusus keberangkatan Soreang",
+					"boardStop": "Halte Pasar Ikan Modern / Samsat Soreang",
+					"directionLabel": "Soreang -> Leuwipanjang",
+					"alightStop": "Halte Terminal Leuwipanjang"
+				},
+				{
+					"corridorRef": "4",
+					"corridorCode": "K4",
+					"type": "bus",
+					"action": "Naik dari Terminal Leuwipanjang",
+					"boardStop": "Halte Terminal Leuwipanjang",
+					"directionLabel": "Terminal Leuwipanjang -> UNPAD Dipatiukur",
+					"alightStop": "Halte SMK Negeri 1 Bandung"
+				},
+				{
+					"corridorRef": "FD2",
+					"corridorCode": "FD2",
+					"type": "feeder",
+					"action": "Transit di halte bersama (0 m)",
+					"boardStop": "Halte SMK Negeri 1 Bandung",
+					"directionLabel": "Cicadas -> Elang",
+					"alightStop": "Halte Kantor Kelurahan Arjuna"
+				}
+			],
+			"alternativeNote": "Jika berangkat langsung dari Terminal Leuwipanjang tanpa transit kedua, Anda juga dapat tetap di Koridor 4 sampai Halte STHB (2.226 m dari venue)."
+		},
+		{
+			"id": "dago-dipatiukur",
+			"label": "Dago / Dipatiukur",
+			"shortLabel": "Dago / Dipatiukur",
+			"summary": "Naik Koridor 4 dari Dipatiukur/Dago menuju pusat kota (Bank Indonesia / Perintis Kemerdekaan), lalu sambung Feeder 2 arah Elang.",
+			"corridors": [
+				"4",
+				"FD2"
+			],
+			"transferStop": "Bank Indonesia -> Perintis Kemerdekaan",
+			"recommendedStopName": "Kantor Kelurahan Arjuna",
+			"recommendedStopDistanceMeters": 1687,
+			"recommendedStopWalkMinutes": 22,
+			"steps": [
+				{
+					"corridorRef": "4",
+					"corridorCode": "K4",
+					"type": "bus",
+					"action": "Naik Bus Utama",
+					"boardStop": "Halte Dipatiukur / RS Santo Borromeus B / Taman Radio B",
+					"directionLabel": "UNPAD Dipatiukur -> Terminal Leuwipanjang",
+					"alightStop": "Halte Bank Indonesia"
+				},
+				{
+					"corridorRef": "FD2",
+					"corridorCode": "FD2",
+					"type": "feeder",
+					"action": "Jalan kaki transit sekitar 145 m",
+					"boardStop": "Halte Perintis Kemerdekaan",
+					"directionLabel": "Cicadas -> Elang",
+					"alightStop": "Halte Kantor Kelurahan Arjuna"
+				}
+			],
+			"alternativeNote": "Alternatif titik transit: turun dari Koridor 4 di Halte Pasar Baru lalu jalan sekitar 120 m ke Halte Stasiun Timur untuk naik Feeder 2 (arah Elang)."
+		}
+	]
+}

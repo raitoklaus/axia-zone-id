@@ -1,0 +1,392 @@
+/* Modular Metro Jabar Trans (MJT) Event Venue Transit Guide Styles
+ * Inherits 2.5D Fan Stage / Axia Event Portal custom properties with standalone fallbacks */
+
+.mjt-guide {
+	--mjt-accent: var(--ep-accent, #0c6fc4);
+	--mjt-accent-text: var(--ep-accent-text, #0c6fc4);
+	--mjt-on-accent: var(--ep-on-accent, #ffffff);
+	--mjt-secondary: var(--ep-secondary, #c22774);
+	--mjt-secondary-text: var(--ep-secondary-text, #a61c60);
+	--mjt-surface: var(--ep-surface, #ffffff);
+	--mjt-surface-alt: var(--ep-surface-alt, #f0f6fc);
+	--mjt-ink: var(--ep-ink, #2b314a);
+	--mjt-muted: var(--ep-muted, #4a5170);
+	--mjt-border: var(--ep-border, rgba(47, 53, 80, 0.16));
+	--mjt-control-border: #64708c;
+	--mjt-slate: var(--axia-slate, #2f3550);
+	--mjt-mint: var(--axia-mint, #3ee6d0);
+	--mjt-shadow: var(--axia-card-shadow, 0 10px 24px -8px rgba(47, 53, 80, 0.14));
+	color: var(--mjt-ink);
+}
+
+:root.dark .mjt-guide {
+	--mjt-control-border: #7c90b3;
+	--mjt-secondary-text: var(--ep-secondary-text, #f48fb1);
+}
+
+/* Workbench Grid: Mobile stacked -> Tablet refined -> Desktop asymmetric 2-column */
+.mjt-workbench {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1.25rem;
+	align-items: start;
+}
+
+@media (min-width: 1024px) {
+	.mjt-workbench {
+		grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.26fr);
+		gap: 1.5rem;
+	}
+
+	.mjt-map-stage-sticky {
+		position: sticky;
+		top: 5.5rem;
+	}
+}
+
+/* Native accessible select matching 2.5D Fan Stage chrome (3:1+ boundary contrast) */
+.mjt-select {
+	width: 100%;
+	min-height: 46px;
+	padding: 0.625rem 2.5rem 0.625rem 0.875rem;
+	border-radius: 0.75rem;
+	border: 1.5px solid var(--mjt-control-border);
+	background-color: var(--mjt-surface);
+	color: var(--mjt-ink);
+	font-size: 0.9375rem;
+	font-weight: 600;
+	line-height: 1.35;
+	appearance: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%232b314a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 0.75rem center;
+	background-size: 1.15rem;
+	transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+:root.dark .mjt-select {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23f1f5f9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+}
+
+.mjt-select:hover {
+	border-color: var(--mjt-accent-text);
+}
+
+/* Origin Quick-Pick Buttons (2 columns on >=640px, 1-2 fluid on mobile) */
+.mjt-origin-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+	gap: 0.5rem;
+}
+
+.mjt-chip-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 0.5rem;
+	min-height: 44px;
+	padding: 0.55rem 0.85rem;
+	border-radius: 0.75rem;
+	border: 1.5px solid var(--mjt-control-border);
+	background-color: var(--mjt-surface);
+	color: var(--mjt-ink);
+	font-size: 0.8125rem;
+	font-weight: 700;
+	line-height: 1.25;
+	text-align: left;
+	transition:
+		background-color 0.18s cubic-bezier(0.2, 0.65, 0.36, 1),
+		color 0.18s cubic-bezier(0.2, 0.65, 0.36, 1),
+		border-color 0.18s ease,
+		transform 0.18s ease;
+}
+
+.mjt-chip-btn:hover {
+	border-color: #444466;
+	background-color: #444466;
+	color: #77eedd;
+}
+
+.mjt-chip-btn:active {
+	transform: translateY(1px);
+}
+
+.mjt-chip-btn[aria-pressed="true"] {
+	background-color: var(--mjt-accent);
+	border-color: var(--mjt-accent);
+	color: var(--mjt-on-accent);
+	box-shadow: 0 6px 14px -4px rgba(12, 111, 196, 0.38);
+}
+
+/* Layer Filter Segmented Toolbar */
+.mjt-filter-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.mjt-filter-pill {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.4rem;
+	min-height: 44px;
+	padding: 0.5rem 0.95rem;
+	border-radius: 9999px;
+	border: 1.5px solid var(--mjt-control-border);
+	background-color: var(--mjt-surface);
+	color: var(--mjt-ink);
+	font-family: var(--font-montserrat, "Montserrat", system-ui, sans-serif);
+	font-size: 0.75rem;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	transition:
+		background-color 0.18s cubic-bezier(0.2, 0.65, 0.36, 1),
+		color 0.18s cubic-bezier(0.2, 0.65, 0.36, 1),
+		border-color 0.18s ease;
+}
+
+.mjt-filter-pill:hover {
+	background-color: #444466;
+	border-color: #444466;
+	color: #77eedd;
+}
+
+.mjt-filter-pill[aria-pressed="true"] {
+	background-color: var(--mjt-slate);
+	border-color: var(--mjt-slate);
+	color: #ffffff;
+}
+
+:root.dark .mjt-filter-pill[aria-pressed="true"] {
+	background-color: var(--mjt-accent);
+	border-color: #5ce1ff;
+	color: #ffffff;
+}
+
+/* Corridor Code Badge (WCAG AA >= 4.6:1 white text on corridor color) */
+.mjt-corridor-badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem;
+	min-width: 2.35rem;
+	padding: 0.2rem 0.5rem;
+	border-radius: 0.375rem;
+	font-family: var(--font-montserrat, "Montserrat", system-ui, sans-serif);
+	font-size: 0.72rem;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	color: #ffffff;
+	line-height: 1.2;
+	flex-shrink: 0;
+}
+
+.mjt-corridor-badge--feeder {
+	border: 1.5px dashed rgba(255, 255, 255, 0.82);
+}
+
+/* Leaflet Map Canvas Container (responsive height, never 100vh scroll trap) */
+.mjt-map-wrapper {
+	position: relative;
+	width: 100%;
+	min-height: 360px;
+	height: 52svh;
+	max-height: 440px;
+	background-color: var(--mjt-surface-alt);
+	border-top: 1px solid var(--mjt-border);
+	border-bottom: 1px solid var(--mjt-border);
+	z-index: 1;
+}
+
+@media (min-width: 640px) {
+	.mjt-map-wrapper {
+		min-height: 440px;
+		height: 56svh;
+		max-height: 520px;
+	}
+}
+
+@media (min-width: 1024px) {
+	.mjt-map-wrapper {
+		min-height: 510px;
+		height: 62svh;
+		max-height: 600px;
+	}
+}
+
+.mjt-map-canvas {
+	width: 100%;
+	height: 100%;
+	z-index: 1;
+	font-family: var(--font-inter, system-ui, sans-serif);
+}
+
+:root.dark .mjt-map-canvas :global(.leaflet-tile-pane) {
+	filter: invert(92%) hue-rotate(180deg) brightness(95%) contrast(92%);
+}
+
+/* Accessible 44x44px Leaflet Zoom & Popup Close Controls (R-03) */
+.mjt-map-canvas :global(.leaflet-bar) {
+	border: 1.5px solid var(--mjt-control-border) !important;
+	border-radius: 0.65rem !important;
+	overflow: hidden;
+	box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18) !important;
+}
+
+.mjt-map-canvas :global(.leaflet-bar a) {
+	width: 44px !important;
+	height: 44px !important;
+	line-height: 42px !important;
+	background-color: var(--mjt-surface) !important;
+	color: var(--mjt-ink) !important;
+	font-weight: 800 !important;
+	border-bottom-color: var(--mjt-border) !important;
+}
+
+.mjt-map-canvas :global(.leaflet-bar a:hover) {
+	background-color: #444466 !important;
+	color: #77eedd !important;
+}
+
+.mjt-map-canvas :global(.leaflet-popup-content-wrapper) {
+	background-color: var(--mjt-surface);
+	color: var(--mjt-ink);
+	border: 1.5px solid var(--mjt-border);
+	border-radius: 0.875rem;
+	box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.28);
+	padding: 0;
+}
+
+.mjt-map-canvas :global(.leaflet-popup-tip) {
+	background-color: var(--mjt-surface);
+}
+
+.mjt-map-canvas :global(.leaflet-popup-content) {
+	margin: 0.875rem 1rem;
+	line-height: 1.45;
+	min-width: 220px;
+	max-width: 280px;
+}
+
+.mjt-map-canvas :global(.leaflet-container a.leaflet-popup-close-button) {
+	width: 44px !important;
+	height: 44px !important;
+	line-height: 40px !important;
+	font-size: 22px !important;
+	color: var(--mjt-ink) !important;
+	top: 2px !important;
+	right: 2px !important;
+	border-radius: 0.5rem;
+}
+
+.mjt-map-canvas :global(.leaflet-container a.leaflet-popup-close-button:hover) {
+	background-color: var(--mjt-surface-alt) !important;
+	color: var(--mjt-accent-text) !important;
+}
+
+/* Custom DivIcon Markers (Venue Pin & Nearest Stop Pin) */
+:global(.mjt-venue-marker-wrap),
+:global(.mjt-stop-marker-wrap) {
+	background: transparent !important;
+	border: 0 !important;
+}
+
+:global(.mjt-venue-pin) {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 42px;
+	height: 42px;
+	border-radius: 9999px;
+	background: linear-gradient(135deg, #c22774 0%, #0c6fc4 100%);
+	color: #ffffff;
+	border: 3px solid #ffffff;
+	box-shadow: 0 6px 16px rgba(15, 23, 42, 0.36);
+}
+
+:global(.mjt-nearest-stop-pin) {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 9999px;
+	background-color: #0c6fc4;
+	color: #ffffff;
+	border: 2.5px solid #ffffff;
+	box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+	font-family: var(--font-montserrat, "Montserrat", sans-serif);
+	font-size: 0.75rem;
+	font-weight: 800;
+}
+
+:global(.mjt-nearest-stop-pin--bus) {
+	background-color: #6b21a8;
+}
+
+/* Step Timeline inside Origin Guide Card */
+.mjt-step-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.mjt-step-card {
+	padding: 0.875rem 1rem;
+	border-radius: 0.75rem;
+	background-color: var(--mjt-surface-alt);
+	border: 1px solid var(--mjt-border);
+}
+
+/* Nearest Stop Row Button */
+.mjt-stop-card-btn {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	padding: 1rem;
+	border-radius: 0.875rem;
+	border: 1.5px solid var(--mjt-control-border);
+	background-color: var(--mjt-surface);
+	color: var(--mjt-ink);
+	text-align: left;
+	transition:
+		border-color 0.18s ease,
+		background-color 0.18s ease,
+		transform 0.18s ease;
+}
+
+.mjt-stop-card-btn:hover {
+	border-color: var(--mjt-accent-text);
+	background-color: var(--mjt-surface-alt);
+}
+
+.mjt-stop-card-btn[aria-pressed="true"] {
+	border-color: var(--mjt-accent-text);
+	box-shadow: 0 0 0 2px var(--mjt-accent-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mjt-chip-btn,
+	.mjt-filter-pill,
+	.mjt-select,
+	.mjt-stop-card-btn {
+		transition: none !important;
+		transform: none !important;
+	}
+}
+
+@media (forced-colors: active) {
+	.mjt-chip-btn,
+	.mjt-filter-pill,
+	.mjt-select,
+	.mjt-stop-card-btn,
+	.mjt-corridor-badge {
+		border: 1.5px solid CanvasText !important;
+	}
+}

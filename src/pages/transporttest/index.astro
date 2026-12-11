@@ -1,0 +1,85 @@
+---
+import PortalFooter from "@/components/event-portal/PortalFooter.astro";
+import PortalHeader, {
+	type PortalNavLink,
+} from "@/components/event-portal/PortalHeader.astro";
+import MjtTransportGuide from "@/components/transport/MjtTransportGuide.svelte";
+import { eventPortalConfig } from "@/config/eventPortalConfig";
+import EventPortalLayout from "@/layouts/EventPortalLayout.astro";
+import { url } from "@/utils/url-utils";
+
+const pageTitle =
+	"Panduan Transportasi MJT: 2.5D Fan Stage | Axia Event Portal";
+const pageDescription =
+	"Panduan interaktif transportasi umum Metro Jabar Trans (Bus Koridor K1-K6 & Feeder FD1-FD2) menuju lokasi event 2.5D Fan Stage di Jl. Dr. Djunjunan No.126-128, Kota Bandung.";
+
+const navLinks: PortalNavLink[] = [
+	{ label: "Perencana Rute", href: "#perencana-rute" },
+	{ label: "Peta MJT", href: "#peta-mjt" },
+	{ label: "Halte Terdekat", href: "#halte-terdekat" },
+	{ label: "Daftar Koridor", href: "#daftar-koridor" },
+	{ label: "2.5D Fan Stage", href: url("/2.5D-Fanstage/") },
+];
+---
+
+<EventPortalLayout
+	title={pageTitle}
+	description={pageDescription}
+	ogImagePath="/og/events/2.5D-Fanstage.jpg"
+	themeMode="light"
+	accentColor="#0c6fc4"
+	secondaryColor="#c22774"
+	favicon="/uploads/DP.webp"
+	bypassPasswordGate={true}
+>
+	<meta slot="head" name="robots" content="noindex, nofollow" />
+	<meta slot="head" name="color-scheme" content="light dark" />
+
+	<div id="top" class="flex flex-col min-h-dvh">
+		<PortalHeader
+			brandTitle="2.5D Fan Stage"
+			brandSubtitle="Panduan Transportasi MJT"
+			logoImage="/uploads/Logo.webp"
+			brandDisplay="logo"
+			brandHref="#top"
+			navLinks={navLinks}
+			drawerLinks={navLinks}
+			primaryActionLabel="Halaman Event"
+			primaryActionHref={url("/2.5D-Fanstage/")}
+			isEditionPage={true}
+			overDarkHero={false}
+		/>
+
+		<main
+			id="main-content"
+			class="flex-1 pt-20 md:pt-24 pb-12"
+			data-pagefind-ignore
+		>
+			<div class="ep-container">
+				<MjtTransportGuide
+					client:load
+					configUrl="./transport-config.json"
+					geojsonUrl="./mjt-routes.geojson"
+					leafletCssUrl="./vendor/leaflet/leaflet.css"
+					leafletJsUrl="./vendor/leaflet/leaflet.js"
+				/>
+			</div>
+		</main>
+
+		<PortalFooter
+			brandTitle="2.5D Fan Stage"
+			footerNote={`Presented by Wibu Baleendah. ${eventPortalConfig.footerNote}`}
+			extraLinks={[
+				{
+					label: "Microsite 2.5D Fan Stage",
+					href: url("/2.5D-Fanstage/"),
+				},
+				{
+					label: "PIS Real-Time MJT",
+					href: "https://mjt.trans.my.id/pis",
+					external: true,
+				},
+			]}
+		/>
+	</div>
+</EventPortalLayout>
