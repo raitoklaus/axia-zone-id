@@ -99,6 +99,11 @@ guests:
     wikiSlug: ''
     socialLabel: Instagram
     socialUrl: https://www.instagram.com/shine_ourstars/
+    socials: []
+    memberSocials:
+      - label: '@Taku.Cos'
+        url: https://instagram.com/Taku.Cos
+        platform: ''
   - name: GOU:PLAY!
     role: Touken Ranbu Cover Performance
     tier: Touken Ranbu
@@ -113,6 +118,8 @@ guests:
     wikiSlug: ''
     socialLabel: Instagram
     socialUrl: https://www.instagram.com/azurememoir/
+    socials: []
+    memberSocials: []
   - name: 'Climax: Mellow Affection'
     role: Ensemble Stars Cover Performer
     tier: Ensemble Stars!
@@ -128,6 +135,8 @@ guests:
     wikiSlug: ''
     socialLabel: Instagram
     socialUrl: https://www.instagram.com/climax.es_/
+    socials: []
+    memberSocials: []
   - name: Assemble Star !! Bandung Community
     role: Ensemble Stars! Cover Performer
     tier: Ensemble Stars!
@@ -146,6 +155,8 @@ guests:
     wikiSlug: ''
     socialLabel: ''
     socialUrl: ''
+    socials: []
+    memberSocials: []
   - name: Kuru Kuru
     role: K-Pop Demon Hunter Band Performer
     tier: K-Pop Demon Hunter
@@ -157,6 +168,8 @@ guests:
     wikiSlug: ''
     socialLabel: Instagram
     socialUrl: https://www.instagram.com/kurukuru_band/
+    socials: []
+    memberSocials: []
   - name: Nashi Ari
     role: GBC/TOGENASHI TOGEARI Cover Band
     tier: Girls Band Cry
@@ -171,6 +184,8 @@ guests:
     wikiSlug: ''
     socialLabel: Instagram
     socialUrl: https://www.instagram.com/nashiari.band/
+    socials: []
+    memberSocials: []
   - name: Madu Kerja
     role: HoneyWorks Cover Band
     tier: HoneyWorks
@@ -182,6 +197,8 @@ guests:
     wikiSlug: ''
     socialLabel: ''
     socialUrl: ''
+    socials: []
+    memberSocials: []
   - name: The LOST
     role: MyGO!!!!! Cover Band
     tier: Bang Dream!
@@ -193,6 +210,8 @@ guests:
     wikiSlug: ''
     socialLabel: ''
     socialUrl: ''
+    socials: []
+    memberSocials: []
   - name: Kawaneko
     role: Aikatsu Cover Performer
     tier: Aikatsu
@@ -204,6 +223,8 @@ guests:
     wikiSlug: ''
     socialLabel: ''
     socialUrl: ''
+    socials: []
+    memberSocials: []
   - name: Mirakuru
     role: Project Sekai Cover Performer
     tier: Project Sekai
@@ -215,6 +236,8 @@ guests:
     wikiSlug: ''
     socialLabel: ''
     socialUrl: ''
+    socials: []
+    memberSocials: []
   - name: DYN4MIX
     role: D4DJ Cover Performer
     tier: D4DJ
@@ -231,6 +254,8 @@ guests:
     wikiSlug: ''
     socialLabel: ''
     socialUrl: ''
+    socials: []
+    memberSocials: []
   - name: UltraFlow
     role: Project Sekai Cover Performer
     tier: Project Sekai
@@ -246,6 +271,8 @@ guests:
     wikiSlug: ''
     socialLabel: Instagram
     socialUrl: https://www.instagram.com/ultraflow.ofc/
+    socials: []
+    memberSocials: []
   - name: Tracen Top Stars
     role: 'Umamusume: Pretty Derby Cover Performer'
     tier: 'Umamusume: Pretty Derby'
@@ -260,6 +287,8 @@ guests:
     wikiSlug: ''
     socialLabel: Instagram
     socialUrl: https://instagram.com/aroundsenkai
+    socials: []
+    memberSocials: []
   - name: Hyper Twinnie
     role: Vocaloid Cover Performer
     tier: Vocaloid
@@ -277,6 +306,8 @@ guests:
     wikiSlug: ''
     socialLabel: Instagram
     socialUrl: https://www.instagram.com/hyper.twinnie/
+    socials: []
+    memberSocials: []
   - name: UtaOdo
     role: Random Play Dance
     tier: Random Play Dance
@@ -288,6 +319,8 @@ guests:
     wikiSlug: ''
     socialLabel: ''
     socialUrl: https://instagram.com/hayu.utaodo
+    socials: []
+    memberSocials: []
 rundown:
   - day: Day 1 (Sat)
     time: 10:00 - 11:00
