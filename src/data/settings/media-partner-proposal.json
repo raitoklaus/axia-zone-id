@@ -1,0 +1,120 @@
+{
+	"editionSlug": "2.5D-Fanstage",
+	"status": "OPEN",
+	"deadlineLabel": "16 Januari 2027 (H-14)",
+	"closedMessage": "Pendaftaran Media Partner dan Community Partner untuk edisi ini telah ditutup. Terima kasih atas antusiasme rekan-rekan media dan komunitas. Hubungi panitia melalui Instagram resmi untuk informasi kolaborasi edisi berikutnya.",
+	"proposalTitle": "Proposal Kemitraan Media & Komunitas",
+	"heroSubtitle": "Ajak audiens dan komunitasmu menjadi bagian dari perayaan panggung cover 2.5D dua hari di Bhumi Kiwari, Bandung. Simak ringkasan program, paket kolaborasi, aturan liputan, dan alur pendaftaran 1-PIC di halaman ini.",
+	"keyVisualImage": "",
+	"googleFormUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfHgcAiu572CTlNJruycF5KeCKTjv69Z3HztdKwo0uASGwBEA/viewform?usp=publish-editor",
+	"pressKitUrl": "",
+	"pressKitAssets": [
+		{
+			"label": "Logo Resmi 2.5D Fan Stage (PNG/WebP)",
+			"description": "Logo utama transparan untuk penempatan di poster, thumbnail, dan materi publikasi."
+		},
+		{
+			"label": "Key Visual & Poster Promosi",
+			"description": "Aset key visual resolusi tinggi untuk kebutuhan Feeds, Stories, Reels, dan artikel berita."
+		},
+		{
+			"label": "Template Caption & Fact Sheet",
+			"description": "Ringkasan informasi resmi acara (tanggal, venue, HTM, dan akun penyelenggara)."
+		},
+		{
+			"label": "Aset Grafis Lineup & Program",
+			"description": "Materi visual lineup penampil Day 1 & Day 2 serta informasi kompetisi utama."
+		}
+	],
+	"factSheetOverride": "",
+	"day1Highlight": "Panggung cover fandom Ensemble Stars!, Touken Ranbu, Girls Band Cry, HoneyWorks, K-Pop Demon Hunter, dan MyGO!!!!! bersama 8 penampil terpilih.",
+	"day2Highlight": "Panggung cover Project Sekai, Aikatsu, D4DJ, Umamusume, Vocaloid, serta sesi Random Play Dance bersama UtaOdo.",
+	"parkingHighlight": "Pasteur - parkir flat Rp 2.000",
+	"packages": [
+		{
+			"id": "media-partner",
+			"name": "Media Partner",
+			"badge": "Media & Pers",
+			"summary": "Untuk portal berita ACG, kanal konten jejepangan, fotografer event, dan media digital aktif.",
+			"visible": true,
+			"requirements": [
+				"Minimal 10.000 reach/views dalam 30 hari terakhir (melampirkan tangkapan layar insight).",
+				"Kanal media sosial, situs web, atau portal aktif minimal 3 bulan terakhir.",
+				"Memiliki fokus konten ACG, jejepangan, cosplay, musik, atau event kreatif."
+			],
+			"obligations": [
+				"Publikasi materi promosi pra-acara pada Feeds, Stories, dan/atau Reels sesuai jadwal koordinasi panitia.",
+				"Melakukan liputan on-site saat acara berlangsung atau mengolah publikasi menggunakan aset resmi panitia.",
+				"Mengunggah minimal 1 konten after-event (artikel, galeri foto, atau video recap) maksimal H+7 setelah acara."
+			],
+			"benefits": [
+				"3x 2-Day Free Pass untuk tim peliput terdaftar.",
+				"Pencantuman logo media di poster resmi, banner acara, dan layar LED panggung.",
+				"Kolaborasi (collab post) dan mention di akun Instagram resmi penyelenggara.",
+				"MC adlibs dan penyebutan nama media selama rangkaian acara berlangsung."
+			]
+		},
+		{
+			"id": "community-partner",
+			"name": "Community Partner",
+			"badge": "Komunitas Hobi",
+			"summary": "Untuk komunitas fandom 2.5D, cosplay, dance cover, band, dan lingkaran hobi Bandung/Jawa Barat.",
+			"visible": true,
+			"requirements": [
+				"Komunitas hobi aktif berdomisili di Bandung atau Jawa Barat.",
+				"Memiliki minimal 25 anggota aktif di grup atau kanal komunitas.",
+				"Memiliki 1 orang PIC utama yang dapat dihubungi untuk koordinasi."
+			],
+			"obligations": [
+				"Membagikan update informasi acara secara berkala di grup internal maupun kanal publik komunitas.",
+				"Mendorong dan mengoordinasikan kehadiran minimal 10 peserta dari anggota komunitas."
+			],
+			"benefits": [
+				"2-3x 2-Day PIC Free Pass untuk pengurus atau koordinator komunitas.",
+				"Pencantuman logo komunitas di materi promosi dan media partner board.",
+				"MC shoutouts dari panggung utama selama acara berlangsung.",
+				"Prioritas slot kegiatan gathering komunitas atau mini-booth (selama kuota tersedia).",
+				"Kode redeem diskon tiket khusus bagi anggota komunitas."
+			]
+		}
+	],
+	"coverageRules": {
+		"allowed": [
+			"Mengambil foto dan video di area publik dan area panggung tanpa lampu flash.",
+			"Mengajukan permintaan wawancara penampil, juri, atau panitia maksimal H-5 sebelum acara.",
+			"Menggunakan akses pers sesuai identitas PIC dan tim yang telah disetujui panitia.",
+			"Meminta izin terlebih dahulu sebelum memotret atau merekam cosplayer maupun pengunjung secara close-up."
+		],
+		"prohibited": [
+			"Menggunakan lampu flash saat sesi panggung, kompetisi Cover Sing, maupun Cover Dance berlangsung.",
+			"Memindahtangankan, meminjamkan, atau memperjualbelikan Media/PIC Pass (pass bersifat non-transferable).",
+			"Memotong antrean masuk venue, antrean tenant, atau jalur penonton lainnya.",
+			"Memotret atau merekam pengunjung, cosplayer, maupun penampil yang menyatakan menolak.",
+			"Melakukan registrasi pers secara mendadak di lokasi acara (tidak tersedia registrasi pers on-site)."
+		]
+	},
+	"picChecklist": [
+		"Tunjuk 1 orang PIC utama per media atau komunitas untuk mengisi formulir dan menerima konfirmasi.",
+		"Siapkan file logo resolusi tinggi (PNG/WebP latar transparan) serta tautan kanal media/komunitas aktif.",
+		"Siapkan bukti insight jangkauan 30 hari terakhir (untuk Media Partner) atau estimasi jumlah anggota (untuk Community Partner).",
+		"Pastikan pengajuan dikirim sebelum batas waktu H-14 dan siapkan jadwal wawancara maksimal H-5 jika diperlukan."
+	],
+	"faq": [
+		{
+			"question": "Berapa lama proses kurasi setelah mengisi Google Form?",
+			"answer": "Tim panitia melakukan kurasi dalam 3-5 hari kerja setelah formulir diterima. Hasil persetujuan beserta panduan teknis akan dikirimkan kepada PIC melalui WhatsApp atau Email yang didaftarkan."
+		},
+		{
+			"question": "Bagaimana prosedur pengambilan Media Pass atau PIC Pass di lokasi acara?",
+			"answer": "Pass diambil langsung on-site di meja registrasi/media desk oleh PIC terdaftar dengan menunjukkan kartu identitas asli (KTP/KTM) serta bukti publikasi materi promosi yang telah disepakati."
+		},
+		{
+			"question": "Kapan batas akhir pendaftaran Media Partner dan Community Partner?",
+			"answer": "Pendaftaran ditutup paling lambat H-14 sebelum hari acara (16 Januari 2027) atau lebih cepat apabila kuota kemitraan telah terpenuhi. Tidak ada pendaftaran pers on-site."
+		},
+		{
+			"question": "Apakah tim media bisa mengajukan sesi wawancara dengan penampil atau panitia?",
+			"answer": "Bisa. Permintaan jadwal wawancara wajib diajukan paling lambat H-5 sebelum acara melalui PIC koordinasi panitia agar dapat disesuaikan dengan rundown panggung dan persetujuan penampil."
+		}
+	]
+}

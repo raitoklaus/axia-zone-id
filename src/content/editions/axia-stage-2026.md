@@ -424,7 +424,7 @@ registrations:
     prizePool: ''
     description: Yuk kolaborasi bareng jadi community atau media partner resmi 2.5D Fan Stage.
     formUrl: https://docs.google.com/forms/d/e/1FAIpQLSfHgcAiu572CTlNJruycF5KeCKTjv69Z3HztdKwo0uASGwBEA/viewform?usp=publish-editor
-    rulesUrl: ''
+    rulesUrl: /2.5D-Fanstage/media-partner/
   - title: Circle Booth Registration
     category: Booth Registration
     status: tba

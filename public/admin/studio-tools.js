@@ -258,6 +258,26 @@
 				firstField: "announcements",
 			},
 		],
+		mediaPartnerProposal: [
+			{
+				id: "status",
+				label: "Status & Hero",
+				sub: "Open/Closed, deadline & key visual",
+				firstField: "editionSlug",
+			},
+			{
+				id: "links",
+				label: "Forms & Press Kit",
+				sub: "Google Form, Press Kit & Fact Sheet",
+				firstField: "googleFormUrl",
+			},
+			{
+				id: "packages",
+				label: "Packages & Rules",
+				sub: "Partnership tracks, rules & FAQ",
+				firstField: "packages",
+			},
+		],
 		settings_music: [
 			{
 				id: "player",
@@ -729,6 +749,10 @@
 		{
 			label: "Settings: Event Portal Hub",
 			hash: "#/collections/settings/entries/settings_event_portal",
+		},
+		{
+			label: "Settings: Media Partner Proposal",
+			hash: "#/collections/settings/entries/mediaPartnerProposal",
 		},
 		{
 			label: "Settings: Music Player",

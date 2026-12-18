@@ -1385,6 +1385,74 @@ collections:
               - { label: "Iconify Icon", name: "icon", widget: "string", required: false, hint: "Format prefix:icon-name from bundled sets: fa7-brands, fa7-solid, fa7-regular, material-symbols, mingcute, mdi, simple-icons (e.g. fa7-brands:instagram)." }
           - { label: "Footer Note", name: "footerNote", widget: "string", required: false }
 
+      - name: mediaPartnerProposal
+        label: Media Partner Proposal (/2.5D-Fanstage/media-partner/)
+        file: src/data/settings/media-partner-proposal.json
+        format: json
+        fields:
+          - {
+              label: "Target Event Edition",
+              name: "editionSlug",
+              widget: "relation",
+              collection: "editions",
+              value_field: "{{slug}}",
+              display_fields: ["editionCode", "title"],
+              search_fields: ["title", "editionCode", "urlSlug"],
+              default: "2.5D-Fanstage",
+              required: true,
+              hint: "Edition whose live date, venue, HTM, lineup, and fandom list are synced into the proposal page.",
+            }
+          - { label: "Registration Status", name: "status", widget: "select", options: ["OPEN", "CLOSED"], default: "OPEN" }
+          - { label: "Submission Deadline Label", name: "deadlineLabel", widget: "string", default: "16 Januari 2027 (H-14)", required: false }
+          - { label: "Closed Registration Notice", name: "closedMessage", widget: "text", required: false }
+          - { label: "Proposal Title", name: "proposalTitle", widget: "string", required: true }
+          - { label: "Hero Description", name: "heroSubtitle", widget: "text", required: false }
+          - { label: "Key Visual Banner Override", name: "keyVisualImage", widget: "image", required: false, hint: "Optional. Leave blank to use the synced edition hero artwork." }
+          - { label: "Google Form Registration URL", name: "googleFormUrl", widget: "string", required: false }
+          - { label: "Press Kit Folder URL", name: "pressKitUrl", widget: "string", required: false, hint: "External Google Drive / Press Kit folder URL. Leave blank to show the Press Kit asset modal instead." }
+          - label: "Press Kit Asset Checklist (Modal Fallback)"
+            name: "pressKitAssets"
+            widget: "list"
+            required: false
+            summary: "{{fields.label}}"
+            fields:
+              - { label: "Asset Name", name: "label", widget: "string", required: true }
+              - { label: "Description", name: "description", widget: "text", required: false }
+          - { label: "Fact Sheet Override (Optional)", name: "factSheetOverride", widget: "text", required: false, hint: "Leave blank to auto-generate Fact Sheet text from the synced edition CMS data." }
+          - { label: "Day 1 Program Highlight", name: "day1Highlight", widget: "text", required: false }
+          - { label: "Day 2 Program Highlight", name: "day2Highlight", widget: "text", required: false }
+          - { label: "Location & Parking Metric", name: "parkingHighlight", widget: "string", required: false, default: "Pasteur - parkir flat Rp 2.000" }
+          - label: "Partnership Packages"
+            name: "packages"
+            widget: "list"
+            required: false
+            summary: "{{fields.name}} ({{fields.badge}})"
+            fields:
+              - { label: "Package ID", name: "id", widget: "string", required: true }
+              - { label: "Track Name", name: "name", widget: "string", required: true }
+              - { label: "Badge Label", name: "badge", widget: "string", required: false }
+              - { label: "Short Summary", name: "summary", widget: "text", required: false }
+              - { label: "Show Package on Page", name: "visible", widget: "boolean", default: true }
+              - { label: "Requirements (Syarat)", name: "requirements", widget: "list", required: false }
+              - { label: "Obligations (Kewajiban)", name: "obligations", widget: "list", required: false }
+              - { label: "Benefits (Benefit)", name: "benefits", widget: "list", required: false }
+          - label: "Coverage Rules (Aturan Liputan)"
+            name: "coverageRules"
+            widget: "object"
+            collapsed: false
+            fields:
+              - { label: "Allowed (Diperbolehkan)", name: "allowed", widget: "list", required: false }
+              - { label: "Prohibited (Dilarang)", name: "prohibited", widget: "list", required: false }
+          - { label: "1-PIC Pre-Submission Checklist", name: "picChecklist", widget: "list", required: false }
+          - label: "FAQ Items"
+            name: "faq"
+            widget: "list"
+            required: false
+            summary: "{{fields.question}}"
+            fields:
+              - { label: "Question", name: "question", widget: "string", required: true }
+              - { label: "Answer", name: "answer", widget: "text", required: true }
+
       - name: settings_music
         label: Music Player
         file: src/data/settings/music.json

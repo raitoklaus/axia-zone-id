@@ -10,7 +10,9 @@ import {
 
 export async function getStaticPaths() {
 	const editions = await getAllEditions();
-	const canonicalSlugs = new Set(editions.map((entry) => getEditionSlug(entry)));
+	const canonicalSlugs = new Set(
+		editions.map((entry) => getEditionSlug(entry)),
+	);
 	const paths: Array<{
 		params: { slug: string };
 		props: { entry: (typeof editions)[number]; isLowercaseAlias: boolean };

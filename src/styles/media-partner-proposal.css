@@ -1,0 +1,159 @@
+/* Media Partner Proposal Page Styles & Print Layout */
+
+.mp-proposal-header {
+	background-color: var(--ep-header-scrolled);
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+	border-bottom-color: var(--ep-border);
+}
+
+.mp-status-dot {
+	width: 0.55rem;
+	height: 0.55rem;
+	border-radius: 9999px;
+	display: inline-block;
+	flex-shrink: 0;
+}
+
+.mp-status-dot--open {
+	background-color: #10b981;
+	box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+}
+
+.mp-status-dot--closed {
+	background-color: #ef4444;
+	box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+}
+
+.mp-tablist {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	padding: 0.35rem;
+	border-radius: 9999px;
+	background-color: var(--ep-surface-alt);
+	border: 1px solid var(--ep-border);
+}
+
+.mp-tab-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	min-height: 40px;
+	padding: 0.45rem 1rem;
+	border-radius: 9999px;
+	border: 1px solid transparent;
+	background: transparent;
+	color: var(--ep-muted);
+	font-family: var(--font-montserrat, "Montserrat", sans-serif);
+	font-size: 0.78rem;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.mp-tab-btn:hover {
+	color: var(--ep-ink);
+}
+
+.mp-tab-btn[aria-selected="true"] {
+	background-color: var(--ep-accent);
+	color: var(--ep-on-accent);
+	box-shadow: 0 4px 12px rgba(12, 111, 196, 0.22);
+}
+
+.mp-kv-frame {
+	border-radius: 1rem;
+	overflow: hidden;
+	border: 1px solid var(--ep-border);
+	background-color: var(--ep-surface-alt);
+	box-shadow: var(--axia-card-shadow);
+}
+
+.mp-print-only-heading {
+	display: none;
+}
+
+@media print {
+	@page {
+		margin: 12mm 14mm;
+		size: A4;
+	}
+
+	html,
+	body.ep-body {
+		background: #ffffff !important;
+		color: #111827 !important;
+		font-size: 11pt !important;
+		line-height: 1.45 !important;
+	}
+
+	.mp-no-print,
+	.ep-sekai-parallax,
+	.ep-skip-link,
+	header,
+	footer,
+	dialog,
+	[data-mp-faq-toggle-wrap] {
+		display: none !important;
+	}
+
+	main {
+		padding-top: 0 !important;
+	}
+
+	.ep-section {
+		padding-block: 0.85rem !important;
+	}
+
+	.ep-container {
+		max-width: 100% !important;
+		padding-inline: 0 !important;
+	}
+
+	.axia-sekai-card,
+	.ep-faq-item,
+	.mp-kv-frame {
+		background: #ffffff !important;
+		color: #111827 !important;
+		border: 1px solid #cbd5e1 !important;
+		box-shadow: none !important;
+		backdrop-filter: none !important;
+		break-inside: avoid;
+	}
+
+	.ep-reveal,
+	.ep-reveal-card {
+		opacity: 1 !important;
+		transform: none !important;
+	}
+
+	[data-mp-print-show][hidden] {
+		display: block !important;
+	}
+
+	.mp-print-only-heading {
+		display: block !important;
+		margin-bottom: 0.5rem;
+		font-weight: 800;
+		color: #0f172a;
+	}
+
+	.ep-faq-item .ep-faq-answer {
+		display: block !important;
+	}
+
+	.axia-panel-watermark,
+	.axia-section-watermark-strip {
+		display: none !important;
+	}
+
+	a[href^="http"]::after {
+		content: " (" attr(href) ")";
+		font-size: 0.78em;
+		font-weight: 400;
+		color: #475569;
+		word-break: break-all;
+	}
+}

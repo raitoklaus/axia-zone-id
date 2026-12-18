@@ -1,0 +1,1046 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { Icon } from "astro-icon/components";
+import PortalFooter from "@/components/event-portal/PortalFooter.astro";
+import { eventPortalConfig } from "@/config/eventPortalConfig";
+import { buildAutoFactSheet } from "@/config/mediaPartnerProposalConfig";
+import EventPortalLayout from "@/layouts/EventPortalLayout.astro";
+import type { MediaPartnerProposalConfig } from "@/types/mediaPartnerProposal";
+import {
+	getEditionHref,
+	getEditionSlug,
+	resolveEditionLineup,
+} from "@/utils/event-portal-utils";
+import { url } from "@/utils/url-utils";
+import {
+	formatEventDateRange,
+	getAdmissionMeta,
+	normalizeInstagramLink,
+} from "@/utils/wiki-utils";
+
+import "@/styles/media-partner-proposal.css";
+
+interface Props {
+	entry: CollectionEntry<"editions">;
+	proposal: MediaPartnerProposalConfig;
+}
+
+const { entry, proposal } = Astro.props;
+const d = entry.data;
+const slug = getEditionSlug(entry);
+const editionHref = getEditionHref(entry);
+const ogEditionImagePath = `/og/events/${slug}.jpg`;
+
+const lineupMembers = await resolveEditionLineup(entry);
+const day1Lineup = lineupMembers.filter((m) => /day\s*1/i.test(m.day));
+const day2Lineup = lineupMembers.filter((m) => /day\s*2/i.test(m.day));
+const unassignedLineup = lineupMembers.filter(
+	(m) => !/day\s*[12]/i.test(m.day),
+);
+const resolvedDay1 = day1Lineup.length > 0 ? day1Lineup : unassignedLineup;
+const resolvedDay2 = day2Lineup;
+
+const rawFandoms = d.highlights.filter(
+	(h) => h.trim().toLowerCase() !== "2.5d content",
+);
+const fandoms = rawFandoms.length > 0 ? rawFandoms : d.highlights;
+
+const competitions = d.registrations.filter(
+	(r) =>
+		/competition|lomba/i.test(r.category) || /competition|lomba/i.test(r.title),
+);
+const competitionNames = competitions.map((c) => c.title);
+
+const dateRange = formatEventDateRange(d.startDate, d.endDate);
+const timeLabel = d.time ? `${d.time} ${d.timezone}` : "10:00 - 21:00 WIB";
+const admissionMeta = getAdmissionMeta(d.entryType, d.htm);
+const instagramLink = normalizeInstagramLink(d.instagram);
+
+const resolveAsset = (pathOrUrl: string): string => {
+	const clean = (pathOrUrl || "").trim();
+	if (!clean) return "";
+	return clean.startsWith("/") ? url(clean) : clean;
+};
+
+const logoSrc = resolveAsset(d.logoImage || eventPortalConfig.logoImage);
+const keyVisualSrc = resolveAsset(
+	proposal.keyVisualImage ||
+		d.heroImage ||
+		d.heroMobileImage ||
+		eventPortalConfig.heroFallbackImage,
+);
+
+const isValidExternalUrl = (value: string): boolean =>
+	/^https?:\/\//i.test((value || "").trim());
+const hasGoogleForm = isValidExternalUrl(proposal.googleFormUrl);
+const hasPressKitUrl =
+	isValidExternalUrl(proposal.pressKitUrl) ||
+	(proposal.pressKitUrl || "").trim().startsWith("/");
+const resolvedPressKitHref = hasPressKitUrl
+	? resolveAsset(proposal.pressKitUrl)
+	: "";
+
+const isOpen = proposal.status === "OPEN";
+const visiblePackages = proposal.packages.filter((p) => p.visible !== false);
+const activePackages =
+	visiblePackages.length > 0 ? visiblePackages : proposal.packages.slice(0, 1);
+
+const factSheetText =
+	proposal.factSheetOverride.trim() ||
+	buildAutoFactSheet(
+		entry,
+		lineupMembers.length,
+		fandoms,
+		competitionNames,
+		proposal,
+	);
+---
+
+<EventPortalLayout
+	title={`${proposal.proposalTitle} | ${d.title}`}
+	description={`${proposal.proposalTitle} untuk ${d.title} (${dateRange}) di ${d.venue}, ${d.city}.`}
+	ogImagePath={ogEditionImagePath}
+	themeMode={d.themeMode}
+	accentColor={d.primaryColor}
+	secondaryColor={d.secondaryColor}
+	surfaceTint={d.surfaceTint}
+	favicon={d.favicon}
+	bypassPasswordGate={d.bypassPasswordGate}
+>
+	<meta slot="head" name="robots" content="index, follow" />
+
+	<div id="top" class="flex flex-col min-h-dvh">
+		<!-- Minimal Sticky Proposal Header -->
+		<header id="mp-sticky-header" class="ep-header mp-proposal-header mp-no-print">
+			<div class="ep-container flex items-center justify-between gap-3 h-16 md:h-20">
+				<a
+					href={editionHref}
+					class="ep-header-brand flex items-center gap-2.5 min-h-[44px] min-w-0 no-underline"
+					aria-label={`Kembali ke halaman utama ${d.title}`}
+				>
+					{logoSrc ? (
+						<img
+							src={logoSrc}
+							alt={d.title}
+							width="160"
+							height="40"
+							class="h-8 sm:h-9 w-auto max-w-[150px] sm:max-w-[190px] object-contain block shrink-0"
+						/>
+					) : (
+						<span class="ep-heading-font font-extrabold text-sm md:text-base tracking-wider uppercase truncate">
+							{d.editionCode || d.title}
+						</span>
+					)}
+				</a>
+
+				<nav aria-label="Navigasi proposal" class="hidden md:flex items-center gap-5">
+					<a href="#event-snapshot" class="ep-nav-link">Event</a>
+					<a href="#paket-kemitraan" class="ep-nav-link">Paket</a>
+					<a href="#aturan-liputan" class="ep-nav-link">Aturan</a>
+					<a href="#daftar-partner" class="ep-nav-link">Daftar</a>
+				</nav>
+
+				<div class="flex items-center gap-2 shrink-0">
+					<button
+						type="button"
+						id="mp-theme-toggle"
+						aria-label="Ubah tema terang atau gelap"
+						class="inline-flex items-center justify-center min-h-[40px] min-w-[40px] px-2.5 rounded-full border border-(--ep-border) bg-(--ep-surface) text-(--ep-ink) hover:border-(--ep-accent) transition-colors"
+					>
+						<Icon name="material-symbols:dark-mode-outline-rounded" class="text-lg dark:hidden" aria-hidden="true" />
+						<Icon name="material-symbols:light-mode-outline-rounded" class="text-lg hidden dark:block" aria-hidden="true" />
+					</button>
+
+					<button
+						type="button"
+						id="mp-print-btn"
+						aria-label="Cetak atau simpan sebagai PDF"
+						class="ep-btn-outline text-xs py-2 px-3 min-h-[40px]"
+					>
+						<Icon name="material-symbols:print-outline-rounded" class="text-base" aria-hidden="true" />
+						<span class="hidden sm:inline">PDF</span>
+					</button>
+
+					{isOpen ? (
+						<a href="#daftar-partner" class="ep-btn-primary text-xs py-2 px-4 min-h-[40px]">
+							<span>Daftar</span>
+						</a>
+					) : (
+						<span class="inline-flex items-center min-h-[40px] px-3.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 border border-(--ep-border) ep-heading-font">
+							Ditutup
+						</span>
+					)}
+				</div>
+			</div>
+		</header>
+
+		<main id="main-content" class="flex-1 pt-24 md:pt-28 pb-12" data-pagefind-body>
+			<!-- 1. Cover Proposal Hero -->
+			<section class="ep-section pt-2 pb-8">
+				<div class="ep-container">
+					<div class="axia-sekai-card overflow-hidden p-5 sm:p-7 md:p-9">
+						<div class="grid gap-6 lg:grid-cols-12 lg:items-center">
+							<div class="lg:col-span-7 flex flex-col gap-4">
+								<div class="flex flex-wrap items-center gap-2.5">
+									<span
+										class:list={[
+											"inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider border ep-heading-font",
+											isOpen
+												? "bg-emerald-50 text-emerald-900 border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-200 dark:border-emerald-700/60"
+												: "bg-red-50 text-red-900 border-red-300 dark:bg-red-950/70 dark:text-red-200 dark:border-red-700/60",
+										]}
+									>
+										<span
+											class:list={[
+												"mp-status-dot",
+												isOpen ? "mp-status-dot--open" : "mp-status-dot--closed",
+											]}
+											aria-hidden="true"
+										></span>
+										<span>{isOpen ? "Pendaftaran Dibuka (OPEN)" : "Pendaftaran Ditutup (CLOSED)"}</span>
+									</span>
+									{proposal.deadlineLabel && (
+										<span class="px-3 py-1 rounded-full text-xs font-bold bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-muted)">
+											Batas Pengajuan: <strong class="text-(--ep-ink)">{proposal.deadlineLabel}</strong>
+										</span>
+									)}
+								</div>
+
+								<div>
+									<p class="ep-heading-font text-xs font-extrabold uppercase tracking-[0.14em] text-(--ep-accent-text) m-0 mb-1">
+										{d.title} · {d.organizer || "Wibu Baleendah"}
+									</p>
+									<h1
+										class="ep-heading-font text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-(--ep-ink) m-0 leading-tight"
+										data-pagefind-meta="title"
+									>
+										{proposal.proposalTitle}
+									</h1>
+								</div>
+
+								<p class="text-sm sm:text-base text-(--ep-muted) m-0 leading-relaxed max-w-2xl">
+									{proposal.heroSubtitle}
+								</p>
+
+								<!-- 3 Compact Info Cards: Date, Venue, HTM -->
+								<div class="grid gap-3 sm:grid-cols-3 pt-1">
+									<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3.5">
+										<p class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-accent-text) m-0 ep-heading-font">
+											Tanggal &amp; Jam
+										</p>
+										<p class="text-sm font-bold text-(--ep-ink) mt-1 mb-0">{dateRange}</p>
+										<p class="text-xs text-(--ep-muted) mt-0.5 mb-0">{timeLabel}</p>
+									</div>
+									<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3.5">
+										<p class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-accent-text) m-0 ep-heading-font">
+											Venue
+										</p>
+										<p class="text-sm font-bold text-(--ep-ink) mt-1 mb-0">{d.venue}</p>
+										<p class="text-xs text-(--ep-muted) mt-0.5 mb-0">{d.city}</p>
+									</div>
+									<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3.5">
+										<p class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-accent-text) m-0 ep-heading-font">
+											HTM Pengunjung
+										</p>
+										<p class="text-sm font-bold text-(--ep-ink) mt-1 mb-0">{admissionMeta.label}</p>
+										<p class="text-xs text-(--ep-muted) mt-0.5 mb-0">2-Day Community Stage</p>
+									</div>
+								</div>
+
+								<div class="flex flex-wrap items-center gap-3 pt-2 mp-no-print">
+									{isOpen && hasGoogleForm ? (
+										<a
+											href={proposal.googleFormUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="ep-btn-primary text-xs sm:text-sm"
+										>
+											<Icon name="material-symbols:open-in-new-rounded" class="text-lg" aria-hidden="true" />
+											<span>Daftar via Google Form</span>
+										</a>
+									) : isOpen ? (
+										<a href="#daftar-partner" class="ep-btn-primary text-xs sm:text-sm">
+											<span>Lihat Alur Pendaftaran</span>
+										</a>
+									) : (
+										<button
+											type="button"
+											disabled
+											class="min-h-[44px] px-5 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-neutral-200 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400 border border-(--ep-border) ep-heading-font"
+										>
+											Pendaftaran Ditutup
+										</button>
+									)}
+
+									<button
+										type="button"
+										data-mp-copy-factsheet
+										class="ep-btn-outline text-xs sm:text-sm"
+									>
+										<Icon name="material-symbols:content-copy-outline-rounded" class="text-lg" aria-hidden="true" />
+										<span data-mp-copy-label>Salin Fact Sheet</span>
+									</button>
+
+									<a
+										href={editionHref}
+										class="text-xs font-bold text-(--ep-accent-text) hover:underline px-2 py-2 no-underline"
+									>
+										&larr; Halaman Utama Event
+									</a>
+								</div>
+								<span class="sr-only" aria-live="polite" data-mp-copy-status></span>
+							</div>
+
+							{keyVisualSrc && (
+								<div class="lg:col-span-5">
+									<div class="mp-kv-frame aspect-[16/10] lg:aspect-[4/3]">
+										<img
+											src={keyVisualSrc}
+											alt={`Key Visual ${d.title}`}
+											width="960"
+											height="720"
+											loading="eager"
+											fetchpriority="high"
+											class="w-full h-full object-cover block"
+											style={`object-position: ${d.heroPosition || "50% 25%"};`}
+										/>
+									</div>
+								</div>
+							)}
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- 2. Snapshot & Program (#event-snapshot) -->
+			<section id="event-snapshot" class="ep-section pt-2">
+				<div class="ep-container flex flex-col gap-5">
+					<div class="axia-panel-header pb-2 border-b border-(--ep-border)">
+						<span class="axia-panel-watermark" aria-hidden="true">SNAPSHOT</span>
+						<div class="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+							<div>
+								<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent-text) m-0">
+									Event Overview
+								</p>
+								<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide mt-1 mb-0 text-(--ep-ink)">
+									Snapshot &amp; Program
+								</h2>
+							</div>
+							{instagramLink && (
+								<a
+									href={instagramLink.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="inline-flex items-center gap-1.5 text-xs font-bold text-(--ep-accent-text) hover:underline no-underline"
+								>
+									<Icon name="fa7-brands:instagram" class="text-sm" aria-hidden="true" />
+									<span>{instagramLink.handle}</span>
+								</a>
+							)}
+						</div>
+					</div>
+
+					<!-- 4 Compact Metrics -->
+					<div class="grid gap-3 grid-cols-2 lg:grid-cols-4">
+						<div class="axia-sekai-card p-4">
+							<p class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-muted) m-0 ep-heading-font">
+								Total Penampil
+							</p>
+							<p class="ep-heading-font text-2xl font-extrabold text-(--ep-accent-text) mt-1 mb-0">
+								{lineupMembers.length}
+							</p>
+							<p class="text-xs text-(--ep-muted) mt-0.5 mb-0">Cover Unit &amp; Band</p>
+						</div>
+						<div class="axia-sekai-card p-4">
+							<p class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-muted) m-0 ep-heading-font">
+								Fandom Sorotan
+							</p>
+							<p class="ep-heading-font text-2xl font-extrabold text-(--ep-accent-text) mt-1 mb-0">
+								{fandoms.length}+
+							</p>
+							<p class="text-xs text-(--ep-muted) mt-0.5 mb-0">Lintas Generasi 2.5D</p>
+						</div>
+						<div class="axia-sekai-card p-4">
+							<p class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-muted) m-0 ep-heading-font">
+								Lomba Utama
+							</p>
+							<p class="ep-heading-font text-2xl font-extrabold text-(--ep-accent-text) mt-1 mb-0">
+								{competitions.length > 0 ? competitions.length : 2}
+							</p>
+							<p class="text-xs text-(--ep-muted) mt-0.5 mb-0">
+								{competitionNames.length > 0 ? competitionNames.join(" & ") : "Cover Sing & Cover Dance"}
+							</p>
+						</div>
+						<div class="axia-sekai-card p-4">
+							<p class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-muted) m-0 ep-heading-font">
+								Akses &amp; Parkir
+							</p>
+							<p class="ep-heading-font text-base sm:text-lg font-extrabold text-(--ep-ink) mt-1.5 mb-0">
+								{d.venue}
+							</p>
+							<p class="text-xs text-(--ep-muted) mt-0.5 mb-0">{proposal.parkingHighlight}</p>
+						</div>
+					</div>
+
+					<!-- Day 1 / Day 2 Interactive Program & Lineup Tabs -->
+					<div class="axia-sekai-card p-5 md:p-6 flex flex-col gap-4" data-mp-tabs="program">
+						<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+							<div>
+								<h3 class="ep-heading-font text-base font-extrabold uppercase tracking-wide text-(--ep-ink) m-0">
+									Program &amp; Lineup Harian
+								</h3>
+								<p class="text-xs text-(--ep-muted) mt-0.5 mb-0">
+									Disinkronkan langsung dari data lineup resmi {d.title}.
+								</p>
+							</div>
+							<div role="tablist" aria-label="Pilih hari program" class="mp-tablist mp-no-print">
+								<button
+									type="button"
+									role="tab"
+									id="mp-tab-day1"
+									aria-selected="true"
+									aria-controls="mp-panel-day1"
+									tabindex="0"
+									class="mp-tab-btn"
+								>
+									Day 1 ({resolvedDay1.length})
+								</button>
+								<button
+									type="button"
+									role="tab"
+									id="mp-tab-day2"
+									aria-selected="false"
+									aria-controls="mp-panel-day2"
+									tabindex="-1"
+									class="mp-tab-btn"
+								>
+									Day 2 ({resolvedDay2.length})
+								</button>
+							</div>
+						</div>
+
+						<div
+							id="mp-panel-day1"
+							role="tabpanel"
+							aria-labelledby="mp-tab-day1"
+							data-mp-print-show
+							class="flex flex-col gap-3"
+						>
+							<h4 class="mp-print-only-heading ep-heading-font text-sm uppercase">
+								Day 1 ({resolvedDay1.length} Penampil)
+							</h4>
+							<p class="text-sm text-(--ep-muted) bg-(--ep-surface-alt) border border-(--ep-border) rounded-xl p-3.5 m-0">
+								<strong class="text-(--ep-ink)">Sorotan Day 1:</strong> {proposal.day1Highlight}
+							</p>
+							<div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+								{resolvedDay1.map((member) => (
+									<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3 flex items-center gap-3">
+										{member.logo || member.photo ? (
+											<img
+												src={resolveAsset(member.logo || member.photo)}
+												alt={member.name}
+												width="44"
+												height="44"
+												loading="lazy"
+												class="w-11 h-11 rounded-lg object-contain bg-white p-1 border border-(--ep-border) shrink-0"
+											/>
+										) : (
+											<span class="w-11 h-11 rounded-lg bg-(--ep-accent) text-(--ep-on-accent) inline-flex items-center justify-center font-extrabold text-xs shrink-0 ep-heading-font">
+												{member.name.slice(0, 2).toUpperCase()}
+											</span>
+										)}
+										<div class="min-w-0">
+											<p class="text-xs font-extrabold text-(--ep-ink) m-0 truncate">{member.name}</p>
+											<p class="text-[0.7rem] text-(--ep-muted) m-0 truncate">{member.tier || member.role}</p>
+										</div>
+									</div>
+								))}
+							</div>
+						</div>
+
+						<div
+							id="mp-panel-day2"
+							role="tabpanel"
+							aria-labelledby="mp-tab-day2"
+							hidden
+							data-mp-print-show
+							class="flex flex-col gap-3"
+						>
+							<h4 class="mp-print-only-heading ep-heading-font text-sm uppercase">
+								Day 2 ({resolvedDay2.length} Penampil)
+							</h4>
+							<p class="text-sm text-(--ep-muted) bg-(--ep-surface-alt) border border-(--ep-border) rounded-xl p-3.5 m-0">
+								<strong class="text-(--ep-ink)">Sorotan Day 2:</strong> {proposal.day2Highlight}
+							</p>
+							{resolvedDay2.length > 0 ? (
+								<div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+									{resolvedDay2.map((member) => (
+										<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3 flex items-center gap-3">
+											{member.logo || member.photo ? (
+												<img
+													src={resolveAsset(member.logo || member.photo)}
+													alt={member.name}
+													width="44"
+													height="44"
+													loading="lazy"
+													class="w-11 h-11 rounded-lg object-contain bg-white p-1 border border-(--ep-border) shrink-0"
+												/>
+											) : (
+												<span class="w-11 h-11 rounded-lg bg-(--ep-accent) text-(--ep-on-accent) inline-flex items-center justify-center font-extrabold text-xs shrink-0 ep-heading-font">
+													{member.name.slice(0, 2).toUpperCase()}
+												</span>
+											)}
+											<div class="min-w-0">
+												<p class="text-xs font-extrabold text-(--ep-ink) m-0 truncate">{member.name}</p>
+												<p class="text-[0.7rem] text-(--ep-muted) m-0 truncate">{member.tier || member.role}</p>
+											</div>
+										</div>
+									))}
+								</div>
+							) : (
+								<p class="text-sm text-(--ep-muted) m-0">Lineup Day 2 akan diumumkan segera.</p>
+							)}
+						</div>
+
+						{fandoms.length > 0 && (
+							<div class="pt-2 border-t border-(--ep-border) flex flex-wrap items-center gap-2">
+								<span class="text-xs font-extrabold uppercase tracking-wider text-(--ep-muted) ep-heading-font mr-1">
+									Fandom:
+								</span>
+								{fandoms.map((fandom) => (
+									<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-ink)">
+										{fandom}
+									</span>
+								))}
+							</div>
+						)}
+					</div>
+				</div>
+			</section>
+
+			<!-- 3. Paket Kemitraan (#paket-kemitraan) -->
+			<section id="paket-kemitraan" class="ep-section pt-2">
+				<div class="ep-container flex flex-col gap-5">
+					<div class="axia-panel-header pb-2 border-b border-(--ep-border)">
+						<span class="axia-panel-watermark" aria-hidden="true">PACKAGES</span>
+						<div class="relative z-10">
+							<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent-text) m-0">
+								Partnership Tracks
+							</p>
+							<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide mt-1 mb-0 text-(--ep-ink)">
+								Paket Kemitraan
+							</h2>
+						</div>
+					</div>
+
+					<div class="axia-sekai-card p-5 md:p-6 flex flex-col gap-5" data-mp-tabs="packages">
+						{activePackages.length > 1 && (
+							<div role="tablist" aria-label="Pilih jalur kemitraan" class="mp-tablist self-start mp-no-print">
+								{activePackages.map((pkg, idx) => (
+									<button
+										type="button"
+										role="tab"
+										id={`mp-pkg-tab-${pkg.id}`}
+										aria-selected={idx === 0 ? "true" : "false"}
+										aria-controls={`mp-pkg-panel-${pkg.id}`}
+										tabindex={idx === 0 ? 0 : -1}
+										class="mp-tab-btn"
+									>
+										{pkg.name}
+									</button>
+								))}
+							</div>
+						)}
+
+						{activePackages.map((pkg, idx) => (
+							<div
+								id={`mp-pkg-panel-${pkg.id}`}
+								role="tabpanel"
+								aria-labelledby={`mp-pkg-tab-${pkg.id}`}
+								hidden={idx !== 0}
+								data-mp-print-show
+								class="flex flex-col gap-4"
+							>
+								<div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-(--ep-border)">
+									<div>
+										<div class="flex flex-wrap items-center gap-2">
+											<h3 class="ep-heading-font text-lg md:text-xl font-extrabold text-(--ep-ink) m-0">
+												{pkg.name}
+											</h3>
+											{pkg.badge && (
+												<span class="px-2.5 py-0.5 rounded-full text-[0.6875rem] font-extrabold uppercase tracking-wider bg-(--ep-accent) text-(--ep-on-accent) ep-heading-font">
+													{pkg.badge}
+												</span>
+											)}
+										</div>
+										{pkg.summary && (
+											<p class="text-sm text-(--ep-muted) mt-1 mb-0">{pkg.summary}</p>
+										)}
+									</div>
+								</div>
+
+								<div class="grid gap-4 md:grid-cols-3">
+									<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-4 flex flex-col gap-2">
+										<p class="ep-heading-font text-xs font-extrabold uppercase tracking-wider text-(--ep-accent-text) m-0">
+											Syarat Pengajuan
+										</p>
+										<ul class="flex flex-col gap-1.5 text-sm text-(--ep-ink) pl-4 m-0">
+											{pkg.requirements.map((item) => (
+												<li>{item}</li>
+											))}
+										</ul>
+									</div>
+
+									<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-4 flex flex-col gap-2">
+										<p class="ep-heading-font text-xs font-extrabold uppercase tracking-wider text-(--ep-accent-text) m-0">
+											Kewajiban Partner
+										</p>
+										<ul class="flex flex-col gap-1.5 text-sm text-(--ep-ink) pl-4 m-0">
+											{pkg.obligations.map((item) => (
+												<li>{item}</li>
+											))}
+										</ul>
+									</div>
+
+									<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-4 flex flex-col gap-2">
+										<p class="ep-heading-font text-xs font-extrabold uppercase tracking-wider text-(--ep-secondary-text) m-0">
+											Benefit Kemitraan
+										</p>
+										<ul class="flex flex-col gap-1.5 text-sm text-(--ep-ink) pl-4 m-0">
+											{pkg.benefits.map((item) => (
+												<li>{item}</li>
+											))}
+										</ul>
+									</div>
+								</div>
+							</div>
+						))}
+					</div>
+				</div>
+			</section>
+
+			<!-- 4. Aturan Liputan Ringkas (#aturan-liputan) -->
+			<section id="aturan-liputan" class="ep-section pt-2">
+				<div class="ep-container flex flex-col gap-5">
+					<div class="axia-panel-header pb-2 border-b border-(--ep-border)">
+						<span class="axia-panel-watermark" aria-hidden="true">RULES</span>
+						<div class="relative z-10">
+							<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent-text) m-0">
+								Coverage Guidelines
+							</p>
+							<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide mt-1 mb-0 text-(--ep-ink)">
+								Aturan Liputan Ringkas
+							</h2>
+						</div>
+					</div>
+
+					<div class="grid gap-4 md:grid-cols-2">
+						<div class="axia-sekai-card p-5 flex flex-col gap-3">
+							<div class="flex items-center gap-2 text-emerald-700 dark:text-emerald-300">
+								<Icon name="material-symbols:check-circle-outline-rounded" class="text-xl" aria-hidden="true" />
+								<h3 class="ep-heading-font text-sm font-extrabold uppercase tracking-wider m-0">
+									Diperbolehkan
+								</h3>
+							</div>
+							<ul class="flex flex-col gap-2 text-sm text-(--ep-ink) pl-4 m-0">
+								{proposal.coverageRules.allowed.map((rule) => (
+									<li>{rule}</li>
+								))}
+							</ul>
+						</div>
+
+						<div class="axia-sekai-card p-5 flex flex-col gap-3">
+							<div class="flex items-center gap-2 text-rose-700 dark:text-rose-300">
+								<Icon name="material-symbols:cancel-outline-rounded" class="text-xl" aria-hidden="true" />
+								<h3 class="ep-heading-font text-sm font-extrabold uppercase tracking-wider m-0">
+									Dilarang
+								</h3>
+							</div>
+							<ul class="flex flex-col gap-2 text-sm text-(--ep-ink) pl-4 m-0">
+								{proposal.coverageRules.prohibited.map((rule) => (
+									<li>{rule}</li>
+								))}
+							</ul>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- 5. Blok CTA Google Form (1-PIC per Media) (#daftar-partner) -->
+			<section id="daftar-partner" class="ep-section pt-2">
+				<div class="ep-container">
+					<div class="axia-sekai-card p-5 md:p-7 flex flex-col gap-5">
+						<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-(--ep-border) pb-4">
+							<div>
+								<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent-text) m-0">
+									1-PIC Per Media / Komunitas
+								</p>
+								<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide mt-1 mb-0 text-(--ep-ink)">
+									Formulir Registrasi Partner
+								</h2>
+							</div>
+							{proposal.deadlineLabel && (
+								<span class="px-3 py-1.5 rounded-full text-xs font-bold bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-ink) self-start">
+									Deadline: {proposal.deadlineLabel}
+								</span>
+							)}
+						</div>
+
+						{!isOpen && (
+							<div class="rounded-xl border border-red-300 bg-red-50 text-red-900 dark:border-red-700/60 dark:bg-red-950/60 dark:text-red-200 p-4 text-sm font-medium">
+								{proposal.closedMessage}
+							</div>
+						)}
+
+						<div class="grid gap-5 md:grid-cols-12 md:items-center">
+							<div class="md:col-span-7 flex flex-col gap-2.5">
+								<h3 class="ep-heading-font text-xs font-extrabold uppercase tracking-wider text-(--ep-muted) m-0">
+									Checklist Sebelum Mengisi Google Form
+								</h3>
+								<ul class="flex flex-col gap-2 text-sm text-(--ep-ink) pl-4 m-0">
+									{proposal.picChecklist.map((item) => (
+										<li>{item}</li>
+									))}
+								</ul>
+							</div>
+
+							<div class="md:col-span-5 flex flex-col gap-3 mp-no-print">
+								{isOpen && hasGoogleForm ? (
+									<a
+										href={proposal.googleFormUrl}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="ep-btn-primary w-full justify-center text-xs sm:text-sm"
+									>
+										<Icon name="material-symbols:assignment-turned-in-outline-rounded" class="text-lg" aria-hidden="true" />
+										<span>Daftar via Google Form</span>
+									</a>
+								) : (
+									<button
+										type="button"
+										disabled
+										class="w-full min-h-[44px] px-4 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-neutral-200 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400 border border-(--ep-border) ep-heading-font"
+									>
+										{isOpen ? "Tautan Form Belum Tersedia" : "Pendaftaran Ditutup"}
+									</button>
+								)}
+
+								{hasPressKitUrl ? (
+									<a
+										href={resolvedPressKitHref}
+										target={resolvedPressKitHref.startsWith("http") ? "_blank" : undefined}
+										rel={resolvedPressKitHref.startsWith("http") ? "noopener noreferrer" : undefined}
+										class="ep-btn-outline w-full justify-center text-xs sm:text-sm"
+									>
+										<Icon name="material-symbols:folder-open-outline-rounded" class="text-lg" aria-hidden="true" />
+										<span>Buka Press Kit</span>
+									</a>
+								) : (
+									<button
+										type="button"
+										id="mp-presskit-open"
+										aria-haspopup="dialog"
+										aria-controls="mp-presskit-dialog"
+										class="ep-btn-outline w-full justify-center text-xs sm:text-sm"
+									>
+										<Icon name="material-symbols:folder-open-outline-rounded" class="text-lg" aria-hidden="true" />
+										<span>Lihat Daftar Press Kit</span>
+									</button>
+								)}
+
+								<button
+									type="button"
+									data-mp-copy-factsheet
+									class="ep-btn-outline w-full justify-center text-xs sm:text-sm"
+								>
+									<Icon name="material-symbols:content-copy-outline-rounded" class="text-lg" aria-hidden="true" />
+									<span data-mp-copy-label>Salin Fact Sheet</span>
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- 6. FAQ Singkat (#faq-partner) -->
+			{proposal.faq.length > 0 && (
+				<section id="faq-partner" class="ep-section pt-2">
+					<div class="ep-container">
+						<div class="max-w-3xl mx-auto flex flex-col gap-4">
+							<div class="axia-panel-header pb-2 border-b border-(--ep-border)">
+								<span class="axia-panel-watermark" aria-hidden="true">FAQ</span>
+								<div class="relative z-10 flex items-end justify-between gap-3">
+									<div>
+										<p class="ep-heading-font text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-(--ep-accent-text) m-0">
+											Informasi Tambahan
+										</p>
+										<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide mt-1 mb-0 text-(--ep-ink)">
+											FAQ Kemitraan
+										</h2>
+									</div>
+									{proposal.faq.length > 1 && (
+										<div data-mp-faq-toggle-wrap class="mp-no-print">
+											<button
+												type="button"
+												id="mp-faq-toggle-all"
+												aria-expanded="false"
+												class="ep-btn-outline text-xs py-1.5 px-3 min-h-[36px]"
+											>
+												<span data-mp-faq-expand>Buka Semua</span>
+												<span data-mp-faq-collapse class="hidden">Tutup Semua</span>
+											</button>
+										</div>
+									)}
+								</div>
+							</div>
+
+							<div id="mp-faq-list" class="flex flex-col gap-3">
+								{proposal.faq.map((item) => (
+									<details class="ep-faq-item">
+										<summary class="ep-faq-summary">
+											<span>{item.question}</span>
+										</summary>
+										<div class="ep-faq-answer">
+											<p class="m-0 leading-relaxed">{item.answer}</p>
+										</div>
+									</details>
+								))}
+							</div>
+						</div>
+					</div>
+				</section>
+			)}
+		</main>
+
+		<PortalFooter
+			brandTitle={d.title}
+			footerNote={d.organizer ? `Presented by ${d.organizer}. ${eventPortalConfig.footerNote}` : eventPortalConfig.footerNote}
+			extraLinks={[
+				{ label: "Halaman Utama Event", href: editionHref, external: false },
+			]}
+		/>
+	</div>
+
+	{!hasPressKitUrl && (
+		<dialog
+			id="mp-presskit-dialog"
+			closedby="any"
+			aria-labelledby="mp-presskit-title"
+			class="ep-dialog w-[min(94dvw,34rem)]"
+		>
+			<div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-(--ep-border)">
+				<h1 id="mp-presskit-title" class="ep-heading-font text-base font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+					Daftar Aset Press Kit
+				</h1>
+				<form method="dialog">
+					<button
+						type="submit"
+						aria-label="Tutup dialog Press Kit"
+						class="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-lg border border-(--ep-border) bg-transparent text-(--ep-ink)"
+					>
+						<Icon name="material-symbols:close-rounded" class="text-xl" aria-hidden="true" />
+					</button>
+				</form>
+			</div>
+			<div class="p-5 flex flex-col gap-3 overflow-y-auto">
+				<p class="text-sm text-(--ep-muted) m-0">
+					Tautan folder Press Kit akan dibagikan langsung kepada PIC yang lolos kurasi melalui WhatsApp atau Email, berisi aset berikut:
+				</p>
+				<ul class="flex flex-col gap-2.5 list-none p-0 m-0">
+					{proposal.pressKitAssets.map((asset) => (
+						<li class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3">
+							<p class="text-xs font-extrabold text-(--ep-ink) m-0">{asset.label}</p>
+							{asset.description && (
+								<p class="text-xs text-(--ep-muted) mt-1 mb-0">{asset.description}</p>
+							)}
+						</li>
+					))}
+				</ul>
+				{instagramLink && (
+					<div class="pt-2">
+						<a
+							href={instagramLink.url}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="ep-btn-outline w-full justify-center text-xs"
+						>
+							<Icon name="fa7-brands:instagram" class="text-base" aria-hidden="true" />
+							<span>Hubungi {instagramLink.handle}</span>
+						</a>
+					</div>
+				)}
+			</div>
+		</dialog>
+	)}
+
+	<script is:inline define:vars={{ factSheetText }}>
+		(function () {
+			var header = document.getElementById("mp-sticky-header");
+			if (header) {
+				var syncScroll = function () {
+					header.classList.toggle("is-scrolled", window.scrollY > 24);
+				};
+				window.addEventListener("scroll", syncScroll, { passive: true });
+				syncScroll();
+			}
+
+			var themeBtn = document.getElementById("mp-theme-toggle");
+			if (themeBtn) {
+				themeBtn.addEventListener("click", function () {
+					var nextDark = !document.documentElement.classList.contains("dark");
+					document.documentElement.classList.toggle("dark", nextDark);
+					document.documentElement.setAttribute(
+						"data-ep-theme",
+						nextDark ? "dark" : "light",
+					);
+					try {
+						localStorage.setItem("theme", nextDark ? "dark" : "light");
+					} catch {
+						// Ignore storage errors
+					}
+				});
+			}
+
+			var printBtn = document.getElementById("mp-print-btn");
+			if (printBtn) {
+				printBtn.addEventListener("click", function () {
+					window.print();
+				});
+			}
+
+			// Accessible Tab Switchers (Program Day 1/2 & Partnership Packages)
+			document.querySelectorAll("[data-mp-tabs]").forEach(function (group) {
+				var tabs = Array.prototype.slice.call(
+					group.querySelectorAll('[role="tab"]'),
+				);
+				if (tabs.length < 2) return;
+
+				function activateTab(nextTab) {
+					tabs.forEach(function (tab) {
+						var isSelected = tab === nextTab;
+						tab.setAttribute("aria-selected", String(isSelected));
+						tab.setAttribute("tabindex", isSelected ? "0" : "-1");
+						var panelId = tab.getAttribute("aria-controls");
+						var panel = panelId ? document.getElementById(panelId) : null;
+						if (panel) {
+							panel.hidden = !isSelected;
+						}
+					});
+				}
+
+				tabs.forEach(function (tab, index) {
+					tab.addEventListener("click", function () {
+						activateTab(tab);
+					});
+					tab.addEventListener("keydown", function (ev) {
+						var nextIdx = -1;
+						if (ev.key === "ArrowRight") nextIdx = (index + 1) % tabs.length;
+						else if (ev.key === "ArrowLeft")
+							nextIdx = (index - 1 + tabs.length) % tabs.length;
+						else if (ev.key === "Home") nextIdx = 0;
+						else if (ev.key === "End") nextIdx = tabs.length - 1;
+						if (nextIdx >= 0) {
+							ev.preventDefault();
+							activateTab(tabs[nextIdx]);
+							tabs[nextIdx].focus();
+						}
+					});
+				});
+			});
+
+			// Copy Fact Sheet to Clipboard
+			var copyStatus = document.querySelector("[data-mp-copy-status]");
+			function fallbackCopy(text) {
+				var ta = document.createElement("textarea");
+				ta.value = text;
+				ta.setAttribute("readonly", "");
+				ta.style.position = "fixed";
+				ta.style.opacity = "0";
+				document.body.appendChild(ta);
+				ta.select();
+				try {
+					document.execCommand("copy");
+				} finally {
+					ta.remove();
+				}
+			}
+
+			document.querySelectorAll("[data-mp-copy-factsheet]").forEach(function (btn) {
+				btn.addEventListener("click", function () {
+					var finishCopy = function () {
+						document.querySelectorAll("[data-mp-copy-label]").forEach(function (lbl) {
+							lbl.textContent = "Fact Sheet Tersalin!";
+						});
+						if (copyStatus) {
+							copyStatus.textContent = "Fact sheet acara berhasil disalin ke papan klip.";
+						}
+						window.setTimeout(function () {
+							document.querySelectorAll("[data-mp-copy-label]").forEach(function (lbl) {
+								lbl.textContent = "Salin Fact Sheet";
+							});
+						}, 2200);
+					};
+
+					if (navigator.clipboard && navigator.clipboard.writeText) {
+						navigator.clipboard
+							.writeText(factSheetText)
+							.then(finishCopy)
+							.catch(function () {
+								fallbackCopy(factSheetText);
+								finishCopy();
+							});
+					} else {
+						fallbackCopy(factSheetText);
+						finishCopy();
+					}
+				});
+			});
+
+			// Native <dialog> Press Kit Modal
+			var pressKitBtn = document.getElementById("mp-presskit-open");
+			var pressKitDialog = document.getElementById("mp-presskit-dialog");
+			if (pressKitBtn && pressKitDialog instanceof HTMLDialogElement) {
+				pressKitBtn.addEventListener("click", function () {
+					if (!pressKitDialog.open) {
+						pressKitDialog.showModal();
+					}
+				});
+			}
+
+			// FAQ Expand / Collapse All
+			var faqList = document.getElementById("mp-faq-list");
+			var faqToggle = document.getElementById("mp-faq-toggle-all");
+			if (faqList && faqToggle) {
+				var syncFaqToggle = function () {
+					var items = faqList.querySelectorAll("details.ep-faq-item");
+					var allOpen =
+						items.length > 0 &&
+						Array.prototype.every.call(items, function (d) {
+							return d.open;
+						});
+					faqToggle.setAttribute("aria-expanded", String(allOpen));
+					var exp = faqToggle.querySelector("[data-mp-faq-expand]");
+					var col = faqToggle.querySelector("[data-mp-faq-collapse]");
+					if (exp) exp.classList.toggle("hidden", allOpen);
+					if (col) col.classList.toggle("hidden", !allOpen);
+				};
+
+				faqToggle.addEventListener("click", function () {
+					var openNext = faqToggle.getAttribute("aria-expanded") !== "true";
+					faqList.querySelectorAll("details.ep-faq-item").forEach(function (d) {
+						d.open = openNext;
+					});
+					syncFaqToggle();
+				});
+
+				faqList.addEventListener(
+					"toggle",
+					function () {
+						syncFaqToggle();
+					},
+					{ capture: true },
+				);
+			}
+		})();
+	</script>
+</EventPortalLayout>

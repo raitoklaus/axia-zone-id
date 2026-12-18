@@ -1478,6 +1478,76 @@ content:
             description: "Format prefix:icon-name from bundled sets: fa7-brands, fa7-solid, fa7-regular, material-symbols, mingcute, mdi, simple-icons (e.g. fa7-brands:instagram)."
       - { name: footerNote, label: Footer Note, type: string }
 
+  - name: mediaPartnerProposal
+    label: "Settings: Media Partner Proposal (/2.5D-Fanstage/media-partner/)"
+    type: file
+    path: src/data/settings/media-partner-proposal.json
+    format: json
+    fields:
+      - name: editionSlug
+        label: Target Event Edition
+        type: reference
+        required: true
+        description: Edition whose live date, venue, HTM, lineup, and fandom list are synced into the proposal page.
+        options:
+          collection: editions
+          search: title
+          label: "{title}"
+          value: "{filename}"
+      - name: status
+        label: Registration Status
+        type: select
+        default: OPEN
+        options:
+          values:
+            - OPEN
+            - CLOSED
+      - { name: deadlineLabel, label: Submission Deadline Label, type: string, default: "16 Januari 2027 (H-14)" }
+      - { name: closedMessage, label: Closed Registration Notice, type: text }
+      - { name: proposalTitle, label: Proposal Title, type: string, required: true }
+      - { name: heroSubtitle, label: Hero Description, type: text }
+      - { name: keyVisualImage, label: Key Visual Banner Override, type: image }
+      - { name: googleFormUrl, label: Google Form Registration URL, type: string }
+      - { name: pressKitUrl, label: Press Kit Folder URL, type: string }
+      - name: pressKitAssets
+        label: Press Kit Asset Checklist (Modal Fallback)
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Asset Name, type: string, required: true }
+          - { name: description, label: Description, type: text }
+      - { name: factSheetOverride, label: Fact Sheet Override (Optional), type: text }
+      - { name: day1Highlight, label: Day 1 Program Highlight, type: text }
+      - { name: day2Highlight, label: Day 2 Program Highlight, type: text }
+      - { name: parkingHighlight, label: Location & Parking Metric, type: string, default: "Pasteur - parkir flat Rp 2.000" }
+      - name: packages
+        label: Partnership Packages
+        type: object
+        list: true
+        fields:
+          - { name: id, label: Package ID, type: string, required: true }
+          - { name: name, label: Track Name, type: string, required: true }
+          - { name: badge, label: Badge Label, type: string }
+          - { name: summary, label: Short Summary, type: text }
+          - { name: visible, label: Show Package on Page, type: boolean, default: true }
+          - { name: requirements, label: Requirements (Syarat), type: string, list: true }
+          - { name: obligations, label: Obligations (Kewajiban), type: string, list: true }
+          - { name: benefits, label: Benefits (Benefit), type: string, list: true }
+      - name: coverageRules
+        label: Coverage Rules (Aturan Liputan)
+        type: object
+        fields:
+          - { name: allowed, label: Allowed (Diperbolehkan), type: string, list: true }
+          - { name: prohibited, label: Prohibited (Dilarang), type: string, list: true }
+      - { name: picChecklist, label: 1-PIC Pre-Submission Checklist, type: string, list: true }
+      - name: faq
+        label: FAQ Items
+        type: object
+        list: true
+        fields:
+          - { name: question, label: Question, type: string, required: true }
+          - { name: answer, label: Answer, type: text, required: true }
+
   - name: settings_music
     label: "Settings: Music Player"
     type: file

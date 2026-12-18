@@ -839,3 +839,51 @@ test("scripts/new-post.js scaffolds .mdx with JSON-quoted YAML title, lang '', a
 		}
 	}
 });
+
+test("mediaPartnerProposal is configured with matching fields in Sveltia CMS, Pages CMS, and JSON data", () => {
+	const { configDoc, pagesDoc } = loadCmsConfigs();
+
+	const sveltiaEntry = getSveltiaFileEntry(
+		configDoc,
+		"settings",
+		"mediaPartnerProposal",
+	);
+	assert.equal(
+		sveltiaEntry.file,
+		"src/data/settings/media-partner-proposal.json",
+	);
+
+	const pagesEntry = getPagesEntry(pagesDoc, "mediaPartnerProposal");
+	assert.equal(pagesEntry.type, "file");
+	assert.equal(
+		pagesEntry.path,
+		"src/data/settings/media-partner-proposal.json",
+	);
+
+	const requiredFields = [
+		"editionSlug",
+		"status",
+		"deadlineLabel",
+		"googleFormUrl",
+		"pressKitUrl",
+		"packages",
+		"coverageRules",
+		"picChecklist",
+		"faq",
+	];
+	for (const fieldName of requiredFields) {
+		getField(sveltiaEntry, fieldName);
+		getField(pagesEntry, fieldName);
+	}
+
+	const rawJson = JSON.parse(
+		fs.readFileSync(
+			path.join(ROOT, "src/data/settings/media-partner-proposal.json"),
+			"utf8",
+		),
+	) as Record<string, unknown>;
+	assert.equal(rawJson.editionSlug, "2.5D-Fanstage");
+	assert.equal(rawJson.status, "OPEN");
+	assert.equal(Array.isArray(rawJson.packages), true);
+	assert.equal((rawJson.packages as unknown[]).length >= 2, true);
+});

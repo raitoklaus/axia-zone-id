@@ -18,6 +18,7 @@ import PortalHeader, {
 } from "@/components/event-portal/PortalHeader.astro";
 import { siteConfig } from "@/config";
 import { eventPortalConfig } from "@/config/eventPortalConfig";
+import { mediaPartnerProposalConfig } from "@/config/mediaPartnerProposalConfig";
 import EventPortalLayout from "@/layouts/EventPortalLayout.astro";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
 import {
@@ -29,7 +30,7 @@ import {
 	resolveEditionLineup,
 } from "@/utils/event-portal-utils";
 import { toAbsoluteUrl } from "@/utils/schema-utils";
-import { url } from "@/utils/url-utils";
+import { removeFileExtension, url } from "@/utils/url-utils";
 import {
 	formatEventDateRange,
 	getAdmissionMeta,
@@ -48,10 +49,23 @@ const slug = getEditionSlug(entry);
 
 const lineupMembers = await resolveEditionLineup(entry);
 const allJumpLinks = buildEditionJumpLinks(entry);
-const drawerNavLinks: PortalNavLink[] = allJumpLinks.map((item) => ({
-	label: item.label,
-	href: `#${item.id}`,
-}));
+const hasMediaPartnerProposal =
+	Boolean(mediaPartnerProposalConfig.editionSlug) &&
+	(slug === mediaPartnerProposalConfig.editionSlug ||
+		removeFileExtension(entry.id) === mediaPartnerProposalConfig.editionSlug);
+const mediaPartnerHref = hasMediaPartnerProposal
+	? url(`/${slug}/media-partner/`)
+	: "";
+
+const drawerNavLinks: PortalNavLink[] = [
+	...allJumpLinks.map((item) => ({
+		label: item.label,
+		href: `#${item.id}`,
+	})),
+	...(mediaPartnerHref
+		? [{ label: "Media Partner Proposal", href: mediaPartnerHref }]
+		: []),
+];
 
 const priorityOrder = [
 	"registration",
@@ -407,16 +421,33 @@ const secondaryHeroCtas: HeroActionLink[] = [
 															</span>
 														)}
 
-														{isValidLinkUrl(reg.rulesUrl) && (
-															<a
-																href={reg.rulesUrl.trim()}
-																target="_blank"
-																rel="noopener noreferrer"
-																class="text-center text-xs font-bold text-(--ep-accent-text) hover:underline py-1 no-underline"
-															>
-																View Rulebook
-															</a>
-														)}
+														{isValidLinkUrl(reg.rulesUrl) && (() => {
+															const rulesHref = reg.rulesUrl.trim();
+															const isInternalRules = rulesHref.startsWith("/");
+															const resolvedRulesHref = isInternalRules
+																? url(rulesHref)
+																: rulesHref;
+															const isMediaProposalLink =
+																rulesHref.includes("media-partner");
+															return (
+																<a
+																	href={resolvedRulesHref}
+																	target={isInternalRules ? undefined : "_blank"}
+																	rel={isInternalRules ? undefined : "noopener noreferrer"}
+																	class={
+																		isMediaProposalLink
+																			? "ep-btn-outline w-full justify-center text-xs"
+																			: "text-center text-xs font-bold text-(--ep-accent-text) hover:underline py-1 no-underline"
+																	}
+																>
+																	<span>
+																		{isMediaProposalLink
+																			? "Proposal & Benefit Partner"
+																			: "View Rulebook"}
+																	</span>
+																</a>
+															);
+														})()}
 													</div>
 												</article>
 											);
@@ -956,6 +987,25 @@ const secondaryHeroCtas: HeroActionLink[] = [
 						) : (
 							<EditionTbaCard title="Sponsors & Partners" note={d.tbaNotes.partners} />
 						)}
+
+						{mediaPartnerHref && (
+							<div class="axia-sekai-card p-5 md:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+								<div>
+									<p class="ep-heading-font text-[0.6875rem] font-extrabold uppercase tracking-[0.14em] text-(--ep-accent-text) m-0">
+										Open Collaboration · 1-PIC Registration
+									</p>
+									<p class="text-sm sm:text-base font-bold text-(--ep-ink) mt-1 mb-0">
+										Tertarik menjadi Media Partner atau Community Partner resmi {d.title}?
+									</p>
+								</div>
+								<a
+									href={mediaPartnerHref}
+									class="ep-btn-primary text-xs shrink-0"
+								>
+									<span>Lihat Proposal Media Partner</span>
+								</a>
+							</div>
+						)}
 					</div>
 				</section>
 			)}
@@ -1012,7 +1062,14 @@ const secondaryHeroCtas: HeroActionLink[] = [
 		<PortalFooter
 			brandTitle={d.title}
 			footerNote={d.organizer ? `Presented by ${d.organizer}. ${eventPortalConfig.footerNote}` : eventPortalConfig.footerNote}
-			extraLinks={d.officialUrl ? [{ label: "Official Info", href: d.officialUrl, external: true }] : []}
+			extraLinks={[
+				...(mediaPartnerHref
+					? [{ label: "Media Partner", href: mediaPartnerHref, external: false }]
+					: []),
+				...(d.officialUrl
+					? [{ label: "Official Info", href: d.officialUrl, external: true }]
+					: []),
+			]}
 		/>
 	</div>
 
