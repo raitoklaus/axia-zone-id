@@ -211,7 +211,7 @@ guests:
     photo: ''
     logo: /uploads/Logo Mirakuru_20261023222047.webp
     nameDisplay: both
-    bio: ''
+    bio: Dream to become star, not just an ordinary star but become a star who bring joy to everyone. would you believe us? this time, we promise you... our next show will bring smile to everyone's faces!
     wikiSlug: ''
     socialLabel: ''
     socialUrl: ''
@@ -222,7 +222,12 @@ guests:
     photo: ''
     logo: /uploads/1795622174198.webp
     nameDisplay: both
-    bio: ''
+    bio: |-
+      YOU WANT THE PEAK? I'LL SHOW YOU THE PEAK.
+
+      ​Dyn4mix is a DJ unit project from the D4DJ community ready to deliver a peak performance. We focus on song and dance covers from all D4DJ units.
+
+      ​We'll show you the PEAK OF DYN4MIX MUSIC. STAY CLOSE!
     wikiSlug: ''
     socialLabel: ''
     socialUrl: ''
