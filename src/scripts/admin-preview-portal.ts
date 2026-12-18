@@ -154,6 +154,21 @@ export interface AxiaPreviewFocusFieldMessage {
 	fieldPath: string;
 }
 
+export interface PreviewGuestSocialLink {
+	label: string;
+	url: string;
+	platform:
+		| "instagram"
+		| "x"
+		| "tiktok"
+		| "youtube"
+		| "facebook"
+		| "spotify"
+		| "soundcloud"
+		| "discord"
+		| "web";
+}
+
 export interface ResolvedPortalPreviewMember {
 	name: string;
 	logo: string;
@@ -166,6 +181,8 @@ export interface ResolvedPortalPreviewMember {
 	wikiUrl: string;
 	socialLabel: string;
 	socialUrl: string;
+	socials: PreviewGuestSocialLink[];
+	memberSocials: PreviewGuestSocialLink[];
 	isHeadliner: boolean;
 }
 
@@ -648,6 +665,157 @@ function stripMdExt(slug: string): string {
 		.replace(/^\/+|\/+$/g, "");
 }
 
+function detectPreviewSocialPlatform(
+	rawUrl: string,
+	explicit?: string,
+): PreviewGuestSocialLink["platform"] {
+	const clean = (explicit || "").trim().toLowerCase();
+	if (
+		clean === "instagram" ||
+		clean === "x" ||
+		clean === "tiktok" ||
+		clean === "youtube" ||
+		clean === "facebook" ||
+		clean === "spotify" ||
+		clean === "soundcloud" ||
+		clean === "discord" ||
+		clean === "web"
+	) {
+		return clean;
+	}
+	const lower = (rawUrl || "").trim().toLowerCase();
+	if (lower.includes("instagram.com") || lower.includes("instagr.am")) {
+		return "instagram";
+	}
+	if (lower.includes("x.com") || lower.includes("twitter.com")) return "x";
+	if (lower.includes("tiktok.com")) return "tiktok";
+	if (lower.includes("youtube.com") || lower.includes("youtu.be")) {
+		return "youtube";
+	}
+	if (lower.includes("facebook.com") || lower.includes("fb.com")) {
+		return "facebook";
+	}
+	if (lower.includes("spotify.com")) return "spotify";
+	if (lower.includes("soundcloud.com")) return "soundcloud";
+	if (lower.includes("discord.gg") || lower.includes("discord.com")) {
+		return "discord";
+	}
+	return "web";
+}
+
+function normalizePreviewSocials(raw: unknown): PreviewGuestSocialLink[] {
+	if (!Array.isArray(raw)) return [];
+	const out: PreviewGuestSocialLink[] = [];
+	for (const item of raw) {
+		if (!item || typeof item !== "object") continue;
+		const rec = item as Record<string, unknown>;
+		const linkUrl = asCleanString(rec.url);
+		if (!linkUrl) continue;
+		const platform = detectPreviewSocialPlatform(
+			linkUrl,
+			asCleanString(rec.platform),
+		);
+		const fallbackLabel =
+			platform === "instagram"
+				? "Instagram"
+				: platform === "x"
+					? "X"
+					: platform === "tiktok"
+						? "TikTok"
+						: platform === "youtube"
+							? "YouTube"
+							: platform === "facebook"
+								? "Facebook"
+								: platform === "spotify"
+									? "Spotify"
+									: platform === "soundcloud"
+										? "SoundCloud"
+										: platform === "discord"
+											? "Discord"
+											: "Official Link";
+		out.push({
+			label: asCleanString(rec.label) || fallbackLabel,
+			url: linkUrl,
+			platform,
+		});
+	}
+	return out;
+}
+
+function createPreviewSocialIcon(
+	platform: PreviewGuestSocialLink["platform"],
+): SVGSVGElement {
+	const ns = "http://www.w3.org/2000/svg";
+	const svg = document.createElementNS(ns, "svg");
+	svg.setAttribute("width", "15");
+	svg.setAttribute("height", "15");
+	svg.setAttribute("viewBox", "0 0 24 24");
+	svg.setAttribute("aria-hidden", "true");
+	svg.setAttribute("class", "shrink-0");
+	if (platform === "instagram") {
+		svg.setAttribute("fill", "none");
+		svg.setAttribute("stroke", "currentColor");
+		svg.setAttribute("stroke-width", "2");
+		svg.setAttribute("stroke-linecap", "round");
+		svg.setAttribute("stroke-linejoin", "round");
+		const r = document.createElementNS(ns, "rect");
+		r.setAttribute("width", "20");
+		r.setAttribute("height", "20");
+		r.setAttribute("x", "2");
+		r.setAttribute("y", "2");
+		r.setAttribute("rx", "5");
+		r.setAttribute("ry", "5");
+		const c1 = document.createElementNS(ns, "path");
+		c1.setAttribute("d", "M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z");
+		const l1 = document.createElementNS(ns, "line");
+		l1.setAttribute("x1", "17.5");
+		l1.setAttribute("x2", "17.51");
+		l1.setAttribute("y1", "6.5");
+		l1.setAttribute("y2", "6.5");
+		svg.append(r, c1, l1);
+	} else if (platform === "x") {
+		svg.setAttribute("fill", "currentColor");
+		const p = document.createElementNS(ns, "path");
+		p.setAttribute(
+			"d",
+			"M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z",
+		);
+		svg.appendChild(p);
+	} else if (platform === "tiktok") {
+		svg.setAttribute("fill", "currentColor");
+		const p = document.createElementNS(ns, "path");
+		p.setAttribute(
+			"d",
+			"M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.2a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.81a8.24 8.24 0 0 0 4.76 1.5V6.86a4.84 4.84 0 0 1-1-.17Z",
+		);
+		svg.appendChild(p);
+	} else if (platform === "youtube") {
+		svg.setAttribute("fill", "currentColor");
+		const p = document.createElementNS(ns, "path");
+		p.setAttribute(
+			"d",
+			"M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.55A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.88.55 9.38.55 9.38.55s7.5 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81ZM9.6 15.6V8.4l6.24 3.6-6.24 3.6Z",
+		);
+		svg.appendChild(p);
+	} else {
+		svg.setAttribute("fill", "none");
+		svg.setAttribute("stroke", "currentColor");
+		svg.setAttribute("stroke-width", "2");
+		svg.setAttribute("stroke-linecap", "round");
+		svg.setAttribute("stroke-linejoin", "round");
+		const c = document.createElementNS(ns, "circle");
+		c.setAttribute("cx", "12");
+		c.setAttribute("cy", "12");
+		c.setAttribute("r", "10");
+		const p1 = document.createElementNS(ns, "path");
+		p1.setAttribute("d", "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20");
+		const p2 = document.createElementNS(ns, "path");
+		p2.setAttribute("d", "M2 12h20");
+		svg.append(c, p1, p2);
+	}
+	return svg;
+}
+
 export function resolveEditionPreviewLineup(
 	guestsRaw: unknown,
 	wikiLineupRaw: unknown,
@@ -678,6 +846,28 @@ export function resolveEditionPreviewLineup(
 		const rawPhoto = asCleanString(g.photo) || matched?.avatar || "";
 		const rawLogo = asCleanString(g.logo);
 
+		const explicitSocials = normalizePreviewSocials(g.socials);
+		const legacyUrl = asCleanString(g.socialUrl);
+		const legacySocials =
+			explicitSocials.length === 0 && legacyUrl
+				? normalizePreviewSocials([
+						{ label: asCleanString(g.socialLabel), url: legacyUrl },
+					])
+				: [];
+		const wikiSocials =
+			explicitSocials.length === 0 &&
+			legacySocials.length === 0 &&
+			matched?.socials?.length
+				? normalizePreviewSocials(matched.socials)
+				: [];
+		const resolvedSocials =
+			explicitSocials.length > 0
+				? explicitSocials
+				: legacySocials.length > 0
+					? legacySocials
+					: wikiSocials;
+		const resolvedMemberSocials = normalizePreviewSocials(g.memberSocials);
+
 		result.push({
 			name: asCleanString(g.name) || matched?.name || "Performer",
 			logo: rawLogo ? resolvePreviewAssetUrl(rawLogo, assetUrls, assetMap) : "",
@@ -693,8 +883,17 @@ export function resolveEditionPreviewLineup(
 				matched?.href ||
 				(cleanWikiSlug ? `/wiki/performers/${cleanWikiSlug}/` : ""),
 			socialLabel:
-				asCleanString(g.socialLabel) || matched?.socials?.[0]?.label || "",
-			socialUrl: asCleanString(g.socialUrl) || matched?.socials?.[0]?.url || "",
+				asCleanString(g.socialLabel) ||
+				resolvedSocials[0]?.label ||
+				matched?.socials?.[0]?.label ||
+				"",
+			socialUrl:
+				asCleanString(g.socialUrl) ||
+				resolvedSocials[0]?.url ||
+				matched?.socials?.[0]?.url ||
+				"",
+			socials: resolvedSocials,
+			memberSocials: resolvedMemberSocials,
 			isHeadliner:
 				tierLower === "guest star" ||
 				tierLower === "special performer" ||
@@ -715,6 +914,7 @@ export function resolveEditionPreviewLineup(
 
 		const matched = performers[slug];
 		const firstSocial = matched?.socials?.[0];
+		const wikiSocials = normalizePreviewSocials(matched?.socials);
 		result.push({
 			name: matched?.name || slug,
 			logo: "",
@@ -729,6 +929,8 @@ export function resolveEditionPreviewLineup(
 			wikiUrl: matched?.href || `/wiki/performers/${slug}/`,
 			socialLabel: firstSocial?.label || "",
 			socialUrl: firstSocial?.url || "",
+			socials: wikiSocials,
+			memberSocials: [],
 			isHeadliner: false,
 		});
 	}
@@ -1732,26 +1934,74 @@ function openGuestDetailModal(member: ResolvedPortalPreviewMember): void {
 
 	infoPane.append(topBar, headingWrap, bioP);
 
-	if (member.wikiUrl || member.socialUrl) {
-		const linksRow = createEl(
+	if (
+		member.wikiUrl ||
+		member.socials.length > 0 ||
+		member.memberSocials.length > 0
+	) {
+		const footer = createEl(
 			"div",
-			"mt-auto pt-4 border-t border-(--ep-border) flex flex-wrap items-center gap-2.5",
+			"mt-auto pt-4 border-t border-(--ep-border) flex flex-col gap-3",
 		);
-		if (member.wikiUrl) {
-			const wikiA = createEl("a", "ep-btn-primary text-xs");
-			wikiA.href = safePreviewHref(member.wikiUrl);
-			wikiA.appendChild(createEl("span", undefined, "View Wiki Profile"));
-			linksRow.appendChild(wikiA);
+		if (member.wikiUrl || member.socials.length > 0) {
+			const groupBlock = createEl("div", "flex flex-col gap-2");
+			if (member.memberSocials.length > 0) {
+				groupBlock.appendChild(
+					createEl(
+						"p",
+						"text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-muted) m-0 ep-heading-font",
+						"Official / Group SNS",
+					),
+				);
+			}
+			const linksRow = createEl("div", "flex flex-wrap items-center gap-2");
+			if (member.wikiUrl) {
+				const wikiA = createEl("a", "ep-btn-primary text-xs");
+				wikiA.href = safePreviewHref(member.wikiUrl);
+				wikiA.appendChild(createEl("span", undefined, "View Wiki Profile"));
+				linksRow.appendChild(wikiA);
+			}
+			for (const soc of member.socials) {
+				const socA = createEl("a", "ep-btn-outline text-xs gap-1.5");
+				socA.href = safePreviewHref(soc.url);
+				socA.append(
+					createPreviewSocialIcon(soc.platform),
+					createEl("span", undefined, soc.label),
+				);
+				linksRow.appendChild(socA);
+			}
+			groupBlock.appendChild(linksRow);
+			footer.appendChild(groupBlock);
 		}
-		if (member.socialUrl) {
-			const socA = createEl("a", "ep-btn-outline text-xs");
-			socA.href = safePreviewHref(member.socialUrl);
-			socA.appendChild(
-				createEl("span", undefined, member.socialLabel || "Official Link"),
+		if (member.memberSocials.length > 0) {
+			const membersBlock = createEl(
+				"div",
+				"pt-3 border-t border-(--ep-border) flex flex-col gap-2",
 			);
-			linksRow.appendChild(socA);
+			membersBlock.appendChild(
+				createEl(
+					"p",
+					"text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-muted) m-0 ep-heading-font",
+					"Members SNS",
+				),
+			);
+			const mRow = createEl("div", "flex flex-wrap items-center gap-2");
+			for (const mSoc of member.memberSocials) {
+				const mA = createEl(
+					"a",
+					"ep-btn-outline text-xs gap-1.5 min-h-[36px] px-3 py-1.5",
+				);
+				mA.href = safePreviewHref(mSoc.url);
+				mA.append(
+					createPreviewSocialIcon(mSoc.platform),
+					createEl("span", undefined, mSoc.label),
+				);
+				mRow.appendChild(mA);
+			}
+			membersBlock.appendChild(mRow);
+			footer.appendChild(membersBlock);
 		}
-		infoPane.appendChild(linksRow);
+		infoPane.appendChild(footer);
 	}
 
 	grid.append(mediaPane, infoPane);

@@ -245,8 +245,60 @@ collections:
               search_fields: ["name", "role", "tags"],
               required: false,
             }
-          - { label: "Social Label", name: "socialLabel", widget: "string", required: false }
-          - { label: "Social URL", name: "socialUrl", widget: "string", required: false }
+          - { label: "Social Label (Legacy Single Link)", name: "socialLabel", widget: "string", required: false }
+          - { label: "Social URL (Legacy Single Link)", name: "socialUrl", widget: "string", required: false }
+          - label: "Official / Group SNS Links"
+            name: "socials"
+            widget: "list"
+            required: false
+            collapsed: true
+            summary: "{{label}} ({{platform}})"
+            hint: "Add multiple Instagram, X, TikTok, YouTube, or other links for the performer or group."
+            fields:
+              - { label: "Label / Handle", name: "label", widget: "string", required: false, hint: "e.g. @wibu_baleendah or YouTube" }
+              - { label: "URL", name: "url", widget: "string", required: true }
+              - label: "Icon Platform"
+                name: "platform"
+                widget: "select"
+                default: ""
+                required: false
+                options:
+                  - { label: "Auto-detect from URL", value: "" }
+                  - { label: "Instagram", value: "instagram" }
+                  - { label: "X / Twitter", value: "x" }
+                  - { label: "TikTok", value: "tiktok" }
+                  - { label: "YouTube", value: "youtube" }
+                  - { label: "Facebook", value: "facebook" }
+                  - { label: "Spotify", value: "spotify" }
+                  - { label: "SoundCloud", value: "soundcloud" }
+                  - { label: "Discord", value: "discord" }
+                  - { label: "Website / Other", value: "web" }
+          - label: "Group Members SNS (Separated with Divider)"
+            name: "memberSocials"
+            widget: "list"
+            required: false
+            collapsed: true
+            summary: "{{label}} ({{platform}})"
+            hint: "Optional individual member SNS links displayed below a divider in the Read More modal."
+            fields:
+              - { label: "Member Name / Handle", name: "label", widget: "string", required: false, hint: "e.g. Rina (@rina_chan)" }
+              - { label: "URL", name: "url", widget: "string", required: true }
+              - label: "Icon Platform"
+                name: "platform"
+                widget: "select"
+                default: ""
+                required: false
+                options:
+                  - { label: "Auto-detect from URL", value: "" }
+                  - { label: "Instagram", value: "instagram" }
+                  - { label: "X / Twitter", value: "x" }
+                  - { label: "TikTok", value: "tiktok" }
+                  - { label: "YouTube", value: "youtube" }
+                  - { label: "Facebook", value: "facebook" }
+                  - { label: "Spotify", value: "spotify" }
+                  - { label: "SoundCloud", value: "soundcloud" }
+                  - { label: "Discord", value: "discord" }
+                  - { label: "Website / Other", value: "web" }
       - label: "Stage Rundown"
         name: "rundown"
         widget: "list"

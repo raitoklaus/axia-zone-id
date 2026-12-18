@@ -1,7 +1,9 @@
 import { type CollectionEntry, getCollection, getEntries } from "astro:content";
 import type {
 	EditionGuestNameDisplay,
+	EditionGuestSocialLink,
 	EditionGuestTier,
+	EditionSocialPlatform,
 } from "@/types/eventPortal";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
 import {
@@ -28,8 +30,86 @@ export type ResolvedEditionLineupMember = {
 	wikiUrl: string;
 	socialLabel: string;
 	socialUrl: string;
+	socials: EditionGuestSocialLink[];
+	memberSocials: EditionGuestSocialLink[];
 	isHeadliner: boolean;
 };
+
+export function detectSocialPlatform(
+	rawUrl: string,
+	explicit?: string,
+): Exclude<EditionSocialPlatform, ""> {
+	const clean = (explicit || "").trim().toLowerCase();
+	if (
+		clean === "instagram" ||
+		clean === "x" ||
+		clean === "tiktok" ||
+		clean === "youtube" ||
+		clean === "facebook" ||
+		clean === "spotify" ||
+		clean === "soundcloud" ||
+		clean === "discord" ||
+		clean === "web"
+	) {
+		return clean;
+	}
+	const lower = (rawUrl || "").trim().toLowerCase();
+	if (lower.includes("instagram.com") || lower.includes("instagr.am")) {
+		return "instagram";
+	}
+	if (lower.includes("x.com") || lower.includes("twitter.com")) return "x";
+	if (lower.includes("tiktok.com")) return "tiktok";
+	if (lower.includes("youtube.com") || lower.includes("youtu.be")) {
+		return "youtube";
+	}
+	if (lower.includes("facebook.com") || lower.includes("fb.com")) {
+		return "facebook";
+	}
+	if (lower.includes("spotify.com")) return "spotify";
+	if (lower.includes("soundcloud.com")) return "soundcloud";
+	if (lower.includes("discord.gg") || lower.includes("discord.com")) {
+		return "discord";
+	}
+	return "web";
+}
+
+function normalizeGuestSocials(
+	items:
+		| { label?: string; url?: string; platform?: EditionSocialPlatform }[]
+		| undefined,
+): EditionGuestSocialLink[] {
+	if (!Array.isArray(items)) return [];
+	const out: EditionGuestSocialLink[] = [];
+	for (const item of items) {
+		const linkUrl = (item?.url || "").trim();
+		if (!linkUrl) continue;
+		const platform = detectSocialPlatform(linkUrl, item?.platform);
+		const fallbackLabel =
+			platform === "instagram"
+				? "Instagram"
+				: platform === "x"
+					? "X"
+					: platform === "tiktok"
+						? "TikTok"
+						: platform === "youtube"
+							? "YouTube"
+							: platform === "facebook"
+								? "Facebook"
+								: platform === "spotify"
+									? "Spotify"
+									: platform === "soundcloud"
+										? "SoundCloud"
+										: platform === "discord"
+											? "Discord"
+											: "Official Link";
+		out.push({
+			label: (item?.label || "").trim() || fallbackLabel,
+			url: linkUrl,
+			platform,
+		});
+	}
+	return out;
+}
 
 export function sanitizeHexColor(
 	value: string | undefined,
@@ -228,6 +308,27 @@ export async function resolveEditionLineup(
 
 		const tier: EditionGuestTier = (guest.tier || "").trim() || "Performer";
 		const tierLower = tier.toLowerCase();
+		const explicitSocials = normalizeGuestSocials(guest.socials);
+		const legacyUrl = (guest.socialUrl || "").trim();
+		const legacySocials =
+			explicitSocials.length === 0 && legacyUrl
+				? normalizeGuestSocials([
+						{ label: guest.socialLabel || "", url: legacyUrl },
+					])
+				: [];
+		const wikiSocials =
+			explicitSocials.length === 0 &&
+			legacySocials.length === 0 &&
+			matchedWiki?.data.socials?.length
+				? normalizeGuestSocials(matchedWiki.data.socials)
+				: [];
+		const resolvedSocials =
+			explicitSocials.length > 0
+				? explicitSocials
+				: legacySocials.length > 0
+					? legacySocials
+					: wikiSocials;
+		const resolvedMemberSocials = normalizeGuestSocials(guest.memberSocials);
 		result.push({
 			name: guest.name || matchedWiki?.data.name || "Performer",
 			logo: guest.logo || "",
@@ -239,8 +340,17 @@ export async function resolveEditionLineup(
 			bio: guest.bio || matchedWiki?.data.bio || "",
 			wikiUrl: matchedWiki ? getPerformerUrl(matchedWiki.id) : "",
 			socialLabel:
-				guest.socialLabel || matchedWiki?.data.socials?.[0]?.label || "",
-			socialUrl: guest.socialUrl || matchedWiki?.data.socials?.[0]?.url || "",
+				guest.socialLabel ||
+				resolvedSocials[0]?.label ||
+				matchedWiki?.data.socials?.[0]?.label ||
+				"",
+			socialUrl:
+				guest.socialUrl ||
+				resolvedSocials[0]?.url ||
+				matchedWiki?.data.socials?.[0]?.url ||
+				"",
+			socials: resolvedSocials,
+			memberSocials: resolvedMemberSocials,
 			isHeadliner:
 				tierLower === "guest star" ||
 				tierLower === "special performer" ||
@@ -252,6 +362,7 @@ export async function resolveEditionLineup(
 		const slug = removeFileExtension(performer.id);
 		if (seenWikiSlugs.has(slug)) continue;
 		const firstSocial = performer.data.socials?.[0];
+		const wikiSocials = normalizeGuestSocials(performer.data.socials);
 		result.push({
 			name: performer.data.name,
 			logo: "",
@@ -264,6 +375,8 @@ export async function resolveEditionLineup(
 			wikiUrl: getPerformerUrl(performer.id),
 			socialLabel: firstSocial?.label || "",
 			socialUrl: firstSocial?.url || "",
+			socials: wikiSocials,
+			memberSocials: [],
 			isHeadliner: false,
 		});
 	}

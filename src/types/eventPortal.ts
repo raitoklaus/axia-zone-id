@@ -123,6 +123,24 @@ export type EditionGuestTier = string;
 
 export type EditionGuestNameDisplay = "title" | "logo" | "both";
 
+export type EditionSocialPlatform =
+	| ""
+	| "instagram"
+	| "x"
+	| "tiktok"
+	| "youtube"
+	| "facebook"
+	| "spotify"
+	| "soundcloud"
+	| "discord"
+	| "web";
+
+export type EditionGuestSocialLink = {
+	label: string;
+	url: string;
+	platform: EditionSocialPlatform;
+};
+
 export type EditionGuestItem = {
 	name: string;
 	logo: string;
@@ -135,6 +153,8 @@ export type EditionGuestItem = {
 	wikiSlug: string;
 	socialLabel: string;
 	socialUrl: string;
+	socials: EditionGuestSocialLink[];
+	memberSocials: EditionGuestSocialLink[];
 };
 
 export type EditionRundownItem = {

@@ -657,6 +657,54 @@ const editionsCollection: ContentCollection<EventEditionData> =
 						wikiSlug: z.string().optional().default(""),
 						socialLabel: z.string().optional().default(""),
 						socialUrl: z.string().optional().default(""),
+						socials: z
+							.array(
+								z.object({
+									label: z.string().optional().default(""),
+									url: z.string().optional().default(""),
+									platform: z
+										.enum([
+											"",
+											"instagram",
+											"x",
+											"tiktok",
+											"youtube",
+											"facebook",
+											"spotify",
+											"soundcloud",
+											"discord",
+											"web",
+										])
+										.optional()
+										.default(""),
+								}),
+							)
+							.optional()
+							.default([]),
+						memberSocials: z
+							.array(
+								z.object({
+									label: z.string().optional().default(""),
+									url: z.string().optional().default(""),
+									platform: z
+										.enum([
+											"",
+											"instagram",
+											"x",
+											"tiktok",
+											"youtube",
+											"facebook",
+											"spotify",
+											"soundcloud",
+											"discord",
+											"web",
+										])
+										.optional()
+										.default(""),
+								}),
+							)
+							.optional()
+							.default([]),
 					}),
 				)
 				.optional()

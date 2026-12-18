@@ -586,8 +586,54 @@ content:
               search: name
               label: "{name}"
               value: "{filename}"
-          - { name: socialLabel, label: Social Label, type: string }
-          - { name: socialUrl, label: Social URL, type: string }
+          - { name: socialLabel, label: Social Label (Legacy Single Link), type: string }
+          - { name: socialUrl, label: Social URL (Legacy Single Link), type: string }
+          - name: socials
+            label: Official / Group SNS Links
+            type: object
+            list: true
+            fields:
+              - { name: label, label: Label / Handle, type: string }
+              - { name: url, label: URL, type: string }
+              - name: platform
+                label: Icon Platform
+                type: select
+                default: ""
+                options:
+                  values:
+                    - { value: "", label: Auto-detect from URL }
+                    - { value: instagram, label: Instagram }
+                    - { value: x, label: X / Twitter }
+                    - { value: tiktok, label: TikTok }
+                    - { value: youtube, label: YouTube }
+                    - { value: facebook, label: Facebook }
+                    - { value: spotify, label: Spotify }
+                    - { value: soundcloud, label: SoundCloud }
+                    - { value: discord, label: Discord }
+                    - { value: web, label: Website / Other }
+          - name: memberSocials
+            label: Group Members SNS (Separated with Divider)
+            type: object
+            list: true
+            fields:
+              - { name: label, label: Member Name / Handle, type: string }
+              - { name: url, label: URL, type: string }
+              - name: platform
+                label: Icon Platform
+                type: select
+                default: ""
+                options:
+                  values:
+                    - { value: "", label: Auto-detect from URL }
+                    - { value: instagram, label: Instagram }
+                    - { value: x, label: X / Twitter }
+                    - { value: tiktok, label: TikTok }
+                    - { value: youtube, label: YouTube }
+                    - { value: facebook, label: Facebook }
+                    - { value: spotify, label: Spotify }
+                    - { value: soundcloud, label: SoundCloud }
+                    - { value: discord, label: Discord }
+                    - { value: web, label: Website / Other }
       - name: rundown
         label: Stage Rundown
         type: object

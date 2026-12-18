@@ -309,25 +309,86 @@ function handlePointerUp(e: PointerEvent): void {
 					</p>
 				{/if}
 
-				{#if selectedMember.wikiUrl || selectedMember.socialUrl}
-					<div class="mt-auto pt-4 border-t border-(--ep-border) flex flex-wrap items-center gap-2.5">
-						{#if selectedMember.wikiUrl}
-							<a
-								href={selectedMember.wikiUrl}
-								class="ep-btn-primary text-xs"
-							>
-								<span>View Wiki Profile</span>
-							</a>
+				{#if selectedMember.wikiUrl || selectedMember.socials.length > 0 || selectedMember.memberSocials.length > 0}
+					<div class="mt-auto pt-4 border-t border-(--ep-border) flex flex-col gap-3">
+						{#if selectedMember.wikiUrl || selectedMember.socials.length > 0}
+							<div class="flex flex-col gap-2">
+								{#if selectedMember.memberSocials.length > 0}
+									<p class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-muted) m-0 ep-heading-font">
+										Official / Group SNS
+									</p>
+								{/if}
+								<div class="flex flex-wrap items-center gap-2">
+									{#if selectedMember.wikiUrl}
+										<a
+											href={selectedMember.wikiUrl}
+											class="ep-btn-primary text-xs"
+										>
+											<span>View Wiki Profile</span>
+										</a>
+									{/if}
+									{#each selectedMember.socials as soc}
+										<a
+											href={soc.url}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="ep-btn-outline text-xs gap-1.5"
+										>
+											{#if soc.platform === "instagram"}
+												<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg>
+											{:else if soc.platform === "x"}
+												<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="shrink-0" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+											{:else if soc.platform === "tiktok"}
+												<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" class="shrink-0" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.2a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.81a8.24 8.24 0 0 0 4.76 1.5V6.86a4.84 4.84 0 0 1-1-.17Z" /></svg>
+											{:else if soc.platform === "youtube"}
+												<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" class="shrink-0" aria-hidden="true"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.55A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.88.55 9.38.55 9.38.55s7.5 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81ZM9.6 15.6V8.4l6.24 3.6-6.24 3.6Z" /></svg>
+											{:else if soc.platform === "facebook"}
+												<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" class="shrink-0" aria-hidden="true"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.13 8.44 9.88v-6.99H7.9V12h2.54V9.8c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.19 2.24.19v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.77l-.44 2.89h-2.33v6.99C18.34 21.13 22 16.99 22 12Z" /></svg>
+											{:else if soc.platform === "spotify"}
+												<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" class="shrink-0" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.58 14.42a.62.62 0 0 1-.86.21c-2.35-1.44-5.31-1.76-8.8-.96a.62.62 0 1 1-.28-1.21c3.82-.87 7.1-.5 9.73 1.11.29.18.38.56.21.85Zm1.22-2.72a.78.78 0 0 1-1.07.26c-2.69-1.65-6.79-2.13-9.97-1.16a.78.78 0 0 1-.45-1.49c3.64-1.1 8.16-.57 11.24 1.32.36.22.48.7.25 1.07Zm.1-2.83C14.68 8.96 9.35 8.78 6.26 9.72a.94.94 0 1 1-.54-1.8c3.55-1.07 9.44-.86 13.15 1.34a.94.94 0 0 1-.97 1.65Z" /></svg>
+											{:else}
+												<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>
+											{/if}
+											<span>{soc.label}</span>
+										</a>
+									{/each}
+								</div>
+							</div>
 						{/if}
-						{#if selectedMember.socialUrl}
-							<a
-								href={selectedMember.socialUrl}
-								target="_blank"
-								rel="noopener noreferrer"
-								class="ep-btn-outline text-xs"
-							>
-								<span>{selectedMember.socialLabel || "Official Link"}</span>
-							</a>
+
+						{#if selectedMember.memberSocials.length > 0}
+							<div class="pt-3 border-t border-(--ep-border) flex flex-col gap-2">
+								<p class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-muted) m-0 ep-heading-font">
+									Members SNS
+								</p>
+								<div class="flex flex-wrap items-center gap-2">
+									{#each selectedMember.memberSocials as mSoc}
+										<a
+											href={mSoc.url}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="ep-btn-outline text-xs gap-1.5 min-h-[36px] px-3 py-1.5"
+										>
+											{#if mSoc.platform === "instagram"}
+												<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg>
+											{:else if mSoc.platform === "x"}
+												<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" class="shrink-0" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+											{:else if mSoc.platform === "tiktok"}
+												<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="shrink-0" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.2a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.81a8.24 8.24 0 0 0 4.76 1.5V6.86a4.84 4.84 0 0 1-1-.17Z" /></svg>
+											{:else if mSoc.platform === "youtube"}
+												<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="shrink-0" aria-hidden="true"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.55A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.88.55 9.38.55 9.38.55s7.5 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81ZM9.6 15.6V8.4l6.24 3.6-6.24 3.6Z" /></svg>
+											{:else if mSoc.platform === "facebook"}
+												<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="shrink-0" aria-hidden="true"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.13 8.44 9.88v-6.99H7.9V12h2.54V9.8c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.19 2.24.19v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.77l-.44 2.89h-2.33v6.99C18.34 21.13 22 16.99 22 12Z" /></svg>
+											{:else if mSoc.platform === "spotify"}
+												<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="shrink-0" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.58 14.42a.62.62 0 0 1-.86.21c-2.35-1.44-5.31-1.76-8.8-.96a.62.62 0 1 1-.28-1.21c3.82-.87 7.1-.5 9.73 1.11.29.18.38.56.21.85Zm1.22-2.72a.78.78 0 0 1-1.07.26c-2.69-1.65-6.79-2.13-9.97-1.16a.78.78 0 0 1-.45-1.49c3.64-1.1 8.16-.57 11.24 1.32.36.22.48.7.25 1.07Zm.1-2.83C14.68 8.96 9.35 8.78 6.26 9.72a.94.94 0 1 1-.54-1.8c3.55-1.07 9.44-.86 13.15 1.34a.94.94 0 0 1-.97 1.65Z" /></svg>
+											{:else}
+												<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>
+											{/if}
+											<span>{mSoc.label}</span>
+										</a>
+									{/each}
+								</div>
+							</div>
 						{/if}
 					</div>
 				{/if}
