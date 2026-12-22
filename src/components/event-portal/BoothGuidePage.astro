@@ -244,16 +244,6 @@ const desktopNavItems = navItems.filter(
 						<Icon name="material-symbols:light-mode-outline-rounded" class="text-lg hidden dark:block" aria-hidden="true" />
 					</button>
 
-					<button
-						type="button"
-						id="bg-print-btn"
-						aria-label="Cetak atau simpan halaman sebagai PDF"
-						class="hidden md:inline-flex ep-btn-outline text-xs py-2 px-3 min-h-[44px]"
-					>
-						<Icon name="material-symbols:print-outline-rounded" class="text-base" aria-hidden="true" />
-						<span>PDF</span>
-					</button>
-
 					<a href="#pendaftaran" class="hidden md:inline-flex ep-btn-primary text-xs py-2 px-4 min-h-[44px]">
 						<span>Daftar Booth</span>
 					</a>
@@ -1478,30 +1468,24 @@ const desktopNavItems = navItems.filter(
 				syncFaqToggleUi();
 			}
 
-			var printBtn = document.getElementById("bg-print-btn");
-			if (printBtn) {
-				var closedForPrint = [];
-				window.addEventListener("beforeprint", function () {
-					closedForPrint = [];
-					document
-						.querySelectorAll("details.bg-map-disclosure, details.ep-faq-item")
-						.forEach(function (d) {
-							if (!d.open) {
-								d.open = true;
-								closedForPrint.push(d);
-							}
-						});
-				});
-				window.addEventListener("afterprint", function () {
-					closedForPrint.forEach(function (d) {
-						d.open = false;
+			var closedForPrint = [];
+			window.addEventListener("beforeprint", function () {
+				closedForPrint = [];
+				document
+					.querySelectorAll("details.bg-map-disclosure, details.ep-faq-item")
+					.forEach(function (d) {
+						if (!d.open) {
+							d.open = true;
+							closedForPrint.push(d);
+						}
 					});
-					closedForPrint = [];
+			});
+			window.addEventListener("afterprint", function () {
+				closedForPrint.forEach(function (d) {
+					d.open = false;
 				});
-				printBtn.addEventListener("click", function () {
-					window.print();
-				});
-			}
+				closedForPrint = [];
+			});
 
 			var setZoomLevel = function (targetId, level) {
 				var stage = document.getElementById(targetId);
