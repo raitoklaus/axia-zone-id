@@ -7,9 +7,44 @@ export type BoothPackageRow = {
 	name: string;
 	price1Day: string;
 	price2Days: string;
+	dp50: string;
 	tableSpec: string;
 	freepass: string;
 	extras: string;
+};
+
+export type BoothSlotMode = "full" | "half";
+
+export type BoothSlotStatus = "available" | "reserved" | "filled";
+
+export type BoothSlotEligibility = "both" | "circle" | "community";
+
+export type BoothSlotItem = {
+	code: string;
+	zone: string;
+	mode: BoothSlotMode;
+	eligible: BoothSlotEligibility;
+	status: BoothSlotStatus;
+	occupant: string;
+	halfAStatus: BoothSlotStatus;
+	halfAOccupant: string;
+	halfBStatus: BoothSlotStatus;
+	halfBOccupant: string;
+	note: string;
+	rainRisk: boolean;
+	elevatedDeck: boolean;
+};
+
+export type BoothLogisticsItem = {
+	title: string;
+	summary: string;
+	detail: string;
+	icon: string;
+};
+
+export type BoothFaqItem = {
+	question: string;
+	answer: string;
 };
 
 export type BoothCurationStep = {
@@ -41,6 +76,10 @@ export type BoothGuideConfig = {
 	fullVenueMapDescription: string;
 	fullVenueMapImage: string;
 	fullVenueMapPdfUrl: string;
+	slotStatusTitle: string;
+	slotStatusIntro: string;
+	slotStatusUpdatedLabel: string;
+	boothSlots: BoothSlotItem[];
 	packagesIntro: string;
 	packages: BoothPackageRow[];
 	communityDonationTitle: string;
@@ -56,14 +95,22 @@ export type BoothGuideConfig = {
 	wireframeFootnote: string;
 	curationIntro: string;
 	curationSteps: BoothCurationStep[];
+	logisticsTitle: string;
+	logisticsIntro: string;
+	logisticsItems: BoothLogisticsItem[];
 	rulesIntro: string;
 	ruleGroups: BoothRuleGroup[];
+	faqTitle: string;
+	faqIntro: string;
+	faq: BoothFaqItem[];
 	registrationIntro: string;
 	circlePriceSummary: string;
 	communityPriceSummary: string;
 	circleFormUrlOverride: string;
 	communityFormUrlOverride: string;
 	contactPrompt: string;
+	contactWhatsappUrl: string;
+	contactWhatsappLabel: string;
 	recommendedFandomTitle: string;
 	recommendedFandomIntro: string;
 	recommendedFandomNote: string;

@@ -1,9 +1,15 @@
 import type {
 	BoothAreaNote,
 	BoothCurationStep,
+	BoothFaqItem,
 	BoothGuideConfig,
+	BoothLogisticsItem,
 	BoothPackageRow,
 	BoothRuleGroup,
+	BoothSlotEligibility,
+	BoothSlotItem,
+	BoothSlotMode,
+	BoothSlotStatus,
 } from "@/types/boothGuide";
 import rawBoothGuideSettings from "../data/settings/booth-guide.json";
 
@@ -30,6 +36,7 @@ const defaultPackages: BoothPackageRow[] = [
 		name: "Circle Booth: Half Table",
 		price1Day: "Rp 150.000",
 		price2Days: "Rp 250.000",
+		dp50: "Rp 75.000 (1 hari) / Rp 125.000 (2 hari)",
 		tableSpec: "1/2 meja panjang (berbagi), 2 kursi",
 		freepass: "2 freepass",
 		extras: "Tanpa taplak meja",
@@ -38,6 +45,7 @@ const defaultPackages: BoothPackageRow[] = [
 		name: "Circle Booth: Full Table",
 		price1Day: "Rp 200.000",
 		price2Days: "Rp 350.000",
+		dp50: "Rp 100.000 (1 hari) / Rp 175.000 (2 hari)",
 		tableSpec: "1 meja panjang penuh, 4 kursi",
 		freepass: "4 freepass",
 		extras: "Tanpa taplak meja",
@@ -46,9 +54,138 @@ const defaultPackages: BoothPackageRow[] = [
 		name: "Community Booth",
 		price1Day: "Gratis (opsi donasi)",
 		price2Days: "Gratis (opsi donasi)",
+		dp50: "Tanpa DP (opsi donasi sukarela)",
 		tableSpec: "1 meja panjang penuh, 4 kursi",
-		freepass: "3 freepass (2 hari)",
+		freepass: "3 freepass (menyesuaikan hari hadir; prioritas 2 hari)",
 		extras: "Tanpa taplak meja",
+	},
+];
+
+const VALID_SLOT_MODES: readonly BoothSlotMode[] = ["full", "half"];
+const VALID_SLOT_STATUSES: readonly BoothSlotStatus[] = [
+	"available",
+	"reserved",
+	"filled",
+];
+const VALID_SLOT_ELIGIBILITIES: readonly BoothSlotEligibility[] = [
+	"both",
+	"circle",
+	"community",
+];
+
+const normalizeSlotMode = (value: unknown): BoothSlotMode =>
+	typeof value === "string" && VALID_SLOT_MODES.includes(value as BoothSlotMode)
+		? (value as BoothSlotMode)
+		: "full";
+
+const normalizeSlotStatus = (value: unknown): BoothSlotStatus =>
+	typeof value === "string" &&
+	VALID_SLOT_STATUSES.includes(value as BoothSlotStatus)
+		? (value as BoothSlotStatus)
+		: "available";
+
+const normalizeSlotEligibility = (value: unknown): BoothSlotEligibility =>
+	typeof value === "string" &&
+	VALID_SLOT_ELIGIBILITIES.includes(value as BoothSlotEligibility)
+		? (value as BoothSlotEligibility)
+		: "both";
+
+const makeDefaultSlot = (
+	code: string,
+	zone: string,
+	note: string,
+	rainRisk: boolean,
+	elevatedDeck: boolean,
+): BoothSlotItem => ({
+	code,
+	zone,
+	mode: "full",
+	eligible: "both",
+	status: "available",
+	occupant: "",
+	halfAStatus: "available",
+	halfAOccupant: "",
+	halfBStatus: "available",
+	halfBOccupant: "",
+	note,
+	rainRisk,
+	elevatedDeck,
+});
+
+const defaultBoothSlots: BoothSlotItem[] = [
+	makeDefaultSlot("A1", "Deretan A", "Elevated deck", true, true),
+	makeDefaultSlot("A2", "Deretan A", "Elevated deck", true, true),
+	makeDefaultSlot("A3", "Deretan A", "Elevated deck", true, true),
+	makeDefaultSlot(
+		"A4",
+		"Deretan A",
+		"Elevated deck, tepi belakang rawan tampias",
+		true,
+		true,
+	),
+	makeDefaultSlot(
+		"B1",
+		"Deretan B",
+		"Lantai datar, sudut bawah rawan tampias",
+		true,
+		false,
+	),
+	makeDefaultSlot("B2", "Deretan B", "Lantai datar", false, false),
+	makeDefaultSlot("B3", "Deretan B", "Lantai datar", false, false),
+	makeDefaultSlot("B4", "Deretan B", "Lantai datar", false, false),
+	makeDefaultSlot("B5", "Deretan B", "Lantai datar", false, false),
+	makeDefaultSlot(
+		"X",
+		"Ujung Belakang",
+		"Area belakang dekat pintu",
+		true,
+		false,
+	),
+];
+
+const defaultLogisticsItems: BoothLogisticsItem[] = [
+	{
+		title: "Load-in, Setup & Check-in Freepass",
+		summary: "Dikonfirmasi H-7 via WhatsApp",
+		detail:
+			"Jadwal pembukaan loading barang, meja registrasi penjaga booth, serta pembagian wristband/freepass akan diinformasikan langsung melalui WhatsApp panitia paling lambat H-7 acara.",
+		icon: "material-symbols:schedule-outline-rounded",
+	},
+	{
+		title: "Titip Barang 2 Hari & Keamanan Semalam",
+		summary: "Dikonfirmasi H-7 via WhatsApp",
+		detail:
+			"Ketentuan penitipan display atau stok barang semalam bagi booth 2 hari akan dikonfirmasi H-7 via WhatsApp. Barang berharga dan uang tunai wajib tetap dibawa pulang setiap hari.",
+		icon: "material-symbols:inventory-2-outline-rounded",
+	},
+	{
+		title: "Tambahan Penjaga Booth",
+		summary: "Tiket pengunjung Presale / OTS",
+		detail:
+			"Anggota tambahan di luar jatah freepass wajib membeli tiket pengunjung reguler (Presale atau OTS) melalui sistem tiket resmi acara.",
+		icon: "material-symbols:badge-outline-rounded",
+	},
+	{
+		title: "Parkir & Akses Drop-off Venue",
+		summary: "Parkir flat Rp 2.000/hari",
+		detail:
+			"Area parkir motor dan mobil tersedia di dalam kompleks Bhumi Kiwari dengan tarif flat Rp 2.000 sepanjang hari. Akses drop-off barang akan diarahkan panitia di lokasi.",
+		icon: "material-symbols:local-parking-rounded",
+	},
+	{
+		title: "Makan & Minum Penjaga Booth",
+		summary: "Tumbler pribadi diperbolehkan",
+		detail:
+			"Mengikuti tata tertib Bhumi Kiwari, dilarang membawa makanan dan minuman dari luar ke area venue kecuali botol minum pribadi (tumbler).",
+		icon: "material-symbols:local-cafe-outline-rounded",
+	},
+];
+
+const defaultFaqItems: BoothFaqItem[] = [
+	{
+		question: "Apakah Community Booth bisa ikut 1 hari saja atau wajib 2 hari?",
+		answer:
+			"Community Booth dapat memilih hadir 1 hari maupun 2 hari, namun panitia memprioritaskan komunitas yang hadir penuh 2 hari. Jatah 3 freepass menyesuaikan hari kehadiran.",
 	},
 ];
 
@@ -96,6 +233,7 @@ const normalizePackages = (items: unknown): BoothPackageRow[] => {
 				name,
 				price1Day: (pkg.price1Day || "").trim() || "-",
 				price2Days: (pkg.price2Days || "").trim() || "-",
+				dp50: (pkg.dp50 || "").trim() || "-",
 				tableSpec: (pkg.tableSpec || "").trim() || "-",
 				freepass: (pkg.freepass || "").trim() || "-",
 				extras: (pkg.extras || "").trim() || "-",
@@ -103,6 +241,70 @@ const normalizePackages = (items: unknown): BoothPackageRow[] => {
 		})
 		.filter((p): p is BoothPackageRow => p !== null);
 	return parsed.length > 0 ? parsed : defaultPackages;
+};
+
+const normalizeBoothSlots = (items: unknown): BoothSlotItem[] => {
+	if (!Array.isArray(items)) return defaultBoothSlots;
+	const parsed = items
+		.map((item): BoothSlotItem | null => {
+			if (!item || typeof item !== "object") return null;
+			const slot = item as Partial<BoothSlotItem>;
+			const code = (slot.code || "").trim();
+			if (!code) return null;
+			return {
+				code,
+				zone: (slot.zone || "").trim() || "Saung B",
+				mode: normalizeSlotMode(slot.mode),
+				eligible: normalizeSlotEligibility(slot.eligible),
+				status: normalizeSlotStatus(slot.status),
+				occupant: (slot.occupant || "").trim(),
+				halfAStatus: normalizeSlotStatus(slot.halfAStatus),
+				halfAOccupant: (slot.halfAOccupant || "").trim(),
+				halfBStatus: normalizeSlotStatus(slot.halfBStatus),
+				halfBOccupant: (slot.halfBOccupant || "").trim(),
+				note: (slot.note || "").trim(),
+				rainRisk: Boolean(slot.rainRisk),
+				elevatedDeck: Boolean(slot.elevatedDeck),
+			};
+		})
+		.filter((s): s is BoothSlotItem => s !== null);
+	return parsed.length > 0 ? parsed : defaultBoothSlots;
+};
+
+const normalizeLogisticsItems = (items: unknown): BoothLogisticsItem[] => {
+	if (!Array.isArray(items)) return defaultLogisticsItems;
+	const parsed = items
+		.map((item): BoothLogisticsItem | null => {
+			if (!item || typeof item !== "object") return null;
+			const row = item as Partial<BoothLogisticsItem>;
+			const title = (row.title || "").trim();
+			const detail = (row.detail || "").trim();
+			if (!title && !detail) return null;
+			return {
+				title: title || "Info Logistik",
+				summary: (row.summary || "").trim(),
+				detail,
+				icon:
+					(row.icon || "").trim() || "material-symbols:info-outline-rounded",
+			};
+		})
+		.filter((l): l is BoothLogisticsItem => l !== null);
+	return parsed.length > 0 ? parsed : defaultLogisticsItems;
+};
+
+const normalizeFaqItems = (items: unknown): BoothFaqItem[] => {
+	if (!Array.isArray(items)) return defaultFaqItems;
+	const parsed = items
+		.map((item): BoothFaqItem | null => {
+			if (!item || typeof item !== "object") return null;
+			const faq = item as Partial<BoothFaqItem>;
+			const question = (faq.question || "").trim();
+			const answer = (faq.answer || "").trim();
+			if (!question || !answer) return null;
+			return { question, answer };
+		})
+		.filter((f): f is BoothFaqItem => f !== null);
+	return parsed.length > 0 ? parsed : defaultFaqItems;
 };
 
 const normalizeCurationSteps = (items: unknown): BoothCurationStep[] => {
@@ -181,6 +383,15 @@ export const boothGuideConfig: BoothGuideConfig = {
 	fullVenueMapPdfUrl:
 		(raw?.fullVenueMapPdfUrl || "").trim() ||
 		"/assets/images/booth/2.5d-fanstage/denah-venue-bhumi-kiwari.pdf",
+	slotStatusTitle:
+		(raw?.slotStatusTitle || "").trim() || "Status Ketersediaan Slot Saung B",
+	slotStatusIntro:
+		(raw?.slotStatusIntro || "").trim() ||
+		"Setiap kode area (A1-A4, B1-B5, dan X) mewakili 1 meja panjang. Jika satu area digunakan untuk Half Table, slot akan tampil dengan akhiran -A (Sisi Kiri) dan -B (Sisi Kanan).",
+	slotStatusUpdatedLabel:
+		(raw?.slotStatusUpdatedLabel || "").trim() ||
+		"Diperbarui berkala oleh panitia",
+	boothSlots: normalizeBoothSlots(raw?.boothSlots),
 	packagesIntro:
 		(raw?.packagesIntro || "").trim() ||
 		"Spesifikasi meja panjang food court kapasitas 4 orang.",
@@ -213,10 +424,21 @@ export const boothGuideConfig: BoothGuideConfig = {
 		(raw?.curationIntro || "").trim() ||
 		"Proses seleksi dan penentuan lokasi booth berjalan bertahap.",
 	curationSteps: normalizeCurationSteps(raw?.curationSteps),
+	logisticsTitle:
+		(raw?.logisticsTitle || "").trim() || "Logistik & Operasional Hari-H",
+	logisticsIntro:
+		(raw?.logisticsIntro || "").trim() ||
+		"Informasi teknis loading, penitipan barang, parkir, dan aturan penjaga booth di kompleks Bhumi Kiwari.",
+	logisticsItems: normalizeLogisticsItems(raw?.logisticsItems),
 	rulesIntro:
 		(raw?.rulesIntro || "").trim() ||
 		"Mengacu pada standar etika dan operasional art market serta ketentuan venue.",
 	ruleGroups: normalizeRuleGroups(raw?.ruleGroups),
+	faqTitle: (raw?.faqTitle || "").trim() || "FAQ Booth",
+	faqIntro:
+		(raw?.faqIntro || "").trim() ||
+		"Jawaban singkat untuk pertanyaan yang paling sering diajukan peserta Circle dan Community Booth.",
+	faq: normalizeFaqItems(raw?.faq),
 	registrationIntro:
 		(raw?.registrationIntro || "").trim() ||
 		"Tautan formulir terhubung dengan halaman utama event.",
@@ -225,12 +447,15 @@ export const boothGuideConfig: BoothGuideConfig = {
 		"Half Table (Rp 150k / Rp 250k) · Full Table (Rp 200k / Rp 350k)",
 	communityPriceSummary:
 		(raw?.communityPriceSummary || "").trim() ||
-		"Gratis (opsi donasi sukarela) · 1 Meja Penuh · 3 Freepass (2 hari)",
+		"Gratis (opsi donasi sukarela) · 1 Meja Penuh · 3 Freepass",
 	circleFormUrlOverride: (raw?.circleFormUrlOverride || "").trim(),
 	communityFormUrlOverride: (raw?.communityFormUrlOverride || "").trim(),
 	contactPrompt:
 		(raw?.contactPrompt || "").trim() ||
 		"Ada pertanyaan? Hubungi panitia melalui Instagram resmi penyelenggara.",
+	contactWhatsappUrl: (raw?.contactWhatsappUrl || "").trim(),
+	contactWhatsappLabel:
+		(raw?.contactWhatsappLabel || "").trim() || "WhatsApp Panitia Booth",
 	recommendedFandomTitle:
 		(raw?.recommendedFandomTitle || "").trim() ||
 		"Fandom yang Direkomendasikan",

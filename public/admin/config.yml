@@ -1494,6 +1494,28 @@ collections:
           - { label: "Full Venue Map Description", name: "fullVenueMapDescription", widget: "text", required: false }
           - { label: "Full Venue Map Image", name: "fullVenueMapImage", widget: "image", required: false }
           - { label: "Full Venue Map PDF Path or URL", name: "fullVenueMapPdfUrl", widget: "string", required: false }
+          - { label: "Slot Status Title", name: "slotStatusTitle", widget: "string", required: false }
+          - { label: "Slot Status Intro", name: "slotStatusIntro", widget: "text", required: false }
+          - { label: "Slot Status Updated Label", name: "slotStatusUpdatedLabel", widget: "string", required: false }
+          - label: "Saung B Booth Slots (A1-A4, B1-B5, X)"
+            name: "boothSlots"
+            widget: "list"
+            required: false
+            summary: "{{fields.code}} | {{fields.mode}} | {{fields.status}}"
+            fields:
+              - { label: "Bay Code", name: "code", widget: "string", required: true }
+              - { label: "Zone Label", name: "zone", widget: "string", required: false }
+              - { label: "Table Mode (full or half -A/-B)", name: "mode", widget: "select", options: ["full", "half"], default: "full" }
+              - { label: "Eligible Booth Type", name: "eligible", widget: "select", options: ["both", "circle", "community"], default: "both" }
+              - { label: "Full Table Status", name: "status", widget: "select", options: ["available", "reserved", "filled"], default: "available" }
+              - { label: "Full Table Occupant (Optional)", name: "occupant", widget: "string", required: false }
+              - { label: "Half Table -A (Left) Status", name: "halfAStatus", widget: "select", options: ["available", "reserved", "filled"], default: "available" }
+              - { label: "Half Table -A Occupant (Optional)", name: "halfAOccupant", widget: "string", required: false }
+              - { label: "Half Table -B (Right) Status", name: "halfBStatus", widget: "select", options: ["available", "reserved", "filled"], default: "available" }
+              - { label: "Half Table -B Occupant (Optional)", name: "halfBOccupant", widget: "string", required: false }
+              - { label: "Slot Note", name: "note", widget: "string", required: false }
+              - { label: "Rain Risk (Red Hatched)", name: "rainRisk", widget: "boolean", default: false, required: false }
+              - { label: "Elevated Deck", name: "elevatedDeck", widget: "boolean", default: false, required: false }
           - { label: "Packages Intro", name: "packagesIntro", widget: "text", required: false }
           - label: "Booth Packages & Pricing Table"
             name: "packages"
@@ -1504,6 +1526,7 @@ collections:
               - { label: "Package Name", name: "name", widget: "string", required: true }
               - { label: "1-Day Fee", name: "price1Day", widget: "string", required: false }
               - { label: "2-Day Fee", name: "price2Days", widget: "string", required: false }
+              - { label: "DP 50% Amount", name: "dp50", widget: "string", required: false }
               - { label: "Table & Chair Spec", name: "tableSpec", widget: "string", required: false }
               - { label: "Freepass Quota", name: "freepass", widget: "string", required: false }
               - { label: "Extras / Cover Note", name: "extras", widget: "string", required: false }
@@ -1527,6 +1550,18 @@ collections:
             fields:
               - { label: "Step Title", name: "title", widget: "string", required: true }
               - { label: "Step Description", name: "description", widget: "text", required: false }
+          - { label: "Event-Day Logistics Title", name: "logisticsTitle", widget: "string", required: false }
+          - { label: "Event-Day Logistics Intro", name: "logisticsIntro", widget: "text", required: false }
+          - label: "Event-Day Logistics Items"
+            name: "logisticsItems"
+            widget: "list"
+            required: false
+            summary: "{{fields.title}} | {{fields.summary}}"
+            fields:
+              - { label: "Logistics Title", name: "title", widget: "string", required: true }
+              - { label: "Short Summary Badge", name: "summary", widget: "string", required: false }
+              - { label: "Detail Description", name: "detail", widget: "text", required: true }
+              - { label: "Iconify Icon Name", name: "icon", widget: "string", required: false }
           - { label: "Rules Section Intro", name: "rulesIntro", widget: "text", required: false }
           - label: "Booth Rules & Terms Groups"
             name: "ruleGroups"
@@ -1536,12 +1571,24 @@ collections:
             fields:
               - { label: "Group Title", name: "title", widget: "string", required: true }
               - { label: "Rule Items", name: "items", widget: "list", required: false }
+          - { label: "Booth FAQ Title", name: "faqTitle", widget: "string", required: false }
+          - { label: "Booth FAQ Intro", name: "faqIntro", widget: "text", required: false }
+          - label: "Booth FAQ Items"
+            name: "faq"
+            widget: "list"
+            required: false
+            summary: "{{fields.question}}"
+            fields:
+              - { label: "Question", name: "question", widget: "string", required: true }
+              - { label: "Answer", name: "answer", widget: "text", required: true }
           - { label: "Registration Section Intro", name: "registrationIntro", widget: "text", required: false }
           - { label: "Circle Booth Card Summary", name: "circlePriceSummary", widget: "string", required: false }
           - { label: "Community Booth Card Summary", name: "communityPriceSummary", widget: "string", required: false }
           - { label: "Circle Booth Form URL Override (Optional)", name: "circleFormUrlOverride", widget: "string", required: false, hint: "Leave blank to sync automatically from the edition's Circle Booth Registration card." }
           - { label: "Community Booth Form URL Override (Optional)", name: "communityFormUrlOverride", widget: "string", required: false, hint: "Leave blank to sync automatically from the edition's Community Booth Registration card." }
           - { label: "Contact Prompt", name: "contactPrompt", widget: "text", required: false }
+          - { label: "WhatsApp CP URL or Number (Optional)", name: "contactWhatsappUrl", widget: "string", required: false, hint: "Leave blank to show Instagram only. Accepts full https://wa.me/... link or Indonesian phone number." }
+          - { label: "WhatsApp CP Button Label", name: "contactWhatsappLabel", widget: "string", required: false }
           - { label: "Recommended Fandoms Title", name: "recommendedFandomTitle", widget: "string", required: false }
           - { label: "Recommended Fandoms Intro", name: "recommendedFandomIntro", widget: "text", required: false }
           - { label: "Recommended Fandoms Note", name: "recommendedFandomNote", widget: "text", required: false }

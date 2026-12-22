@@ -18,6 +18,74 @@
 	opacity: 0.35;
 }
 
+.bg-section-anchor {
+	scroll-margin-top: 7.5rem;
+}
+
+@media (min-width: 768px) {
+	.bg-section-anchor {
+		scroll-margin-top: 6rem;
+	}
+}
+
+/* Active scroll-spy nav links */
+.bg-desktop-nav-link.is-active {
+	color: var(--ep-accent-text);
+}
+
+/* Mobile Quick-Nav Pill Bar */
+.bg-mobile-subnav {
+	position: fixed;
+	top: 4rem;
+	left: 0;
+	right: 0;
+	z-index: 35;
+	background-color: var(--ep-header-scrolled);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	border-bottom: 1px solid var(--ep-border);
+}
+
+.bg-mobile-subnav-track {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	overflow-x: auto;
+	padding-block: 0.45rem;
+	scrollbar-width: none;
+	-webkit-overflow-scrolling: touch;
+}
+
+.bg-mobile-subnav-track::-webkit-scrollbar {
+	display: none;
+}
+
+.bg-subnav-pill {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 36px;
+	padding: 0.35rem 0.78rem;
+	border-radius: 9999px;
+	border: 1px solid var(--ep-border);
+	background-color: var(--ep-surface);
+	color: var(--ep-ink);
+	font-family: var(--font-montserrat, "Montserrat", system-ui, sans-serif);
+	font-size: 0.72rem;
+	font-weight: 700;
+	white-space: nowrap;
+	text-decoration: none;
+	flex-shrink: 0;
+	transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.bg-subnav-pill:hover,
+.bg-subnav-pill.is-active {
+	background-color: var(--ep-accent);
+	border-color: var(--ep-accent);
+	color: var(--ep-on-accent);
+}
+
 /* Native <details> Map Dropdowns */
 .bg-map-disclosure {
 	background-color: var(--ep-surface);
@@ -113,6 +181,227 @@
 	overflow: hidden;
 }
 
+/* Compact CAD Legend */
+.bg-map-legend {
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
+	padding: 0.85rem 1rem;
+	border-radius: 0.75rem;
+	border: 1px solid var(--ep-border);
+	background-color: var(--ep-surface-alt);
+}
+
+.bg-map-legend-grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 0.45rem 1rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+@media (min-width: 640px) {
+	.bg-map-legend-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.bg-map-legend-item {
+	display: flex;
+	align-items: center;
+	gap: 0.55rem;
+	font-size: 0.78rem;
+	color: var(--ep-muted);
+	line-height: 1.35;
+}
+
+.bg-swatch {
+	inline-size: 1.15rem;
+	block-size: 0.85rem;
+	border-radius: 0.25rem;
+	flex-shrink: 0;
+	border: 1px solid rgba(15, 23, 42, 0.35);
+}
+
+.bg-swatch-rain {
+	background-image: repeating-linear-gradient(
+		-45deg,
+		#ef4444,
+		#ef4444 3px,
+		#fee2e2 3px,
+		#fee2e2 6px
+	);
+	border-color: #dc2626;
+}
+
+.bg-swatch-pillar {
+	background-image: repeating-linear-gradient(
+		-45deg,
+		#334155,
+		#334155 2px,
+		#e2e8f0 2px,
+		#e2e8f0 5px
+	);
+}
+
+.bg-swatch-deck {
+	background-color: #dbeafe;
+	border-color: #0c6fc4;
+	border-bottom-width: 3px;
+}
+
+.bg-swatch-nonbooth {
+	background-image: repeating-linear-gradient(
+		45deg,
+		#94a3b8,
+		#94a3b8 2px,
+		#f1f5f9 2px,
+		#f1f5f9 5px
+	);
+}
+
+/* Lightbox Zoom Toolbar & Stage */
+.bg-zoom-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.55rem 1rem;
+	background-color: var(--ep-surface-alt);
+	border-bottom: 1px solid var(--ep-border);
+}
+
+.bg-zoom-btn {
+	min-height: 34px;
+	padding: 0.25rem 0.7rem;
+	border-radius: 9999px;
+	border: 1px solid var(--ep-border);
+	background-color: var(--ep-surface);
+	color: var(--ep-ink);
+	font-family: var(--font-montserrat, "Montserrat", system-ui, sans-serif);
+	font-size: 0.72rem;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.bg-zoom-btn[aria-pressed="true"],
+.bg-zoom-btn:hover {
+	background-color: var(--ep-accent);
+	border-color: var(--ep-accent);
+	color: var(--ep-on-accent);
+}
+
+.bg-lightbox-stage {
+	width: 100%;
+	max-width: none;
+	transition: width 0.18s ease;
+}
+
+/* Slot Status Grid */
+.bg-slot-card {
+	display: flex;
+	flex-direction: column;
+	gap: 0.65rem;
+	padding: 0.9rem;
+	border-radius: 0.875rem;
+	border: 1px solid var(--ep-border);
+	background-color: var(--ep-surface-alt);
+	min-width: 0;
+}
+
+.bg-slot-meta-pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.12rem 0.5rem;
+	border-radius: 0.375rem;
+	border: 1px solid var(--ep-border);
+	background-color: var(--ep-surface);
+	color: var(--ep-muted);
+	font-size: 0.68rem;
+	font-weight: 700;
+}
+
+.bg-slot-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	padding: 0.2rem 0.55rem;
+	border-radius: 9999px;
+	border: 1px solid transparent;
+	font-family: var(--font-montserrat, "Montserrat", system-ui, sans-serif);
+	font-size: 0.68rem;
+	font-weight: 800;
+	white-space: nowrap;
+	flex-shrink: 0;
+}
+
+.bg-slot-badge--available {
+	background-color: #ecfdf5;
+	border-color: #6ee7b7;
+	color: #065f46;
+}
+
+:root.dark .bg-slot-badge--available {
+	background-color: rgba(6, 78, 59, 0.45);
+	border-color: rgba(52, 211, 153, 0.45);
+	color: #a7f3d0;
+}
+
+.bg-slot-badge--reserved {
+	background-color: #fffbeb;
+	border-color: #fcd34d;
+	color: #92400e;
+}
+
+:root.dark .bg-slot-badge--reserved {
+	background-color: rgba(120, 53, 15, 0.45);
+	border-color: rgba(251, 191, 36, 0.45);
+	color: #fde68a;
+}
+
+.bg-slot-badge--filled {
+	background-color: #fef2f2;
+	border-color: #fca5a5;
+	color: #991b1b;
+}
+
+:root.dark .bg-slot-badge--filled {
+	background-color: rgba(127, 29, 29, 0.45);
+	border-color: rgba(248, 113, 113, 0.45);
+	color: #fecaca;
+}
+
+.bg-slot-flag {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.1rem 0.45rem;
+	border-radius: 0.35rem;
+	font-size: 0.66rem;
+	font-weight: 700;
+}
+
+.bg-slot-flag--deck {
+	background-color: #dbeafe;
+	color: #1e40af;
+}
+
+:root.dark .bg-slot-flag--deck {
+	background-color: rgba(30, 58, 138, 0.45);
+	color: #bfdbfe;
+}
+
+.bg-slot-flag--rain {
+	background-color: #fee2e2;
+	color: #991b1b;
+}
+
+:root.dark .bg-slot-flag--rain {
+	background-color: rgba(127, 29, 29, 0.45);
+	color: #fecaca;
+}
+
 /* Semantic Callouts (Icon + Label + Border, never color alone) */
 .bg-callout-warn {
 	display: flex;
@@ -164,16 +453,16 @@
 
 .bg-spec-table {
 	width: 100%;
-	min-width: 600px;
+	min-width: 720px;
 	border-collapse: collapse;
 	text-align: left;
-	font-size: 0.9rem;
+	font-size: 0.875rem;
 }
 
 .bg-spec-table thead th {
-	padding: 0.875rem 1rem;
+	padding: 0.875rem 0.9rem;
 	font-family: var(--font-montserrat, "Montserrat", system-ui, sans-serif);
-	font-size: 0.75rem;
+	font-size: 0.72rem;
 	font-weight: 800;
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
@@ -184,7 +473,7 @@
 
 .bg-spec-table tbody th,
 .bg-spec-table tbody td {
-	padding: 0.9rem 1rem;
+	padding: 0.85rem 0.9rem;
 	border-bottom: 1px solid var(--ep-border);
 	vertical-align: top;
 	color: var(--ep-ink);
@@ -245,12 +534,22 @@
 	}
 
 	.bg-no-print,
+	.bg-mobile-subnav,
 	.ep-sekai-parallax,
 	.ep-skip-link,
 	header,
 	footer,
 	dialog {
 		display: none !important;
+	}
+
+	.bg-print-table {
+		display: block !important;
+	}
+
+	.bg-spec-table {
+		min-width: 0 !important;
+		font-size: 8.5pt !important;
 	}
 
 	main {
@@ -271,7 +570,10 @@
 	.bg-map-disclosure,
 	.bg-spec-table-wrap,
 	.bg-callout-warn,
-	.bg-callout-note {
+	.bg-callout-note,
+	.bg-slot-card,
+	.bg-map-legend,
+	.ep-faq-item {
 		background: #ffffff !important;
 		color: #111827 !important;
 		border-color: #cbd5e1 !important;
@@ -280,7 +582,8 @@
 		break-inside: avoid;
 	}
 
-	.bg-map-disclosure::details-content {
+	.bg-map-disclosure::details-content,
+	.ep-faq-item::details-content {
 		block-size: auto !important;
 		content-visibility: visible !important;
 	}

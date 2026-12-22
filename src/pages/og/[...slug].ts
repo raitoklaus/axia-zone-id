@@ -3,6 +3,7 @@ import * as fs from "node:fs";
 import type { APIContext, GetStaticPaths } from "astro";
 import type { FontDetails } from "takumi-js";
 import { ImageResponse } from "takumi-js/response";
+import { boothGuideConfig } from "@/config/boothGuideConfig";
 import { eventPortalConfig } from "@/config/eventPortalConfig";
 import { galleryConfig } from "@/config/galleryConfig";
 import { profileConfig } from "@/config/profileConfig";
@@ -144,6 +145,38 @@ export const getStaticPaths: GetStaticPaths = async () => {
 			props: { payload },
 		};
 	});
+
+	const boothTargetSlug = boothGuideConfig.editionSlug.trim();
+	const boothEdition =
+		editions.find(
+			(edition) =>
+				getEditionSlug(edition) === boothTargetSlug ||
+				removeFileExtension(edition.id) === boothTargetSlug,
+		) ?? editions[0];
+	const boothOgPaths = boothEdition
+		? [
+				{
+					params: { slug: `events/${getEditionSlug(boothEdition)}-booth.jpg` },
+					props: {
+						payload: {
+							kind: "event" as const,
+							badge: `${boothEdition.data.title} · Booth Guide`,
+							title: boothGuideConfig.pageTitle,
+							description: `${formatEventDateRange(
+								boothEdition.data.startDate,
+								boothEdition.data.endDate,
+							)} | ${boothGuideConfig.boothLocationLabel}, ${boothEdition.data.city}`,
+							metaRight: `Deadline ${boothGuideConfig.deadlineLabel}`,
+							accentColor: boothEdition.data.primaryColor || "#0c6fc4",
+							coverImage: resolveCoverCandidate(
+								boothEdition.data.heroImage,
+								DEFAULT_COVERS.event,
+							),
+						} satisfies OgPayload,
+					},
+				},
+			]
+		: [];
 
 	const wikiPaths = wikiEntries.map((entry) => {
 		const slug = removeFileExtension(entry.id);
@@ -331,6 +364,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
 		...postPaths,
 		...eventPaths,
 		...editionPaths,
+		...boothOgPaths,
 		...wikiPaths,
 		...performerPaths,
 		...galleryPaths,

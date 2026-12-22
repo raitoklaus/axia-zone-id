@@ -1587,6 +1587,47 @@ content:
       - { name: fullVenueMapDescription, label: Full Venue Map Description, type: text }
       - { name: fullVenueMapImage, label: Full Venue Map Image, type: image }
       - { name: fullVenueMapPdfUrl, label: Full Venue Map PDF Path or URL, type: string }
+      - { name: slotStatusTitle, label: Slot Status Title, type: string }
+      - { name: slotStatusIntro, label: Slot Status Intro, type: text }
+      - { name: slotStatusUpdatedLabel, label: Slot Status Updated Label, type: string }
+      - name: boothSlots
+        label: Saung B Booth Slots (A1-A4, B1-B5, X)
+        type: object
+        list: true
+        fields:
+          - { name: code, label: Bay Code, type: string, required: true }
+          - { name: zone, label: Zone Label, type: string }
+          - name: mode
+            label: Table Mode (full or half -A/-B)
+            type: select
+            options:
+              values: [full, half]
+          - name: eligible
+            label: Eligible Booth Type
+            type: select
+            options:
+              values: [both, circle, community]
+          - name: status
+            label: Full Table Status
+            type: select
+            options:
+              values: [available, reserved, filled]
+          - { name: occupant, label: Full Table Occupant (Optional), type: string }
+          - name: halfAStatus
+            label: Half Table -A (Left) Status
+            type: select
+            options:
+              values: [available, reserved, filled]
+          - { name: halfAOccupant, label: Half Table -A Occupant (Optional), type: string }
+          - name: halfBStatus
+            label: Half Table -B (Right) Status
+            type: select
+            options:
+              values: [available, reserved, filled]
+          - { name: halfBOccupant, label: Half Table -B Occupant (Optional), type: string }
+          - { name: note, label: Slot Note, type: string }
+          - { name: rainRisk, label: Rain Risk (Red Hatched), type: boolean }
+          - { name: elevatedDeck, label: Elevated Deck, type: boolean }
       - { name: packagesIntro, label: Packages Intro, type: text }
       - name: packages
         label: Booth Packages & Pricing Table
@@ -1596,6 +1637,7 @@ content:
           - { name: name, label: Package Name, type: string, required: true }
           - { name: price1Day, label: 1-Day Fee, type: string }
           - { name: price2Days, label: 2-Day Fee, type: string }
+          - { name: dp50, label: DP 50% Amount, type: string }
           - { name: tableSpec, label: Table & Chair Spec, type: string }
           - { name: freepass, label: Freepass Quota, type: string }
           - { name: extras, label: Extras / Cover Note, type: string }
@@ -1619,6 +1661,21 @@ content:
           - { name: title, label: Step Title, type: string, required: true }
           - { name: description, label: Step Description, type: text }
       - { name: rulesIntro, label: Rules Section Intro, type: text }
+      - name: logisticsTitle
+        label: Event-Day Logistics Title
+        type: string
+      - name: logisticsIntro
+        label: Event-Day Logistics Intro
+        type: text
+      - name: logisticsItems
+        label: Event-Day Logistics Items
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Logistics Title, type: string, required: true }
+          - { name: summary, label: Short Summary Badge, type: string }
+          - { name: detail, label: Detail Description, type: text, required: true }
+          - { name: icon, label: Iconify Icon Name, type: string }
       - name: ruleGroups
         label: Booth Rules & Terms Groups
         type: object
@@ -1626,12 +1683,23 @@ content:
         fields:
           - { name: title, label: Group Title, type: string, required: true }
           - { name: items, label: Rule Items, type: string, list: true }
+      - { name: faqTitle, label: Booth FAQ Title, type: string }
+      - { name: faqIntro, label: Booth FAQ Intro, type: text }
+      - name: faq
+        label: Booth FAQ Items
+        type: object
+        list: true
+        fields:
+          - { name: question, label: Question, type: string, required: true }
+          - { name: answer, label: Answer, type: text, required: true }
       - { name: registrationIntro, label: Registration Section Intro, type: text }
       - { name: circlePriceSummary, label: Circle Booth Card Summary, type: string }
       - { name: communityPriceSummary, label: Community Booth Card Summary, type: string }
       - { name: circleFormUrlOverride, label: Circle Booth Form URL Override (Optional), type: string }
       - { name: communityFormUrlOverride, label: Community Booth Form URL Override (Optional), type: string }
       - { name: contactPrompt, label: Contact Prompt, type: text }
+      - { name: contactWhatsappUrl, label: WhatsApp CP URL or Number (Optional), type: string }
+      - { name: contactWhatsappLabel, label: WhatsApp CP Button Label, type: string }
       - { name: recommendedFandomTitle, label: Recommended Fandoms Title, type: string }
       - { name: recommendedFandomIntro, label: Recommended Fandoms Intro, type: text }
       - { name: recommendedFandomNote, label: Recommended Fandoms Note, type: text }

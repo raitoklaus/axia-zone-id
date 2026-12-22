@@ -908,12 +908,20 @@ test("boothGuide is configured with matching fields in Sveltia CMS, Pages CMS, a
 		"boothMapImage",
 		"fullVenueMapImage",
 		"boothAreaNotes",
+		"slotStatusTitle",
+		"boothSlots",
 		"packages",
 		"deskPhotoImage",
 		"curationSteps",
+		"logisticsTitle",
+		"logisticsItems",
 		"ruleGroups",
+		"faqTitle",
+		"faq",
 		"circleFormUrlOverride",
 		"communityFormUrlOverride",
+		"contactWhatsappUrl",
+		"contactWhatsappLabel",
 		"recommendedFandomTitle",
 		"recommendedFandomsOverride",
 	];
@@ -929,8 +937,14 @@ test("boothGuide is configured with matching fields in Sveltia CMS, Pages CMS, a
 		),
 	) as Record<string, unknown>;
 	assert.equal(rawJson.editionSlug, "2.5D-Fanstage");
+	assert.equal(Array.isArray(rawJson.boothSlots), true);
+	assert.equal((rawJson.boothSlots as unknown[]).length, 10);
 	assert.equal(Array.isArray(rawJson.packages), true);
 	assert.equal((rawJson.packages as unknown[]).length, 3);
+	assert.equal(Array.isArray(rawJson.logisticsItems), true);
+	assert.equal((rawJson.logisticsItems as unknown[]).length, 5);
 	assert.equal(Array.isArray(rawJson.ruleGroups), true);
 	assert.equal((rawJson.ruleGroups as unknown[]).length, 4);
+	assert.equal(Array.isArray(rawJson.faq), true);
+	assert.equal((rawJson.faq as unknown[]).length, 7);
 });

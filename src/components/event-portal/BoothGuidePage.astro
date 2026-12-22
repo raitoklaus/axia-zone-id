@@ -5,7 +5,11 @@ import BoothDeskWireframe from "@/components/event-portal/BoothDeskWireframe.ast
 import PortalFooter from "@/components/event-portal/PortalFooter.astro";
 import { eventPortalConfig } from "@/config/eventPortalConfig";
 import EventPortalLayout from "@/layouts/EventPortalLayout.astro";
-import type { BoothGuideConfig } from "@/types/boothGuide";
+import type {
+	BoothGuideConfig,
+	BoothSlotEligibility,
+	BoothSlotStatus,
+} from "@/types/boothGuide";
 import { getEditionHref, getEditionSlug } from "@/utils/event-portal-utils";
 import { url } from "@/utils/url-utils";
 import {
@@ -24,7 +28,7 @@ const { entry, guide } = Astro.props;
 const d = entry.data;
 const slug = getEditionSlug(entry);
 const editionHref = getEditionHref(entry);
-const ogEditionImagePath = `/og/events/${slug}.jpg`;
+const ogEditionImagePath = `/og/events/${slug}-booth.jpg`;
 
 const dateRange = formatEventDateRange(d.startDate, d.endDate);
 const timeLabel = d.time ? `${d.time} ${d.timezone}` : "10:00 - 21:00 WIB";
@@ -36,10 +40,23 @@ const resolveAsset = (pathOrUrl: string): string => {
 	return clean.startsWith("/") ? url(clean) : clean;
 };
 
+const normalizeWhatsappUrl = (raw: string): string => {
+	const clean = (raw || "").trim();
+	if (!clean) return "";
+	if (/^https?:\/\//i.test(clean)) return clean;
+	const digits = clean.replace(/[^\d]/g, "");
+	if (!digits) return "";
+	if (digits.startsWith("0")) {
+		return `https://wa.me/62${digits.slice(1)}`;
+	}
+	return `https://wa.me/${digits}`;
+};
+
 const logoSrc = resolveAsset(d.logoImage || eventPortalConfig.logoImage);
 const saungMapSrc = resolveAsset(guide.boothMapImage);
 const fullMapSrc = resolveAsset(guide.fullVenueMapImage);
 const fullMapPdfHref = resolveAsset(guide.fullVenueMapPdfUrl);
+const whatsappHref = normalizeWhatsappUrl(guide.contactWhatsappUrl);
 
 const isValidExternalUrl = (value: string): boolean =>
 	/^https?:\/\//i.test((value || "").trim());
@@ -79,11 +96,75 @@ const recommendedFandoms =
 	guide.recommendedFandomsOverride.length > 0
 		? guide.recommendedFandomsOverride
 		: syncedFandoms;
+
+const SLOT_STATUS_META: Record<
+	BoothSlotStatus,
+	{ label: string; icon: string; badgeClass: string }
+> = {
+	available: {
+		label: "Tersedia",
+		icon: "material-symbols:check-circle-outline-rounded",
+		badgeClass: "bg-slot-badge bg-slot-badge--available",
+	},
+	reserved: {
+		label: "Dipesan (DP)",
+		icon: "material-symbols:schedule-outline-rounded",
+		badgeClass: "bg-slot-badge bg-slot-badge--reserved",
+	},
+	filled: {
+		label: "Terisi",
+		icon: "material-symbols:block-rounded",
+		badgeClass: "bg-slot-badge bg-slot-badge--filled",
+	},
+};
+
+const ELIGIBILITY_LABEL: Record<BoothSlotEligibility, string> = {
+	both: "Circle / Community",
+	circle: "Circle",
+	community: "Community",
+};
+
+const slotStats = guide.boothSlots.reduce(
+	(acc, slot) => {
+		acc.totalTables += 1;
+		if (slot.mode === "half") {
+			acc.totalUnits += 2;
+			acc[slot.halfAStatus] += 1;
+			acc[slot.halfBStatus] += 1;
+		} else {
+			acc.totalUnits += 1;
+			acc[slot.status] += 1;
+		}
+		return acc;
+	},
+	{
+		totalTables: 0,
+		totalUnits: 0,
+		available: 0,
+		reserved: 0,
+		filled: 0,
+	},
+);
+
+const navItems = [
+	{ id: "denah", label: "Denah & Slot", mobileLabel: "Denah" },
+	{ id: "paket-biaya", label: "Paket", mobileLabel: "Paket & Biaya" },
+	{ id: "spesifikasi-meja", label: "Meja", mobileLabel: "Meja" },
+	{ id: "kurasi-pembayaran", label: "Kurasi", mobileLabel: "Kurasi" },
+	{ id: "logistik-hari-h", label: "Logistik", mobileLabel: "Logistik" },
+	{ id: "peraturan", label: "Peraturan", mobileLabel: "Peraturan" },
+	{ id: "faq-booth", label: "FAQ", mobileLabel: "FAQ" },
+	{ id: "pendaftaran", label: "Daftar", mobileLabel: "Daftar" },
+];
+
+const desktopNavItems = navItems.filter(
+	(item) => item.id !== "spesifikasi-meja",
+);
 ---
 
 <EventPortalLayout
 	title={`${guide.pageTitle} | ${d.title}`}
-	description={`Syarat, ketentuan, spesifikasi meja, denah Saung B, alur kurasi, dan pendaftaran Circle Booth & Community Booth ${d.title} di ${d.venue}, ${d.city}.`}
+	description={`Syarat, ketentuan, status slot Saung B, spesifikasi meja, logistik hari-H, FAQ, dan pendaftaran Circle Booth & Community Booth ${d.title} di ${d.venue}, ${d.city}.`}
 	ogImagePath={ogEditionImagePath}
 	themeMode={d.themeMode}
 	accentColor={d.primaryColor}
@@ -118,12 +199,12 @@ const recommendedFandoms =
 					)}
 				</a>
 
-				<nav aria-label="Navigasi panduan booth" class="hidden md:flex items-center gap-5">
-					<a href="#denah" class="ep-nav-link">Denah</a>
-					<a href="#paket-biaya" class="ep-nav-link">Paket &amp; Biaya</a>
-					<a href="#kurasi-pembayaran" class="ep-nav-link">Kurasi</a>
-					<a href="#peraturan" class="ep-nav-link">Peraturan</a>
-					<a href="#pendaftaran" class="ep-nav-link">Daftar</a>
+				<nav aria-label="Navigasi panduan booth" class="hidden md:flex items-center gap-4 lg:gap-5">
+					{desktopNavItems.map((item) => (
+						<a href={`#${item.id}`} data-bg-nav-link={item.id} class="ep-nav-link bg-desktop-nav-link">
+							{item.label}
+						</a>
+					))}
 				</nav>
 
 				<div class="flex items-center gap-2 shrink-0">
@@ -154,7 +235,21 @@ const recommendedFandoms =
 			</div>
 		</header>
 
-		<main id="main-content" class="flex-1 pt-24 md:pt-28 pb-14" data-pagefind-body>
+		<!-- Mobile Horizontal Quick-Nav Pill Bar -->
+		<nav
+			aria-label="Navigasi cepat bagian panduan booth"
+			class="md:hidden bg-mobile-subnav bg-no-print"
+		>
+			<div class="ep-container bg-mobile-subnav-track">
+				{navItems.map((item) => (
+					<a href={`#${item.id}`} data-bg-nav-link={item.id} class="bg-subnav-pill">
+						{item.mobileLabel}
+					</a>
+				))}
+			</div>
+		</nav>
+
+		<main id="main-content" class="flex-1 pt-[7.5rem] md:pt-28 pb-14" data-pagefind-body>
 			<div class="ep-container">
 				<div class="bg-doc-shell flex flex-col gap-10">
 					<!-- Document Header / Summary -->
@@ -230,7 +325,7 @@ const recommendedFandoms =
 					</section>
 
 					{recommendedFandoms.length > 0 && (
-						<section id="rekomendasi-fandom" class="scroll-mt-24 flex flex-col gap-3">
+						<section id="rekomendasi-fandom" class="bg-section-anchor flex flex-col gap-3">
 							<div class="axia-sekai-card p-5 sm:p-6 flex flex-col gap-3.5">
 								<div>
 									<h2 class="ep-heading-font text-lg sm:text-xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
@@ -258,11 +353,11 @@ const recommendedFandoms =
 						</section>
 					)}
 
-					<!-- Section 1: Denah Area Booth & Venue -->
-					<section id="denah" class="scroll-mt-24 flex flex-col gap-4">
+					<!-- Section 1: Denah Area Booth, Legenda & Status Slot -->
+					<section id="denah" class="bg-section-anchor flex flex-col gap-4">
 						<div class="pb-2 border-b border-(--ep-border)">
 							<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
-								1. Denah Area Booth &amp; Venue
+								1. Denah Area Booth &amp; Status Slot
 							</h2>
 							<p class="text-sm text-(--ep-muted) mt-1 mb-0">
 								{guide.mapsIntro}
@@ -310,17 +405,53 @@ const recommendedFandoms =
 										</div>
 
 										<div class="flex flex-wrap items-center justify-between gap-3 bg-no-print">
-											<button
-												type="button"
-												data-bg-open-dialog="bg-map-dialog-saung"
-												class="ep-btn-outline text-xs py-2 px-4"
-											>
-												<Icon name="material-symbols:zoom-in-rounded" class="text-base" aria-hidden="true" />
-												<span>Perbesar Denah Saung B</span>
-											</button>
+											<div class="flex flex-wrap items-center gap-2.5">
+												<button
+													type="button"
+													data-bg-open-dialog="bg-map-dialog-saung"
+													class="ep-btn-outline text-xs py-2 px-4 min-h-[40px]"
+												>
+													<Icon name="material-symbols:zoom-in-rounded" class="text-base" aria-hidden="true" />
+													<span>Perbesar Denah Saung B</span>
+												</button>
+												<a
+													href={saungMapSrc}
+													target="_blank"
+													rel="noopener noreferrer"
+													class="ep-btn-outline text-xs py-2 px-4 min-h-[40px]"
+												>
+													<Icon name="material-symbols:open-in-new-rounded" class="text-base" aria-hidden="true" />
+													<span>Buka Gambar Asli</span>
+												</a>
+											</div>
 											<span class="text-xs text-(--ep-muted)">
-												Klik gambar atau tombol untuk membuka tampilan resolusi penuh
+												Gunakan tombol zoom di tampilan penuh untuk membaca label CAD di HP
 											</span>
+										</div>
+
+										<!-- Compact CAD Map Legend -->
+										<div class="bg-map-legend" aria-label="Legenda simbol denah Saung B">
+											<p class="text-[0.7rem] font-extrabold uppercase tracking-wider text-(--ep-ink) ep-heading-font m-0">
+												Legenda Denah Saung B
+											</p>
+											<ul class="bg-map-legend-grid" role="list">
+												<li class="bg-map-legend-item">
+													<span class="bg-swatch bg-swatch-rain" aria-hidden="true"></span>
+													<span>Arsir merah: area rawan tampias hujan deras</span>
+												</li>
+												<li class="bg-map-legend-item">
+													<span class="bg-swatch bg-swatch-pillar" aria-hidden="true"></span>
+													<span>Kotak arsir kecil: tiang struktur Saung B</span>
+												</li>
+												<li class="bg-map-legend-item">
+													<span class="bg-swatch bg-swatch-deck" aria-hidden="true"></span>
+													<span>Booth A1-A4: berada di atas elevated deck</span>
+												</li>
+												<li class="bg-map-legend-item">
+													<span class="bg-swatch bg-swatch-nonbooth" aria-hidden="true"></span>
+													<span>Arsir abu-abu: area non-booth / taman</span>
+												</li>
+											</ul>
 										</div>
 									</>
 								)}
@@ -383,18 +514,29 @@ const recommendedFandoms =
 										<button
 											type="button"
 											data-bg-open-dialog="bg-map-dialog-full"
-											class="ep-btn-outline text-xs py-2 px-4"
+											class="ep-btn-outline text-xs py-2 px-4 min-h-[40px]"
 										>
 											<Icon name="material-symbols:zoom-in-rounded" class="text-base" aria-hidden="true" />
 											<span>Perbesar Denah Venue</span>
 										</button>
+									)}
+									{fullMapSrc && (
+										<a
+											href={fullMapSrc}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="ep-btn-outline text-xs py-2 px-4 min-h-[40px]"
+										>
+											<Icon name="material-symbols:open-in-new-rounded" class="text-base" aria-hidden="true" />
+											<span>Buka Gambar Asli</span>
+										</a>
 									)}
 									{fullMapPdfHref && (
 										<a
 											href={fullMapPdfHref}
 											target="_blank"
 											rel="noopener noreferrer"
-											class="ep-btn-outline text-xs py-2 px-4"
+											class="ep-btn-outline text-xs py-2 px-4 min-h-[40px]"
 										>
 											<Icon name="material-symbols:picture-as-pdf-outline-rounded" class="text-base" aria-hidden="true" />
 											<span>Unduh PDF Denah Lengkap</span>
@@ -403,10 +545,160 @@ const recommendedFandoms =
 								</div>
 							</div>
 						</details>
+
+						<!-- Slot Status Grid -->
+						{guide.boothSlots.length > 0 && (
+							<div id="status-slot" class="axia-sekai-card p-5 sm:p-6 flex flex-col gap-4">
+								<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+									<div>
+										<h3 class="ep-heading-font text-base sm:text-lg font-extrabold text-(--ep-ink) m-0">
+											{guide.slotStatusTitle}
+										</h3>
+										<p class="text-xs sm:text-sm text-(--ep-muted) mt-1 mb-0 leading-relaxed max-w-2xl">
+											{guide.slotStatusIntro}
+										</p>
+									</div>
+									{guide.slotStatusUpdatedLabel && (
+										<span class="text-[0.72rem] font-semibold text-(--ep-muted) shrink-0">
+											{guide.slotStatusUpdatedLabel}
+										</span>
+									)}
+								</div>
+
+								<div class="flex flex-wrap items-center gap-2 text-xs">
+									<span class="px-2.5 py-1 rounded-full border border-(--ep-border) bg-(--ep-surface-alt) font-semibold text-(--ep-ink)">
+										Total {slotStats.totalTables} meja
+									</span>
+									<span class="bg-slot-badge bg-slot-badge--available">
+										<Icon name="material-symbols:check-circle-outline-rounded" class="text-sm shrink-0" aria-hidden="true" />
+										<span>{slotStats.available} tersedia</span>
+									</span>
+									{slotStats.reserved > 0 && (
+										<span class="bg-slot-badge bg-slot-badge--reserved">
+											<Icon name="material-symbols:schedule-outline-rounded" class="text-sm shrink-0" aria-hidden="true" />
+											<span>{slotStats.reserved} dipesan (DP)</span>
+										</span>
+									)}
+									{slotStats.filled > 0 && (
+										<span class="bg-slot-badge bg-slot-badge--filled">
+											<Icon name="material-symbols:block-rounded" class="text-sm shrink-0" aria-hidden="true" />
+											<span>{slotStats.filled} terisi</span>
+										</span>
+									)}
+								</div>
+
+								<div class="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+									{guide.boothSlots.map((slot) => {
+										const fullMeta = SLOT_STATUS_META[slot.status];
+										const halfAMeta = SLOT_STATUS_META[slot.halfAStatus];
+										const halfBMeta = SLOT_STATUS_META[slot.halfBStatus];
+										return (
+											<article class="bg-slot-card">
+												<div class="flex items-start justify-between gap-2">
+													<div class="min-w-0">
+														<div class="flex items-center gap-2 flex-wrap">
+															<span class="ep-heading-font text-base font-extrabold text-(--ep-ink)">
+																{slot.code}
+															</span>
+															<span class="text-[0.6875rem] font-semibold text-(--ep-muted)">
+																{slot.zone}
+															</span>
+														</div>
+														<div class="flex flex-wrap items-center gap-1.5 mt-1">
+															<span class="bg-slot-meta-pill">
+																{ELIGIBILITY_LABEL[slot.eligible]}
+															</span>
+															<span class="bg-slot-meta-pill">
+																{slot.mode === "half" ? "Half Table (-A/-B)" : "Full Table"}
+															</span>
+														</div>
+													</div>
+													{slot.mode === "full" && (
+														<span class={fullMeta.badgeClass}>
+															<Icon name={fullMeta.icon} class="text-sm shrink-0" aria-hidden="true" />
+															<span>{fullMeta.label}</span>
+														</span>
+													)}
+												</div>
+
+												{slot.mode === "half" ? (
+													<div class="flex flex-col gap-2 pt-2 border-t border-(--ep-border)">
+														<div class="flex items-center justify-between gap-2">
+															<div class="min-w-0">
+																<span class="text-xs font-extrabold text-(--ep-ink) ep-heading-font">
+																	{slot.code}-A
+																</span>
+																<span class="text-xs text-(--ep-muted) ml-1">Sisi Kiri</span>
+																{slot.halfAOccupant && (
+																	<div class="text-xs text-(--ep-muted) truncate mt-0.5">
+																		{slot.halfAOccupant}
+																	</div>
+																)}
+															</div>
+															<span class={halfAMeta.badgeClass}>
+																<Icon name={halfAMeta.icon} class="text-sm shrink-0" aria-hidden="true" />
+																<span>{halfAMeta.label}</span>
+															</span>
+														</div>
+														<div class="flex items-center justify-between gap-2">
+															<div class="min-w-0">
+																<span class="text-xs font-extrabold text-(--ep-ink) ep-heading-font">
+																	{slot.code}-B
+																</span>
+																<span class="text-xs text-(--ep-muted) ml-1">Sisi Kanan</span>
+																{slot.halfBOccupant && (
+																	<div class="text-xs text-(--ep-muted) truncate mt-0.5">
+																		{slot.halfBOccupant}
+																	</div>
+																)}
+															</div>
+															<span class={halfBMeta.badgeClass}>
+																<Icon name={halfBMeta.icon} class="text-sm shrink-0" aria-hidden="true" />
+																<span>{halfBMeta.label}</span>
+															</span>
+														</div>
+													</div>
+												) : (
+													slot.occupant && (
+														<p class="text-xs font-semibold text-(--ep-ink) m-0 pt-2 border-t border-(--ep-border)">
+															{slot.occupant}
+														</p>
+													)
+												)}
+
+												{(slot.rainRisk || slot.elevatedDeck || slot.note) && (
+													<div class="flex flex-col gap-1.5 mt-auto pt-2 border-t border-(--ep-border)">
+														{(slot.rainRisk || slot.elevatedDeck) && (
+															<div class="flex flex-wrap gap-1.5">
+																{slot.elevatedDeck && (
+																	<span class="bg-slot-flag bg-slot-flag--deck">
+																		Elevated Deck
+																	</span>
+																)}
+																{slot.rainRisk && (
+																	<span class="bg-slot-flag bg-slot-flag--rain">
+																		Rawan Tampias
+																	</span>
+																)}
+															</div>
+														)}
+														{slot.note && (
+															<p class="text-[0.75rem] text-(--ep-muted) m-0 leading-snug">
+																{slot.note}
+															</p>
+														)}
+													</div>
+												)}
+											</article>
+										);
+									})}
+								</div>
+							</div>
+						)}
 					</section>
 
 					<!-- Section 2: Paket, Biaya & Fasilitas -->
-					<section id="paket-biaya" class="scroll-mt-24 flex flex-col gap-4">
+					<section id="paket-biaya" class="bg-section-anchor flex flex-col gap-4">
 						<div class="pb-2 border-b border-(--ep-border)">
 							<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
 								2. Paket, Biaya &amp; Fasilitas Booth
@@ -416,13 +708,15 @@ const recommendedFandoms =
 							</p>
 						</div>
 
-						<div class="bg-spec-table-wrap">
+						<!-- Desktop & Print Comparison Table -->
+						<div class="hidden md:block bg-spec-table-wrap bg-print-table">
 							<table class="bg-spec-table">
 								<thead>
 									<tr>
 										<th scope="col">Kategori Paket</th>
 										<th scope="col">Biaya 1 Hari</th>
 										<th scope="col">Biaya 2 Hari</th>
+										<th scope="col">DP 50%</th>
 										<th scope="col">Ukuran Meja &amp; Kursi</th>
 										<th scope="col">Jatah Freepass</th>
 										<th scope="col">Kelengkapan</th>
@@ -434,6 +728,7 @@ const recommendedFandoms =
 											<th scope="row">{pkg.name}</th>
 											<td>{pkg.price1Day}</td>
 											<td>{pkg.price2Days}</td>
+											<td>{pkg.dp50}</td>
 											<td>{pkg.tableSpec}</td>
 											<td>{pkg.freepass}</td>
 											<td>{pkg.extras}</td>
@@ -441,6 +736,53 @@ const recommendedFandoms =
 									))}
 								</tbody>
 							</table>
+						</div>
+
+						<!-- Mobile Stacked Comparison Cards -->
+						<div class="grid gap-3.5 md:hidden bg-no-print">
+							{guide.packages.map((pkg) => (
+								<article class="axia-sekai-card p-4 flex flex-col gap-3">
+									<h3 class="ep-heading-font text-base font-extrabold text-(--ep-ink) m-0">
+										{pkg.name}
+									</h3>
+									<div class="grid grid-cols-2 gap-2.5">
+										<div class="rounded-lg border border-(--ep-border) bg-(--ep-surface-alt) p-2.5">
+											<div class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-accent-text) ep-heading-font">
+												1 Hari
+											</div>
+											<div class="text-sm font-bold text-(--ep-ink) mt-0.5">
+												{pkg.price1Day}
+											</div>
+										</div>
+										<div class="rounded-lg border border-(--ep-border) bg-(--ep-surface-alt) p-2.5">
+											<div class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-accent-text) ep-heading-font">
+												2 Hari
+											</div>
+											<div class="text-sm font-bold text-(--ep-ink) mt-0.5">
+												{pkg.price2Days}
+											</div>
+										</div>
+									</div>
+									<dl class="m-0 space-y-1.5 text-xs">
+										<div class="flex items-start justify-between gap-3">
+											<dt class="text-(--ep-muted) font-semibold shrink-0">DP 50%</dt>
+											<dd class="m-0 text-right font-semibold text-(--ep-ink)">{pkg.dp50}</dd>
+										</div>
+										<div class="flex items-start justify-between gap-3">
+											<dt class="text-(--ep-muted) font-semibold shrink-0">Meja &amp; Kursi</dt>
+											<dd class="m-0 text-right text-(--ep-ink)">{pkg.tableSpec}</dd>
+										</div>
+										<div class="flex items-start justify-between gap-3">
+											<dt class="text-(--ep-muted) font-semibold shrink-0">Freepass</dt>
+											<dd class="m-0 text-right text-(--ep-ink)">{pkg.freepass}</dd>
+										</div>
+										<div class="flex items-start justify-between gap-3">
+											<dt class="text-(--ep-muted) font-semibold shrink-0">Kelengkapan</dt>
+											<dd class="m-0 text-right text-(--ep-ink)">{pkg.extras}</dd>
+										</div>
+									</dl>
+								</article>
+							))}
 						</div>
 
 						<div class="grid gap-4 md:grid-cols-2">
@@ -464,7 +806,7 @@ const recommendedFandoms =
 					</section>
 
 					<!-- Section 3: Ilustrasi Tata Letak Meja -->
-					<section id="spesifikasi-meja" class="scroll-mt-24 flex flex-col gap-4">
+					<section id="spesifikasi-meja" class="bg-section-anchor flex flex-col gap-4">
 						<div class="pb-2 border-b border-(--ep-border)">
 							<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
 								3. Sketsa Skematis Tata Letak Meja
@@ -485,7 +827,7 @@ const recommendedFandoms =
 					</section>
 
 					<!-- Section 4: Alur Kurasi, Jadwal & Pembayaran -->
-					<section id="kurasi-pembayaran" class="scroll-mt-24 flex flex-col gap-4">
+					<section id="kurasi-pembayaran" class="bg-section-anchor flex flex-col gap-4">
 						<div class="pb-2 border-b border-(--ep-border)">
 							<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
 								4. Alur Kurasi, Jadwal &amp; Pembayaran
@@ -516,11 +858,52 @@ const recommendedFandoms =
 						</ol>
 					</section>
 
-					<!-- Section 5: Peraturan & Ketentuan Booth -->
-					<section id="peraturan" class="scroll-mt-24 flex flex-col gap-4">
+					<!-- Section 5: Logistik & Operasional Hari-H -->
+					{guide.logisticsItems.length > 0 && (
+						<section id="logistik-hari-h" class="bg-section-anchor flex flex-col gap-4">
+							<div class="pb-2 border-b border-(--ep-border)">
+								<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+									5. {guide.logisticsTitle}
+								</h2>
+								<p class="text-sm text-(--ep-muted) mt-1 mb-0">
+									{guide.logisticsIntro}
+								</p>
+							</div>
+
+							<div class="grid gap-4 md:grid-cols-2">
+								{guide.logisticsItems.map((item) => (
+									<article class="axia-sekai-card p-5 flex flex-col gap-2.5">
+										<div class="flex items-start justify-between gap-2.5">
+											<div class="flex items-start gap-2.5 min-w-0">
+												<span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-accent-text) shrink-0">
+													<Icon name={item.icon || "material-symbols:info-outline-rounded"} class="text-xl" aria-hidden="true" />
+												</span>
+												<h3 class="ep-heading-font text-base font-extrabold text-(--ep-ink) m-0 leading-snug">
+													{item.title}
+												</h3>
+											</div>
+										</div>
+										{item.summary && (
+											<span class="self-start px-2.5 py-0.5 rounded-md text-[0.7rem] font-extrabold uppercase tracking-wider bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-accent-text) ep-heading-font">
+												{item.summary}
+											</span>
+										)}
+										{item.detail && (
+											<p class="text-sm text-(--ep-muted) m-0 leading-relaxed">
+												{item.detail}
+											</p>
+										)}
+									</article>
+								))}
+							</div>
+						</section>
+					)}
+
+					<!-- Section 6: Peraturan & Ketentuan Booth -->
+					<section id="peraturan" class="bg-section-anchor flex flex-col gap-4">
 						<div class="pb-2 border-b border-(--ep-border)">
 							<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
-								5. Peraturan &amp; Ketentuan Booth
+								6. Peraturan &amp; Ketentuan Booth
 							</h2>
 							<p class="text-sm text-(--ep-muted) mt-1 mb-0">
 								{guide.rulesIntro}
@@ -543,11 +926,51 @@ const recommendedFandoms =
 						</div>
 					</section>
 
-					<!-- Section 6: Pendaftaran Booth (Bottom CTA) -->
-					<section id="pendaftaran" class="scroll-mt-24 flex flex-col gap-4">
+					<!-- Section 7: FAQ Booth -->
+					{guide.faq.length > 0 && (
+						<section id="faq-booth" class="bg-section-anchor flex flex-col gap-4">
+							<div class="pb-2 border-b border-(--ep-border) flex flex-wrap items-end justify-between gap-3">
+								<div>
+									<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+										7. {guide.faqTitle}
+									</h2>
+									<p class="text-sm text-(--ep-muted) mt-1 mb-0">
+										{guide.faqIntro}
+									</p>
+								</div>
+								{guide.faq.length > 1 && (
+									<button
+										type="button"
+										id="bg-faq-toggle-all"
+										aria-expanded="false"
+										class="ep-btn-outline text-xs py-1.5 px-3.5 min-h-[38px] bg-no-print"
+									>
+										<span data-bg-faq-expand>Buka Semua</span>
+										<span data-bg-faq-collapse class="hidden">Tutup Semua</span>
+									</button>
+								)}
+							</div>
+
+							<div id="bg-faq-list" class="flex flex-col gap-3">
+								{guide.faq.map((item) => (
+									<details class="ep-faq-item">
+										<summary class="ep-faq-summary">
+											<span>{item.question}</span>
+										</summary>
+										<div class="ep-faq-answer">
+											<p class="m-0 leading-relaxed">{item.answer}</p>
+										</div>
+									</details>
+								))}
+							</div>
+						</section>
+					)}
+
+					<!-- Section 8: Pendaftaran Booth (Bottom CTA) -->
+					<section id="pendaftaran" class="bg-section-anchor flex flex-col gap-4">
 						<div class="pb-2 border-b border-(--ep-border)">
 							<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
-								6. Formulir Pendaftaran Booth
+								8. Formulir Pendaftaran Booth
 							</h2>
 							<p class="text-sm text-(--ep-muted) mt-1 mb-0">
 								{guide.registrationIntro}
@@ -666,20 +1089,35 @@ const recommendedFandoms =
 							</article>
 						</div>
 
-						{instagramLink && (
+						{(instagramLink || whatsappHref) && (
 							<div class="axia-sekai-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
 								<p class="text-sm text-(--ep-muted) m-0">
 									{guide.contactPrompt}
 								</p>
-								<a
-									href={instagramLink.url}
-									target="_blank"
-									rel="noopener noreferrer"
-									class="ep-btn-outline text-xs shrink-0"
-								>
-									<Icon name="fa7-brands:instagram" class="text-base" aria-hidden="true" />
-									<span>{instagramLink.handle}</span>
-								</a>
+								<div class="flex flex-wrap items-center gap-2.5 shrink-0">
+									{whatsappHref && (
+										<a
+											href={whatsappHref}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="ep-btn-primary text-xs min-h-[42px]"
+										>
+											<Icon name="fa7-brands:whatsapp" class="text-base" aria-hidden="true" />
+											<span>{guide.contactWhatsappLabel}</span>
+										</a>
+									)}
+									{instagramLink && (
+										<a
+											href={instagramLink.url}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="ep-btn-outline text-xs min-h-[42px]"
+										>
+											<Icon name="fa7-brands:instagram" class="text-base" aria-hidden="true" />
+											<span>{instagramLink.handle}</span>
+										</a>
+									)}
+								</div>
 							</div>
 						)}
 					</section>
@@ -708,7 +1146,7 @@ const recommendedFandoms =
 			class="ep-dialog w-full"
 		>
 			<div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-(--ep-border)">
-				<h2 id="bg-map-dialog-saung-title" class="text-base font-bold m-0 text-(--ep-ink) ep-heading-font">
+				<h2 id="bg-map-dialog-saung-title" class="text-base font-bold m-0 text-(--ep-ink) ep-heading-font truncate">
 					{guide.boothMapTitle}
 				</h2>
 				<form method="dialog">
@@ -721,21 +1159,43 @@ const recommendedFandoms =
 					</button>
 				</form>
 			</div>
-			<div class="p-3 md:p-4 overflow-auto">
-				<div class="bg-map-canvas">
-					<img
-						src={saungMapSrc}
-						alt={`${guide.boothMapTitle} resolusi penuh`}
-						width="2200"
-						height="1412"
-						loading="lazy"
-						decoding="async"
-						class="w-full h-auto block"
-					/>
+			<div class="bg-zoom-toolbar">
+				<span class="text-xs font-semibold text-(--ep-muted)">Zoom:</span>
+				<div class="flex items-center gap-1.5" role="group" aria-label="Tingkat zoom denah Saung B">
+					<button type="button" class="bg-zoom-btn" data-bg-zoom-target="bg-zoom-stage-saung" data-bg-zoom-level="100" aria-pressed="true">Fit</button>
+					<button type="button" class="bg-zoom-btn" data-bg-zoom-target="bg-zoom-stage-saung" data-bg-zoom-level="150" aria-pressed="false">150%</button>
+					<button type="button" class="bg-zoom-btn" data-bg-zoom-target="bg-zoom-stage-saung" data-bg-zoom-level="225" aria-pressed="false">225%</button>
 				</div>
-				<p class="text-xs sm:text-sm text-(--ep-muted) mt-2.5 mb-0">
-					Arsir merah menandakan area yang berpotensi basah akibat tampias saat hujan deras. Booth A1-A4 berada di atas elevated deck.
-				</p>
+				<span class="text-[0.72rem] text-(--ep-muted) hidden sm:inline">Geser gambar saat diperbesar</span>
+			</div>
+			<div class="p-3 md:p-4 overflow-auto flex-1">
+				<div id="bg-zoom-stage-saung" class="bg-lightbox-stage">
+					<div class="bg-map-canvas">
+						<img
+							src={saungMapSrc}
+							alt={`${guide.boothMapTitle} resolusi penuh`}
+							width="2200"
+							height="1412"
+							loading="lazy"
+							decoding="async"
+							class="w-full h-auto block"
+						/>
+					</div>
+				</div>
+				<div class="flex flex-wrap items-center justify-between gap-3 mt-3">
+					<p class="text-xs sm:text-sm text-(--ep-muted) m-0">
+						Arsir merah menandakan area rawan tampias saat hujan deras. Booth A1-A4 berada di atas elevated deck.
+					</p>
+					<a
+						href={saungMapSrc}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="ep-btn-outline text-xs py-2 px-4 min-h-[40px]"
+					>
+						<Icon name="material-symbols:open-in-new-rounded" class="text-base" aria-hidden="true" />
+						<span>Buka Gambar Asli</span>
+					</a>
+				</div>
 			</div>
 		</dialog>
 	)}
@@ -749,7 +1209,7 @@ const recommendedFandoms =
 			class="ep-dialog w-full"
 		>
 			<div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-(--ep-border)">
-				<h2 id="bg-map-dialog-full-title" class="text-base font-bold m-0 text-(--ep-ink) ep-heading-font">
+				<h2 id="bg-map-dialog-full-title" class="text-base font-bold m-0 text-(--ep-ink) ep-heading-font truncate">
 					{guide.fullVenueMapTitle}
 				</h2>
 				<form method="dialog">
@@ -762,33 +1222,55 @@ const recommendedFandoms =
 					</button>
 				</form>
 			</div>
-			<div class="p-3 md:p-4 overflow-auto">
-				<div class="bg-map-canvas">
-					<img
-						src={fullMapSrc}
-						alt={`${guide.fullVenueMapTitle} resolusi penuh`}
-						width="2200"
-						height="3111"
-						loading="lazy"
-						decoding="async"
-						class="w-full h-auto block"
-					/>
+			<div class="bg-zoom-toolbar">
+				<span class="text-xs font-semibold text-(--ep-muted)">Zoom:</span>
+				<div class="flex items-center gap-1.5" role="group" aria-label="Tingkat zoom denah venue">
+					<button type="button" class="bg-zoom-btn" data-bg-zoom-target="bg-zoom-stage-full" data-bg-zoom-level="100" aria-pressed="true">Fit</button>
+					<button type="button" class="bg-zoom-btn" data-bg-zoom-target="bg-zoom-stage-full" data-bg-zoom-level="150" aria-pressed="false">150%</button>
+					<button type="button" class="bg-zoom-btn" data-bg-zoom-target="bg-zoom-stage-full" data-bg-zoom-level="225" aria-pressed="false">225%</button>
+				</div>
+				<span class="text-[0.72rem] text-(--ep-muted) hidden sm:inline">Geser gambar saat diperbesar</span>
+			</div>
+			<div class="p-3 md:p-4 overflow-auto flex-1">
+				<div id="bg-zoom-stage-full" class="bg-lightbox-stage">
+					<div class="bg-map-canvas">
+						<img
+							src={fullMapSrc}
+							alt={`${guide.fullVenueMapTitle} resolusi penuh`}
+							width="2200"
+							height="3111"
+							loading="lazy"
+							decoding="async"
+							class="w-full h-auto block"
+						/>
+					</div>
 				</div>
 				<div class="flex flex-wrap items-center justify-between gap-3 mt-3">
 					<p class="text-xs sm:text-sm text-(--ep-muted) m-0">
 						{d.venue}, {d.access.address || d.city}
 					</p>
-					{fullMapPdfHref && (
+					<div class="flex flex-wrap items-center gap-2">
 						<a
-							href={fullMapPdfHref}
+							href={fullMapSrc}
 							target="_blank"
 							rel="noopener noreferrer"
-							class="ep-btn-outline text-xs py-2 px-4"
+							class="ep-btn-outline text-xs py-2 px-4 min-h-[40px]"
 						>
-							<Icon name="material-symbols:picture-as-pdf-outline-rounded" class="text-base" aria-hidden="true" />
-							<span>Unduh PDF Asli</span>
+							<Icon name="material-symbols:open-in-new-rounded" class="text-base" aria-hidden="true" />
+							<span>Buka Gambar Asli</span>
 						</a>
-					)}
+						{fullMapPdfHref && (
+							<a
+								href={fullMapPdfHref}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="ep-btn-outline text-xs py-2 px-4 min-h-[40px]"
+							>
+								<Icon name="material-symbols:picture-as-pdf-outline-rounded" class="text-base" aria-hidden="true" />
+								<span>Unduh PDF Asli</span>
+							</a>
+						)}
+					</div>
 				</div>
 			</div>
 		</dialog>
@@ -820,17 +1302,46 @@ const recommendedFandoms =
 				});
 			}
 
+			var faqToggleBtn = document.getElementById("bg-faq-toggle-all");
+			var faqList = document.getElementById("bg-faq-list");
+			if (faqToggleBtn && faqList) {
+				var expandSpan = faqToggleBtn.querySelector("[data-bg-faq-expand]");
+				var collapseSpan = faqToggleBtn.querySelector("[data-bg-faq-collapse]");
+				var getFaqItems = function () {
+					return Array.from(faqList.querySelectorAll("details.ep-faq-item"));
+				};
+				var syncFaqToggleUi = function () {
+					var items = getFaqItems();
+					var allOpen = items.length > 0 && items.every(function (d) { return d.open; });
+					faqToggleBtn.setAttribute("aria-expanded", String(allOpen));
+					if (expandSpan) expandSpan.classList.toggle("hidden", allOpen);
+					if (collapseSpan) collapseSpan.classList.toggle("hidden", !allOpen);
+				};
+				faqToggleBtn.addEventListener("click", function () {
+					var items = getFaqItems();
+					var shouldOpen = !items.every(function (d) { return d.open; });
+					items.forEach(function (d) {
+						d.open = shouldOpen;
+					});
+					syncFaqToggleUi();
+				});
+				faqList.addEventListener("toggle", syncFaqToggleUi, true);
+				syncFaqToggleUi();
+			}
+
 			var printBtn = document.getElementById("bg-print-btn");
 			if (printBtn) {
 				var closedForPrint = [];
 				window.addEventListener("beforeprint", function () {
 					closedForPrint = [];
-					document.querySelectorAll("details.bg-map-disclosure").forEach(function (d) {
-						if (!d.open) {
-							d.open = true;
-							closedForPrint.push(d);
-						}
-					});
+					document
+						.querySelectorAll("details.bg-map-disclosure, details.ep-faq-item")
+						.forEach(function (d) {
+							if (!d.open) {
+								d.open = true;
+								closedForPrint.push(d);
+							}
+						});
 				});
 				window.addEventListener("afterprint", function () {
 					closedForPrint.forEach(function (d) {
@@ -843,6 +1354,29 @@ const recommendedFandoms =
 				});
 			}
 
+			var setZoomLevel = function (targetId, level) {
+				var stage = document.getElementById(targetId);
+				if (stage) {
+					stage.style.width = level === "100" ? "100%" : level + "%";
+				}
+				document
+					.querySelectorAll('[data-bg-zoom-target="' + targetId + '"]')
+					.forEach(function (btn) {
+						var active = btn.getAttribute("data-bg-zoom-level") === level;
+						btn.setAttribute("aria-pressed", String(active));
+					});
+			};
+
+			document.querySelectorAll("[data-bg-zoom-target]").forEach(function (btn) {
+				btn.addEventListener("click", function () {
+					var targetId = btn.getAttribute("data-bg-zoom-target");
+					var level = btn.getAttribute("data-bg-zoom-level") || "100";
+					if (targetId) {
+						setZoomLevel(targetId, level);
+					}
+				});
+			});
+
 			document.querySelectorAll("[data-bg-open-dialog]").forEach(function (btn) {
 				btn.addEventListener("click", function () {
 					var id = btn.getAttribute("data-bg-open-dialog");
@@ -852,6 +1386,57 @@ const recommendedFandoms =
 					}
 				});
 			});
+
+			document.querySelectorAll("dialog.ep-dialog").forEach(function (dlg) {
+				dlg.addEventListener("close", function () {
+					var stage = dlg.querySelector(".bg-lightbox-stage");
+					if (stage && stage.id) {
+						setZoomLevel(stage.id, "100");
+					}
+				});
+			});
+
+			var navLinks = Array.from(document.querySelectorAll("[data-bg-nav-link]"));
+			if (navLinks.length > 0 && "IntersectionObserver" in window) {
+				var sectionIds = Array.from(
+					new Set(
+						navLinks
+							.map(function (el) { return el.getAttribute("data-bg-nav-link"); })
+							.filter(Boolean),
+					),
+				);
+				var setActiveNav = function (id) {
+					navLinks.forEach(function (link) {
+						var isMatch = link.getAttribute("data-bg-nav-link") === id;
+						link.classList.toggle("is-active", isMatch);
+						if (isMatch) {
+							link.setAttribute("aria-current", "location");
+						} else {
+							link.removeAttribute("aria-current");
+						}
+					});
+				};
+				var observer = new IntersectionObserver(
+					function (entries) {
+						var visible = entries
+							.filter(function (entry) { return entry.isIntersecting; })
+							.sort(function (a, b) {
+								return a.boundingClientRect.top - b.boundingClientRect.top;
+							});
+						if (visible.length > 0 && visible[0].target.id) {
+							setActiveNav(visible[0].target.id);
+						}
+					},
+					{
+						rootMargin: "-22% 0px -65% 0px",
+						threshold: [0, 0.25],
+					},
+				);
+				sectionIds.forEach(function (id) {
+					var section = document.getElementById(id);
+					if (section) observer.observe(section);
+				});
+			}
 		})();
 	</script>
 </EventPortalLayout>
