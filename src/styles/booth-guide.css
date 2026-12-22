@@ -28,6 +28,17 @@
 	}
 }
 
+/* Hide desktop header CTA on mobile (unlayered to override .ep-btn-primary) */
+.bg-header-cta {
+	display: none;
+}
+
+@media (min-width: 768px) {
+	.bg-header-cta {
+		display: inline-flex;
+	}
+}
+
 /* Active scroll-spy nav links */
 .bg-desktop-nav-link.is-active {
 	color: var(--ep-accent-text);
