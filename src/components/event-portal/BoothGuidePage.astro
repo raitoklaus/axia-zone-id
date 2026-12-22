@@ -308,10 +308,10 @@ const desktopNavItems = navItems.filter(
 										Lokasi Acara
 									</dt>
 									<dd class="text-sm font-bold text-(--ep-ink) m-0 mt-1">
-										{guide.boothLocationLabel}
+										{d.venue}
 									</dd>
-									<dd class="text-xs text-(--ep-muted) m-0 mt-0.5">
-										{d.city}
+									<dd class="text-xs text-(--ep-muted) m-0 mt-0.5 leading-snug">
+										{d.access.address || d.city}
 									</dd>
 								</div>
 								<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3.5">
