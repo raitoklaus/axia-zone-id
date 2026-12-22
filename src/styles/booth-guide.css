@@ -299,13 +299,36 @@
 	transition: width 0.18s ease;
 }
 
-/* Slot Status Grid */
-.bg-slot-card {
+/* Compact Slot Status Grid grouped by zone */
+.bg-slot-zone {
 	display: flex;
 	flex-direction: column;
-	gap: 0.65rem;
-	padding: 0.9rem;
-	border-radius: 0.875rem;
+}
+
+.bg-slot-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+	.bg-slot-grid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 1024px) {
+	.bg-slot-grid {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+	}
+}
+
+.bg-slot-tile {
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	padding: 0.55rem 0.7rem;
+	border-radius: 0.65rem;
 	border: 1px solid var(--ep-border);
 	background-color: var(--ep-surface-alt);
 	min-width: 0;
@@ -314,24 +337,24 @@
 .bg-slot-meta-pill {
 	display: inline-flex;
 	align-items: center;
-	padding: 0.12rem 0.5rem;
-	border-radius: 0.375rem;
+	padding: 0.08rem 0.42rem;
+	border-radius: 0.35rem;
 	border: 1px solid var(--ep-border);
 	background-color: var(--ep-surface);
 	color: var(--ep-muted);
-	font-size: 0.68rem;
+	font-size: 0.64rem;
 	font-weight: 700;
 }
 
 .bg-slot-badge {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.25rem;
-	padding: 0.2rem 0.55rem;
+	gap: 0.2rem;
+	padding: 0.14rem 0.48rem;
 	border-radius: 9999px;
 	border: 1px solid transparent;
 	font-family: var(--font-montserrat, "Montserrat", system-ui, sans-serif);
-	font-size: 0.68rem;
+	font-size: 0.64rem;
 	font-weight: 800;
 	white-space: nowrap;
 	flex-shrink: 0;
@@ -571,7 +594,7 @@
 	.bg-spec-table-wrap,
 	.bg-callout-warn,
 	.bg-callout-note,
-	.bg-slot-card,
+	.bg-slot-tile,
 	.bg-map-legend,
 	.ep-faq-item {
 		background: #ffffff !important;

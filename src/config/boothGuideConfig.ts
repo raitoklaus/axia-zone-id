@@ -342,11 +342,10 @@ const normalizeRuleGroups = (items: unknown): BoothRuleGroup[] => {
 export const boothGuideConfig: BoothGuideConfig = {
 	editionSlug: (raw?.editionSlug || "").trim() || "2.5D-Fanstage",
 	pageTitle:
-		(raw?.pageTitle || "").trim() ||
-		"Panduan & Ketentuan Booth Circle dan Komunitas",
+		(raw?.pageTitle || "").trim() || "Panduan Booth Circle & Komunitas",
 	heroDescription:
 		(raw?.heroDescription || "").trim() ||
-		"Dokumen acuan resmi pendaftaran Circle Booth dan Community Booth.",
+		"Info pendaftaran, denah, harga, dan aturan Circle Booth & Community Booth.",
 	boothLocationLabel:
 		(raw?.boothLocationLabel || "").trim() || "Saung B, Bhumi Kiwari",
 	deadlineLabel: (raw?.deadlineLabel || "").trim() || "11 Januari 2027",
@@ -383,14 +382,13 @@ export const boothGuideConfig: BoothGuideConfig = {
 	fullVenueMapPdfUrl:
 		(raw?.fullVenueMapPdfUrl || "").trim() ||
 		"/assets/images/booth/2.5d-fanstage/denah-venue-bhumi-kiwari.pdf",
-	slotStatusTitle:
-		(raw?.slotStatusTitle || "").trim() || "Status Ketersediaan Slot Saung B",
+	slotStatusTitle: (raw?.slotStatusTitle || "").trim() || "Status Slot Saung B",
 	slotStatusIntro:
 		(raw?.slotStatusIntro || "").trim() ||
-		"Setiap kode area (A1-A4, B1-B5, dan X) mewakili 1 meja panjang. Jika satu area digunakan untuk Half Table, slot akan tampil dengan akhiran -A (Sisi Kiri) dan -B (Sisi Kanan).",
+		"Tiap kode area = 1 meja panjang. Kalau meja dipakai buat Half Table, otomatis terbagi jadi -A (kiri) dan -B (kanan).",
 	slotStatusUpdatedLabel:
 		(raw?.slotStatusUpdatedLabel || "").trim() ||
-		"Diperbarui berkala oleh panitia",
+		"Diupdate berkala oleh panitia",
 	boothSlots: normalizeBoothSlots(raw?.boothSlots),
 	packagesIntro:
 		(raw?.packagesIntro || "").trim() ||
@@ -419,40 +417,40 @@ export const boothGuideConfig: BoothGuideConfig = {
 	tableDepthLabel: (raw?.tableDepthLabel || "").trim() || "±70 cm (est.)",
 	wireframeFootnote:
 		(raw?.wireframeFootnote || "").trim() ||
-		"Ilustrasi di atas merupakan sketsa skematis sementara.",
+		"Gambar di atas masih sketsa perkiraan dari meja makan 4 orang.",
 	curationIntro:
 		(raw?.curationIntro || "").trim() ||
-		"Proses seleksi dan penentuan lokasi booth berjalan bertahap.",
+		"Alur daftar sampai kunci slot jalan bertahap.",
 	curationSteps: normalizeCurationSteps(raw?.curationSteps),
 	logisticsTitle:
 		(raw?.logisticsTitle || "").trim() || "Logistik & Operasional Hari-H",
 	logisticsIntro:
 		(raw?.logisticsIntro || "").trim() ||
-		"Informasi teknis loading, penitipan barang, parkir, dan aturan penjaga booth di kompleks Bhumi Kiwari.",
+		"Catatan soal loading barang, titip barang semalam, parkir, dan aturan penjaga booth.",
 	logisticsItems: normalizeLogisticsItems(raw?.logisticsItems),
 	rulesIntro:
 		(raw?.rulesIntro || "").trim() ||
-		"Mengacu pada standar etika dan operasional art market serta ketentuan venue.",
+		"Kurang lebih sama dengan etika art market lokal plus aturan venue.",
 	ruleGroups: normalizeRuleGroups(raw?.ruleGroups),
 	faqTitle: (raw?.faqTitle || "").trim() || "FAQ Booth",
 	faqIntro:
 		(raw?.faqIntro || "").trim() ||
-		"Jawaban singkat untuk pertanyaan yang paling sering diajukan peserta Circle dan Community Booth.",
+		"Beberapa pertanyaan yang sering masuk soal paket, kode slot, dan teknis di lokasi.",
 	faq: normalizeFaqItems(raw?.faq),
 	registrationIntro:
 		(raw?.registrationIntro || "").trim() ||
-		"Tautan formulir terhubung dengan halaman utama event.",
+		"Link form di bawah nyambung langsung sama halaman utama event.",
 	circlePriceSummary:
 		(raw?.circlePriceSummary || "").trim() ||
 		"Half Table (Rp 150k / Rp 250k) · Full Table (Rp 200k / Rp 350k)",
 	communityPriceSummary:
 		(raw?.communityPriceSummary || "").trim() ||
-		"Gratis (opsi donasi sukarela) · 1 Meja Penuh · 3 Freepass",
+		"Gratis (opsi donasi) · 1 Meja Penuh · 3 Freepass",
 	circleFormUrlOverride: (raw?.circleFormUrlOverride || "").trim(),
 	communityFormUrlOverride: (raw?.communityFormUrlOverride || "").trim(),
 	contactPrompt:
 		(raw?.contactPrompt || "").trim() ||
-		"Ada pertanyaan? Hubungi panitia melalui Instagram resmi penyelenggara.",
+		"Masih ada yang bingung? Tanya langsung ke panitia di sini.",
 	contactWhatsappUrl: (raw?.contactWhatsappUrl || "").trim(),
 	contactWhatsappLabel:
 		(raw?.contactWhatsappLabel || "").trim() || "WhatsApp Panitia Booth",

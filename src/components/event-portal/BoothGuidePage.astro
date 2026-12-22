@@ -107,7 +107,7 @@ const SLOT_STATUS_META: Record<
 		badgeClass: "bg-slot-badge bg-slot-badge--available",
 	},
 	reserved: {
-		label: "Dipesan (DP)",
+		label: "DP",
 		icon: "material-symbols:schedule-outline-rounded",
 		badgeClass: "bg-slot-badge bg-slot-badge--reserved",
 	},
@@ -119,10 +119,26 @@ const SLOT_STATUS_META: Record<
 };
 
 const ELIGIBILITY_LABEL: Record<BoothSlotEligibility, string> = {
-	both: "Circle / Community",
-	circle: "Circle",
-	community: "Community",
+	both: "Circle / Komunitas",
+	circle: "Khusus Circle",
+	community: "Khusus Komunitas",
 };
+
+const slotGroups = (() => {
+	const map = new Map<string, typeof guide.boothSlots>();
+	for (const slot of guide.boothSlots) {
+		const key = slot.zone || "Saung B";
+		const list = map.get(key) ?? [];
+		list.push(slot);
+		map.set(key, list);
+	}
+	return Array.from(map.entries()).map(([zone, slots]) => ({
+		zone,
+		slots,
+		allElevated: slots.length > 0 && slots.every((s) => s.elevatedDeck),
+		allRainRisk: slots.length > 0 && slots.every((s) => s.rainRisk),
+	}));
+})();
 
 const slotStats = guide.boothSlots.reduce(
 	(acc, slot) => {
@@ -164,7 +180,7 @@ const desktopNavItems = navItems.filter(
 
 <EventPortalLayout
 	title={`${guide.pageTitle} | ${d.title}`}
-	description={`Syarat, ketentuan, status slot Saung B, spesifikasi meja, logistik hari-H, FAQ, dan pendaftaran Circle Booth & Community Booth ${d.title} di ${d.venue}, ${d.city}.`}
+	description={`Info lengkap, denah Saung B, status slot, harga, logistik hari-H, FAQ, dan link daftar Circle & Community Booth ${d.title} di ${d.venue}, ${d.city}.`}
 	ogImagePath={ogEditionImagePath}
 	themeMode={d.themeMode}
 	accentColor={d.primaryColor}
@@ -425,7 +441,7 @@ const desktopNavItems = navItems.filter(
 												</a>
 											</div>
 											<span class="text-xs text-(--ep-muted)">
-												Gunakan tombol zoom di tampilan penuh untuk membaca label CAD di HP
+												Pakai tombol zoom di tampilan penuh biar tulisan CAD jelas di HP
 											</span>
 										</div>
 
@@ -437,19 +453,19 @@ const desktopNavItems = navItems.filter(
 											<ul class="bg-map-legend-grid" role="list">
 												<li class="bg-map-legend-item">
 													<span class="bg-swatch bg-swatch-rain" aria-hidden="true"></span>
-													<span>Arsir merah: area rawan tampias hujan deras</span>
+													<span>Arsir merah: area rawan tampias pas hujan deras</span>
 												</li>
 												<li class="bg-map-legend-item">
 													<span class="bg-swatch bg-swatch-pillar" aria-hidden="true"></span>
-													<span>Kotak arsir kecil: tiang struktur Saung B</span>
+													<span>Kotak arsir kecil: tiang Saung B</span>
 												</li>
 												<li class="bg-map-legend-item">
 													<span class="bg-swatch bg-swatch-deck" aria-hidden="true"></span>
-													<span>Booth A1-A4: berada di atas elevated deck</span>
+													<span>Booth A1-A4: di atas elevated deck</span>
 												</li>
 												<li class="bg-map-legend-item">
 													<span class="bg-swatch bg-swatch-nonbooth" aria-hidden="true"></span>
-													<span>Arsir abu-abu: area non-booth / taman</span>
+													<span>Arsir abu-abu: bukan area booth (taman)</span>
 												</li>
 											</ul>
 										</div>
@@ -546,152 +562,172 @@ const desktopNavItems = navItems.filter(
 							</div>
 						</details>
 
-						<!-- Slot Status Grid -->
-						{guide.boothSlots.length > 0 && (
-							<div id="status-slot" class="axia-sekai-card p-5 sm:p-6 flex flex-col gap-4">
-								<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+						<!-- Compact Slot Status Grid grouped by zone -->
+						{slotGroups.length > 0 && (
+							<div id="status-slot" class="axia-sekai-card p-4 sm:p-5 flex flex-col gap-3">
+								<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
 									<div>
 										<h3 class="ep-heading-font text-base sm:text-lg font-extrabold text-(--ep-ink) m-0">
 											{guide.slotStatusTitle}
 										</h3>
-										<p class="text-xs sm:text-sm text-(--ep-muted) mt-1 mb-0 leading-relaxed max-w-2xl">
+										<p class="text-xs sm:text-sm text-(--ep-muted) mt-0.5 mb-0 leading-snug max-w-2xl">
 											{guide.slotStatusIntro}
 										</p>
 									</div>
-									{guide.slotStatusUpdatedLabel && (
-										<span class="text-[0.72rem] font-semibold text-(--ep-muted) shrink-0">
-											{guide.slotStatusUpdatedLabel}
+									<div class="flex flex-wrap items-center gap-1.5 text-xs shrink-0">
+										<span class="px-2 py-0.5 rounded-full border border-(--ep-border) bg-(--ep-surface-alt) font-semibold text-(--ep-ink)">
+											{slotStats.totalTables} meja
 										</span>
-									)}
+										<span class="bg-slot-badge bg-slot-badge--available">
+											<Icon name="material-symbols:check-circle-outline-rounded" class="text-xs shrink-0" aria-hidden="true" />
+											<span>{slotStats.available} tersedia</span>
+										</span>
+										{slotStats.reserved > 0 && (
+											<span class="bg-slot-badge bg-slot-badge--reserved">
+												<Icon name="material-symbols:schedule-outline-rounded" class="text-xs shrink-0" aria-hidden="true" />
+												<span>{slotStats.reserved} DP</span>
+											</span>
+										)}
+										{slotStats.filled > 0 && (
+											<span class="bg-slot-badge bg-slot-badge--filled">
+												<Icon name="material-symbols:block-rounded" class="text-xs shrink-0" aria-hidden="true" />
+												<span>{slotStats.filled} terisi</span>
+											</span>
+										)}
+									</div>
 								</div>
 
-								<div class="flex flex-wrap items-center gap-2 text-xs">
-									<span class="px-2.5 py-1 rounded-full border border-(--ep-border) bg-(--ep-surface-alt) font-semibold text-(--ep-ink)">
-										Total {slotStats.totalTables} meja
-									</span>
-									<span class="bg-slot-badge bg-slot-badge--available">
-										<Icon name="material-symbols:check-circle-outline-rounded" class="text-sm shrink-0" aria-hidden="true" />
-										<span>{slotStats.available} tersedia</span>
-									</span>
-									{slotStats.reserved > 0 && (
-										<span class="bg-slot-badge bg-slot-badge--reserved">
-											<Icon name="material-symbols:schedule-outline-rounded" class="text-sm shrink-0" aria-hidden="true" />
-											<span>{slotStats.reserved} dipesan (DP)</span>
-										</span>
-									)}
-									{slotStats.filled > 0 && (
-										<span class="bg-slot-badge bg-slot-badge--filled">
-											<Icon name="material-symbols:block-rounded" class="text-sm shrink-0" aria-hidden="true" />
-											<span>{slotStats.filled} terisi</span>
-										</span>
-									)}
-								</div>
-
-								<div class="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-									{guide.boothSlots.map((slot) => {
-										const fullMeta = SLOT_STATUS_META[slot.status];
-										const halfAMeta = SLOT_STATUS_META[slot.halfAStatus];
-										const halfBMeta = SLOT_STATUS_META[slot.halfBStatus];
-										return (
-											<article class="bg-slot-card">
-												<div class="flex items-start justify-between gap-2">
-													<div class="min-w-0">
-														<div class="flex items-center gap-2 flex-wrap">
-															<span class="ep-heading-font text-base font-extrabold text-(--ep-ink)">
-																{slot.code}
-															</span>
-															<span class="text-[0.6875rem] font-semibold text-(--ep-muted)">
-																{slot.zone}
-															</span>
-														</div>
-														<div class="flex flex-wrap items-center gap-1.5 mt-1">
-															<span class="bg-slot-meta-pill">
-																{ELIGIBILITY_LABEL[slot.eligible]}
-															</span>
-															<span class="bg-slot-meta-pill">
-																{slot.mode === "half" ? "Half Table (-A/-B)" : "Full Table"}
-															</span>
-														</div>
-													</div>
-													{slot.mode === "full" && (
-														<span class={fullMeta.badgeClass}>
-															<Icon name={fullMeta.icon} class="text-sm shrink-0" aria-hidden="true" />
-															<span>{fullMeta.label}</span>
-														</span>
-													)}
-												</div>
-
-												{slot.mode === "half" ? (
-													<div class="flex flex-col gap-2 pt-2 border-t border-(--ep-border)">
-														<div class="flex items-center justify-between gap-2">
-															<div class="min-w-0">
-																<span class="text-xs font-extrabold text-(--ep-ink) ep-heading-font">
-																	{slot.code}-A
-																</span>
-																<span class="text-xs text-(--ep-muted) ml-1">Sisi Kiri</span>
-																{slot.halfAOccupant && (
-																	<div class="text-xs text-(--ep-muted) truncate mt-0.5">
-																		{slot.halfAOccupant}
-																	</div>
-																)}
-															</div>
-															<span class={halfAMeta.badgeClass}>
-																<Icon name={halfAMeta.icon} class="text-sm shrink-0" aria-hidden="true" />
-																<span>{halfAMeta.label}</span>
-															</span>
-														</div>
-														<div class="flex items-center justify-between gap-2">
-															<div class="min-w-0">
-																<span class="text-xs font-extrabold text-(--ep-ink) ep-heading-font">
-																	{slot.code}-B
-																</span>
-																<span class="text-xs text-(--ep-muted) ml-1">Sisi Kanan</span>
-																{slot.halfBOccupant && (
-																	<div class="text-xs text-(--ep-muted) truncate mt-0.5">
-																		{slot.halfBOccupant}
-																	</div>
-																)}
-															</div>
-															<span class={halfBMeta.badgeClass}>
-																<Icon name={halfBMeta.icon} class="text-sm shrink-0" aria-hidden="true" />
-																<span>{halfBMeta.label}</span>
-															</span>
-														</div>
-													</div>
+								<div class="flex flex-col gap-3">
+									{slotGroups.map((group) => (
+										<div class="bg-slot-zone">
+											<div class="flex flex-wrap items-center gap-2 mb-1.5">
+												<span class="ep-heading-font text-xs font-extrabold uppercase tracking-wider text-(--ep-ink)">
+													{group.zone}
+												</span>
+												{group.allElevated ? (
+													<span class="bg-slot-flag bg-slot-flag--deck">
+														Elevated Deck
+													</span>
 												) : (
-													slot.occupant && (
-														<p class="text-xs font-semibold text-(--ep-ink) m-0 pt-2 border-t border-(--ep-border)">
-															{slot.occupant}
-														</p>
+													!group.allRainRisk && (
+														<span class="text-[0.7rem] text-(--ep-muted)">
+															Lantai datar
+														</span>
 													)
 												)}
+												{group.allRainRisk && (
+													<span class="bg-slot-flag bg-slot-flag--rain">
+														Rawan Tampias
+													</span>
+												)}
+											</div>
 
-												{(slot.rainRisk || slot.elevatedDeck || slot.note) && (
-													<div class="flex flex-col gap-1.5 mt-auto pt-2 border-t border-(--ep-border)">
-														{(slot.rainRisk || slot.elevatedDeck) && (
-															<div class="flex flex-wrap gap-1.5">
-																{slot.elevatedDeck && (
-																	<span class="bg-slot-flag bg-slot-flag--deck">
-																		Elevated Deck
+											<div class="bg-slot-grid">
+												{group.slots.map((slot) => {
+													const fullMeta = SLOT_STATUS_META[slot.status];
+													const halfAMeta = SLOT_STATUS_META[slot.halfAStatus];
+													const halfBMeta = SLOT_STATUS_META[slot.halfBStatus];
+													const showElevated = slot.elevatedDeck && !group.allElevated;
+													const showRain = slot.rainRisk && !group.allRainRisk;
+													const showEligible = slot.eligible !== "both";
+													return (
+														<article class="bg-slot-tile">
+															<div class="flex items-center justify-between gap-1.5">
+																<span class="ep-heading-font text-sm font-extrabold text-(--ep-ink)">
+																	{slot.code}
+																</span>
+																{slot.mode === "full" ? (
+																	<span class={fullMeta.badgeClass}>
+																		<Icon name={fullMeta.icon} class="text-xs shrink-0" aria-hidden="true" />
+																		<span>{fullMeta.label}</span>
 																	</span>
-																)}
-																{slot.rainRisk && (
-																	<span class="bg-slot-flag bg-slot-flag--rain">
-																		Rawan Tampias
-																	</span>
+																) : (
+																	<span class="bg-slot-meta-pill">Half</span>
 																)}
 															</div>
-														)}
-														{slot.note && (
-															<p class="text-[0.75rem] text-(--ep-muted) m-0 leading-snug">
-																{slot.note}
-															</p>
-														)}
-													</div>
-												)}
-											</article>
-										);
-									})}
+
+															{slot.mode === "half" ? (
+																<div class="flex flex-col gap-1 pt-1 border-t border-(--ep-border)">
+																	<div class="flex items-center justify-between gap-1">
+																		<div class="min-w-0">
+																			<span class="text-[0.72rem] font-extrabold text-(--ep-ink) ep-heading-font">
+																				{slot.code}-A
+																			</span>
+																			<span class="text-[0.68rem] text-(--ep-muted) ml-1">Kiri</span>
+																			{slot.halfAOccupant && (
+																				<div class="text-[0.68rem] text-(--ep-muted) truncate">
+																					{slot.halfAOccupant}
+																				</div>
+																			)}
+																		</div>
+																		<span class={halfAMeta.badgeClass}>
+																			<Icon name={halfAMeta.icon} class="text-xs shrink-0" aria-hidden="true" />
+																			<span>{halfAMeta.label}</span>
+																		</span>
+																	</div>
+																	<div class="flex items-center justify-between gap-1">
+																		<div class="min-w-0">
+																			<span class="text-[0.72rem] font-extrabold text-(--ep-ink) ep-heading-font">
+																				{slot.code}-B
+																			</span>
+																			<span class="text-[0.68rem] text-(--ep-muted) ml-1">Kanan</span>
+																			{slot.halfBOccupant && (
+																				<div class="text-[0.68rem] text-(--ep-muted) truncate">
+																					{slot.halfBOccupant}
+																				</div>
+																			)}
+																		</div>
+																		<span class={halfBMeta.badgeClass}>
+																			<Icon name={halfBMeta.icon} class="text-xs shrink-0" aria-hidden="true" />
+																			<span>{halfBMeta.label}</span>
+																		</span>
+																	</div>
+																</div>
+															) : (
+																slot.occupant && (
+																	<p class="text-[0.72rem] font-semibold text-(--ep-ink) m-0 truncate">
+																		{slot.occupant}
+																	</p>
+																)
+															)}
+
+															{(showEligible || showElevated || showRain || slot.note) && (
+																<div class="flex flex-wrap items-center gap-1">
+																	{showEligible && (
+																		<span class="bg-slot-meta-pill">
+																			{ELIGIBILITY_LABEL[slot.eligible]}
+																		</span>
+																	)}
+																	{showElevated && (
+																		<span class="bg-slot-flag bg-slot-flag--deck">
+																			Deck
+																		</span>
+																	)}
+																	{showRain && (
+																		<span class="bg-slot-flag bg-slot-flag--rain">
+																			Rawan Tampias
+																		</span>
+																	)}
+																	{slot.note && (
+																		<p class="w-full text-[0.7rem] text-(--ep-muted) m-0 leading-tight">
+																			{slot.note}
+																		</p>
+																	)}
+																</div>
+															)}
+														</article>
+													);
+												})}
+											</div>
+										</div>
+									))}
+								</div>
+
+								<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-(--ep-border) text-[0.72rem] text-(--ep-muted)">
+									<span>Semua bay bisa dipakai Circle atau Komunitas kecuali ditandai khusus.</span>
+									{guide.slotStatusUpdatedLabel && (
+										<span>{guide.slotStatusUpdatedLabel}</span>
+									)}
 								</div>
 							</div>
 						)}
@@ -809,7 +845,7 @@ const desktopNavItems = navItems.filter(
 					<section id="spesifikasi-meja" class="bg-section-anchor flex flex-col gap-4">
 						<div class="pb-2 border-b border-(--ep-border)">
 							<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
-								3. Sketsa Skematis Tata Letak Meja
+								3. Sketsa Meja Booth
 							</h2>
 							<p class="text-sm text-(--ep-muted) mt-1 mb-0">
 								{guide.wireframeIntro}
@@ -1020,7 +1056,7 @@ const desktopNavItems = navItems.filter(
 									) : (
 										<>
 											<p class="text-xs text-(--ep-muted) m-0">
-												Tautan formulir akan otomatis aktif di sini saat pendaftaran Circle Booth dibuka pada halaman utama.
+												Link form bakal otomatis aktif di sini begitu pendaftaran Circle Booth dibuka.
 											</p>
 											<a
 												href={`${editionHref}#registration`}
@@ -1075,7 +1111,7 @@ const desktopNavItems = navItems.filter(
 									) : (
 										<>
 											<p class="text-xs text-(--ep-muted) m-0">
-												Tautan formulir akan otomatis aktif di sini saat pendaftaran Community Booth dibuka pada halaman utama.
+												Link form bakal otomatis aktif di sini begitu pendaftaran Community Booth dibuka.
 											</p>
 											<a
 												href={`${editionHref}#registration`}
@@ -1184,7 +1220,7 @@ const desktopNavItems = navItems.filter(
 				</div>
 				<div class="flex flex-wrap items-center justify-between gap-3 mt-3">
 					<p class="text-xs sm:text-sm text-(--ep-muted) m-0">
-						Arsir merah menandakan area rawan tampias saat hujan deras. Booth A1-A4 berada di atas elevated deck.
+						Arsir merah = area rawan tampias hujan deras. Booth A1-A4 ada di atas elevated deck.
 					</p>
 					<a
 						href={saungMapSrc}
