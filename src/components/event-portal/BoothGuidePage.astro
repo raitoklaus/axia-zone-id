@@ -69,6 +69,16 @@ const getRegUiState = (reg: typeof circleReg, formUrlOverride: string) => {
 
 const circleUi = getRegUiState(circleReg, guide.circleFormUrlOverride);
 const communityUi = getRegUiState(communityReg, guide.communityFormUrlOverride);
+
+const rawHighlights = (d.highlights || []).filter(
+	(h) => h.trim().toLowerCase() !== "2.5d content",
+);
+const syncedFandoms =
+	rawHighlights.length > 0 ? rawHighlights : d.highlights || [];
+const recommendedFandoms =
+	guide.recommendedFandomsOverride.length > 0
+		? guide.recommendedFandomsOverride
+		: syncedFandoms;
 ---
 
 <EventPortalLayout
@@ -218,6 +228,35 @@ const communityUi = getRegUiState(communityReg, guide.communityFormUrlOverride);
 							</dl>
 						</div>
 					</section>
+
+					{recommendedFandoms.length > 0 && (
+						<section id="rekomendasi-fandom" class="scroll-mt-24 flex flex-col gap-3">
+							<div class="axia-sekai-card p-5 sm:p-6 flex flex-col gap-3.5">
+								<div>
+									<h2 class="ep-heading-font text-lg sm:text-xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+										{guide.recommendedFandomTitle}
+									</h2>
+									<p class="text-sm text-(--ep-muted) mt-1.5 mb-0 leading-relaxed">
+										{guide.recommendedFandomIntro}
+									</p>
+								</div>
+
+								<ul role="list" class="flex flex-wrap gap-2 list-none p-0 m-0">
+									{recommendedFandoms.map((fandom) => (
+										<li class="rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-ink)">
+											{fandom}
+										</li>
+									))}
+								</ul>
+
+								{guide.recommendedFandomNote && (
+									<p class="text-xs text-(--ep-muted) m-0 leading-relaxed">
+										{guide.recommendedFandomNote}
+									</p>
+								)}
+							</div>
+						</section>
+					)}
 
 					<!-- Section 1: Denah Area Booth & Venue -->
 					<section id="denah" class="scroll-mt-24 flex flex-col gap-4">

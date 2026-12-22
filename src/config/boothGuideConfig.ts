@@ -231,4 +231,17 @@ export const boothGuideConfig: BoothGuideConfig = {
 	contactPrompt:
 		(raw?.contactPrompt || "").trim() ||
 		"Ada pertanyaan? Hubungi panitia melalui Instagram resmi penyelenggara.",
+	recommendedFandomTitle:
+		(raw?.recommendedFandomTitle || "").trim() ||
+		"Fandom yang Direkomendasikan",
+	recommendedFandomIntro:
+		(raw?.recommendedFandomIntro || "").trim() ||
+		"Daftar fandom utama yang menjadi sorotan pada acara ini.",
+	recommendedFandomNote:
+		(raw?.recommendedFandomNote || "").trim() ||
+		"Karya orisinal maupun fandom 2.5D dan ACG lainnya tetap diperbolehkan sesuai ketentuan kurasi.",
+	recommendedFandomsOverride: cleanStringList(
+		raw?.recommendedFandomsOverride,
+		[],
+	),
 };

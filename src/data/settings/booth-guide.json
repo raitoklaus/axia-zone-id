@@ -138,5 +138,9 @@
 	"communityPriceSummary": "Gratis (opsi donasi sukarela) · 1 Meja Penuh · 3 Freepass (2 hari)",
 	"circleFormUrlOverride": "",
 	"communityFormUrlOverride": "",
-	"contactPrompt": "Ada pertanyaan soal kurasi, ketersediaan area booth, atau spesifikasi teknis? Hubungi panitia melalui Instagram resmi penyelenggara."
+	"contactPrompt": "Ada pertanyaan soal kurasi, ketersediaan area booth, atau spesifikasi teknis? Hubungi panitia melalui Instagram resmi penyelenggara.",
+	"recommendedFandomTitle": "Fandom yang Direkomendasikan",
+	"recommendedFandomIntro": "Daftar fandom utama yang tampil dan menjadi sorotan pada panggung 2.5D Fan Stage. Circle dan komunitas dengan karya atau aktivitas bertema fandom di bawah ini sangat direkomendasikan karena sesuai dengan minat audiens acara.",
+	"recommendedFandomNote": "Karya orisinal maupun fandom 2.5D dan ACG lainnya tetap diperbolehkan selama mengikuti ketentuan kurasi dan peraturan booth.",
+	"recommendedFandomsOverride": []
 }

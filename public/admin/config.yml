@@ -1542,6 +1542,10 @@ collections:
           - { label: "Circle Booth Form URL Override (Optional)", name: "circleFormUrlOverride", widget: "string", required: false, hint: "Leave blank to sync automatically from the edition's Circle Booth Registration card." }
           - { label: "Community Booth Form URL Override (Optional)", name: "communityFormUrlOverride", widget: "string", required: false, hint: "Leave blank to sync automatically from the edition's Community Booth Registration card." }
           - { label: "Contact Prompt", name: "contactPrompt", widget: "text", required: false }
+          - { label: "Recommended Fandoms Title", name: "recommendedFandomTitle", widget: "string", required: false }
+          - { label: "Recommended Fandoms Intro", name: "recommendedFandomIntro", widget: "text", required: false }
+          - { label: "Recommended Fandoms Note", name: "recommendedFandomNote", widget: "text", required: false }
+          - { label: "Recommended Fandoms Override (Optional)", name: "recommendedFandomsOverride", widget: "list", required: false, hint: "Leave empty to sync automatically from the edition's Highlights list." }
 
       - name: settings_music
         label: Music Player

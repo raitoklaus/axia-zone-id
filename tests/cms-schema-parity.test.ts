@@ -914,6 +914,8 @@ test("boothGuide is configured with matching fields in Sveltia CMS, Pages CMS, a
 		"ruleGroups",
 		"circleFormUrlOverride",
 		"communityFormUrlOverride",
+		"recommendedFandomTitle",
+		"recommendedFandomsOverride",
 	];
 	for (const fieldName of requiredFields) {
 		getField(sveltiaEntry, fieldName);

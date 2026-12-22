@@ -1632,6 +1632,10 @@ content:
       - { name: circleFormUrlOverride, label: Circle Booth Form URL Override (Optional), type: string }
       - { name: communityFormUrlOverride, label: Community Booth Form URL Override (Optional), type: string }
       - { name: contactPrompt, label: Contact Prompt, type: text }
+      - { name: recommendedFandomTitle, label: Recommended Fandoms Title, type: string }
+      - { name: recommendedFandomIntro, label: Recommended Fandoms Intro, type: text }
+      - { name: recommendedFandomNote, label: Recommended Fandoms Note, type: text }
+      - { name: recommendedFandomsOverride, label: Recommended Fandoms Override (Optional), type: string, list: true, description: "Leave empty to sync automatically from the edition's Highlights list." }
 
   - name: settings_music
     label: "Settings: Music Player"

@@ -64,4 +64,8 @@ export type BoothGuideConfig = {
 	circleFormUrlOverride: string;
 	communityFormUrlOverride: string;
 	contactPrompt: string;
+	recommendedFandomTitle: string;
+	recommendedFandomIntro: string;
+	recommendedFandomNote: string;
+	recommendedFandomsOverride: string[];
 };
