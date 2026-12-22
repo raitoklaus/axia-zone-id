@@ -4,7 +4,7 @@
 	"heroDescription": "Informasi pendaftaran Circle Booth dan Community Booth untuk 2.5D Fan Stage (30-31 Januari 2027 di Bhumi Kiwari, Bandung). Silakan cek denah Saung B, ukuran meja, jadwal kurasi, dan ketentuan booth sebelum mengisi formulir.",
 	"boothLocationLabel": "Saung B, Bhumi Kiwari",
 	"deadlineLabel": "11 Januari 2027",
-	"curationCadenceLabel": "Kurasi tiap 7 hari",
+	"curationCadenceLabel": "Kurasi tiap 7 hari (bisa tutup lebih awal jika slot penuh)",
 	"paymentSchemeLabel": "DP 50% setelah lolos",
 	"paymentSubLabel": "Kunci slot via WhatsApp",
 	"mapsIntro": "Buka dropdown di bawah untuk melihat denah area booth Saung B maupun denah venue Bhumi Kiwari. Klik gambar untuk memperbesar.",
@@ -243,11 +243,11 @@
 	"halfTableWidthLabel": "120 cm",
 	"tableDepthLabel": "120 cm",
 	"wireframeFootnote": "Acuan ukuran meja panjang food court Bhumi Kiwari: 240 x 120 cm untuk Full Table, dan 120 x 120 cm per peserta untuk Half Table (-A kiri / -B kanan). Klik foto meja di atas untuk memperbesar.",
-	"curationIntro": "Proses pendaftaran hingga kunci slot berjalan bertahap sampai 11 Januari 2027.",
+	"curationIntro": "Proses pendaftaran hingga kunci slot berjalan bertahap sampai 11 Januari 2027, dan pendaftaran dapat ditutup lebih cepat jika hasil kurasi sudah mengisi seluruh slot.",
 	"curationSteps": [
 		{
 			"title": "Isi formulir pendaftaran (batas akhir 11 Januari 2027)",
-			"description": "Kirim data circle atau komunitas beserta portofolio karya atau rencana aktivitas melalui formulir di bagian bawah halaman ini."
+			"description": "Kirim data circle atau komunitas beserta portofolio karya atau rencana aktivitas melalui formulir di bagian bawah halaman ini. Pendaftaran dapat ditutup lebih cepat jika seluruh slot sudah terisi dari hasil kurasi."
 		},
 		{
 			"title": "Kurasi tiap 7 hari",
@@ -374,7 +374,7 @@
 			"answer": "Belum. Meja disediakan polos tanpa taplak, jadi peserta membawa taplak dan display sendiri. Akses listrik tersedia di area booth, namun disarankan membawa colokan cabang / roll kabel sendiri."
 		}
 	],
-	"registrationIntro": "Tautan formulir di bawah terhubung langsung dengan halaman utama 2.5D Fan Stage. Pendaftaran ditutup tanggal 11 Januari 2027.",
+	"registrationIntro": "Tautan formulir di bawah terhubung langsung dengan halaman utama 2.5D Fan Stage. Pendaftaran ditutup tanggal 11 Januari 2027, atau lebih cepat jika hasil kurasi sudah mengisi seluruh slot.",
 	"circlePriceSummary": "Half Table (Rp 150k / Rp 250k) · Full Table (Rp 200k / Rp 350k)",
 	"communityPriceSummary": "Gratis (opsi donasi) · 1 Meja Penuh · 3 Freepass",
 	"circleFormUrlOverride": "",
