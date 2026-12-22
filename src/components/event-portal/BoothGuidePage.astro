@@ -120,8 +120,8 @@ const SLOT_STATUS_META: Record<
 
 const ELIGIBILITY_LABEL: Record<BoothSlotEligibility, string> = {
 	both: "Circle / Komunitas",
-	circle: "Khusus Circle",
-	community: "Khusus Komunitas",
+	circle: "Prioritas Circle",
+	community: "Prioritas Komunitas",
 };
 
 const slotGroups = (() => {
@@ -132,12 +132,22 @@ const slotGroups = (() => {
 		list.push(slot);
 		map.set(key, list);
 	}
-	return Array.from(map.entries()).map(([zone, slots]) => ({
-		zone,
-		slots,
-		allElevated: slots.length > 0 && slots.every((s) => s.elevatedDeck),
-		allRainRisk: slots.length > 0 && slots.every((s) => s.rainRisk),
-	}));
+	return Array.from(map.entries()).map(([zone, slots]) => {
+		const firstEligible = slots[0]?.eligible;
+		const sharedEligible =
+			firstEligible &&
+			firstEligible !== "both" &&
+			slots.every((s) => s.eligible === firstEligible)
+				? firstEligible
+				: null;
+		return {
+			zone,
+			slots,
+			sharedEligible,
+			allElevated: slots.length > 0 && slots.every((s) => s.elevatedDeck),
+			allRainRisk: slots.length > 0 && slots.every((s) => s.rainRisk),
+		};
+	});
 })();
 
 const slotStats = guide.boothSlots.reduce(
@@ -650,6 +660,11 @@ const desktopNavItems = navItems.filter(
 												<span class="ep-heading-font text-xs font-extrabold uppercase tracking-wider text-(--ep-ink)">
 													{group.zone}
 												</span>
+												{group.sharedEligible && (
+													<span class="bg-slot-meta-pill">
+														{ELIGIBILITY_LABEL[group.sharedEligible]}
+													</span>
+												)}
 												{group.allElevated ? (
 													<span class="bg-slot-flag bg-slot-flag--deck">
 														Elevated Deck
@@ -675,7 +690,9 @@ const desktopNavItems = navItems.filter(
 													const halfBMeta = SLOT_STATUS_META[slot.halfBStatus];
 													const showElevated = slot.elevatedDeck && !group.allElevated;
 													const showRain = slot.rainRisk && !group.allRainRisk;
-													const showEligible = slot.eligible !== "both";
+													const showEligible =
+														slot.eligible !== "both" &&
+														slot.eligible !== group.sharedEligible;
 													return (
 														<article class="bg-slot-tile">
 															<div class="flex items-center justify-between gap-1.5">
@@ -770,7 +787,7 @@ const desktopNavItems = navItems.filter(
 								</div>
 
 								<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-(--ep-border) text-[0.72rem] text-(--ep-muted)">
-									<span>Semua slot bisa dipakai Circle atau Komunitas kecuali ada tanda khusus.</span>
+									<span>Zonasi bersifat prioritas agar area jualan Circle dan area kumpul Komunitas tetap rapi; sisa slot dapat disesuaikan panitia.</span>
 									{guide.slotStatusUpdatedLabel && (
 										<span>{guide.slotStatusUpdatedLabel}</span>
 									)}

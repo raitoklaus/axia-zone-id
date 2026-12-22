@@ -97,11 +97,12 @@ const makeDefaultSlot = (
 	note: string,
 	rainRisk: boolean,
 	elevatedDeck: boolean,
+	eligible: BoothSlotEligibility = "both",
 ): BoothSlotItem => ({
 	code,
 	zone,
 	mode: "full",
-	eligible: "both",
+	eligible,
 	status: "available",
 	occupant: "",
 	halfAStatus: "available",
@@ -114,15 +115,16 @@ const makeDefaultSlot = (
 });
 
 const defaultBoothSlots: BoothSlotItem[] = [
-	makeDefaultSlot("A1", "Deretan A", "Elevated deck", true, true),
-	makeDefaultSlot("A2", "Deretan A", "Elevated deck", true, true),
-	makeDefaultSlot("A3", "Deretan A", "Elevated deck", true, true),
+	makeDefaultSlot("A1", "Deretan A", "Elevated deck", true, true, "community"),
+	makeDefaultSlot("A2", "Deretan A", "Elevated deck", true, true, "community"),
+	makeDefaultSlot("A3", "Deretan A", "Elevated deck", true, true, "community"),
 	makeDefaultSlot(
 		"A4",
 		"Deretan A",
 		"Elevated deck, tepi belakang rawan kena hujan",
 		true,
 		true,
+		"community",
 	),
 	makeDefaultSlot(
 		"B1",
@@ -130,17 +132,19 @@ const defaultBoothSlots: BoothSlotItem[] = [
 		"Lantai datar, sudut bawah rawan kena hujan",
 		true,
 		false,
+		"circle",
 	),
-	makeDefaultSlot("B2", "Deretan B", "Lantai datar", false, false),
-	makeDefaultSlot("B3", "Deretan B", "Lantai datar", false, false),
-	makeDefaultSlot("B4", "Deretan B", "Lantai datar", false, false),
-	makeDefaultSlot("B5", "Deretan B", "Lantai datar", false, false),
+	makeDefaultSlot("B2", "Deretan B", "Lantai datar", false, false, "circle"),
+	makeDefaultSlot("B3", "Deretan B", "Lantai datar", false, false, "circle"),
+	makeDefaultSlot("B4", "Deretan B", "Lantai datar", false, false, "circle"),
+	makeDefaultSlot("B5", "Deretan B", "Lantai datar", false, false, "circle"),
 	makeDefaultSlot(
 		"X",
 		"Ujung Belakang",
 		"Area belakang dekat pintu",
 		true,
 		false,
+		"community",
 	),
 ];
 
@@ -422,7 +426,7 @@ export const boothGuideConfig: BoothGuideConfig = {
 	slotStatusTitle: (raw?.slotStatusTitle || "").trim() || "Status Slot Saung B",
 	slotStatusIntro:
 		(raw?.slotStatusIntro || "").trim() ||
-		"Setiap kode area mewakili 1 meja panjang. Jika satu meja digunakan untuk Half Table, slotnya terbagi menjadi -A (kiri) dan -B (kanan).",
+		"Setiap kode area mewakili 1 meja panjang. Deretan B diprioritaskan untuk Circle Booth, sedangkan Deretan A dan X untuk Community Booth agar alur pengunjung tetap rapi. Jika satu meja digunakan untuk Half Table, slotnya terbagi menjadi -A (kiri) dan -B (kanan).",
 	slotStatusUpdatedLabel:
 		(raw?.slotStatusUpdatedLabel || "").trim() ||
 		"Diperbarui rutin oleh panitia",

@@ -15,15 +15,15 @@
 	"boothAreaNotes": [
 		{
 			"title": "Booth A1-A4 (Elevated Deck)",
-			"description": "Posisinya berada di dek yang lebih tinggi dari lantai utama. Pengunjung agak kurang nyaman saat mendekat, dan sisi belakangnya (khususnya A4) dekat dengan area arsir merah."
+			"description": "Diprioritaskan untuk Community Booth (sisa slot tetap dapat dibuka untuk Circle). Posisinya berada di dek yang lebih tinggi dari lantai utama dan sisi belakangnya (khususnya A4) dekat dengan area arsir merah."
 		},
 		{
 			"title": "Booth B1-B5",
-			"description": "Berada di lantai datar sejajar jalur pengunjung. Hanya sudut bawah B1 yang dekat dengan area arsir merah."
+			"description": "Diprioritaskan untuk Circle Booth. Berada di lantai datar sejajar jalur pengunjung agar akses belanja lebih nyaman. Hanya sudut bawah B1 yang dekat dengan area arsir merah."
 		},
 		{
 			"title": "Booth X",
-			"description": "Dapat dipilih oleh Circle maupun Komunitas. Posisinya berada di ujung belakang area booth, dekat pintu."
+			"description": "Diprioritaskan untuk Community Booth (fleksibel untuk Circle jika tersedia). Posisinya berada di ujung belakang area booth, dekat pintu."
 		}
 	],
 	"fullVenueMapTitle": "Denah Keseluruhan Venue Bhumi Kiwari",
@@ -46,14 +46,14 @@
 		}
 	],
 	"slotStatusTitle": "Status Slot Saung B",
-	"slotStatusIntro": "Setiap kode area mewakili 1 meja panjang. Jika satu meja digunakan untuk Half Table, slotnya terbagi menjadi -A (kiri) dan -B (kanan).",
+	"slotStatusIntro": "Setiap kode area mewakili 1 meja panjang. Deretan B diprioritaskan untuk Circle Booth, sedangkan Deretan A dan X untuk Community Booth agar alur pengunjung tetap rapi. Jika satu meja digunakan untuk Half Table, slotnya terbagi menjadi -A (kiri) dan -B (kanan).",
 	"slotStatusUpdatedLabel": "Diperbarui rutin oleh panitia",
 	"boothSlots": [
 		{
 			"code": "A1",
 			"zone": "Deretan A",
 			"mode": "full",
-			"eligible": "both",
+			"eligible": "community",
 			"status": "available",
 			"occupant": "",
 			"halfAStatus": "available",
@@ -68,7 +68,7 @@
 			"code": "A2",
 			"zone": "Deretan A",
 			"mode": "full",
-			"eligible": "both",
+			"eligible": "community",
 			"status": "available",
 			"occupant": "",
 			"halfAStatus": "available",
@@ -83,7 +83,7 @@
 			"code": "A3",
 			"zone": "Deretan A",
 			"mode": "full",
-			"eligible": "both",
+			"eligible": "community",
 			"status": "available",
 			"occupant": "",
 			"halfAStatus": "available",
@@ -98,7 +98,7 @@
 			"code": "A4",
 			"zone": "Deretan A",
 			"mode": "full",
-			"eligible": "both",
+			"eligible": "community",
 			"status": "available",
 			"occupant": "",
 			"halfAStatus": "available",
@@ -113,7 +113,7 @@
 			"code": "B1",
 			"zone": "Deretan B",
 			"mode": "full",
-			"eligible": "both",
+			"eligible": "circle",
 			"status": "available",
 			"occupant": "",
 			"halfAStatus": "available",
@@ -128,7 +128,7 @@
 			"code": "B2",
 			"zone": "Deretan B",
 			"mode": "full",
-			"eligible": "both",
+			"eligible": "circle",
 			"status": "available",
 			"occupant": "",
 			"halfAStatus": "available",
@@ -143,7 +143,7 @@
 			"code": "B3",
 			"zone": "Deretan B",
 			"mode": "full",
-			"eligible": "both",
+			"eligible": "circle",
 			"status": "available",
 			"occupant": "",
 			"halfAStatus": "available",
@@ -158,7 +158,7 @@
 			"code": "B4",
 			"zone": "Deretan B",
 			"mode": "full",
-			"eligible": "both",
+			"eligible": "circle",
 			"status": "available",
 			"occupant": "",
 			"halfAStatus": "available",
@@ -173,7 +173,7 @@
 			"code": "B5",
 			"zone": "Deretan B",
 			"mode": "full",
-			"eligible": "both",
+			"eligible": "circle",
 			"status": "available",
 			"occupant": "",
 			"halfAStatus": "available",
@@ -188,7 +188,7 @@
 			"code": "X",
 			"zone": "Ujung Belakang",
 			"mode": "full",
-			"eligible": "both",
+			"eligible": "community",
 			"status": "available",
 			"occupant": "",
 			"halfAStatus": "available",
@@ -259,7 +259,7 @@
 		},
 		{
 			"title": "Konfirmasi WhatsApp & pilih slot",
-			"description": "Peserta yang lolos kurasi akan dihubungi panitia via WhatsApp untuk memilih kode slot yang masih kosong (A1-A4, B1-B5, atau X)."
+			"description": "Peserta yang lolos kurasi akan dihubungi panitia via WhatsApp untuk memilih kode slot sesuai zonasi yang masih kosong (Deretan B untuk Circle; Deretan A atau X untuk Komunitas)."
 		},
 		{
 			"title": "Bayar DP 50% untuk mengunci slot",
