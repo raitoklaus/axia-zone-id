@@ -41,6 +41,7 @@ highlights:
   - HoneyWorks!
   - Bang Dream! MyGO!!!!!!
   - 'Umamusume: Pretty Derby'
+  - D4DJ
 tags:
   - 2.5D Fan Stage
   - Wibu Baleendah
