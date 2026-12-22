@@ -28,13 +28,13 @@
 	}
 }
 
-/* Hide desktop header CTA on mobile (unlayered to override .ep-btn-primary) */
-.bg-header-cta {
+/* Hide desktop header CTA on mobile (higher specificity than .ep-btn-primary regardless of CSS bundle order) */
+a.ep-btn-primary.bg-header-cta {
 	display: none;
 }
 
 @media (min-width: 768px) {
-	.bg-header-cta {
+	a.ep-btn-primary.bg-header-cta {
 		display: inline-flex;
 	}
 }
