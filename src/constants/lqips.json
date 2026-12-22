@@ -133,5 +133,7 @@
   "public:transporttest/vendor/leaflet/images/marker-icon.png": "559bcd579acd3581c3",
   "public:transporttest/vendor/leaflet/images/marker-icon-2x.png": "559acd579bce3582c2",
   "public:transporttest/vendor/leaflet/images/layers.png": "d2d2d2d3d3d3b1b1b1",
-  "public:transporttest/vendor/leaflet/images/layers-2x.png": "d3d3d3d2d2d2b3b3b3"
+  "public:transporttest/vendor/leaflet/images/layers-2x.png": "d3d3d3d2d2d2b3b3b3",
+  "public:assets/images/booth/2.5d-fanstage/denah-venue-bhumi-kiwari.webp": "f3f2eff7f4f1f7f7f8",
+  "public:assets/images/booth/2.5d-fanstage/denah-saung-b.webp": "f8f5f6f6f4f5efefef"
 }

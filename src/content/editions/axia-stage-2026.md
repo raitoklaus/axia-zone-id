@@ -415,7 +415,7 @@ registrations:
     prizePool: ''
     description: Mau buka booth komunitas, kumpul bareng sesama fandom, atau bikin aktivitas seru? Info pendaftaran segera dibuka!
     formUrl: ''
-    rulesUrl: ''
+    rulesUrl: /2.5D-Fanstage/booth/
   - title: Community & Media Partner Registration
     category: Partner Registration
     status: open
@@ -433,7 +433,7 @@ registrations:
     prizePool: ''
     description: Mau buka booth buat jualan fanmerch, art print, doujin, atau karya orisinal bareng circle kamu? Info pendaftaran segera dibuka!
     formUrl: ''
-    rulesUrl: ''
+    rulesUrl: /2.5D-Fanstage/booth/
   - title: VocaRibut MV Contribution
     category: Vocaloid Tribute
     status: open

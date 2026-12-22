@@ -1,0 +1,142 @@
+{
+	"editionSlug": "2.5D-Fanstage",
+	"pageTitle": "Panduan & Ketentuan Booth Circle dan Komunitas",
+	"heroDescription": "Dokumen acuan resmi untuk pendaftaran Circle Booth dan Community Booth pada 2.5D Fan Stage tanggal 30-31 Januari 2027 di Bhumi Kiwari, Kota Bandung. Bacalah denah area, spesifikasi meja, jadwal kurasi, serta peraturan tenant sebelum mengisi formulir pendaftaran.",
+	"boothLocationLabel": "Saung B, Bhumi Kiwari",
+	"deadlineLabel": "11 Januari 2027",
+	"curationCadenceLabel": "Kurasi tiap 7 hari",
+	"paymentSchemeLabel": "DP 50% setelah kurasi",
+	"paymentSubLabel": "Kunci area via WhatsApp",
+	"mapsIntro": "Gunakan menu dropdown di bawah untuk membuka denah detail area booth Saung B maupun denah keseluruhan venue Bhumi Kiwari. Klik gambar peta untuk memperbesar ukuran penuh.",
+	"boothMapTitle": "Denah Area Booth (Saung B)",
+	"boothMapImage": "/assets/images/booth/2.5d-fanstage/denah-saung-b.webp",
+	"rainWarningTitle": "Peringatan Area Rawan Basah (Arsir Merah)",
+	"rainWarningText": "Penanda garis arsir merah pada denah Saung B menunjukkan area yang berpotensi basah atau terkena tampias air hujan apabila turun hujan deras, termasuk bagian belakang deretan Booth A1 hingga A4 (terutama A4), tepi perimeter kiri/kanan, serta sudut bawah Booth B1. Peserta disarankan menyiapkan pelindung plastik atau penutup tahan air untuk barang dagangan.",
+	"boothAreaNotes": [
+		{
+			"title": "Catatan Booth A1 sampai A4 (Elevated Deck)",
+			"description": "Deretan Booth A berada di atas dek yang lebih tinggi dari lantai utama. Posisi ini dapat membuat pengunjung terasa sedikit kurang nyaman saat mendekati meja, dan sisi belakangnya (khususnya Booth A4) berbatasan dengan area arsir merah rawan hujan."
+		},
+		{
+			"title": "Catatan Booth B1 sampai B5",
+			"description": "Berada di lantai datar sejajar jalur utama pengunjung. Perhatikan sudut arsir merah di sisi bawah Booth B1 saat hujan deras."
+		},
+		{
+			"title": "Catatan Booth X",
+			"description": "Dapat dipilih oleh Circle maupun Komunitas, dengan catatan posisinya berada di ujung belakang area booth."
+		}
+	],
+	"fullVenueMapTitle": "Denah Keseluruhan Venue Bhumi Kiwari",
+	"fullVenueMapDescription": "Denah ini memperlihatkan tata letak keseluruhan kompleks Bhumi Kiwari beserta akses dari Jl. Dr. Djunjunan, area kolam, mushola, toilet, panggung utama, serta zona tenant.",
+	"fullVenueMapImage": "/assets/images/booth/2.5d-fanstage/denah-venue-bhumi-kiwari.webp",
+	"fullVenueMapPdfUrl": "/assets/images/booth/2.5d-fanstage/denah-venue-bhumi-kiwari.pdf",
+	"packagesIntro": "Meja yang digunakan di area booth adalah meja makan panjang kapasitas 4 orang (model food court). Circle Booth tersedia dalam opsi setengah meja maupun meja penuh, sedangkan Community Booth mendapat satu meja penuh.",
+	"packages": [
+		{
+			"name": "Circle Booth: Half Table",
+			"price1Day": "Rp 150.000",
+			"price2Days": "Rp 250.000",
+			"tableSpec": "1/2 meja panjang (berbagi), 2 kursi",
+			"freepass": "2 freepass",
+			"extras": "Tanpa taplak meja"
+		},
+		{
+			"name": "Circle Booth: Full Table",
+			"price1Day": "Rp 200.000",
+			"price2Days": "Rp 350.000",
+			"tableSpec": "1 meja panjang penuh, 4 kursi",
+			"freepass": "4 freepass",
+			"extras": "Tanpa taplak meja"
+		},
+		{
+			"name": "Community Booth",
+			"price1Day": "Gratis (opsi donasi)",
+			"price2Days": "Gratis (opsi donasi)",
+			"tableSpec": "1 meja panjang penuh, 4 kursi",
+			"freepass": "3 freepass (2 hari)",
+			"extras": "Tanpa taplak meja"
+		}
+	],
+	"communityDonationTitle": "Skema Donasi Sukarela Community Booth",
+	"communityDonationText": "Community Booth tidak dikenakan biaya sewa meja. Bagi komunitas yang ingin memberikan donasi sukarela untuk membantu operasional acara, panitia menyarankan acuan nilai dari jatah freepass yang diterima: 3 freepass untuk 2 hari dikali harga tiket 2 hari sebesar Rp 35.000 (total acuan Rp 105.000).",
+	"tableElectricityTitle": "Kondisi Meja & Akses Listrik",
+	"tableElectricityText": "Seluruh meja disediakan tanpa taplak meja, sehingga peserta wajib membawa taplak dan perlengkapan display sendiri. Akses listrik tersedia di area booth, namun setiap circle dan komunitas sangat disarankan membawa terminal listrik (stop kontak ekstensi) sendiri.",
+	"wireframeIntro": "Perbandingan ruang meja dan posisi kursi antara paket Full Table dan Half Table pada meja food court kapasitas 4 orang.",
+	"deskPhotoImage": "",
+	"deskPhotoCaption": "Foto referensi meja asli di area Saung B Bhumi Kiwari.",
+	"fullTableWidthLabel": "±120 cm (estimasi)",
+	"halfTableWidthLabel": "±60 cm (estimasi)",
+	"tableDepthLabel": "±70 cm (est.)",
+	"wireframeFootnote": "Catatan ukuran: Ilustrasi di atas merupakan sketsa skematis sementara menggunakan acuan meja makan panjang kapasitas 4 orang (model food court). Foto meja asli dan ukuran pasti dalam sentimeter akan diperbarui setelah pengukuran final panitia di Bhumi Kiwari.",
+	"curationIntro": "Proses seleksi dan penentuan lokasi booth berjalan bertahap hingga batas akhir pendaftaran.",
+	"curationSteps": [
+		{
+			"title": "Isi formulir pendaftaran (batas akhir 11 Januari 2027)",
+			"description": "Kirim data circle atau komunitas beserta portofolio karya atau rencana aktivitas melalui tautan formulir di bagian bawah halaman ini paling lambat 11 Januari 2027."
+		},
+		{
+			"title": "Kurasi berkala setiap 7 hari",
+			"description": "Panitia memeriksa dan mengkurasi pendaftaran yang masuk secara berkala setiap 7 hari sekali selama masa pendaftaran berlangsung."
+		},
+		{
+			"title": "Kurasi final (11-16 Januari 2027) & pengumuman (17 Januari 2027)",
+			"description": "Sisa pendaftaran hingga penutupan akan diproses pada pekan kurasi final tanggal 11 sampai 16 Januari 2027. Hasil kurasi final diperkirakan diumumkan pada 17 Januari 2027."
+		},
+		{
+			"title": "Konfirmasi WhatsApp & pemilihan area booth",
+			"description": "Panitia akan menghubungi pendaftar yang lolos kurasi melalui WhatsApp. Pada tahap ini circle atau komunitas memilih kode area booth yang masih tersedia (Booth A1-A4, B1-B5, atau Booth X)."
+		},
+		{
+			"title": "Pembayaran DP 50% untuk mengunci lokasi",
+			"description": "Peserta Circle Booth wajib membayar uang muka (DP) sebesar 50% dari total tarif untuk mengunci area booth pilihan. Jadwal pelunasan sisa 50% maupun koordinasi donasi sukarela Community Booth akan disampaikan langsung oleh panitia melalui WhatsApp."
+		}
+	],
+	"rulesIntro": "Mengacu pada standar etika dan operasional art market (seperti Comifuro, Comipara, dan Chibicon) serta ketentuan venue Bhumi Kiwari.",
+	"ruleGroups": [
+		{
+			"title": "Karya, Konten & Hak Cipta",
+			"items": [
+				"Karya yang dijual atau dipamerkan wajib berupa karya orisinal atau fanmade buatan kreator sendiri.",
+				"Dilarang keras menjual barang bajakan (bootleg), produk hasil jiplakan, barang reseller atau dropship merch resmi pabrik, serta karya yang dihasilkan oleh AI (AI-generated art).",
+				"Konten dewasa (R-18 atau NSFW) dilarang dipajang secara terbuka. Produk R-18 hanya boleh dibawa dalam kemasan tertutup rapat dan buram, disimpan di balik meja, diberi label 18+, serta wajib memeriksa identitas usia pembeli (minimal 18 tahun).",
+				"Dilarang membawa atau memajang materi yang mengandung ujaran kebencian, diskriminasi SARA, atau konten yang melanggar hukum di Indonesia.",
+				"Community Booth berfokus pada aktivitas komunitas, pameran koleksi, atau kegiatan fandom non-komersial sesuai persetujuan panitia."
+			]
+		},
+		{
+			"title": "Display, Perlengkapan Meja & Listrik",
+			"items": [
+				"Panitia tidak menyediakan taplak meja. Peserta wajib membawa taplak meja, rak display, dan alat transaksi sendiri.",
+				"Seluruh barang dagangan dan rak display harus tetap berada di atas area meja masing-masing. Peserta Half Table dilarang melewati garis batas tengah meja.",
+				"Dilarang meletakkan barang, standing banner, atau kursi tambahan di jalur lalu lintas pengunjung (aisle) sehingga menghalangi arus jalan atau pintu darurat.",
+				"Dilarang memaku, mengebor, atau menggunakan perekat yang meninggalkan bekas maupun merusak meja, lantai, dan struktur kayu Saung B Bhumi Kiwari.",
+				"Akses listrik tersedia di area booth, namun circle dan komunitas disarankan membawa terminal listrik (stop kontak ekstensi) pribadi dan melaporkan penggunaan perangkat berdaya besar kepada panitia."
+			]
+		},
+		{
+			"title": "Operasional, Cuaca & Keamanan",
+			"items": [
+				"Menjaga kebersihan area booth selama acara berlangsung dan membuang sampah pada tempat yang disediakan sebelum meninggalkan lokasi.",
+				"Dilarang membongkar booth lebih awal sebelum jam operasional acara berakhir tanpa izin tertulis dari panitia.",
+				"Slot booth tidak boleh dipindahtangankan, disewakan ulang, atau dibagi dengan pihak lain di luar data registrasi tanpa persetujuan panitia.",
+				"Dilarang memutar audio atau menggunakan pengeras suara pribadi yang mengganggu booth tetangga maupun jalannya panggung utama.",
+				"Uang tunai, perangkat elektronik, dan barang dagangan menjadi tanggung jawab masing-masing peserta. Siapkan plastik penutup tahan air untuk antisipasi hujan deras, khususnya di sekitar zona arsir merah pada denah Saung B."
+			]
+		},
+		{
+			"title": "Freepass, Pembatalan & Sanksi",
+			"items": [
+				"Freepass hanya diperuntukkan bagi penjaga booth yang terdaftar (2 freepass untuk Circle Half Table, 4 freepass untuk Circle Full Table, dan 3 freepass untuk Community Booth) serta tidak boleh diperjualbelikan.",
+				"Uang muka (DP 50%) yang sudah dibayarkan tidak dapat dikembalikan apabila peserta membatalkan keikutsertaan secara sepihak, kecuali acara dibatalkan oleh pihak penyelenggara.",
+				"Seluruh penjaga booth wajib mematuhi tata tertib umum pengunjung 2.5D Fan Stage dan mengikuti arahan panitia maupun petugas keamanan di lapangan.",
+				"Pelanggaran terhadap peraturan di atas dapat dikenai teguran, penutupan atau penurunan display terkait, hingga pembatalan hak booth tanpa pengembalian biaya."
+			]
+		}
+	],
+	"registrationIntro": "Tautan formulir di bawah ini tersambung langsung dengan data pendaftaran di halaman utama 2.5D Fan Stage. Batas akhir pengiriman formulir adalah 11 Januari 2027.",
+	"circlePriceSummary": "Half Table (Rp 150k / Rp 250k) · Full Table (Rp 200k / Rp 350k)",
+	"communityPriceSummary": "Gratis (opsi donasi sukarela) · 1 Meja Penuh · 3 Freepass (2 hari)",
+	"circleFormUrlOverride": "",
+	"communityFormUrlOverride": "",
+	"contactPrompt": "Ada pertanyaan soal kurasi, ketersediaan area booth, atau spesifikasi teknis? Hubungi panitia melalui Instagram resmi penyelenggara."
+}

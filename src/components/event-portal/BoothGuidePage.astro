@@ -1,0 +1,818 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { Icon } from "astro-icon/components";
+import BoothDeskWireframe from "@/components/event-portal/BoothDeskWireframe.astro";
+import PortalFooter from "@/components/event-portal/PortalFooter.astro";
+import { eventPortalConfig } from "@/config/eventPortalConfig";
+import EventPortalLayout from "@/layouts/EventPortalLayout.astro";
+import type { BoothGuideConfig } from "@/types/boothGuide";
+import { getEditionHref, getEditionSlug } from "@/utils/event-portal-utils";
+import { url } from "@/utils/url-utils";
+import {
+	formatEventDateRange,
+	normalizeInstagramLink,
+} from "@/utils/wiki-utils";
+
+import "@/styles/booth-guide.css";
+
+interface Props {
+	entry: CollectionEntry<"editions">;
+	guide: BoothGuideConfig;
+}
+
+const { entry, guide } = Astro.props;
+const d = entry.data;
+const slug = getEditionSlug(entry);
+const editionHref = getEditionHref(entry);
+const ogEditionImagePath = `/og/events/${slug}.jpg`;
+
+const dateRange = formatEventDateRange(d.startDate, d.endDate);
+const timeLabel = d.time ? `${d.time} ${d.timezone}` : "10:00 - 21:00 WIB";
+const instagramLink = normalizeInstagramLink(d.instagram);
+
+const resolveAsset = (pathOrUrl: string): string => {
+	const clean = (pathOrUrl || "").trim();
+	if (!clean) return "";
+	return clean.startsWith("/") ? url(clean) : clean;
+};
+
+const logoSrc = resolveAsset(d.logoImage || eventPortalConfig.logoImage);
+const saungMapSrc = resolveAsset(guide.boothMapImage);
+const fullMapSrc = resolveAsset(guide.fullVenueMapImage);
+const fullMapPdfHref = resolveAsset(guide.fullVenueMapPdfUrl);
+
+const isValidExternalUrl = (value: string): boolean =>
+	/^https?:\/\//i.test((value || "").trim());
+
+const circleReg = d.registrations.find((r) => /circle\s+booth/i.test(r.title));
+const communityReg = d.registrations.find((r) =>
+	/community\s+booth/i.test(r.title),
+);
+
+const getRegUiState = (reg: typeof circleReg, formUrlOverride: string) => {
+	const status = reg?.status ?? "tba";
+	const formUrl = (formUrlOverride || reg?.formUrl || "").trim();
+	const hasForm = isValidExternalUrl(formUrl);
+	const isClosed = status === "closed";
+	const isOpen = !isClosed && hasForm;
+	return {
+		status,
+		formUrl,
+		hasForm,
+		isClosed,
+		isOpen,
+		description:
+			reg?.description ||
+			"Formulir pendaftaran resmi terhubung dengan halaman utama event.",
+	};
+};
+
+const circleUi = getRegUiState(circleReg, guide.circleFormUrlOverride);
+const communityUi = getRegUiState(communityReg, guide.communityFormUrlOverride);
+---
+
+<EventPortalLayout
+	title={`${guide.pageTitle} | ${d.title}`}
+	description={`Syarat, ketentuan, spesifikasi meja, denah Saung B, alur kurasi, dan pendaftaran Circle Booth & Community Booth ${d.title} di ${d.venue}, ${d.city}.`}
+	ogImagePath={ogEditionImagePath}
+	themeMode={d.themeMode}
+	accentColor={d.primaryColor}
+	secondaryColor={d.secondaryColor}
+	surfaceTint={d.surfaceTint}
+	favicon={d.favicon}
+	bypassPasswordGate={d.bypassPasswordGate}
+>
+	<meta slot="head" name="robots" content="index, follow" />
+
+	<div id="top" class="flex flex-col min-h-dvh bg-parallax-calm">
+		<!-- Minimal Sticky Document Header -->
+		<header id="bg-sticky-header" class="ep-header bg-doc-header bg-no-print">
+			<div class="ep-container flex items-center justify-between gap-3 h-16 md:h-20">
+				<a
+					href={editionHref}
+					class="ep-header-brand flex items-center gap-2.5 min-h-[44px] min-w-0 no-underline"
+					aria-label={`Kembali ke halaman utama ${d.title}`}
+				>
+					{logoSrc ? (
+						<img
+							src={logoSrc}
+							alt={d.title}
+							width="160"
+							height="40"
+							class="h-8 sm:h-9 w-auto max-w-[150px] sm:max-w-[190px] object-contain block shrink-0"
+						/>
+					) : (
+						<span class="ep-heading-font font-extrabold text-sm md:text-base tracking-wider uppercase truncate">
+							{d.editionCode || d.title}
+						</span>
+					)}
+				</a>
+
+				<nav aria-label="Navigasi panduan booth" class="hidden md:flex items-center gap-5">
+					<a href="#denah" class="ep-nav-link">Denah</a>
+					<a href="#paket-biaya" class="ep-nav-link">Paket &amp; Biaya</a>
+					<a href="#kurasi-pembayaran" class="ep-nav-link">Kurasi</a>
+					<a href="#peraturan" class="ep-nav-link">Peraturan</a>
+					<a href="#pendaftaran" class="ep-nav-link">Daftar</a>
+				</nav>
+
+				<div class="flex items-center gap-2 shrink-0">
+					<button
+						type="button"
+						id="bg-theme-toggle"
+						aria-label="Ubah tema terang atau gelap"
+						class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-2.5 rounded-full border border-(--ep-border) bg-(--ep-surface) text-(--ep-ink) hover:border-(--ep-accent) transition-colors"
+					>
+						<Icon name="material-symbols:dark-mode-outline-rounded" class="text-lg dark:hidden" aria-hidden="true" />
+						<Icon name="material-symbols:light-mode-outline-rounded" class="text-lg hidden dark:block" aria-hidden="true" />
+					</button>
+
+					<button
+						type="button"
+						id="bg-print-btn"
+						aria-label="Cetak atau simpan halaman sebagai PDF"
+						class="ep-btn-outline text-xs py-2 px-3 min-h-[44px]"
+					>
+						<Icon name="material-symbols:print-outline-rounded" class="text-base" aria-hidden="true" />
+						<span class="hidden sm:inline">PDF</span>
+					</button>
+
+					<a href="#pendaftaran" class="ep-btn-primary text-xs py-2 px-4 min-h-[44px]">
+						<span>Daftar Booth</span>
+					</a>
+				</div>
+			</div>
+		</header>
+
+		<main id="main-content" class="flex-1 pt-24 md:pt-28 pb-14" data-pagefind-body>
+			<div class="ep-container">
+				<div class="bg-doc-shell flex flex-col gap-10">
+					<!-- Document Header / Summary -->
+					<section id="ringkasan" class="pt-2">
+						<div class="axia-sekai-card p-5 sm:p-7 md:p-8 flex flex-col gap-5">
+							<div>
+								<a
+									href={editionHref}
+									class="inline-flex items-center gap-1.5 text-xs font-bold text-(--ep-accent-text) hover:underline no-underline mb-3 min-h-[32px]"
+								>
+									<Icon name="material-symbols:arrow-back-rounded" class="text-base" aria-hidden="true" />
+									<span>Kembali ke {d.title}</span>
+								</a>
+
+								<h1
+									class="ep-heading-font text-2xl sm:text-3xl font-extrabold tracking-tight text-(--ep-ink) m-0 leading-tight"
+									data-pagefind-meta="title"
+								>
+									{guide.pageTitle}
+								</h1>
+								<p class="text-sm sm:text-base text-(--ep-muted) mt-2.5 mb-0 leading-relaxed max-w-3xl">
+									{guide.heroDescription}
+								</p>
+							</div>
+
+							<dl class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 m-0">
+								<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3.5">
+									<dt class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-accent-text) ep-heading-font">
+										Tanggal Acara
+									</dt>
+									<dd class="text-sm font-bold text-(--ep-ink) m-0 mt-1">
+										{dateRange}
+									</dd>
+									<dd class="text-xs text-(--ep-muted) m-0 mt-0.5">
+										{timeLabel}
+									</dd>
+								</div>
+								<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3.5">
+									<dt class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-accent-text) ep-heading-font">
+										Lokasi Booth
+									</dt>
+									<dd class="text-sm font-bold text-(--ep-ink) m-0 mt-1">
+										{guide.boothLocationLabel}
+									</dd>
+									<dd class="text-xs text-(--ep-muted) m-0 mt-0.5">
+										{d.city}
+									</dd>
+								</div>
+								<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3.5">
+									<dt class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-accent-text) ep-heading-font">
+										Batas Pendaftaran
+									</dt>
+									<dd class="text-sm font-bold text-(--ep-ink) m-0 mt-1">
+										{guide.deadlineLabel}
+									</dd>
+									<dd class="text-xs text-(--ep-muted) m-0 mt-0.5">
+										{guide.curationCadenceLabel}
+									</dd>
+								</div>
+								<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3.5">
+									<dt class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-accent-text) ep-heading-font">
+										Pembayaran Circle
+									</dt>
+									<dd class="text-sm font-bold text-(--ep-ink) m-0 mt-1">
+										{guide.paymentSchemeLabel}
+									</dd>
+									<dd class="text-xs text-(--ep-muted) m-0 mt-0.5">
+										{guide.paymentSubLabel}
+									</dd>
+								</div>
+							</dl>
+						</div>
+					</section>
+
+					<!-- Section 1: Denah Area Booth & Venue -->
+					<section id="denah" class="scroll-mt-24 flex flex-col gap-4">
+						<div class="pb-2 border-b border-(--ep-border)">
+							<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+								1. Denah Area Booth &amp; Venue
+							</h2>
+							<p class="text-sm text-(--ep-muted) mt-1 mb-0">
+								{guide.mapsIntro}
+							</p>
+						</div>
+
+						<!-- Dropdown 1: Denah Saung B -->
+						<details class="bg-map-disclosure" open>
+							<summary class="bg-map-summary">
+								<span class="flex items-center gap-2.5 min-w-0">
+									<Icon name="material-symbols:map-outline-rounded" class="text-xl text-(--ep-accent-text) shrink-0" aria-hidden="true" />
+									<span>{guide.boothMapTitle}</span>
+								</span>
+								<span class="bg-map-chevron" aria-hidden="true"></span>
+							</summary>
+
+							<div class="bg-map-panel">
+								<div class="bg-callout-warn" role="note">
+									<Icon name="material-symbols:water-drop-outline-rounded" class="text-xl shrink-0 mt-0.5" aria-hidden="true" />
+									<div class="text-xs sm:text-sm leading-relaxed">
+										<strong class="block font-bold mb-0.5">{guide.rainWarningTitle}</strong>
+										{guide.rainWarningText}
+									</div>
+								</div>
+
+								{saungMapSrc && (
+									<>
+										<div class="bg-map-canvas">
+											<button
+												type="button"
+												data-bg-open-dialog="bg-map-dialog-saung"
+												aria-label={`Perbesar ${guide.boothMapTitle}`}
+												class="bg-map-thumb-btn"
+											>
+												<img
+													src={saungMapSrc}
+													alt={`${guide.boothMapTitle} menampilkan posisi Booth A1-A4, Booth B1-B5, Booth X, dan area arsir merah rawan hujan`}
+													width="2200"
+													height="1412"
+													loading="eager"
+													fetchpriority="high"
+													class="w-full h-auto block"
+												/>
+											</button>
+										</div>
+
+										<div class="flex flex-wrap items-center justify-between gap-3 bg-no-print">
+											<button
+												type="button"
+												data-bg-open-dialog="bg-map-dialog-saung"
+												class="ep-btn-outline text-xs py-2 px-4"
+											>
+												<Icon name="material-symbols:zoom-in-rounded" class="text-base" aria-hidden="true" />
+												<span>Perbesar Denah Saung B</span>
+											</button>
+											<span class="text-xs text-(--ep-muted)">
+												Klik gambar atau tombol untuk membuka tampilan resolusi penuh
+											</span>
+										</div>
+									</>
+								)}
+
+								{guide.boothAreaNotes.length > 0 && (
+									<div class="bg-callout-note">
+										<Icon name="material-symbols:info-outline-rounded" class="text-xl shrink-0 mt-0.5" aria-hidden="true" />
+										<div class="text-xs sm:text-sm leading-relaxed space-y-1.5">
+											{guide.boothAreaNotes.map((note) => (
+												<p class="m-0">
+													<strong>{note.title}:</strong> {note.description}
+												</p>
+											))}
+										</div>
+									</div>
+								)}
+							</div>
+						</details>
+
+						<!-- Dropdown 2: Denah Venue Keseluruhan -->
+						<details class="bg-map-disclosure">
+							<summary class="bg-map-summary">
+								<span class="flex items-center gap-2.5 min-w-0">
+									<Icon name="material-symbols:domain-rounded" class="text-xl text-(--ep-accent-text) shrink-0" aria-hidden="true" />
+									<span>{guide.fullVenueMapTitle}</span>
+								</span>
+								<span class="bg-map-chevron" aria-hidden="true"></span>
+							</summary>
+
+							<div class="bg-map-panel">
+								{guide.fullVenueMapDescription && (
+									<p class="text-xs sm:text-sm text-(--ep-muted) m-0 leading-relaxed">
+										{guide.fullVenueMapDescription}
+									</p>
+								)}
+
+								{fullMapSrc && (
+									<div class="bg-map-canvas">
+										<button
+											type="button"
+											data-bg-open-dialog="bg-map-dialog-full"
+											aria-label={`Perbesar ${guide.fullVenueMapTitle}`}
+											class="bg-map-thumb-btn"
+										>
+											<img
+												src={fullMapSrc}
+												alt={`${guide.fullVenueMapTitle} beserta ukuran lahan, area kolam, panggung, mushola, toilet, dan akses jalan`}
+												width="2200"
+												height="3111"
+												loading="lazy"
+												decoding="async"
+												class="w-full max-w-2xl mx-auto h-auto block"
+											/>
+										</button>
+									</div>
+								)}
+
+								<div class="flex flex-wrap items-center gap-3 bg-no-print">
+									{fullMapSrc && (
+										<button
+											type="button"
+											data-bg-open-dialog="bg-map-dialog-full"
+											class="ep-btn-outline text-xs py-2 px-4"
+										>
+											<Icon name="material-symbols:zoom-in-rounded" class="text-base" aria-hidden="true" />
+											<span>Perbesar Denah Venue</span>
+										</button>
+									)}
+									{fullMapPdfHref && (
+										<a
+											href={fullMapPdfHref}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="ep-btn-outline text-xs py-2 px-4"
+										>
+											<Icon name="material-symbols:picture-as-pdf-outline-rounded" class="text-base" aria-hidden="true" />
+											<span>Unduh PDF Denah Lengkap</span>
+										</a>
+									)}
+								</div>
+							</div>
+						</details>
+					</section>
+
+					<!-- Section 2: Paket, Biaya & Fasilitas -->
+					<section id="paket-biaya" class="scroll-mt-24 flex flex-col gap-4">
+						<div class="pb-2 border-b border-(--ep-border)">
+							<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+								2. Paket, Biaya &amp; Fasilitas Booth
+							</h2>
+							<p class="text-sm text-(--ep-muted) mt-1 mb-0">
+								{guide.packagesIntro}
+							</p>
+						</div>
+
+						<div class="bg-spec-table-wrap">
+							<table class="bg-spec-table">
+								<thead>
+									<tr>
+										<th scope="col">Kategori Paket</th>
+										<th scope="col">Biaya 1 Hari</th>
+										<th scope="col">Biaya 2 Hari</th>
+										<th scope="col">Ukuran Meja &amp; Kursi</th>
+										<th scope="col">Jatah Freepass</th>
+										<th scope="col">Kelengkapan</th>
+									</tr>
+								</thead>
+								<tbody>
+									{guide.packages.map((pkg) => (
+										<tr>
+											<th scope="row">{pkg.name}</th>
+											<td>{pkg.price1Day}</td>
+											<td>{pkg.price2Days}</td>
+											<td>{pkg.tableSpec}</td>
+											<td>{pkg.freepass}</td>
+											<td>{pkg.extras}</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+
+						<div class="grid gap-4 md:grid-cols-2">
+							<div class="axia-sekai-card p-5 flex flex-col gap-2">
+								<h3 class="ep-heading-font text-base font-extrabold text-(--ep-ink) m-0">
+									{guide.communityDonationTitle}
+								</h3>
+								<p class="text-sm text-(--ep-muted) m-0 leading-relaxed">
+									{guide.communityDonationText}
+								</p>
+							</div>
+							<div class="axia-sekai-card p-5 flex flex-col gap-2">
+								<h3 class="ep-heading-font text-base font-extrabold text-(--ep-ink) m-0">
+									{guide.tableElectricityTitle}
+								</h3>
+								<p class="text-sm text-(--ep-muted) m-0 leading-relaxed">
+									{guide.tableElectricityText}
+								</p>
+							</div>
+						</div>
+					</section>
+
+					<!-- Section 3: Ilustrasi Tata Letak Meja -->
+					<section id="spesifikasi-meja" class="scroll-mt-24 flex flex-col gap-4">
+						<div class="pb-2 border-b border-(--ep-border)">
+							<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+								3. Sketsa Skematis Tata Letak Meja
+							</h2>
+							<p class="text-sm text-(--ep-muted) mt-1 mb-0">
+								{guide.wireframeIntro}
+							</p>
+						</div>
+
+						<BoothDeskWireframe
+							fullTableWidthLabel={guide.fullTableWidthLabel}
+							halfTableWidthLabel={guide.halfTableWidthLabel}
+							tableDepthLabel={guide.tableDepthLabel}
+							footnote={guide.wireframeFootnote}
+							deskPhotoImage={guide.deskPhotoImage}
+							deskPhotoCaption={guide.deskPhotoCaption}
+						/>
+					</section>
+
+					<!-- Section 4: Alur Kurasi, Jadwal & Pembayaran -->
+					<section id="kurasi-pembayaran" class="scroll-mt-24 flex flex-col gap-4">
+						<div class="pb-2 border-b border-(--ep-border)">
+							<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+								4. Alur Kurasi, Jadwal &amp; Pembayaran
+							</h2>
+							<p class="text-sm text-(--ep-muted) mt-1 mb-0">
+								{guide.curationIntro}
+							</p>
+						</div>
+
+						<ol class="axia-sekai-card p-5 sm:p-6 m-0 list-none flex flex-col gap-4">
+							{guide.curationSteps.map((step, idx) => (
+								<li class="flex items-start gap-3.5">
+									<span class="w-7 h-7 rounded-full bg-(--ep-accent) text-(--ep-on-accent) inline-flex items-center justify-center text-xs font-extrabold shrink-0 ep-heading-font mt-0.5">
+										{idx + 1}
+									</span>
+									<div>
+										<div class="font-bold text-sm sm:text-base text-(--ep-ink)">
+											{step.title}
+										</div>
+										{step.description && (
+											<p class="text-sm text-(--ep-muted) mt-0.5 mb-0 leading-relaxed">
+												{step.description}
+											</p>
+										)}
+									</div>
+								</li>
+							))}
+						</ol>
+					</section>
+
+					<!-- Section 5: Peraturan & Ketentuan Booth -->
+					<section id="peraturan" class="scroll-mt-24 flex flex-col gap-4">
+						<div class="pb-2 border-b border-(--ep-border)">
+							<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+								5. Peraturan &amp; Ketentuan Booth
+							</h2>
+							<p class="text-sm text-(--ep-muted) mt-1 mb-0">
+								{guide.rulesIntro}
+							</p>
+						</div>
+
+						<div class="grid gap-4 md:grid-cols-2">
+							{guide.ruleGroups.map((group) => (
+								<article class="axia-sekai-card p-5 flex flex-col gap-3">
+									<h3 class="ep-heading-font text-base font-extrabold text-(--ep-ink) m-0">
+										{group.title}
+									</h3>
+									<ul class="m-0 pl-5 space-y-2 text-sm text-(--ep-muted) leading-relaxed">
+										{group.items.map((item) => (
+											<li>{item}</li>
+										))}
+									</ul>
+								</article>
+							))}
+						</div>
+					</section>
+
+					<!-- Section 6: Pendaftaran Booth (Bottom CTA) -->
+					<section id="pendaftaran" class="scroll-mt-24 flex flex-col gap-4">
+						<div class="pb-2 border-b border-(--ep-border)">
+							<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+								6. Formulir Pendaftaran Booth
+							</h2>
+							<p class="text-sm text-(--ep-muted) mt-1 mb-0">
+								{guide.registrationIntro}
+							</p>
+						</div>
+
+						<div class="grid gap-5 md:grid-cols-2">
+							<!-- Circle Booth CTA -->
+							<article class="axia-sekai-card p-5 sm:p-6 flex flex-col gap-4">
+								<div class="flex items-start justify-between gap-2">
+									<div>
+										<h3 class="ep-heading-font text-lg font-extrabold text-(--ep-ink) m-0">
+											Circle Booth Registration
+										</h3>
+										<p class="text-xs text-(--ep-muted) mt-0.5 mb-0">
+											{guide.circlePriceSummary}
+										</p>
+									</div>
+									<span class="px-2.5 py-1 rounded-md text-[0.7rem] font-extrabold uppercase tracking-wider bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-ink) ep-heading-font shrink-0">
+										{circleUi.isOpen ? "Dibuka" : circleUi.isClosed ? "Ditutup" : "Segera Dibuka"}
+									</span>
+								</div>
+
+								<p class="text-sm text-(--ep-muted) m-0 leading-relaxed">
+									{circleUi.description}
+								</p>
+
+								<div class="mt-auto pt-2 flex flex-col gap-2 bg-no-print">
+									{circleUi.isOpen ? (
+										<a
+											href={circleUi.formUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="ep-btn-primary w-full justify-center text-xs sm:text-sm"
+										>
+											<Icon name="material-symbols:open-in-new-rounded" class="text-lg" aria-hidden="true" />
+											<span>Daftar Circle Booth</span>
+										</a>
+									) : circleUi.isClosed ? (
+										<button
+											type="button"
+											disabled
+											class="w-full min-h-[44px] px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-neutral-300/70 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-400 border border-(--ep-border) ep-heading-font"
+										>
+											Pendaftaran Ditutup
+										</button>
+									) : (
+										<>
+											<p class="text-xs text-(--ep-muted) m-0">
+												Tautan formulir akan otomatis aktif di sini saat pendaftaran Circle Booth dibuka pada halaman utama.
+											</p>
+											<a
+												href={`${editionHref}#registration`}
+												class="ep-btn-outline w-full justify-center text-xs"
+											>
+												<span>Cek Status di Halaman Utama</span>
+											</a>
+										</>
+									)}
+								</div>
+							</article>
+
+							<!-- Community Booth CTA -->
+							<article class="axia-sekai-card p-5 sm:p-6 flex flex-col gap-4">
+								<div class="flex items-start justify-between gap-2">
+									<div>
+										<h3 class="ep-heading-font text-lg font-extrabold text-(--ep-ink) m-0">
+											Community Booth Registration
+										</h3>
+										<p class="text-xs text-(--ep-muted) mt-0.5 mb-0">
+											{guide.communityPriceSummary}
+										</p>
+									</div>
+									<span class="px-2.5 py-1 rounded-md text-[0.7rem] font-extrabold uppercase tracking-wider bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-ink) ep-heading-font shrink-0">
+										{communityUi.isOpen ? "Dibuka" : communityUi.isClosed ? "Ditutup" : "Segera Dibuka"}
+									</span>
+								</div>
+
+								<p class="text-sm text-(--ep-muted) m-0 leading-relaxed">
+									{communityUi.description}
+								</p>
+
+								<div class="mt-auto pt-2 flex flex-col gap-2 bg-no-print">
+									{communityUi.isOpen ? (
+										<a
+											href={communityUi.formUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="ep-btn-primary w-full justify-center text-xs sm:text-sm"
+										>
+											<Icon name="material-symbols:open-in-new-rounded" class="text-lg" aria-hidden="true" />
+											<span>Daftar Community Booth</span>
+										</a>
+									) : communityUi.isClosed ? (
+										<button
+											type="button"
+											disabled
+											class="w-full min-h-[44px] px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-neutral-300/70 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-400 border border-(--ep-border) ep-heading-font"
+										>
+											Pendaftaran Ditutup
+										</button>
+									) : (
+										<>
+											<p class="text-xs text-(--ep-muted) m-0">
+												Tautan formulir akan otomatis aktif di sini saat pendaftaran Community Booth dibuka pada halaman utama.
+											</p>
+											<a
+												href={`${editionHref}#registration`}
+												class="ep-btn-outline w-full justify-center text-xs"
+											>
+												<span>Cek Status di Halaman Utama</span>
+											</a>
+										</>
+									)}
+								</div>
+							</article>
+						</div>
+
+						{instagramLink && (
+							<div class="axia-sekai-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+								<p class="text-sm text-(--ep-muted) m-0">
+									{guide.contactPrompt}
+								</p>
+								<a
+									href={instagramLink.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="ep-btn-outline text-xs shrink-0"
+								>
+									<Icon name="fa7-brands:instagram" class="text-base" aria-hidden="true" />
+									<span>{instagramLink.handle}</span>
+								</a>
+							</div>
+						)}
+					</section>
+				</div>
+			</div>
+		</main>
+
+		<PortalFooter
+			brandTitle={d.title}
+			footerNote={d.organizer ? `Presented by ${d.organizer}. ${eventPortalConfig.footerNote}` : eventPortalConfig.footerNote}
+			extraLinks={[
+				{ label: `Halaman Utama ${d.title}`, href: editionHref, external: false },
+				...(d.officialUrl
+					? [{ label: "Official Info", href: d.officialUrl, external: true }]
+					: []),
+			]}
+		/>
+	</div>
+
+	<!-- Lightbox Dialog 1: Denah Saung B -->
+	{saungMapSrc && (
+		<dialog
+			id="bg-map-dialog-saung"
+			closedby="any"
+			aria-labelledby="bg-map-dialog-saung-title"
+			class="ep-dialog w-full"
+		>
+			<div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-(--ep-border)">
+				<h2 id="bg-map-dialog-saung-title" class="text-base font-bold m-0 text-(--ep-ink) ep-heading-font">
+					{guide.boothMapTitle}
+				</h2>
+				<form method="dialog">
+					<button
+						type="submit"
+						aria-label={`Tutup tampilan penuh ${guide.boothMapTitle}`}
+						class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full border border-(--ep-border) bg-transparent text-(--ep-ink)"
+					>
+						<Icon name="material-symbols:close-rounded" class="text-xl" aria-hidden="true" />
+					</button>
+				</form>
+			</div>
+			<div class="p-3 md:p-4 overflow-auto">
+				<div class="bg-map-canvas">
+					<img
+						src={saungMapSrc}
+						alt={`${guide.boothMapTitle} resolusi penuh`}
+						width="2200"
+						height="1412"
+						loading="lazy"
+						decoding="async"
+						class="w-full h-auto block"
+					/>
+				</div>
+				<p class="text-xs sm:text-sm text-(--ep-muted) mt-2.5 mb-0">
+					Arsir merah menandakan area yang berpotensi basah akibat tampias saat hujan deras. Booth A1-A4 berada di atas elevated deck.
+				</p>
+			</div>
+		</dialog>
+	)}
+
+	<!-- Lightbox Dialog 2: Denah Venue Keseluruhan -->
+	{fullMapSrc && (
+		<dialog
+			id="bg-map-dialog-full"
+			closedby="any"
+			aria-labelledby="bg-map-dialog-full-title"
+			class="ep-dialog w-full"
+		>
+			<div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-(--ep-border)">
+				<h2 id="bg-map-dialog-full-title" class="text-base font-bold m-0 text-(--ep-ink) ep-heading-font">
+					{guide.fullVenueMapTitle}
+				</h2>
+				<form method="dialog">
+					<button
+						type="submit"
+						aria-label={`Tutup tampilan penuh ${guide.fullVenueMapTitle}`}
+						class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full border border-(--ep-border) bg-transparent text-(--ep-ink)"
+					>
+						<Icon name="material-symbols:close-rounded" class="text-xl" aria-hidden="true" />
+					</button>
+				</form>
+			</div>
+			<div class="p-3 md:p-4 overflow-auto">
+				<div class="bg-map-canvas">
+					<img
+						src={fullMapSrc}
+						alt={`${guide.fullVenueMapTitle} resolusi penuh`}
+						width="2200"
+						height="3111"
+						loading="lazy"
+						decoding="async"
+						class="w-full h-auto block"
+					/>
+				</div>
+				<div class="flex flex-wrap items-center justify-between gap-3 mt-3">
+					<p class="text-xs sm:text-sm text-(--ep-muted) m-0">
+						{d.venue}, {d.access.address || d.city}
+					</p>
+					{fullMapPdfHref && (
+						<a
+							href={fullMapPdfHref}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="ep-btn-outline text-xs py-2 px-4"
+						>
+							<Icon name="material-symbols:picture-as-pdf-outline-rounded" class="text-base" aria-hidden="true" />
+							<span>Unduh PDF Asli</span>
+						</a>
+					)}
+				</div>
+			</div>
+		</dialog>
+	)}
+
+	<script is:inline>
+		(function () {
+			var header = document.getElementById("bg-sticky-header");
+			if (header) {
+				var syncScroll = function () {
+					header.classList.toggle("is-scrolled", window.scrollY > 24);
+				};
+				window.addEventListener("scroll", syncScroll, { passive: true });
+				syncScroll();
+			}
+
+			var themeBtn = document.getElementById("bg-theme-toggle");
+			if (themeBtn) {
+				themeBtn.addEventListener("click", function () {
+					var nextDark = !document.documentElement.classList.contains("dark");
+					document.documentElement.classList.toggle("dark", nextDark);
+					document.documentElement.setAttribute(
+						"data-ep-theme",
+						nextDark ? "dark" : "light",
+					);
+					try {
+						localStorage.setItem("theme", nextDark ? "dark" : "light");
+					} catch (_err) {}
+				});
+			}
+
+			var printBtn = document.getElementById("bg-print-btn");
+			if (printBtn) {
+				var closedForPrint = [];
+				window.addEventListener("beforeprint", function () {
+					closedForPrint = [];
+					document.querySelectorAll("details.bg-map-disclosure").forEach(function (d) {
+						if (!d.open) {
+							d.open = true;
+							closedForPrint.push(d);
+						}
+					});
+				});
+				window.addEventListener("afterprint", function () {
+					closedForPrint.forEach(function (d) {
+						d.open = false;
+					});
+					closedForPrint = [];
+				});
+				printBtn.addEventListener("click", function () {
+					window.print();
+				});
+			}
+
+			document.querySelectorAll("[data-bg-open-dialog]").forEach(function (btn) {
+				btn.addEventListener("click", function () {
+					var id = btn.getAttribute("data-bg-open-dialog");
+					var dlg = id ? document.getElementById(id) : null;
+					if (dlg instanceof HTMLDialogElement && !dlg.open) {
+						dlg.showModal();
+					}
+				});
+			});
+		})();
+	</script>
+</EventPortalLayout>

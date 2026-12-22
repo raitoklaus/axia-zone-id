@@ -887,3 +887,48 @@ test("mediaPartnerProposal is configured with matching fields in Sveltia CMS, Pa
 	assert.equal(Array.isArray(rawJson.packages), true);
 	assert.equal((rawJson.packages as unknown[]).length >= 2, true);
 });
+
+test("boothGuide is configured with matching fields in Sveltia CMS, Pages CMS, and JSON data", () => {
+	const { configDoc, pagesDoc } = loadCmsConfigs();
+
+	const sveltiaEntry = getSveltiaFileEntry(
+		configDoc,
+		"settings",
+		"boothGuide",
+	);
+	assert.equal(sveltiaEntry.file, "src/data/settings/booth-guide.json");
+
+	const pagesEntry = getPagesEntry(pagesDoc, "boothGuide");
+	assert.equal(pagesEntry.type, "file");
+	assert.equal(pagesEntry.path, "src/data/settings/booth-guide.json");
+
+	const requiredFields = [
+		"editionSlug",
+		"pageTitle",
+		"boothMapImage",
+		"fullVenueMapImage",
+		"boothAreaNotes",
+		"packages",
+		"deskPhotoImage",
+		"curationSteps",
+		"ruleGroups",
+		"circleFormUrlOverride",
+		"communityFormUrlOverride",
+	];
+	for (const fieldName of requiredFields) {
+		getField(sveltiaEntry, fieldName);
+		getField(pagesEntry, fieldName);
+	}
+
+	const rawJson = JSON.parse(
+		fs.readFileSync(
+			path.join(ROOT, "src/data/settings/booth-guide.json"),
+			"utf8",
+		),
+	) as Record<string, unknown>;
+	assert.equal(rawJson.editionSlug, "2.5D-Fanstage");
+	assert.equal(Array.isArray(rawJson.packages), true);
+	assert.equal((rawJson.packages as unknown[]).length, 3);
+	assert.equal(Array.isArray(rawJson.ruleGroups), true);
+	assert.equal((rawJson.ruleGroups as unknown[]).length, 4);
+});

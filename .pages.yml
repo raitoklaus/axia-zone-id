@@ -1548,6 +1548,91 @@ content:
           - { name: question, label: Question, type: string, required: true }
           - { name: answer, label: Answer, type: text, required: true }
 
+  - name: boothGuide
+    label: "Settings: Booth Guide (/2.5D-Fanstage/booth/)"
+    type: file
+    path: src/data/settings/booth-guide.json
+    format: json
+    fields:
+      - name: editionSlug
+        label: Target Event Edition
+        type: reference
+        required: true
+        description: Edition whose live date, venue, registration links, and Instagram handle sync into the booth guide page.
+        options:
+          collection: editions
+          search: title
+          label: "{title}"
+          value: "{filename}"
+      - { name: pageTitle, label: Page Title, type: string, required: true }
+      - { name: heroDescription, label: Hero Description, type: text }
+      - { name: boothLocationLabel, label: Booth Area Label, type: string }
+      - { name: deadlineLabel, label: Registration Deadline Label, type: string }
+      - { name: curationCadenceLabel, label: Curation Cadence Label, type: string }
+      - { name: paymentSchemeLabel, label: Payment Scheme Label, type: string }
+      - { name: paymentSubLabel, label: Payment Sub-Label, type: string }
+      - { name: mapsIntro, label: Maps Section Intro, type: text }
+      - { name: boothMapTitle, label: Booth Area Map Title, type: string }
+      - { name: boothMapImage, label: Booth Area Map Image (Saung B), type: image }
+      - { name: rainWarningTitle, label: Rain Warning Title, type: string }
+      - { name: rainWarningText, label: Rain Warning Description, type: text }
+      - name: boothAreaNotes
+        label: Booth Area Notes (A1-A4, B1-B5, X)
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Area Title, type: string, required: true }
+          - { name: description, label: Description, type: text, required: true }
+      - { name: fullVenueMapTitle, label: Full Venue Map Title, type: string }
+      - { name: fullVenueMapDescription, label: Full Venue Map Description, type: text }
+      - { name: fullVenueMapImage, label: Full Venue Map Image, type: image }
+      - { name: fullVenueMapPdfUrl, label: Full Venue Map PDF Path or URL, type: string }
+      - { name: packagesIntro, label: Packages Intro, type: text }
+      - name: packages
+        label: Booth Packages & Pricing Table
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Package Name, type: string, required: true }
+          - { name: price1Day, label: 1-Day Fee, type: string }
+          - { name: price2Days, label: 2-Day Fee, type: string }
+          - { name: tableSpec, label: Table & Chair Spec, type: string }
+          - { name: freepass, label: Freepass Quota, type: string }
+          - { name: extras, label: Extras / Cover Note, type: string }
+      - { name: communityDonationTitle, label: Community Donation Note Title, type: string }
+      - { name: communityDonationText, label: Community Donation Note Text, type: text }
+      - { name: tableElectricityTitle, label: Table & Electricity Note Title, type: string }
+      - { name: tableElectricityText, label: Table & Electricity Note Text, type: text }
+      - { name: wireframeIntro, label: Desk Wireframe Intro, type: text }
+      - { name: deskPhotoImage, label: Real Desk Photo (Optional), type: image }
+      - { name: deskPhotoCaption, label: Real Desk Photo Caption, type: string }
+      - { name: fullTableWidthLabel, label: Full Table Width Label, type: string }
+      - { name: halfTableWidthLabel, label: Half Table Width Label, type: string }
+      - { name: tableDepthLabel, label: Table Depth Label, type: string }
+      - { name: wireframeFootnote, label: Desk Schematic Footnote, type: text }
+      - { name: curationIntro, label: Curation Flow Intro, type: text }
+      - name: curationSteps
+        label: Curation & Payment Steps
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Step Title, type: string, required: true }
+          - { name: description, label: Step Description, type: text }
+      - { name: rulesIntro, label: Rules Section Intro, type: text }
+      - name: ruleGroups
+        label: Booth Rules & Terms Groups
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Group Title, type: string, required: true }
+          - { name: items, label: Rule Items, type: string, list: true }
+      - { name: registrationIntro, label: Registration Section Intro, type: text }
+      - { name: circlePriceSummary, label: Circle Booth Card Summary, type: string }
+      - { name: communityPriceSummary, label: Community Booth Card Summary, type: string }
+      - { name: circleFormUrlOverride, label: Circle Booth Form URL Override (Optional), type: string }
+      - { name: communityFormUrlOverride, label: Community Booth Form URL Override (Optional), type: string }
+      - { name: contactPrompt, label: Contact Prompt, type: text }
+
   - name: settings_music
     label: "Settings: Music Player"
     type: file

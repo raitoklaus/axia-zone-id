@@ -278,6 +278,38 @@
 				firstField: "packages",
 			},
 		],
+		boothGuide: [
+			{
+				id: "summary",
+				label: "Summary & Hero",
+				sub: "Title, dates & payment overview",
+				firstField: "editionSlug",
+			},
+			{
+				id: "maps",
+				label: "Maps & Area Notes",
+				sub: "Saung B, full venue & rain warning",
+				firstField: "boothMapImage",
+			},
+			{
+				id: "packages",
+				label: "Packages & Desk",
+				sub: "Pricing table, photo & SVG labels",
+				firstField: "packages",
+			},
+			{
+				id: "curation",
+				label: "Curation & Rules",
+				sub: "7-day curation, DP 50% & rules",
+				firstField: "curationSteps",
+			},
+			{
+				id: "registration",
+				label: "Registration Links",
+				sub: "Form overrides & contact prompt",
+				firstField: "registrationIntro",
+			},
+		],
 		settings_music: [
 			{
 				id: "player",
@@ -753,6 +785,10 @@
 		{
 			label: "Settings: Media Partner Proposal",
 			hash: "#/collections/settings/entries/mediaPartnerProposal",
+		},
+		{
+			label: "Settings: Booth Guide",
+			hash: "#/collections/settings/entries/boothGuide",
 		},
 		{
 			label: "Settings: Music Player",

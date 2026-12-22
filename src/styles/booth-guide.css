@@ -1,0 +1,295 @@
+/* Booth Guide Document Styles & Print Layout
+ * Extends event-portal.css with a calmer, document-first reading rhythm. */
+
+.bg-doc-header {
+	background-color: var(--ep-header-scrolled);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	border-bottom-color: var(--ep-border);
+}
+
+.bg-doc-shell {
+	max-width: 64rem;
+	margin-inline: auto;
+	min-width: 0;
+}
+
+.bg-parallax-calm .ep-sekai-parallax {
+	opacity: 0.35;
+}
+
+/* Native <details> Map Dropdowns */
+.bg-map-disclosure {
+	background-color: var(--ep-surface);
+	border: 1px solid var(--ep-border);
+	border-radius: 1rem;
+	overflow: clip;
+	box-shadow: var(--axia-card-shadow);
+}
+
+.bg-map-summary {
+	list-style: none;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	min-height: 54px;
+	padding: 0.9rem 1.25rem;
+	font-family: var(--font-montserrat, "Montserrat", system-ui, sans-serif);
+	font-weight: 800;
+	font-size: 0.95rem;
+	color: var(--ep-ink);
+	background-color: var(--ep-surface);
+	cursor: pointer;
+	user-select: none;
+	transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.bg-map-summary:hover {
+	background-color: var(--ep-surface-alt);
+}
+
+.bg-map-summary::-webkit-details-marker {
+	display: none;
+}
+
+.bg-map-chevron {
+	inline-size: 0.65rem;
+	block-size: 0.65rem;
+	flex-shrink: 0;
+	border-right: 2px solid var(--ep-accent-text);
+	border-bottom: 2px solid var(--ep-accent-text);
+	transform: rotate(-45deg);
+	transition: transform 0.2s ease;
+}
+
+.bg-map-disclosure[open] > .bg-map-summary {
+	border-bottom: 1px solid var(--ep-border);
+}
+
+.bg-map-disclosure[open] > .bg-map-summary .bg-map-chevron {
+	transform: rotate(45deg);
+}
+
+.bg-map-panel {
+	padding: 1.125rem 1.25rem 1.25rem;
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.bg-map-disclosure::details-content {
+		interpolate-size: allow-keywords;
+		overflow: clip;
+		contain: layout;
+		transition: block-size 0.25s ease, content-visibility 0.25s ease;
+		transition-behavior: allow-discrete;
+	}
+
+	.bg-map-disclosure:not([open])::details-content {
+		block-size: 0;
+	}
+}
+
+/* White matte frame so black-ink CAD lines stay crisp in both Light & Dark mode */
+.bg-map-canvas {
+	background-color: #ffffff;
+	border: 1px solid rgba(47, 53, 80, 0.18);
+	border-radius: 0.75rem;
+	padding: 0.5rem;
+	overflow: hidden;
+}
+
+.bg-map-thumb-btn {
+	display: block;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	text-align: left;
+	cursor: pointer;
+	border-radius: 0.5rem;
+	overflow: hidden;
+}
+
+/* Semantic Callouts (Icon + Label + Border, never color alone) */
+.bg-callout-warn {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.75rem;
+	padding: 0.875rem 1rem;
+	border-radius: 0.75rem;
+	background-color: #fef2f2;
+	border: 1px solid #fca5a5;
+	border-left: 4px solid #dc2626;
+	color: #991b1b;
+}
+
+:root.dark .bg-callout-warn {
+	background-color: rgba(127, 29, 29, 0.35);
+	border-color: rgba(248, 113, 113, 0.45);
+	border-left-color: #f87171;
+	color: #fee2e2;
+}
+
+.bg-callout-note {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.75rem;
+	padding: 0.875rem 1rem;
+	border-radius: 0.75rem;
+	background-color: #fffbeb;
+	border: 1px solid #fcd34d;
+	border-left: 4px solid #d97706;
+	color: #92400e;
+}
+
+:root.dark .bg-callout-note {
+	background-color: rgba(120, 53, 15, 0.35);
+	border-color: rgba(251, 191, 36, 0.42);
+	border-left-color: #fbbf24;
+	color: #fef3c7;
+}
+
+/* Responsive Comparison Table */
+.bg-spec-table-wrap {
+	width: 100%;
+	overflow-x: auto;
+	border: 1px solid var(--ep-border);
+	border-radius: 0.875rem;
+	background-color: var(--ep-surface);
+	box-shadow: var(--axia-card-shadow);
+}
+
+.bg-spec-table {
+	width: 100%;
+	min-width: 600px;
+	border-collapse: collapse;
+	text-align: left;
+	font-size: 0.9rem;
+}
+
+.bg-spec-table thead th {
+	padding: 0.875rem 1rem;
+	font-family: var(--font-montserrat, "Montserrat", system-ui, sans-serif);
+	font-size: 0.75rem;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--ep-ink);
+	background-color: var(--ep-surface-alt);
+	border-bottom: 1px solid var(--ep-border);
+}
+
+.bg-spec-table tbody th,
+.bg-spec-table tbody td {
+	padding: 0.9rem 1rem;
+	border-bottom: 1px solid var(--ep-border);
+	vertical-align: top;
+	color: var(--ep-ink);
+}
+
+.bg-spec-table tbody tr:last-child th,
+.bg-spec-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.bg-spec-table tbody th {
+	font-weight: 700;
+}
+
+/* Inline SVG Wireframe Tokens */
+.bg-wireframe-svg {
+	--wf-ink: #1e293b;
+	--wf-muted: #475569;
+	--wf-line: #64748b;
+	--wf-table-fill: #f8fafc;
+	--wf-table-stroke: #334155;
+	--wf-chair-fill: #e2e8f0;
+	--wf-active-fill: rgba(12, 111, 196, 0.14);
+	--wf-active-stroke: #0c6fc4;
+	--wf-inactive-fill: #f1f5f9;
+	--wf-inactive-stroke: #94a3b8;
+	width: 100%;
+	height: auto;
+	display: block;
+}
+
+:root.dark .bg-wireframe-svg {
+	--wf-ink: #f1f5f9;
+	--wf-muted: #cbd5e1;
+	--wf-line: #94a3b8;
+	--wf-table-fill: #1f2842;
+	--wf-table-stroke: #94a3b8;
+	--wf-chair-fill: #334155;
+	--wf-active-fill: rgba(92, 225, 255, 0.16);
+	--wf-active-stroke: #5ce1ff;
+	--wf-inactive-fill: #161d33;
+	--wf-inactive-stroke: #475569;
+}
+
+/* Clean A4 Print / Save-as-PDF Layout */
+@media print {
+	@page {
+		margin: 12mm 14mm;
+		size: A4;
+	}
+
+	html,
+	body.ep-body {
+		background: #ffffff !important;
+		color: #111827 !important;
+		font-size: 10.5pt !important;
+		line-height: 1.45 !important;
+	}
+
+	.bg-no-print,
+	.ep-sekai-parallax,
+	.ep-skip-link,
+	header,
+	footer,
+	dialog {
+		display: none !important;
+	}
+
+	main {
+		padding-top: 0 !important;
+	}
+
+	.ep-section {
+		padding-block: 0.75rem !important;
+	}
+
+	.ep-container,
+	.bg-doc-shell {
+		max-width: 100% !important;
+		padding-inline: 0 !important;
+	}
+
+	.axia-sekai-card,
+	.bg-map-disclosure,
+	.bg-spec-table-wrap,
+	.bg-callout-warn,
+	.bg-callout-note {
+		background: #ffffff !important;
+		color: #111827 !important;
+		border-color: #cbd5e1 !important;
+		box-shadow: none !important;
+		backdrop-filter: none !important;
+		break-inside: avoid;
+	}
+
+	.bg-map-disclosure::details-content {
+		block-size: auto !important;
+		content-visibility: visible !important;
+	}
+
+	a[href^="http"]::after {
+		content: " (" attr(href) ")";
+		font-size: 0.78em;
+		font-weight: 400;
+		color: #475569;
+		word-break: break-all;
+	}
+}

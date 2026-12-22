@@ -1453,6 +1453,96 @@ collections:
               - { label: "Question", name: "question", widget: "string", required: true }
               - { label: "Answer", name: "answer", widget: "text", required: true }
 
+      - name: boothGuide
+        label: Booth Guide (/2.5D-Fanstage/booth/)
+        file: src/data/settings/booth-guide.json
+        format: json
+        fields:
+          - {
+              label: "Target Event Edition",
+              name: "editionSlug",
+              widget: "relation",
+              collection: "editions",
+              search_fields: ["title", "editionCode", "urlSlug"],
+              value_field: "{{slug}}",
+              display_fields: ["{{title}} ({{editionCode}})"],
+              default: "2.5D-Fanstage",
+              required: true,
+              hint: "Edition whose live date, venue, registration links, and Instagram handle sync into the booth guide page.",
+            }
+          - { label: "Page Title", name: "pageTitle", widget: "string", required: true }
+          - { label: "Hero Description", name: "heroDescription", widget: "text", required: false }
+          - { label: "Booth Area Label", name: "boothLocationLabel", widget: "string", required: false }
+          - { label: "Registration Deadline Label", name: "deadlineLabel", widget: "string", required: false }
+          - { label: "Curation Cadence Label", name: "curationCadenceLabel", widget: "string", required: false }
+          - { label: "Payment Scheme Label", name: "paymentSchemeLabel", widget: "string", required: false }
+          - { label: "Payment Sub-Label", name: "paymentSubLabel", widget: "string", required: false }
+          - { label: "Maps Section Intro", name: "mapsIntro", widget: "text", required: false }
+          - { label: "Booth Area Map Title", name: "boothMapTitle", widget: "string", required: false }
+          - { label: "Booth Area Map Image (Saung B)", name: "boothMapImage", widget: "image", required: false }
+          - { label: "Rain Warning Title", name: "rainWarningTitle", widget: "string", required: false }
+          - { label: "Rain Warning Description", name: "rainWarningText", widget: "text", required: false }
+          - label: "Booth Area Notes (A1-A4, B1-B5, X)"
+            name: "boothAreaNotes"
+            widget: "list"
+            required: false
+            summary: "{{fields.title}}"
+            fields:
+              - { label: "Area Title", name: "title", widget: "string", required: true }
+              - { label: "Description", name: "description", widget: "text", required: true }
+          - { label: "Full Venue Map Title", name: "fullVenueMapTitle", widget: "string", required: false }
+          - { label: "Full Venue Map Description", name: "fullVenueMapDescription", widget: "text", required: false }
+          - { label: "Full Venue Map Image", name: "fullVenueMapImage", widget: "image", required: false }
+          - { label: "Full Venue Map PDF Path or URL", name: "fullVenueMapPdfUrl", widget: "string", required: false }
+          - { label: "Packages Intro", name: "packagesIntro", widget: "text", required: false }
+          - label: "Booth Packages & Pricing Table"
+            name: "packages"
+            widget: "list"
+            required: false
+            summary: "{{fields.name}} | {{fields.price1Day}}"
+            fields:
+              - { label: "Package Name", name: "name", widget: "string", required: true }
+              - { label: "1-Day Fee", name: "price1Day", widget: "string", required: false }
+              - { label: "2-Day Fee", name: "price2Days", widget: "string", required: false }
+              - { label: "Table & Chair Spec", name: "tableSpec", widget: "string", required: false }
+              - { label: "Freepass Quota", name: "freepass", widget: "string", required: false }
+              - { label: "Extras / Cover Note", name: "extras", widget: "string", required: false }
+          - { label: "Community Donation Note Title", name: "communityDonationTitle", widget: "string", required: false }
+          - { label: "Community Donation Note Text", name: "communityDonationText", widget: "text", required: false }
+          - { label: "Table & Electricity Note Title", name: "tableElectricityTitle", widget: "string", required: false }
+          - { label: "Table & Electricity Note Text", name: "tableElectricityText", widget: "text", required: false }
+          - { label: "Desk Wireframe Intro", name: "wireframeIntro", widget: "text", required: false }
+          - { label: "Real Desk Photo (Optional)", name: "deskPhotoImage", widget: "image", required: false, hint: "Optional photo of the real table once available. Leave blank to show only the SVG schematic." }
+          - { label: "Real Desk Photo Caption", name: "deskPhotoCaption", widget: "string", required: false }
+          - { label: "Full Table Width Label", name: "fullTableWidthLabel", widget: "string", required: false }
+          - { label: "Half Table Width Label", name: "halfTableWidthLabel", widget: "string", required: false }
+          - { label: "Table Depth Label", name: "tableDepthLabel", widget: "string", required: false }
+          - { label: "Desk Schematic Footnote", name: "wireframeFootnote", widget: "text", required: false }
+          - { label: "Curation Flow Intro", name: "curationIntro", widget: "text", required: false }
+          - label: "Curation & Payment Steps"
+            name: "curationSteps"
+            widget: "list"
+            required: false
+            summary: "{{fields.title}}"
+            fields:
+              - { label: "Step Title", name: "title", widget: "string", required: true }
+              - { label: "Step Description", name: "description", widget: "text", required: false }
+          - { label: "Rules Section Intro", name: "rulesIntro", widget: "text", required: false }
+          - label: "Booth Rules & Terms Groups"
+            name: "ruleGroups"
+            widget: "list"
+            required: false
+            summary: "{{fields.title}}"
+            fields:
+              - { label: "Group Title", name: "title", widget: "string", required: true }
+              - { label: "Rule Items", name: "items", widget: "list", required: false }
+          - { label: "Registration Section Intro", name: "registrationIntro", widget: "text", required: false }
+          - { label: "Circle Booth Card Summary", name: "circlePriceSummary", widget: "string", required: false }
+          - { label: "Community Booth Card Summary", name: "communityPriceSummary", widget: "string", required: false }
+          - { label: "Circle Booth Form URL Override (Optional)", name: "circleFormUrlOverride", widget: "string", required: false, hint: "Leave blank to sync automatically from the edition's Circle Booth Registration card." }
+          - { label: "Community Booth Form URL Override (Optional)", name: "communityFormUrlOverride", widget: "string", required: false, hint: "Leave blank to sync automatically from the edition's Community Booth Registration card." }
+          - { label: "Contact Prompt", name: "contactPrompt", widget: "text", required: false }
+
       - name: settings_music
         label: Music Player
         file: src/data/settings/music.json

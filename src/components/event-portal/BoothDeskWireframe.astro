@@ -1,0 +1,260 @@
+---
+import { url } from "@/utils/url-utils";
+
+/**
+ * Technical top-down SVG wireframe schematics for the 4-person food-court table
+ * used at 2.5D Fan Stage (Full Table vs Half Table), with optional CMS desk photo.
+ * Pure inline SVG (zero generated raster images).
+ */
+
+interface Props {
+	fullTableWidthLabel?: string;
+	halfTableWidthLabel?: string;
+	tableDepthLabel?: string;
+	footnote?: string;
+	deskPhotoImage?: string;
+	deskPhotoCaption?: string;
+}
+
+const {
+	fullTableWidthLabel = "±120 cm (estimasi)",
+	halfTableWidthLabel = "±60 cm (estimasi)",
+	tableDepthLabel = "±70 cm (est.)",
+	footnote = "Catatan ukuran: Ilustrasi di atas merupakan sketsa skematis sementara menggunakan acuan meja makan panjang kapasitas 4 orang (model food court). Foto meja asli dan ukuran pasti dalam sentimeter akan diperbarui setelah pengukuran final panitia di Bhumi Kiwari.",
+	deskPhotoImage = "",
+	deskPhotoCaption = "",
+} = Astro.props;
+
+const cleanPhoto = (deskPhotoImage || "").trim();
+const resolvedPhoto = cleanPhoto
+	? cleanPhoto.startsWith("/")
+		? url(cleanPhoto)
+		: cleanPhoto
+	: "";
+---
+
+{resolvedPhoto && (
+	<figure class="axia-sekai-card p-4 sm:p-5 m-0 mb-5 flex flex-col gap-2.5">
+		<img
+			src={resolvedPhoto}
+			alt={deskPhotoCaption || "Foto meja booth asli"}
+			width="1200"
+			height="800"
+			loading="lazy"
+			decoding="async"
+			class="w-full max-h-[28rem] object-cover rounded-xl border border-(--ep-border) block"
+		/>
+		{deskPhotoCaption && (
+			<figcaption class="text-xs text-(--ep-muted) m-0">
+				{deskPhotoCaption}
+			</figcaption>
+		)}
+	</figure>
+)}
+
+<div class="grid gap-5 md:grid-cols-2">
+	<!-- Diagram 1: Full Table -->
+	<figure class="axia-sekai-card p-4 sm:p-5 m-0 flex flex-col gap-3">
+		<div class="flex items-start justify-between gap-2">
+			<div>
+				<h3 class="ep-heading-font text-base font-extrabold text-(--ep-ink) m-0">
+					1 Meja Penuh (Full Table)
+				</h3>
+				<p class="text-xs text-(--ep-muted) mt-0.5 mb-0">
+					Untuk Circle Full Table &amp; Community Booth
+				</p>
+			</div>
+			<span class="px-2.5 py-1 rounded-md text-[0.7rem] font-extrabold uppercase tracking-wider bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-accent-text) ep-heading-font shrink-0">
+				4 Kursi
+			</span>
+		</div>
+
+		<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3">
+			<svg
+				class="bg-wireframe-svg"
+				viewBox="0 0 460 270"
+				width="460"
+				height="270"
+				role="img"
+				aria-labelledby="wf-full-title wf-full-desc"
+			>
+				<title id="wf-full-title">Skema Tata Letak 1 Meja Penuh</title>
+				<desc id="wf-full-desc">
+					Tampak atas meja panjang food court kapasitas 4 orang tanpa taplak meja, lebar {fullTableWidthLabel} dan kedalaman {tableDepthLabel}, dilengkapi 4 kursi.
+				</desc>
+
+				<!-- Back area label -->
+				<text x="230" y="22" text-anchor="middle" fill="var(--wf-muted)" font-size="11" font-weight="600">
+					Area Penjaga Booth
+				</text>
+
+				<!-- 4 Chairs -->
+				<rect x="135" y="34" width="48" height="22" rx="4" fill="var(--wf-chair-fill)" stroke="var(--wf-table-stroke)" stroke-width="1.5" />
+				<rect x="277" y="34" width="48" height="22" rx="4" fill="var(--wf-chair-fill)" stroke="var(--wf-table-stroke)" stroke-width="1.5" />
+				<rect x="34" y="110" width="22" height="48" rx="4" fill="var(--wf-chair-fill)" stroke="var(--wf-table-stroke)" stroke-width="1.5" />
+				<rect x="404" y="110" width="22" height="48" rx="4" fill="var(--wf-chair-fill)" stroke="var(--wf-table-stroke)" stroke-width="1.5" />
+
+				<!-- Width Dimension Line (Top of table) -->
+				<line x1="80" y1="70" x2="380" y2="70" stroke="var(--wf-line)" stroke-width="1.25" />
+				<line x1="80" y1="64" x2="80" y2="76" stroke="var(--wf-line)" stroke-width="1.25" />
+				<line x1="380" y1="64" x2="380" y2="76" stroke="var(--wf-line)" stroke-width="1.25" />
+				<rect x="165" y="61" width="130" height="16" fill="var(--wf-table-fill)" />
+				<text x="230" y="73" text-anchor="middle" fill="var(--wf-ink)" font-size="11" font-weight="700">
+					{fullTableWidthLabel}
+				</text>
+
+				<!-- Depth Dimension Line (Left of table) -->
+				<line x1="68" y1="84" x2="68" y2="188" stroke="var(--wf-line)" stroke-width="1.25" />
+				<line x1="62" y1="84" x2="74" y2="84" stroke="var(--wf-line)" stroke-width="1.25" />
+				<line x1="62" y1="188" x2="74" y2="188" stroke="var(--wf-line)" stroke-width="1.25" />
+				<text x="61" y="140" text-anchor="middle" fill="var(--wf-muted)" font-size="10.5" font-weight="600" transform="rotate(-90 61 140)">
+					{tableDepthLabel}
+				</text>
+
+				<!-- Full Table Surface -->
+				<rect
+					x="80"
+					y="84"
+					width="300"
+					height="104"
+					rx="6"
+					fill="var(--wf-active-fill)"
+					stroke="var(--wf-active-stroke)"
+					stroke-width="2"
+				/>
+				<text x="230" y="131" text-anchor="middle" fill="var(--wf-ink)" font-size="14" font-weight="800">
+					1 Meja Penuh
+				</text>
+				<text x="230" y="151" text-anchor="middle" fill="var(--wf-muted)" font-size="11.5" font-weight="600">
+					Tanpa taplak meja · 4 Kursi
+				</text>
+
+				<!-- Front Aisle Direction -->
+				<line x1="80" y1="214" x2="380" y2="214" stroke="var(--wf-line)" stroke-width="1" stroke-dasharray="4 4" />
+				<text x="230" y="236" text-anchor="middle" fill="var(--wf-ink)" font-size="11.5" font-weight="700">
+					Sisi Pengunjung / Jalur Aisle
+				</text>
+				<text x="230" y="254" text-anchor="middle" fill="var(--wf-muted)" font-size="10.5">
+					Bawa taplak meja &amp; perlengkapan display sendiri
+				</text>
+			</svg>
+		</div>
+	</figure>
+
+	<!-- Diagram 2: Half Table -->
+	<figure class="axia-sekai-card p-4 sm:p-5 m-0 flex flex-col gap-3">
+		<div class="flex items-start justify-between gap-2">
+			<div>
+				<h3 class="ep-heading-font text-base font-extrabold text-(--ep-ink) m-0">
+					Setengah Meja (Half Table)
+				</h3>
+				<p class="text-xs text-(--ep-muted) mt-0.5 mb-0">
+					Untuk Circle Half Table (berbagi 1 meja panjang)
+				</p>
+			</div>
+			<span class="px-2.5 py-1 rounded-md text-[0.7rem] font-extrabold uppercase tracking-wider bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-accent-text) ep-heading-font shrink-0">
+				2 Kursi
+			</span>
+		</div>
+
+		<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3">
+			<svg
+				class="bg-wireframe-svg"
+				viewBox="0 0 460 270"
+				width="460"
+				height="270"
+				role="img"
+				aria-labelledby="wf-half-title wf-half-desc"
+			>
+				<title id="wf-half-title">Skema Tata Letak Setengah Meja</title>
+				<desc id="wf-half-desc">
+					Tampak atas meja panjang yang dibagi dua di bagian tengah untuk dua circle berbeda, masing-masing mendapat lebar {halfTableWidthLabel}, kedalaman {tableDepthLabel}, dan 2 kursi.
+				</desc>
+
+				<!-- Back area label -->
+				<text x="155" y="22" text-anchor="middle" fill="var(--wf-ink)" font-size="11" font-weight="700">
+					Penjaga Circle Anda
+				</text>
+				<text x="305" y="22" text-anchor="middle" fill="var(--wf-muted)" font-size="10.5">
+					Circle Sebelah
+				</text>
+
+				<!-- 2 Active Chairs (Left half) + 2 Muted Chairs (Right half) -->
+				<rect x="115" y="34" width="46" height="22" rx="4" fill="var(--wf-active-fill)" stroke="var(--wf-active-stroke)" stroke-width="1.6" />
+				<rect x="34" y="110" width="22" height="48" rx="4" fill="var(--wf-active-fill)" stroke="var(--wf-active-stroke)" stroke-width="1.6" />
+				<rect x="299" y="34" width="46" height="22" rx="4" fill="var(--wf-inactive-fill)" stroke="var(--wf-inactive-stroke)" stroke-width="1.2" stroke-dasharray="3 2" />
+				<rect x="404" y="110" width="22" height="48" rx="4" fill="var(--wf-inactive-fill)" stroke="var(--wf-inactive-stroke)" stroke-width="1.2" stroke-dasharray="3 2" />
+
+				<!-- Half Width Dimension Line -->
+				<line x1="80" y1="70" x2="230" y2="70" stroke="var(--wf-active-stroke)" stroke-width="1.5" />
+				<line x1="80" y1="64" x2="80" y2="76" stroke="var(--wf-active-stroke)" stroke-width="1.5" />
+				<line x1="230" y1="64" x2="230" y2="76" stroke="var(--wf-active-stroke)" stroke-width="1.5" />
+				<text x="155" y="65" text-anchor="middle" fill="var(--wf-ink)" font-size="11" font-weight="700">
+					{halfTableWidthLabel}
+				</text>
+
+				<!-- Depth Dimension Line -->
+				<line x1="68" y1="84" x2="68" y2="188" stroke="var(--wf-line)" stroke-width="1.25" />
+				<line x1="62" y1="84" x2="74" y2="84" stroke="var(--wf-line)" stroke-width="1.25" />
+				<line x1="62" y1="188" x2="74" y2="188" stroke="var(--wf-line)" stroke-width="1.25" />
+				<text x="61" y="140" text-anchor="middle" fill="var(--wf-muted)" font-size="10.5" font-weight="600" transform="rotate(-90 61 140)">
+					{tableDepthLabel}
+				</text>
+
+				<!-- Left Half (Active Circle) -->
+				<rect
+					x="80"
+					y="84"
+					width="150"
+					height="104"
+					rx="6"
+					fill="var(--wf-active-fill)"
+					stroke="var(--wf-active-stroke)"
+					stroke-width="2"
+				/>
+				<text x="155" y="128" text-anchor="middle" fill="var(--wf-ink)" font-size="13" font-weight="800">
+					1/2 Meja Anda
+				</text>
+				<text x="155" y="148" text-anchor="middle" fill="var(--wf-muted)" font-size="11" font-weight="600">
+					2 Kursi termasuk
+				</text>
+
+				<!-- Right Half (Shared Circle) -->
+				<rect
+					x="230"
+					y="84"
+					width="150"
+					height="104"
+					rx="6"
+					fill="var(--wf-inactive-fill)"
+					stroke="var(--wf-inactive-stroke)"
+					stroke-width="1.5"
+				/>
+				<text x="305" y="131" text-anchor="middle" fill="var(--wf-muted)" font-size="12" font-weight="700">
+					1/2 Meja Lain
+				</text>
+				<text x="305" y="149" text-anchor="middle" fill="var(--wf-muted)" font-size="10.5">
+					(Circle tetangga)
+				</text>
+
+				<!-- Center Divider Line -->
+				<line x1="230" y1="80" x2="230" y2="196" stroke="var(--wf-ink)" stroke-width="2" stroke-dasharray="5 4" />
+
+				<!-- Front Aisle Direction -->
+				<line x1="80" y1="214" x2="380" y2="214" stroke="var(--wf-line)" stroke-width="1" stroke-dasharray="4 4" />
+				<text x="230" y="236" text-anchor="middle" fill="var(--wf-ink)" font-size="11.5" font-weight="700">
+					Sisi Pengunjung / Jalur Aisle
+				</text>
+				<text x="230" y="254" text-anchor="middle" fill="var(--wf-muted)" font-size="10.5">
+					Display tidak boleh melewati garis batas tengah
+				</text>
+			</svg>
+		</div>
+	</figure>
+</div>
+
+{footnote && (
+	<p class="text-xs text-(--ep-muted) mt-3 mb-0 leading-relaxed">
+		{footnote}
+	</p>
+)}

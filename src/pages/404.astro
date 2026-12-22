@@ -17,10 +17,15 @@ const editions = await getAllEditions();
 const editionRedirects: Record<string, string> = {};
 for (const entry of editions) {
 	const target = getEditionHref(entry);
-	const slugLower = getEditionSlug(entry).toLowerCase();
+	const canonicalSlug = getEditionSlug(entry);
+	const slugLower = canonicalSlug.toLowerCase();
 	const idLower = removeFileExtension(entry.id).toLowerCase();
 	if (canUseShortRootUrl(entry)) {
 		editionRedirects[`/${slugLower}`] = target;
+		editionRedirects[`/${slugLower}/booth`] = url(`/${canonicalSlug}/booth/`);
+		editionRedirects[`/${slugLower}/media-partner`] = url(
+			`/${canonicalSlug}/media-partner/`,
+		);
 	}
 	editionRedirects[`/events/${slugLower}`] = target;
 	editionRedirects[`/events/${idLower}`] = target;

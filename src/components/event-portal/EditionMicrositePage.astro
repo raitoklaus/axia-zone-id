@@ -56,12 +56,17 @@ const hasMediaPartnerProposal =
 const mediaPartnerHref = hasMediaPartnerProposal
 	? url(`/${slug}/media-partner/`)
 	: "";
+const hasBoothGuide = d.registrations.some((reg) =>
+	(reg.rulesUrl || "").trim().includes("/booth"),
+);
+const boothGuideHref = hasBoothGuide ? url(`/${slug}/booth/`) : "";
 
 const drawerNavLinks: PortalNavLink[] = [
 	...allJumpLinks.map((item) => ({
 		label: item.label,
 		href: `#${item.id}`,
 	})),
+	...(boothGuideHref ? [{ label: "Panduan Booth", href: boothGuideHref }] : []),
 	...(mediaPartnerHref
 		? [{ label: "Media Partner Proposal", href: mediaPartnerHref }]
 		: []),
@@ -429,13 +434,15 @@ const secondaryHeroCtas: HeroActionLink[] = [
 																: rulesHref;
 															const isMediaProposalLink =
 																rulesHref.includes("media-partner");
+															const isBoothGuideLink =
+																rulesHref.includes("/booth");
 															return (
 																<a
 																	href={resolvedRulesHref}
 																	target={isInternalRules ? undefined : "_blank"}
 																	rel={isInternalRules ? undefined : "noopener noreferrer"}
 																	class={
-																		isMediaProposalLink
+																		isMediaProposalLink || isBoothGuideLink
 																			? "ep-btn-outline w-full justify-center text-xs"
 																			: "text-center text-xs font-bold text-(--ep-accent-text) hover:underline py-1 no-underline"
 																	}
@@ -443,7 +450,9 @@ const secondaryHeroCtas: HeroActionLink[] = [
 																	<span>
 																		{isMediaProposalLink
 																			? "Proposal & Benefit Partner"
-																			: "View Rulebook"}
+																			: isBoothGuideLink
+																				? "Panduan & Ketentuan Booth"
+																				: "View Rulebook"}
 																	</span>
 																</a>
 															);
@@ -1063,6 +1072,9 @@ const secondaryHeroCtas: HeroActionLink[] = [
 			brandTitle={d.title}
 			footerNote={d.organizer ? `Presented by ${d.organizer}. ${eventPortalConfig.footerNote}` : eventPortalConfig.footerNote}
 			extraLinks={[
+				...(boothGuideHref
+					? [{ label: "Panduan Booth", href: boothGuideHref, external: false }]
+					: []),
 				...(mediaPartnerHref
 					? [{ label: "Media Partner", href: mediaPartnerHref, external: false }]
 					: []),
