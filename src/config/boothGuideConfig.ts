@@ -172,9 +172,9 @@ const defaultLogisticsItems: BoothLogisticsItem[] = [
 	},
 	{
 		title: "Parkir & Akses Drop-off Venue",
-		summary: "Parkir flat Rp 2.000/hari",
+		summary: "Flat: Motor Rp 2.000 · Mobil Rp 5.000",
 		detail:
-			"Area parkir motor dan mobil tersedia di dalam kompleks Bhumi Kiwari dengan tarif flat Rp 2.000 sepanjang hari. Akses drop-off barang akan diarahkan panitia di lokasi.",
+			"Area parkir motor dan mobil tersedia di dalam kompleks Bhumi Kiwari dengan tarif flat sepanjang hari (motor Rp 2.000, mobil Rp 5.000). Akses drop-off barang akan diarahkan panitia di lokasi.",
 		icon: "material-symbols:local-parking-rounded",
 	},
 	{

@@ -491,7 +491,7 @@ access:
   mapsEmbedUrl: https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.9684081875766!2d107.585477975883!3d-6.894382267469143!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e68e7000c069991%3A0x513a9e58f17ab0f2!2sBhumi%20Kiwari!5e0!3m2!1sen!2sid!4v1796780778531!5m2!1sen!2sid" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin">
   transportTips:
     - Sangat dekat dengan banyak Travel di area pasteur.
-    - Tersedia area parkir kendaraan roda dua dan roda empat di dalam kompleks venue. Parkir hanya Rp.2000 dan flat sepanjang hari.
+    - Tersedia area parkir kendaraan roda dua dan roda empat di dalam kompleks venue dengan tarif flat sepanjang hari (motor Rp 2.000, mobil Rp 5.000).
   rules:
     - • Dilarang membawa makanan dan minuman dari luar ke dalam area venue, kecuali botol minum pribadi (tumbler).
     - • Dilarang keras melakukan pelecehan verbal maupun fisik, termasuk menyentuh cosplayer, penampil, atau pengunjung lain tanpa izin.
