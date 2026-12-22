@@ -1,29 +1,29 @@
 {
 	"editionSlug": "2.5D-Fanstage",
 	"pageTitle": "Panduan Booth Circle & Komunitas",
-	"heroDescription": "Info lengkap buat kamu yang mau buka Circle Booth atau Community Booth di 2.5D Fan Stage (30-31 Januari 2027, Bhumi Kiwari, Bandung). Cek denah, status slot, harga, jadwal kurasi, dan aturannya sebelum isi form.",
+	"heroDescription": "Informasi pendaftaran Circle Booth dan Community Booth untuk 2.5D Fan Stage (30-31 Januari 2027 di Bhumi Kiwari, Bandung). Silakan cek denah Saung B, ukuran meja, jadwal kurasi, dan ketentuan booth sebelum mengisi formulir.",
 	"boothLocationLabel": "Saung B, Bhumi Kiwari",
 	"deadlineLabel": "11 Januari 2027",
 	"curationCadenceLabel": "Kurasi tiap 7 hari",
 	"paymentSchemeLabel": "DP 50% setelah lolos",
 	"paymentSubLabel": "Kunci slot via WhatsApp",
-	"mapsIntro": "Buka dropdown di bawah buat lihat denah Saung B atau denah venue Bhumi Kiwari. Klik gambarnya buat zoom.",
+	"mapsIntro": "Buka dropdown di bawah untuk melihat denah area booth Saung B maupun denah venue Bhumi Kiwari. Klik gambar untuk memperbesar.",
 	"boothMapTitle": "Denah Area Booth (Saung B)",
 	"boothMapImage": "/assets/images/booth/2.5d-fanstage/denah-saung-b.webp",
 	"rainWarningTitle": "Area Rawan Kena Hujan (Arsir Merah)",
-	"rainWarningText": "Bagian yang diarsir merah di denah Saung B rawan kena hujan kalau hujan deras, terutama belakang A1-A4 (paling dekat A4), pinggir kiri/kanan, dan sudut bawah B1. Siapkan plastik penutup buat jaga merch kamu.",
+	"rainWarningText": "Bagian berarsir merah pada denah Saung B rawan kena hujan saat hujan deras, terutama belakang Booth A1-A4 (paling dekat A4), sisi kiri/kanan, dan sudut bawah Booth B1. Disarankan membawa plastik penutup untuk melindungi barang dagangan.",
 	"boothAreaNotes": [
 		{
 			"title": "Booth A1-A4 (Elevated Deck)",
-			"description": "Posisinya di dek yang lebih tinggi dari lantai utama. Pengunjung agak kurang nyaman pas mendekat, dan bagian belakangnya (apalagi A4) dekat area arsir merah."
+			"description": "Posisinya berada di dek yang lebih tinggi dari lantai utama. Pengunjung agak kurang nyaman saat mendekat, dan sisi belakangnya (khususnya A4) dekat dengan area arsir merah."
 		},
 		{
 			"title": "Booth B1-B5",
-			"description": "Di lantai datar sejajar jalur pengunjung. Cuma sudut bawah B1 yang dekat sama area arsir merah."
+			"description": "Berada di lantai datar sejajar jalur pengunjung. Hanya sudut bawah B1 yang dekat dengan area arsir merah."
 		},
 		{
 			"title": "Booth X",
-			"description": "Bisa dipilih Circle maupun Komunitas. Posisinya di ujung belakang area booth, dekat pintu."
+			"description": "Dapat dipilih oleh Circle maupun Komunitas. Posisinya berada di ujung belakang area booth, dekat pintu."
 		}
 	],
 	"fullVenueMapTitle": "Denah Keseluruhan Venue Bhumi Kiwari",
@@ -46,8 +46,8 @@
 		}
 	],
 	"slotStatusTitle": "Status Slot Saung B",
-	"slotStatusIntro": "Tiap kode area = 1 meja panjang. Kalau meja dipakai buat Half Table, otomatis terbagi jadi -A (kiri) dan -B (kanan).",
-	"slotStatusUpdatedLabel": "Rutin diupdate panitia",
+	"slotStatusIntro": "Setiap kode area mewakili 1 meja panjang. Jika satu meja digunakan untuk Half Table, slotnya terbagi menjadi -A (kiri) dan -B (kanan).",
+	"slotStatusUpdatedLabel": "Diperbarui rutin oleh panitia",
 	"boothSlots": [
 		{
 			"code": "A1",
@@ -200,7 +200,7 @@
 			"elevatedDeck": false
 		}
 	],
-	"packagesIntro": "Kita pakai meja panjang food court Bhumi Kiwari ukuran 240 x 120 cm. Circle bisa pilih setengah meja (120 x 120 cm) atau meja penuh, sedangkan Komunitas dapat satu meja penuh.",
+	"packagesIntro": "Meja yang digunakan adalah meja panjang food court Bhumi Kiwari ukuran 240 x 120 cm. Circle bisa memilih setengah meja (120 x 120 cm) atau meja penuh, sedangkan Komunitas mendapat satu meja penuh.",
 	"packages": [
 		{
 			"name": "Circle Booth: Half Table",
@@ -231,10 +231,10 @@
 		}
 	],
 	"communityDonationTitle": "Donasi Sukarela Community Booth",
-	"communityDonationText": "Community Booth gratis, boleh ikut 1 hari atau 2 hari (kita prioritaskan yang hadir penuh 2 hari). Kalau mau bantu operasional lewat donasi sukarela, patokannya dari jatah freepass: untuk 2 hari, 3 freepass x Rp 35.000 = Rp 105.000.",
+	"communityDonationText": "Community Booth gratis dan boleh diikuti 1 hari atau 2 hari (kehadiran penuh 2 hari lebih diprioritaskan). Jika ingin membantu operasional lewat donasi sukarela, acuannya dari jatah freepass: untuk 2 hari, 3 freepass x Rp 35.000 = Rp 105.000.",
 	"tableElectricityTitle": "Taplak Meja & Listrik",
-	"tableElectricityText": "Meja disediakan polos tanpa taplak, jadi bawa taplak dan rak display sendiri ya. Listrik tersedia di area booth, tapi tetap bawa colokan cabang / roll kabel sendiri.",
-	"wireframeIntro": "Beda ukuran ruang meja dan posisi kursi antara Full Table (240 x 120 cm) dan Half Table (120 x 120 cm).",
+	"tableElectricityText": "Meja disediakan polos tanpa taplak, jadi peserta membawa taplak dan rak display sendiri. Akses listrik tersedia di area booth, namun tidak di setiap meja, jadi sangat disarankan membawa colokan cabang / roll kabel sendiri.",
+	"wireframeIntro": "Perbandingan ruang meja dan posisi kursi antara Full Table (240 x 120 cm) dan Half Table (120 x 120 cm).",
 	"deskPhotoImage": "/assets/images/booth/2.5d-fanstage/foto-meja-saung-b-1.webp",
 	"deskPhotoCaption": "Tampak atas meja panjang Bhumi Kiwari (permukaan putih rangka kayu, ukuran 240 x 120 cm).",
 	"deskPhotoImage2": "/assets/images/booth/2.5d-fanstage/foto-meja-saung-b-2.webp",
@@ -242,16 +242,16 @@
 	"fullTableWidthLabel": "240 cm",
 	"halfTableWidthLabel": "120 cm",
 	"tableDepthLabel": "120 cm",
-	"wireframeFootnote": "Acuan ukuran meja panjang food court Bhumi Kiwari: 240 x 120 cm untuk Full Table, dan 120 x 120 cm per peserta untuk Half Table (-A kiri / -B kanan). Klik foto meja di atas buat perbesar.",
-	"curationIntro": "Alur daftar sampai kunci slot jalan bertahap sampai 11 Januari 2027.",
+	"wireframeFootnote": "Acuan ukuran meja panjang food court Bhumi Kiwari: 240 x 120 cm untuk Full Table, dan 120 x 120 cm per peserta untuk Half Table (-A kiri / -B kanan). Klik foto meja di atas untuk memperbesar.",
+	"curationIntro": "Proses pendaftaran hingga kunci slot berjalan bertahap sampai 11 Januari 2027.",
 	"curationSteps": [
 		{
-			"title": "Isi form pendaftaran (paling lambat 11 Januari 2027)",
-			"description": "Kirim data circle atau komunitas kamu lengkap dengan portofolio atau rencana aktivitas lewat form di bagian bawah halaman ini."
+			"title": "Isi formulir pendaftaran (batas akhir 11 Januari 2027)",
+			"description": "Kirim data circle atau komunitas beserta portofolio karya atau rencana aktivitas melalui formulir di bagian bawah halaman ini."
 		},
 		{
 			"title": "Kurasi tiap 7 hari",
-			"description": "Panitia bakal cek dan seleksi pendaftaran yang masuk tiap 7 hari."
+			"description": "Panitia akan mengecek dan menyeleksi pendaftaran yang masuk secara rutin setiap 7 hari."
 		},
 		{
 			"title": "Kurasi final (11-16 Januari) & pengumuman (17 Januari 2027)",
@@ -259,131 +259,131 @@
 		},
 		{
 			"title": "Konfirmasi WhatsApp & pilih slot",
-			"description": "Yang lolos kurasi bakal dihubungi panitia lewat WhatsApp buat pilih kode slot yang masih kosong (A1-A4, B1-B5, atau X)."
+			"description": "Peserta yang lolos kurasi akan dihubungi panitia via WhatsApp untuk memilih kode slot yang masih kosong (A1-A4, B1-B5, atau X)."
 		},
 		{
-			"title": "Bayar DP 50% buat kunci slot",
-			"description": "Peserta Circle Booth bayar DP 50% buat ngunci slot pilihan. Jadwal pelunasan sisa 50% (atau info donasi sukarela Community Booth) dikasih langsung lewat WhatsApp."
+			"title": "Bayar DP 50% untuk mengunci slot",
+			"description": "Peserta Circle Booth membayar DP 50% untuk mengunci slot pilihan. Jadwal pelunasan sisa 50% (atau koordinasi donasi sukarela Community Booth) akan diinfokan langsung lewat WhatsApp."
 		}
 	],
 	"logisticsTitle": "Info Teknis Hari-H",
-	"logisticsIntro": "Catatan soal loading barang, titip barang semalam, parkir, dan aturan penjaga booth di Bhumi Kiwari.",
+	"logisticsIntro": "Informasi seputar loading barang, penitipan barang semalam, parkir, dan aturan penjaga booth di Bhumi Kiwari.",
 	"logisticsItems": [
 		{
 			"title": "Load-in, Setup & Check-in Freepass",
 			"summary": "Dikonfirmasi H-7 via WhatsApp",
-			"detail": "Jam buka loading barang, tempat daftar ulang, dan pembagian freepass bakal dikirim lewat WhatsApp paling lambat H-7 acara.",
+			"detail": "Jam buka loading barang, tempat daftar ulang, dan pembagian freepass akan dikirim panitia lewat WhatsApp paling lambat H-7 acara.",
 			"icon": "material-symbols:schedule-outline-rounded"
 		},
 		{
 			"title": "Titip Barang 2 Hari & Keamanan Semalam",
 			"summary": "Dikonfirmasi H-7 via WhatsApp",
-			"detail": "Aturan simpan display atau stok semalam buat booth 2 hari bakal dikonfirmasi H-7 via WhatsApp. Uang, HP, laptop, dan barang berharga wajib dibawa pulang tiap hari.",
+			"detail": "Ketentuan penyimpanan display atau stok semalam untuk booth 2 hari akan dikonfirmasi H-7 via WhatsApp. Uang tunai, HP, laptop, dan barang berharga wajib dibawa pulang setiap hari.",
 			"icon": "material-symbols:inventory-2-outline-rounded"
 		},
 		{
 			"title": "Tambahan Penjaga Booth",
-			"summary": "Pakai tiket Presale / OTS",
-			"detail": "Kalau penjaga booth kamu lebih dari jatah freepass, anggota tambahan tetap bisa masuk pakai tiket pengunjung biasa (Presale atau OTS).",
+			"summary": "Tiket Presale / OTS",
+			"detail": "Jika jumlah penjaga booth melebihi jatah freepass, anggota tambahan tetap bisa masuk menggunakan tiket pengunjung reguler (Presale atau OTS).",
 			"icon": "material-symbols:badge-outline-rounded"
 		},
 		{
 			"title": "Parkir & Drop-off",
 			"summary": "Parkir flat Rp 2.000/hari",
-			"detail": "Parkir motor dan mobil ada di dalam area Bhumi Kiwari, tarif flat Rp 2.000 seharian. Buat turunin barang dari arah Jl. Dr. Djunjunan, nanti dibantu arahin petugas di lokasi.",
+			"detail": "Parkir motor dan mobil tersedia di dalam area Bhumi Kiwari dengan tarif flat Rp 2.000 sepanjang hari. Jalur drop-off barang dari arah Jl. Dr. Djunjunan akan diarahkan petugas di lokasi.",
 			"icon": "material-symbols:local-parking-rounded"
 		},
 		{
 			"title": "Makan & Minum Penjaga Booth",
 			"summary": "Tumbler pribadi boleh",
-			"detail": "Ikuti aturan venue Bhumi Kiwari: jangan bawa makanan atau minuman dari luar, kecuali botol minum pribadi (tumbler).",
+			"detail": "Mengikuti aturan venue Bhumi Kiwari, peserta tidak boleh membawa makanan atau minuman dari luar, kecuali botol minum pribadi (tumbler).",
 			"icon": "material-symbols:local-cafe-outline-rounded"
 		}
 	],
-	"rulesIntro": "Kurang lebih sama dengan etika art market lokal (Comifuro, Comipara, Chibicon) plus aturan venue Bhumi Kiwari.",
+	"rulesIntro": "Mengikuti etika art market lokal pada umumnya (seperti Comifuro, Comipara, dan Chibicon) serta aturan venue Bhumi Kiwari.",
 	"ruleGroups": [
 		{
 			"title": "Karya, Konten & Hak Cipta",
 			"items": [
-				"Barang yang dijual atau dipajang wajib karya orisinal atau fanmade buatan sendiri.",
-				"Dilarang jual bootleg, jiplakan, barang reseller/dropship merch resmi pabrik, dan AI-generated art.",
-				"Konten R-18/NSFW nggak boleh dipajang terbuka. Simpan di balik meja dalam kemasan tertutup yang nggak tembus pandang, kasih label 18+, dan wajib cek umur pembeli (minimal 18 tahun).",
-				"Jangan bawa konten SARA, hate speech, atau hal yang melanggar hukum.",
-				"Community Booth fokus ke aktivitas komunitas, pameran koleksi, atau kegiatan fandom. Boleh jual merch, tapi khusus merch milik sendiri yang nyambung dengan komunitasnya dan aturannya sama kayak Circle Booth (wajib orisinal/fanmade sendiri, tanpa AI art, bootleg, atau reseller)."
+				"Barang yang dijual atau dipajang wajib berupa karya orisinal atau fanmade buatan sendiri.",
+				"Dilarang menjual barang bootleg, jiplakan, barang reseller/dropship merch resmi pabrik, serta AI-generated art.",
+				"Konten R-18/NSFW tidak boleh dipajang terbuka. Simpan di balik meja dalam kemasan tertutup yang tidak tembus pandang, beri label 18+, dan wajib mengecek usia pembeli (minimal 18 tahun).",
+				"Dilarang membawa konten SARA, ujaran kebencian, atau hal yang melanggar hukum.",
+				"Community Booth berfokus pada aktivitas komunitas, pameran koleksi, atau kegiatan fandom. Komunitas boleh menjual merch milik sendiri yang berkaitan dengan komunitasnya, dengan aturan karya yang sama seperti Circle Booth (wajib orisinal/fanmade sendiri, tanpa AI art, bootleg, atau reseller)."
 			]
 		},
 		{
 			"title": "Display, Meja & Listrik",
 			"items": [
-				"Panitia nggak nyediain taplak meja. Bawa taplak, rak display, dan keperluan transaksi sendiri.",
-				"Barang dagangan dan display tetap di area meja masing-masing. Peserta Half Table jangan melewati garis tengah meja.",
-				"Jangan taruh barang, standing banner, atau kursi tambahan di jalur jalan pengunjung atau depan pintu darurat.",
-				"Dilarang pakai paku, bor, atau lakban/lem yang ninggalin bekas dan merusak meja/kayu Saung B.",
-				"Listrik tersedia di area booth, tapi bawa colokan cabang / roll kabel sendiri dan lapor panitia kalau pakai alat yang makan listrik besar."
+				"Panitia tidak menyediakan taplak meja. Peserta membawa taplak, rak display, dan perlengkapan transaksi sendiri.",
+				"Barang dagangan dan display harus tetap berada di area meja masing-masing. Peserta Half Table tidak boleh melewati garis tengah meja.",
+				"Dilarang menaruh barang, standing banner, atau kursi tambahan di jalur jalan pengunjung atau depan pintu darurat.",
+				"Dilarang menggunakan paku, bor, atau lakban/lem yang meninggalkan bekas dan merusak meja maupun struktur kayu Saung B.",
+				"Akses listrik tersedia di area booth, namun peserta disarankan membawa colokan cabang / roll kabel sendiri dan melapor ke panitia jika memakai alat berdaya listrik besar."
 			]
 		},
 		{
 			"title": "Operasional, Cuaca & Keamanan",
 			"items": [
-				"Jaga kebersihan area booth dan buang sampah pada tempatnya sebelum pulang.",
-				"Jangan bongkar booth sebelum jam acara selesai tanpa izin panitia.",
-				"Slot booth nggak boleh dioper, disewain ulang, atau dibagi ke pihak lain di luar data pendaftaran tanpa izin panitia.",
-				"Dilarang mutar musik atau pakai speaker pribadi yang ganggu booth sebelah maupun panggung utama.",
-				"Uang tunai, elektronik, dan barang dagangan jadi tanggung jawab masing-masing. Siapkan plastik penutup tahan air buat jaga-jaga hujan deras, terutama di dekat area arsir merah."
+				"Menjaga kebersihan area booth dan membuang sampah pada tempatnya sebelum pulang.",
+				"Dilarang membongkar booth sebelum jam acara selesai tanpa izin panitia.",
+				"Slot booth tidak boleh dialihkan, disewakan kembali, atau dibagi ke pihak lain di luar data pendaftaran tanpa izin panitia.",
+				"Dilarang memutar musik atau memakai speaker pribadi yang mengganggu booth sebelah maupun panggung utama.",
+				"Uang tunai, perangkat elektronik, dan barang dagangan menjadi tanggung jawab masing-masing. Siapkan plastik penutup tahan air untuk antisipasi hujan deras, terutama di dekat area arsir merah."
 			]
 		},
 		{
 			"title": "Freepass, Pembatalan & Sanksi",
 			"items": [
-				"Freepass cuma buat penjaga booth yang terdaftar (2 buat Half Table, 4 buat Full Table, 3 buat Community Booth) dan nggak boleh dijual lagi.",
-				"DP 50% yang sudah masuk nggak bisa dikembalikan kalau kamu batal ikut, kecuali acara dibatalkan oleh panitia.",
-				"Semua penjaga booth wajib ikut tata tertib pengunjung 2.5D Fan Stage dan arahan panitia atau petugas keamanan.",
-				"Kalau ada pelanggaran aturan, panitia berhak menegur, minta display terkait diturunkan, sampai membatalkan slot tanpa refund."
+				"Freepass hanya untuk penjaga booth yang terdaftar (2 untuk Half Table, 4 untuk Full Table, 3 untuk Community Booth) dan tidak boleh dijual kembali.",
+				"DP 50% yang sudah dibayarkan tidak dapat dikembalikan jika peserta batal ikut, kecuali acara dibatalkan oleh panitia.",
+				"Semua penjaga booth wajib mengikuti tata tertib pengunjung 2.5D Fan Stage serta arahan panitia dan petugas keamanan.",
+				"Jika terjadi pelanggaran aturan, panitia berhak menegur, meminta display terkait diturunkan, hingga membatalkan slot tanpa pengembalian biaya."
 			]
 		}
 	],
 	"faqTitle": "FAQ Booth",
-	"faqIntro": "Beberapa pertanyaan yang sering masuk soal paket, kode slot -A/-B, dan teknis di Saung B.",
+	"faqIntro": "Beberapa pertanyaan yang sering ditanyakan seputar paket, kode slot -A/-B, dan teknis di Saung B.",
 	"faq": [
 		{
-			"question": "Community Booth boleh ikut 1 hari saja?",
-			"answer": "Boleh. Kamu bisa daftar 1 hari atau 2 hari, tapi panitia lebih memprioritaskan komunitas yang hadir penuh 2 hari. Jatah 3 freepass menyesuaikan hari hadir."
+			"question": "Apakah Community Booth boleh ikut 1 hari saja?",
+			"answer": "Boleh. Komunitas dapat mendaftar untuk 1 hari atau 2 hari, namun panitia memprioritaskan yang hadir penuh 2 hari. Jatah 3 freepass menyesuaikan hari kehadiran."
 		},
 		{
-			"question": "Community Booth boleh jualan merch nggak?",
-			"answer": "Boleh, asal khusus merch milik sendiri yang berkaitan dengan komunitasnya. Aturan karyanya sama persis kayak Circle Booth: wajib orisinal/fanmade sendiri, tanpa AI art, bootleg, atau reseller/dropship."
+			"question": "Apakah Community Booth boleh menjual merch?",
+			"answer": "Boleh, khusus merch milik sendiri yang berkaitan dengan komunitasnya. Aturan karyanya sama seperti Circle Booth: wajib orisinal/fanmade sendiri, tanpa AI art, bootleg, atau reseller/dropship."
 		},
 		{
 			"question": "Apa maksud kode slot -A dan -B?",
-			"answer": "Satu kode di Saung B (A1-A4, B1-B5, X) isinya 1 meja panjang. Kalau meja itu dipakai bareng sama dua peserta Half Table, kodenya pecah jadi -A (sisi kiri) dan -B (sisi kanan)."
+			"answer": "Satu kode di Saung B (A1-A4, B1-B5, X) berisi 1 meja panjang. Jika meja tersebut dipakai bersama oleh dua peserta Half Table, kodenya terbagi menjadi -A (sisi kiri) dan -B (sisi kanan)."
 		},
 		{
 			"question": "Kapan bayar DP 50% dan pelunasannya?",
-			"answer": "DP 50% dibayar setelah kamu lolos kurasi dan dihubungi panitia lewat WhatsApp buat ngunci slot. Jadwal pelunasan sisa 50% dikasih sekalian di chat itu."
+			"answer": "DP 50% dibayarkan setelah peserta lolos kurasi dan dihubungi panitia via WhatsApp untuk mengunci slot. Jadwal pelunasan sisa 50% akan disampaikan bersamaan di chat tersebut."
 		},
 		{
-			"question": "Kalau hujan deras gimana buat area arsir merah?",
-			"answer": "Bagian arsir merah (belakang A1-A4 terutama A4, tepi kiri/kanan, dan sudut bawah B1) rawan kena hujan. Bawa plastik penutup tahan air buat nutup merch dan elektronik."
+			"question": "Bagaimana jika turun hujan deras di area arsir merah?",
+			"answer": "Bagian arsir merah (belakang A1-A4 terutama A4, sisi kiri/kanan, dan sudut bawah B1) rawan kena hujan. Disarankan membawa plastik penutup tahan air untuk melindungi merch dan perangkat elektronik."
 		},
 		{
-			"question": "Kalau penjaga booth lebih dari jatah freepass?",
-			"answer": "Penjaga tambahan tetap bisa masuk dengan beli tiket pengunjung biasa (Presale atau OTS)."
+			"question": "Bagaimana jika penjaga booth melebihi jatah freepass?",
+			"answer": "Penjaga tambahan tetap bisa masuk dengan membeli tiket pengunjung reguler (Presale atau OTS)."
 		},
 		{
-			"question": "Sudah dapat taplak meja dan colokan cabang?",
-			"answer": "Belum. Meja disediakan polos tanpa taplak, jadi bawa taplak dan display sendiri. Colokan listrik ada di area booth, tapi disarankan bawa colokan cabang / roll kabel sendiri."
+			"question": "Apakah meja sudah termasuk taplak dan colokan cabang?",
+			"answer": "Belum. Meja disediakan polos tanpa taplak, jadi peserta membawa taplak dan display sendiri. Akses listrik tersedia di area booth, namun disarankan membawa colokan cabang / roll kabel sendiri."
 		}
 	],
-	"registrationIntro": "Link form di bawah nyambung langsung sama halaman utama 2.5D Fan Stage. Tutup tanggal 11 Januari 2027.",
+	"registrationIntro": "Tautan formulir di bawah terhubung langsung dengan halaman utama 2.5D Fan Stage. Pendaftaran ditutup tanggal 11 Januari 2027.",
 	"circlePriceSummary": "Half Table (Rp 150k / Rp 250k) · Full Table (Rp 200k / Rp 350k)",
 	"communityPriceSummary": "Gratis (opsi donasi) · 1 Meja Penuh · 3 Freepass",
 	"circleFormUrlOverride": "",
 	"communityFormUrlOverride": "",
-	"contactPrompt": "Masih ada yang bingung soal kurasi, slot, atau teknis booth? Tanya langsung ke panitia di sini.",
+	"contactPrompt": "Masih ada pertanyaan seputar kurasi, ketersediaan slot, atau teknis booth? Hubungi panitia lewat kanal resmi di samping.",
 	"contactWhatsappUrl": "",
 	"contactWhatsappLabel": "WhatsApp Panitia Booth",
 	"recommendedFandomTitle": "Fandom yang Direkomendasikan",
-	"recommendedFandomIntro": "Fandom-fandom ini bakal tampil dan rame di panggung 2.5D Fan Stage. Kalau circle atau komunitas kamu punya karya/aktivitas bertema ini, cocok banget buat pengunjung acara.",
-	"recommendedFandomNote": "Karya orisinal atau fandom 2.5D/ACG lainnya tetap boleh daftar selama lolos kurasi dan ikut aturan booth.",
+	"recommendedFandomIntro": "Fandom-fandom ini akan tampil di panggung 2.5D Fan Stage. Circle atau komunitas dengan karya/aktivitas bertema di bawah ini sangat cocok dengan minat pengunjung acara.",
+	"recommendedFandomNote": "Karya orisinal maupun fandom 2.5D/ACG lainnya tetap boleh mendaftar selama lolos kurasi dan mengikuti aturan booth.",
 	"recommendedFandomsOverride": []
 }

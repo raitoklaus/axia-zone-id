@@ -422,13 +422,14 @@ export const boothGuideConfig: BoothGuideConfig = {
 	slotStatusTitle: (raw?.slotStatusTitle || "").trim() || "Status Slot Saung B",
 	slotStatusIntro:
 		(raw?.slotStatusIntro || "").trim() ||
-		"Tiap kode area = 1 meja panjang. Kalau meja dipakai buat Half Table, otomatis terbagi jadi -A (kiri) dan -B (kanan).",
+		"Setiap kode area mewakili 1 meja panjang. Jika satu meja digunakan untuk Half Table, slotnya terbagi menjadi -A (kiri) dan -B (kanan).",
 	slotStatusUpdatedLabel:
-		(raw?.slotStatusUpdatedLabel || "").trim() || "Rutin diupdate panitia",
+		(raw?.slotStatusUpdatedLabel || "").trim() ||
+		"Diperbarui rutin oleh panitia",
 	boothSlots: normalizeBoothSlots(raw?.boothSlots),
 	packagesIntro:
 		(raw?.packagesIntro || "").trim() ||
-		"Kita pakai meja panjang food court Bhumi Kiwari ukuran 240 x 120 cm. Circle bisa pilih setengah meja (120 x 120 cm) atau meja penuh, sedangkan Komunitas dapat satu meja penuh.",
+		"Meja yang digunakan adalah meja panjang food court Bhumi Kiwari ukuran 240 x 120 cm. Circle bisa memilih setengah meja (120 x 120 cm) atau meja penuh, sedangkan Komunitas mendapat satu meja penuh.",
 	packages: normalizePackages(raw?.packages),
 	communityDonationTitle:
 		(raw?.communityDonationTitle || "").trim() ||
@@ -465,16 +466,16 @@ export const boothGuideConfig: BoothGuideConfig = {
 	logisticsItems: normalizeLogisticsItems(raw?.logisticsItems),
 	rulesIntro:
 		(raw?.rulesIntro || "").trim() ||
-		"Kurang lebih sama dengan etika art market lokal plus aturan venue.",
+		"Mengikuti etika art market lokal pada umumnya serta aturan venue.",
 	ruleGroups: normalizeRuleGroups(raw?.ruleGroups),
 	faqTitle: (raw?.faqTitle || "").trim() || "FAQ Booth",
 	faqIntro:
 		(raw?.faqIntro || "").trim() ||
-		"Beberapa pertanyaan yang sering masuk soal paket, kode slot, dan teknis di lokasi.",
+		"Beberapa pertanyaan yang sering ditanyakan seputar paket, kode slot, dan teknis di lokasi.",
 	faq: normalizeFaqItems(raw?.faq),
 	registrationIntro:
 		(raw?.registrationIntro || "").trim() ||
-		"Link form di bawah nyambung langsung sama halaman utama event.",
+		"Tautan formulir di bawah terhubung langsung dengan halaman utama event.",
 	circlePriceSummary:
 		(raw?.circlePriceSummary || "").trim() ||
 		"Half Table (Rp 150k / Rp 250k) · Full Table (Rp 200k / Rp 350k)",
@@ -485,7 +486,7 @@ export const boothGuideConfig: BoothGuideConfig = {
 	communityFormUrlOverride: (raw?.communityFormUrlOverride || "").trim(),
 	contactPrompt:
 		(raw?.contactPrompt || "").trim() ||
-		"Masih ada yang bingung? Tanya langsung ke panitia di sini.",
+		"Masih ada pertanyaan seputar kurasi, slot, atau teknis booth? Hubungi panitia lewat kanal resmi di samping.",
 	contactWhatsappUrl: (raw?.contactWhatsappUrl || "").trim(),
 	contactWhatsappLabel:
 		(raw?.contactWhatsappLabel || "").trim() || "WhatsApp Panitia Booth",
