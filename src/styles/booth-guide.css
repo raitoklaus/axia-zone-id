@@ -320,6 +320,20 @@
 	transition: width 0.18s ease;
 }
 
+.bg-lightbox-stage img {
+	user-select: none;
+	-webkit-user-drag: none;
+}
+
+[data-bg-pan-viewport].is-zoomed {
+	cursor: grab;
+	user-select: none;
+}
+
+[data-bg-pan-viewport].is-dragging {
+	cursor: grabbing;
+}
+
 /* Compact Slot Status Grid grouped by zone */
 .bg-slot-zone {
 	display: flex;

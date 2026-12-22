@@ -1269,7 +1269,7 @@ const desktopNavItems = navItems.filter(
 				</div>
 				<span class="text-[0.72rem] text-(--ep-muted) hidden sm:inline">Geser gambar saat diperbesar</span>
 			</div>
-			<div class="p-3 md:p-4 overflow-auto flex-1">
+			<div class="p-3 md:p-4 overflow-auto flex-1" data-bg-pan-viewport>
 				<div id="bg-zoom-stage-saung" class="bg-lightbox-stage">
 					<div class="bg-map-canvas">
 						<img
@@ -1279,6 +1279,7 @@ const desktopNavItems = navItems.filter(
 							height="1412"
 							loading="lazy"
 							decoding="async"
+							draggable="false"
 							class="w-full h-auto block"
 						/>
 					</div>
@@ -1332,7 +1333,7 @@ const desktopNavItems = navItems.filter(
 				</div>
 				<span class="text-[0.72rem] text-(--ep-muted) hidden sm:inline">Geser gambar saat diperbesar</span>
 			</div>
-			<div class="p-3 md:p-4 overflow-auto flex-1">
+			<div class="p-3 md:p-4 overflow-auto flex-1" data-bg-pan-viewport>
 				<div id="bg-zoom-stage-full" class="bg-lightbox-stage">
 					<div class="bg-map-canvas">
 						<img
@@ -1342,6 +1343,7 @@ const desktopNavItems = navItems.filter(
 							height="3111"
 							loading="lazy"
 							decoding="async"
+							draggable="false"
 							class="w-full h-auto block"
 						/>
 					</div>
@@ -1504,7 +1506,17 @@ const desktopNavItems = navItems.filter(
 			var setZoomLevel = function (targetId, level) {
 				var stage = document.getElementById(targetId);
 				if (stage) {
-					stage.style.width = level === "100" ? "100%" : level + "%";
+					var isZoomed = level !== "100";
+					stage.style.width = isZoomed ? level + "%" : "100%";
+					var viewport = stage.closest("[data-bg-pan-viewport]");
+					if (viewport) {
+						viewport.classList.toggle("is-zoomed", isZoomed);
+						if (!isZoomed) {
+							viewport.classList.remove("is-dragging");
+							viewport.scrollLeft = 0;
+							viewport.scrollTop = 0;
+						}
+					}
 				}
 				document
 					.querySelectorAll('[data-bg-zoom-target="' + targetId + '"]')
@@ -1513,6 +1525,55 @@ const desktopNavItems = navItems.filter(
 						btn.setAttribute("aria-pressed", String(active));
 					});
 			};
+
+			document
+				.querySelectorAll("[data-bg-pan-viewport]")
+				.forEach(function (viewport) {
+					var dragging = false;
+					var startX = 0;
+					var startY = 0;
+					var startLeft = 0;
+					var startTop = 0;
+
+					var stopDrag = function (e) {
+						if (!dragging) return;
+						dragging = false;
+						viewport.classList.remove("is-dragging");
+						if (
+							e &&
+							typeof e.pointerId === "number" &&
+							viewport.hasPointerCapture(e.pointerId)
+						) {
+							viewport.releasePointerCapture(e.pointerId);
+						}
+					};
+
+					viewport.addEventListener("pointerdown", function (e) {
+						if (e.pointerType !== "mouse" || e.button !== 0) return;
+						if (e.target && e.target.closest("a, button")) return;
+						var canScroll =
+							viewport.scrollWidth > viewport.clientWidth ||
+							viewport.scrollHeight > viewport.clientHeight;
+						if (!canScroll) return;
+						dragging = true;
+						startX = e.clientX;
+						startY = e.clientY;
+						startLeft = viewport.scrollLeft;
+						startTop = viewport.scrollTop;
+						viewport.classList.add("is-dragging");
+						viewport.setPointerCapture(e.pointerId);
+						e.preventDefault();
+					});
+
+					viewport.addEventListener("pointermove", function (e) {
+						if (!dragging) return;
+						viewport.scrollLeft = startLeft - (e.clientX - startX);
+						viewport.scrollTop = startTop - (e.clientY - startY);
+					});
+
+					viewport.addEventListener("pointerup", stopDrag);
+					viewport.addEventListener("pointercancel", stopDrag);
+				});
 
 			document.querySelectorAll("[data-bg-zoom-target]").forEach(function (btn) {
 				btn.addEventListener("click", function () {
