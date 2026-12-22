@@ -410,12 +410,12 @@ registrations:
     rulesUrl: ''
   - title: Community Booth Registration
     category: Booth Registration
-    status: tba
-    deadline: ''
-    fee: ''
+    status: open
+    deadline: 2027-01-11
+    fee: Gratis (opsi donasi)
     prizePool: ''
-    description: Mau buka booth komunitas, kumpul bareng sesama fandom, atau bikin aktivitas seru? Info pendaftaran segera dibuka!
-    formUrl: ''
+    description: Mau buka booth komunitas, kumpul bareng sesama fandom, atau bikin aktivitas seru? Cek panduan booth lalu daftar melalui formulir resmi!
+    formUrl: https://docs.google.com/forms/d/e/1FAIpQLSewAWq0FtW8pi9SEwBcxQ60y2RZU-LTHPvf_WOOOrSGcKz2dA/viewform?usp=publish-editor
     rulesUrl: /2.5D-Fanstage/booth/
   - title: Community & Media Partner Registration
     category: Partner Registration
@@ -428,12 +428,12 @@ registrations:
     rulesUrl: /2.5D-Fanstage/media-partner/
   - title: Circle Booth Registration
     category: Booth Registration
-    status: tba
-    deadline: ''
-    fee: ''
+    status: open
+    deadline: 2027-01-11
+    fee: Half Rp 150k/250k | Full Rp 200k/350k
     prizePool: ''
-    description: Mau buka booth buat jualan fanmerch, art print, doujin, atau karya orisinal bareng circle kamu? Info pendaftaran segera dibuka!
-    formUrl: ''
+    description: Mau buka booth buat jualan fanmerch, art print, doujin, atau karya orisinal bareng circle kamu? Cek panduan booth lalu daftar melalui formulir resmi!
+    formUrl: https://docs.google.com/forms/d/e/1FAIpQLSenWcCyqnl_pJe-U91NzLGDv01HGTOdV8viZk-ZDQdZnZNM_g/viewform?usp=publish-editor
     rulesUrl: /2.5D-Fanstage/booth/
   - title: VocaRibut MV Contribution
     category: Vocaloid Tribute
