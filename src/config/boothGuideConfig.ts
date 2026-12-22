@@ -1,5 +1,6 @@
 import type {
 	BoothAreaNote,
+	BoothAreaPhoto,
 	BoothCurationStep,
 	BoothFaqItem,
 	BoothGuideConfig,
@@ -206,6 +207,40 @@ const defaultRuleGroups: BoothRuleGroup[] = [
 	},
 ];
 
+const defaultAreaPhotos: BoothAreaPhoto[] = [
+	{
+		image: "/assets/images/booth/2.5d-fanstage/foto-area-saung-b-1.webp",
+		caption:
+			"Tampak keseluruhan Saung B: lantai datar untuk area B dan elevated deck di pinggir kolam untuk area A.",
+	},
+	{
+		image: "/assets/images/booth/2.5d-fanstage/foto-area-saung-b-2.webp",
+		caption:
+			"Beda tinggi elevated deck (kanan) dibanding lantai datar (kiri) terlihat dari arah depan.",
+	},
+	{
+		image: "/assets/images/booth/2.5d-fanstage/foto-area-saung-b-3.webp",
+		caption:
+			"Sudut pandang dari atas elevated deck (deretan A) menghadap ke ujung belakang dan area kolam terbuka.",
+	},
+];
+
+const normalizeAreaPhotos = (items: unknown): BoothAreaPhoto[] => {
+	if (!Array.isArray(items)) return defaultAreaPhotos;
+	return items
+		.map((item): BoothAreaPhoto | null => {
+			if (!item || typeof item !== "object") return null;
+			const photo = item as Partial<BoothAreaPhoto>;
+			const image = (photo.image || "").trim();
+			if (!image) return null;
+			return {
+				image,
+				caption: (photo.caption || "").trim(),
+			};
+		})
+		.filter((p): p is BoothAreaPhoto => p !== null);
+};
+
 const normalizeAreaNotes = (items: unknown): BoothAreaNote[] => {
 	if (!Array.isArray(items)) return defaultAreaNotes;
 	const parsed = items
@@ -382,6 +417,8 @@ export const boothGuideConfig: BoothGuideConfig = {
 	fullVenueMapPdfUrl:
 		(raw?.fullVenueMapPdfUrl || "").trim() ||
 		"/assets/images/booth/2.5d-fanstage/denah-venue-bhumi-kiwari.pdf",
+	areaPhotosTitle: (raw?.areaPhotosTitle || "").trim() || "Foto Area Saung B",
+	areaPhotos: normalizeAreaPhotos(raw?.areaPhotos),
 	slotStatusTitle: (raw?.slotStatusTitle || "").trim() || "Status Slot Saung B",
 	slotStatusIntro:
 		(raw?.slotStatusIntro || "").trim() ||

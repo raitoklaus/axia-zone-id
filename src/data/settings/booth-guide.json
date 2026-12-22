@@ -30,6 +30,21 @@
 	"fullVenueMapDescription": "Denah lengkap area Bhumi Kiwari dari Jl. Dr. Djunjunan, lengkap dengan posisi kolam, mushola, toilet, panggung utama, dan area booth.",
 	"fullVenueMapImage": "/assets/images/booth/2.5d-fanstage/denah-venue-bhumi-kiwari.webp",
 	"fullVenueMapPdfUrl": "/assets/images/booth/2.5d-fanstage/denah-venue-bhumi-kiwari.pdf",
+	"areaPhotosTitle": "Foto Area Saung B",
+	"areaPhotos": [
+		{
+			"image": "/assets/images/booth/2.5d-fanstage/foto-area-saung-b-1.webp",
+			"caption": "Tampak keseluruhan Saung B: lantai datar untuk area B dan elevated deck di pinggir kolam untuk area A."
+		},
+		{
+			"image": "/assets/images/booth/2.5d-fanstage/foto-area-saung-b-2.webp",
+			"caption": "Beda tinggi elevated deck (kanan) dibanding lantai datar (kiri) dilihat dari depan."
+		},
+		{
+			"image": "/assets/images/booth/2.5d-fanstage/foto-area-saung-b-3.webp",
+			"caption": "Sudut dari atas elevated deck (deretan A) ke arah ujung belakang dan sisi kolam yang terbuka."
+		}
+	],
 	"slotStatusTitle": "Status Slot Saung B",
 	"slotStatusIntro": "Tiap kode area = 1 meja panjang. Kalau meja dipakai buat Half Table, otomatis terbagi jadi -A (kiri) dan -B (kanan).",
 	"slotStatusUpdatedLabel": "Rutin diupdate panitia",

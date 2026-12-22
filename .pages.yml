@@ -1587,6 +1587,14 @@ content:
       - { name: fullVenueMapDescription, label: Full Venue Map Description, type: text }
       - { name: fullVenueMapImage, label: Full Venue Map Image, type: image }
       - { name: fullVenueMapPdfUrl, label: Full Venue Map PDF Path or URL, type: string }
+      - { name: areaPhotosTitle, label: Area Photos Title, type: string }
+      - name: areaPhotos
+        label: Real Saung B Area Photos
+        type: object
+        list: true
+        fields:
+          - { name: image, label: Area Photo, type: image, required: true }
+          - { name: caption, label: Caption, type: string }
       - { name: slotStatusTitle, label: Slot Status Title, type: string }
       - { name: slotStatusIntro, label: Slot Status Intro, type: text }
       - { name: slotStatusUpdatedLabel, label: Slot Status Updated Label, type: string }

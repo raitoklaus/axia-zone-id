@@ -181,6 +181,27 @@
 	overflow: hidden;
 }
 
+.bg-area-photo-btn {
+	display: block;
+	width: 100%;
+	padding: 0;
+	border: 1px solid var(--ep-border);
+	border-radius: 0.65rem;
+	overflow: hidden;
+	background: transparent;
+	cursor: pointer;
+	transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.bg-area-photo-btn:hover {
+	border-color: var(--ep-accent);
+}
+
+.bg-area-photo-btn:focus-visible {
+	outline: 2px solid var(--ep-accent);
+	outline-offset: 2px;
+}
+
 /* Compact CAD Legend */
 .bg-map-legend {
 	display: flex;

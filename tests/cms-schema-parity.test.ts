@@ -908,6 +908,8 @@ test("boothGuide is configured with matching fields in Sveltia CMS, Pages CMS, a
 		"boothMapImage",
 		"fullVenueMapImage",
 		"boothAreaNotes",
+		"areaPhotosTitle",
+		"areaPhotos",
 		"slotStatusTitle",
 		"boothSlots",
 		"packages",
@@ -937,6 +939,8 @@ test("boothGuide is configured with matching fields in Sveltia CMS, Pages CMS, a
 		),
 	) as Record<string, unknown>;
 	assert.equal(rawJson.editionSlug, "2.5D-Fanstage");
+	assert.equal(Array.isArray(rawJson.areaPhotos), true);
+	assert.equal((rawJson.areaPhotos as unknown[]).length, 3);
 	assert.equal(Array.isArray(rawJson.boothSlots), true);
 	assert.equal((rawJson.boothSlots as unknown[]).length, 10);
 	assert.equal(Array.isArray(rawJson.packages), true);

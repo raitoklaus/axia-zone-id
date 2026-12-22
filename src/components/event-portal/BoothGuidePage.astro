@@ -562,6 +562,52 @@ const desktopNavItems = navItems.filter(
 							</div>
 						</details>
 
+						<!-- Real Saung B Area Photos -->
+						{guide.areaPhotos.length > 0 && (
+							<div class="axia-sekai-card p-4 sm:p-5 flex flex-col gap-3">
+								<div>
+									<h3 class="ep-heading-font text-base sm:text-lg font-extrabold text-(--ep-ink) m-0">
+										{guide.areaPhotosTitle}
+									</h3>
+									<p class="text-xs sm:text-sm text-(--ep-muted) mt-0.5 mb-0 leading-snug">
+										Gambaran asli area Saung B Bhumi Kiwari. Klik foto buat perbesar.
+									</p>
+								</div>
+
+								<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+									{guide.areaPhotos.map((photo, idx) => {
+										const photoSrc = resolveAsset(photo.image);
+										return (
+											<figure class="m-0 flex flex-col gap-1.5">
+												<button
+													type="button"
+													data-bg-photo-src={photoSrc}
+													data-bg-photo-caption={photo.caption}
+													aria-label={`Perbesar foto area ${idx + 1}: ${photo.caption || guide.areaPhotosTitle}`}
+													class="bg-area-photo-btn"
+												>
+													<img
+														src={photoSrc}
+														alt={photo.caption || `${guide.areaPhotosTitle} ${idx + 1}`}
+														width="1600"
+														height="900"
+														loading="lazy"
+														decoding="async"
+														class="w-full aspect-video object-cover block"
+													/>
+												</button>
+												{photo.caption && (
+													<figcaption class="text-xs text-(--ep-muted) leading-snug">
+														{photo.caption}
+													</figcaption>
+												)}
+											</figure>
+										);
+									})}
+								</div>
+							</div>
+						)}
+
 						<!-- Compact Slot Status Grid grouped by zone -->
 						{slotGroups.length > 0 && (
 							<div id="status-slot" class="axia-sekai-card p-4 sm:p-5 flex flex-col gap-3">
@@ -1312,6 +1358,52 @@ const desktopNavItems = navItems.filter(
 		</dialog>
 	)}
 
+	<!-- Shared Lightbox Dialog 3: Real Area Photo -->
+	<dialog
+		id="bg-photo-dialog"
+		closedby="any"
+		aria-labelledby="bg-photo-dialog-title"
+		class="ep-dialog w-full"
+	>
+		<div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-(--ep-border)">
+			<h2 id="bg-photo-dialog-title" class="text-base font-bold m-0 text-(--ep-ink) ep-heading-font truncate">
+				{guide.areaPhotosTitle}
+			</h2>
+			<form method="dialog">
+				<button
+					type="submit"
+					aria-label={`Tutup tampilan penuh ${guide.areaPhotosTitle}`}
+					class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full border border-(--ep-border) bg-transparent text-(--ep-ink)"
+				>
+					<Icon name="material-symbols:close-rounded" class="text-xl" aria-hidden="true" />
+				</button>
+			</form>
+		</div>
+		<div class="p-3 md:p-4 overflow-auto flex-1">
+			<img
+				id="bg-photo-dialog-img"
+				src=""
+				alt=""
+				width="1600"
+				height="900"
+				class="w-full h-auto rounded-lg border border-(--ep-border) block"
+			/>
+			<div class="flex flex-wrap items-center justify-between gap-3 mt-3">
+				<p id="bg-photo-dialog-caption" class="text-xs sm:text-sm text-(--ep-muted) m-0"></p>
+				<a
+					id="bg-photo-dialog-link"
+					href="#"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="ep-btn-outline text-xs py-2 px-4 min-h-[40px]"
+				>
+					<Icon name="material-symbols:open-in-new-rounded" class="text-base" aria-hidden="true" />
+					<span>Buka Gambar Asli</span>
+				</a>
+			</div>
+		</div>
+	</dialog>
+
 	<script is:inline>
 		(function () {
 			var header = document.getElementById("bg-sticky-header");
@@ -1419,6 +1511,30 @@ const desktopNavItems = navItems.filter(
 					var dlg = id ? document.getElementById(id) : null;
 					if (dlg instanceof HTMLDialogElement && !dlg.open) {
 						dlg.showModal();
+					}
+				});
+			});
+
+			var photoDialog = document.getElementById("bg-photo-dialog");
+			var photoImg = document.getElementById("bg-photo-dialog-img");
+			var photoCaption = document.getElementById("bg-photo-dialog-caption");
+			var photoLink = document.getElementById("bg-photo-dialog-link");
+			document.querySelectorAll("[data-bg-photo-src]").forEach(function (btn) {
+				btn.addEventListener("click", function () {
+					var src = btn.getAttribute("data-bg-photo-src") || "";
+					var caption = btn.getAttribute("data-bg-photo-caption") || "";
+					if (photoImg instanceof HTMLImageElement) {
+						photoImg.src = src;
+						photoImg.alt = caption || "Foto area Saung B";
+					}
+					if (photoCaption) {
+						photoCaption.textContent = caption;
+					}
+					if (photoLink instanceof HTMLAnchorElement) {
+						photoLink.href = src || "#";
+					}
+					if (photoDialog instanceof HTMLDialogElement && !photoDialog.open) {
+						photoDialog.showModal();
 					}
 				});
 			});

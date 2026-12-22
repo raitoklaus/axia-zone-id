@@ -3,6 +3,11 @@ export type BoothAreaNote = {
 	description: string;
 };
 
+export type BoothAreaPhoto = {
+	image: string;
+	caption: string;
+};
+
 export type BoothPackageRow = {
 	name: string;
 	price1Day: string;
@@ -76,6 +81,8 @@ export type BoothGuideConfig = {
 	fullVenueMapDescription: string;
 	fullVenueMapImage: string;
 	fullVenueMapPdfUrl: string;
+	areaPhotosTitle: string;
+	areaPhotos: BoothAreaPhoto[];
 	slotStatusTitle: string;
 	slotStatusIntro: string;
 	slotStatusUpdatedLabel: string;

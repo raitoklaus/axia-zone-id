@@ -1494,6 +1494,15 @@ collections:
           - { label: "Full Venue Map Description", name: "fullVenueMapDescription", widget: "text", required: false }
           - { label: "Full Venue Map Image", name: "fullVenueMapImage", widget: "image", required: false }
           - { label: "Full Venue Map PDF Path or URL", name: "fullVenueMapPdfUrl", widget: "string", required: false }
+          - { label: "Area Photos Title", name: "areaPhotosTitle", widget: "string", required: false }
+          - label: "Real Saung B Area Photos"
+            name: "areaPhotos"
+            widget: "list"
+            required: false
+            summary: "{{fields.caption}}"
+            fields:
+              - { label: "Area Photo", name: "image", widget: "image", required: true }
+              - { label: "Caption", name: "caption", widget: "string", required: false }
           - { label: "Slot Status Title", name: "slotStatusTitle", widget: "string", required: false }
           - { label: "Slot Status Intro", name: "slotStatusIntro", widget: "text", required: false }
           - { label: "Slot Status Updated Label", name: "slotStatusUpdatedLabel", widget: "string", required: false }
