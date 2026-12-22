@@ -1654,8 +1654,10 @@ content:
       - { name: tableElectricityTitle, label: Table & Electricity Note Title, type: string }
       - { name: tableElectricityText, label: Table & Electricity Note Text, type: text }
       - { name: wireframeIntro, label: Desk Wireframe Intro, type: text }
-      - { name: deskPhotoImage, label: Real Desk Photo (Optional), type: image }
-      - { name: deskPhotoCaption, label: Real Desk Photo Caption, type: string }
+      - { name: deskPhotoImage, label: Real Desk Photo 1 (Optional), type: image }
+      - { name: deskPhotoCaption, label: Real Desk Photo 1 Caption, type: string }
+      - { name: deskPhotoImage2, label: Real Desk Photo 2 (Optional), type: image }
+      - { name: deskPhotoCaption2, label: Real Desk Photo 2 Caption, type: string }
       - { name: fullTableWidthLabel, label: Full Table Width Label, type: string }
       - { name: halfTableWidthLabel, label: Half Table Width Label, type: string }
       - { name: tableDepthLabel, label: Table Depth Label, type: string }

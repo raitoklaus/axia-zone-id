@@ -1544,8 +1544,10 @@ collections:
           - { label: "Table & Electricity Note Title", name: "tableElectricityTitle", widget: "string", required: false }
           - { label: "Table & Electricity Note Text", name: "tableElectricityText", widget: "text", required: false }
           - { label: "Desk Wireframe Intro", name: "wireframeIntro", widget: "text", required: false }
-          - { label: "Real Desk Photo (Optional)", name: "deskPhotoImage", widget: "image", required: false, hint: "Optional photo of the real table once available. Leave blank to show only the SVG schematic." }
-          - { label: "Real Desk Photo Caption", name: "deskPhotoCaption", widget: "string", required: false }
+          - { label: "Real Desk Photo 1 (Optional)", name: "deskPhotoImage", widget: "image", required: false, hint: "Optional photo of the real table. Leave blank to hide." }
+          - { label: "Real Desk Photo 1 Caption", name: "deskPhotoCaption", widget: "string", required: false }
+          - { label: "Real Desk Photo 2 (Optional)", name: "deskPhotoImage2", widget: "image", required: false, hint: "Optional second photo of the real table." }
+          - { label: "Real Desk Photo 2 Caption", name: "deskPhotoCaption2", widget: "string", required: false }
           - { label: "Full Table Width Label", name: "fullTableWidthLabel", widget: "string", required: false }
           - { label: "Half Table Width Label", name: "halfTableWidthLabel", widget: "string", required: false }
           - { label: "Table Depth Label", name: "tableDepthLabel", widget: "string", required: false }

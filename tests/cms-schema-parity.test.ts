@@ -914,6 +914,7 @@ test("boothGuide is configured with matching fields in Sveltia CMS, Pages CMS, a
 		"boothSlots",
 		"packages",
 		"deskPhotoImage",
+		"deskPhotoImage2",
 		"curationSteps",
 		"logisticsTitle",
 		"logisticsItems",

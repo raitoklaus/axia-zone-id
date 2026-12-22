@@ -38,7 +38,7 @@ const defaultPackages: BoothPackageRow[] = [
 		price1Day: "Rp 150.000",
 		price2Days: "Rp 250.000",
 		dp50: "Rp 75.000 (1 hari) / Rp 125.000 (2 hari)",
-		tableSpec: "1/2 meja panjang (berbagi), 2 kursi",
+		tableSpec: "1/2 meja panjang (120 x 120 cm, berbagi), 2 kursi",
 		freepass: "2 freepass",
 		extras: "Tanpa taplak meja",
 	},
@@ -47,7 +47,7 @@ const defaultPackages: BoothPackageRow[] = [
 		price1Day: "Rp 200.000",
 		price2Days: "Rp 350.000",
 		dp50: "Rp 100.000 (1 hari) / Rp 175.000 (2 hari)",
-		tableSpec: "1 meja panjang penuh, 4 kursi",
+		tableSpec: "1 meja panjang penuh (240 x 120 cm), 4 kursi",
 		freepass: "4 freepass",
 		extras: "Tanpa taplak meja",
 	},
@@ -56,7 +56,7 @@ const defaultPackages: BoothPackageRow[] = [
 		price1Day: "Gratis (opsi donasi)",
 		price2Days: "Gratis (opsi donasi)",
 		dp50: "Tanpa DP (opsi donasi sukarela)",
-		tableSpec: "1 meja panjang penuh, 4 kursi",
+		tableSpec: "1 meja panjang penuh (240 x 120 cm), 4 kursi",
 		freepass: "3 freepass (menyesuaikan hari hadir; prioritas 2 hari)",
 		extras: "Tanpa taplak meja",
 	},
@@ -428,7 +428,7 @@ export const boothGuideConfig: BoothGuideConfig = {
 	boothSlots: normalizeBoothSlots(raw?.boothSlots),
 	packagesIntro:
 		(raw?.packagesIntro || "").trim() ||
-		"Spesifikasi meja panjang food court kapasitas 4 orang.",
+		"Kita pakai meja panjang food court Bhumi Kiwari ukuran 240 x 120 cm. Circle bisa pilih setengah meja (120 x 120 cm) atau meja penuh, sedangkan Komunitas dapat satu meja penuh.",
 	packages: normalizePackages(raw?.packages),
 	communityDonationTitle:
 		(raw?.communityDonationTitle || "").trim() ||
@@ -446,14 +446,14 @@ export const boothGuideConfig: BoothGuideConfig = {
 		"Perbandingan ruang meja dan posisi kursi Full Table dan Half Table.",
 	deskPhotoImage: (raw?.deskPhotoImage || "").trim(),
 	deskPhotoCaption: (raw?.deskPhotoCaption || "").trim(),
-	fullTableWidthLabel:
-		(raw?.fullTableWidthLabel || "").trim() || "±120 cm (estimasi)",
-	halfTableWidthLabel:
-		(raw?.halfTableWidthLabel || "").trim() || "±60 cm (estimasi)",
-	tableDepthLabel: (raw?.tableDepthLabel || "").trim() || "±70 cm (est.)",
+	deskPhotoImage2: (raw?.deskPhotoImage2 || "").trim(),
+	deskPhotoCaption2: (raw?.deskPhotoCaption2 || "").trim(),
+	fullTableWidthLabel: (raw?.fullTableWidthLabel || "").trim() || "240 cm",
+	halfTableWidthLabel: (raw?.halfTableWidthLabel || "").trim() || "120 cm",
+	tableDepthLabel: (raw?.tableDepthLabel || "").trim() || "120 cm",
 	wireframeFootnote:
 		(raw?.wireframeFootnote || "").trim() ||
-		"Gambar di atas masih sketsa perkiraan dari meja makan 4 orang.",
+		"Acuan ukuran meja panjang food court Bhumi Kiwari: 240 x 120 cm untuk Full Table, dan 120 x 120 cm per peserta untuk Half Table (-A kiri / -B kanan).",
 	curationIntro:
 		(raw?.curationIntro || "").trim() ||
 		"Alur daftar sampai kunci slot jalan bertahap.",

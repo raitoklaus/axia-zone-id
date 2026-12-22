@@ -14,42 +14,70 @@ interface Props {
 	footnote?: string;
 	deskPhotoImage?: string;
 	deskPhotoCaption?: string;
+	deskPhotoImage2?: string;
+	deskPhotoCaption2?: string;
 }
 
 const {
-	fullTableWidthLabel = "±120 cm (estimasi)",
-	halfTableWidthLabel = "±60 cm (estimasi)",
-	tableDepthLabel = "±70 cm (est.)",
-	footnote = "Gambar di atas masih sketsa perkiraan dari meja makan 4 orang. Foto asli dan ukuran pasti dalam cm bakal kita update setelah diukur langsung di Bhumi Kiwari.",
+	fullTableWidthLabel = "240 cm",
+	halfTableWidthLabel = "120 cm",
+	tableDepthLabel = "120 cm",
+	footnote = "Acuan ukuran meja panjang food court Bhumi Kiwari: 240 x 120 cm untuk Full Table, dan 120 x 120 cm per peserta untuk Half Table (-A kiri / -B kanan).",
 	deskPhotoImage = "",
 	deskPhotoCaption = "",
+	deskPhotoImage2 = "",
+	deskPhotoCaption2 = "",
 } = Astro.props;
 
-const cleanPhoto = (deskPhotoImage || "").trim();
-const resolvedPhoto = cleanPhoto
-	? cleanPhoto.startsWith("/")
-		? url(cleanPhoto)
-		: cleanPhoto
-	: "";
+const resolvePhoto = (raw: string): string => {
+	const clean = (raw || "").trim();
+	if (!clean) return "";
+	return clean.startsWith("/") ? url(clean) : clean;
+};
+
+const deskPhotos = [
+	{
+		src: resolvePhoto(deskPhotoImage),
+		caption: (deskPhotoCaption || "").trim(),
+	},
+	{
+		src: resolvePhoto(deskPhotoImage2),
+		caption: (deskPhotoCaption2 || "").trim(),
+	},
+].filter((p) => Boolean(p.src));
 ---
 
-{resolvedPhoto && (
-	<figure class="axia-sekai-card p-4 sm:p-5 m-0 mb-5 flex flex-col gap-2.5">
-		<img
-			src={resolvedPhoto}
-			alt={deskPhotoCaption || "Foto meja booth asli"}
-			width="1200"
-			height="800"
-			loading="lazy"
-			decoding="async"
-			class="w-full max-h-[28rem] object-cover rounded-xl border border-(--ep-border) block"
-		/>
-		{deskPhotoCaption && (
-			<figcaption class="text-xs text-(--ep-muted) m-0">
-				{deskPhotoCaption}
-			</figcaption>
-		)}
-	</figure>
+{deskPhotos.length > 0 && (
+	<div class="axia-sekai-card p-4 sm:p-5 flex flex-col gap-3">
+		<div class={`grid gap-3 ${deskPhotos.length > 1 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
+			{deskPhotos.map((photo, idx) => (
+				<figure class="m-0 flex flex-col gap-1.5">
+					<button
+						type="button"
+						data-bg-photo-src={photo.src}
+						data-bg-photo-caption={photo.caption || `Foto meja booth ${idx + 1}`}
+						aria-label={`Perbesar foto meja booth ${idx + 1}: ${photo.caption || "Meja panjang Bhumi Kiwari"}`}
+						class="bg-area-photo-btn"
+					>
+						<img
+							src={photo.src}
+							alt={photo.caption || `Foto meja booth asli ${idx + 1}`}
+							width="1600"
+							height="900"
+							loading="lazy"
+							decoding="async"
+							class="w-full aspect-video object-cover block"
+						/>
+					</button>
+					{photo.caption && (
+						<figcaption class="text-xs text-(--ep-muted) m-0 leading-snug">
+							{photo.caption}
+						</figcaption>
+					)}
+				</figure>
+			))}
+		</div>
+	</div>
 )}
 
 <div class="grid gap-5 md:grid-cols-2">
@@ -88,11 +116,11 @@ const resolvedPhoto = cleanPhoto
 					Area Penjaga Booth
 				</text>
 
-				<!-- 4 Chairs -->
-				<rect x="135" y="34" width="48" height="22" rx="4" fill="var(--wf-chair-fill)" stroke="var(--wf-table-stroke)" stroke-width="1.5" />
-				<rect x="277" y="34" width="48" height="22" rx="4" fill="var(--wf-chair-fill)" stroke="var(--wf-table-stroke)" stroke-width="1.5" />
-				<rect x="34" y="110" width="22" height="48" rx="4" fill="var(--wf-chair-fill)" stroke="var(--wf-table-stroke)" stroke-width="1.5" />
-				<rect x="404" y="110" width="22" height="48" rx="4" fill="var(--wf-chair-fill)" stroke="var(--wf-table-stroke)" stroke-width="1.5" />
+				<!-- 4 Chairs along back edge (matches real Bhumi Kiwari table) -->
+				<rect x="92" y="34" width="46" height="22" rx="4" fill="var(--wf-chair-fill)" stroke="var(--wf-table-stroke)" stroke-width="1.5" />
+				<rect x="166" y="34" width="46" height="22" rx="4" fill="var(--wf-chair-fill)" stroke="var(--wf-table-stroke)" stroke-width="1.5" />
+				<rect x="248" y="34" width="46" height="22" rx="4" fill="var(--wf-chair-fill)" stroke="var(--wf-table-stroke)" stroke-width="1.5" />
+				<rect x="322" y="34" width="46" height="22" rx="4" fill="var(--wf-chair-fill)" stroke="var(--wf-table-stroke)" stroke-width="1.5" />
 
 				<!-- Width Dimension Line (Top of table) -->
 				<line x1="80" y1="70" x2="380" y2="70" stroke="var(--wf-line)" stroke-width="1.25" />
@@ -179,11 +207,11 @@ const resolvedPhoto = cleanPhoto
 					Penjaga Sisi -B (Kanan)
 				</text>
 
-				<!-- 2 Active Chairs (Left half) + 2 Muted Chairs (Right half) -->
-				<rect x="115" y="34" width="46" height="22" rx="4" fill="var(--wf-active-fill)" stroke="var(--wf-active-stroke)" stroke-width="1.6" />
-				<rect x="34" y="110" width="22" height="48" rx="4" fill="var(--wf-active-fill)" stroke="var(--wf-active-stroke)" stroke-width="1.6" />
-				<rect x="299" y="34" width="46" height="22" rx="4" fill="var(--wf-inactive-fill)" stroke="var(--wf-inactive-stroke)" stroke-width="1.2" stroke-dasharray="3 2" />
-				<rect x="404" y="110" width="22" height="48" rx="4" fill="var(--wf-inactive-fill)" stroke="var(--wf-inactive-stroke)" stroke-width="1.2" stroke-dasharray="3 2" />
+				<!-- 2 Active Chairs (Left half -A) + 2 Muted Chairs (Right half -B) along back edge -->
+				<rect x="92" y="34" width="46" height="22" rx="4" fill="var(--wf-active-fill)" stroke="var(--wf-active-stroke)" stroke-width="1.6" />
+				<rect x="166" y="34" width="46" height="22" rx="4" fill="var(--wf-active-fill)" stroke="var(--wf-active-stroke)" stroke-width="1.6" />
+				<rect x="248" y="34" width="46" height="22" rx="4" fill="var(--wf-inactive-fill)" stroke="var(--wf-inactive-stroke)" stroke-width="1.2" stroke-dasharray="3 2" />
+				<rect x="322" y="34" width="46" height="22" rx="4" fill="var(--wf-inactive-fill)" stroke="var(--wf-inactive-stroke)" stroke-width="1.2" stroke-dasharray="3 2" />
 
 				<!-- Half Width Dimension Line -->
 				<line x1="80" y1="70" x2="230" y2="70" stroke="var(--wf-active-stroke)" stroke-width="1.5" />

@@ -200,14 +200,14 @@
 			"elevatedDeck": false
 		}
 	],
-	"packagesIntro": "Kita pakai meja makan panjang kapasitas 4 orang (model food court). Circle bisa pilih setengah meja atau meja penuh, sedangkan Komunitas dapat satu meja penuh.",
+	"packagesIntro": "Kita pakai meja panjang food court Bhumi Kiwari ukuran 240 x 120 cm. Circle bisa pilih setengah meja (120 x 120 cm) atau meja penuh, sedangkan Komunitas dapat satu meja penuh.",
 	"packages": [
 		{
 			"name": "Circle Booth: Half Table",
 			"price1Day": "Rp 150.000",
 			"price2Days": "Rp 250.000",
 			"dp50": "Rp 75.000 (1 hari) / Rp 125.000 (2 hari)",
-			"tableSpec": "1/2 meja panjang (berbagi), 2 kursi",
+			"tableSpec": "1/2 meja panjang (120 x 120 cm, berbagi), 2 kursi",
 			"freepass": "2 freepass",
 			"extras": "Tanpa taplak meja"
 		},
@@ -216,7 +216,7 @@
 			"price1Day": "Rp 200.000",
 			"price2Days": "Rp 350.000",
 			"dp50": "Rp 100.000 (1 hari) / Rp 175.000 (2 hari)",
-			"tableSpec": "1 meja panjang penuh, 4 kursi",
+			"tableSpec": "1 meja panjang penuh (240 x 120 cm), 4 kursi",
 			"freepass": "4 freepass",
 			"extras": "Tanpa taplak meja"
 		},
@@ -225,7 +225,7 @@
 			"price1Day": "Gratis (opsi donasi)",
 			"price2Days": "Gratis (opsi donasi)",
 			"dp50": "Tanpa DP (opsi donasi sukarela)",
-			"tableSpec": "1 meja panjang penuh, 4 kursi",
+			"tableSpec": "1 meja panjang penuh (240 x 120 cm), 4 kursi",
 			"freepass": "3 freepass (menyesuaikan hari hadir; prioritas 2 hari)",
 			"extras": "Tanpa taplak meja"
 		}
@@ -234,13 +234,15 @@
 	"communityDonationText": "Community Booth gratis, boleh ikut 1 hari atau 2 hari (kita prioritaskan yang hadir penuh 2 hari). Kalau mau bantu operasional lewat donasi sukarela, patokannya dari jatah freepass: untuk 2 hari, 3 freepass x Rp 35.000 = Rp 105.000.",
 	"tableElectricityTitle": "Taplak Meja & Listrik",
 	"tableElectricityText": "Meja disediakan polos tanpa taplak, jadi bawa taplak dan rak display sendiri ya. Listrik tersedia di area booth, tapi tetap bawa colokan cabang / roll kabel sendiri.",
-	"wireframeIntro": "Beda ruang meja dan posisi kursi antara Full Table dan Half Table.",
-	"deskPhotoImage": "",
-	"deskPhotoCaption": "Foto meja asli di Saung B Bhumi Kiwari.",
-	"fullTableWidthLabel": "±120 cm (estimasi)",
-	"halfTableWidthLabel": "±60 cm (estimasi)",
-	"tableDepthLabel": "±70 cm (est.)",
-	"wireframeFootnote": "Gambar di atas masih sketsa perkiraan dari meja makan 4 orang. Foto asli dan ukuran pasti dalam cm bakal kita update setelah diukur langsung di Bhumi Kiwari.",
+	"wireframeIntro": "Beda ukuran ruang meja dan posisi kursi antara Full Table (240 x 120 cm) dan Half Table (120 x 120 cm).",
+	"deskPhotoImage": "/assets/images/booth/2.5d-fanstage/foto-meja-saung-b-1.webp",
+	"deskPhotoCaption": "Tampak atas meja panjang Bhumi Kiwari (permukaan putih rangka kayu, ukuran 240 x 120 cm).",
+	"deskPhotoImage2": "/assets/images/booth/2.5d-fanstage/foto-meja-saung-b-2.webp",
+	"deskPhotoCaption2": "Tampak samping meja panjang dengan jajaran 4 kursi di satu sisi.",
+	"fullTableWidthLabel": "240 cm",
+	"halfTableWidthLabel": "120 cm",
+	"tableDepthLabel": "120 cm",
+	"wireframeFootnote": "Acuan ukuran meja panjang food court Bhumi Kiwari: 240 x 120 cm untuk Full Table, dan 120 x 120 cm per peserta untuk Half Table (-A kiri / -B kanan). Klik foto meja di atas buat perbesar.",
 	"curationIntro": "Alur daftar sampai kunci slot jalan bertahap sampai 11 Januari 2027.",
 	"curationSteps": [
 		{

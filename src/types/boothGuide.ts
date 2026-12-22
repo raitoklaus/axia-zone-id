@@ -96,6 +96,8 @@ export type BoothGuideConfig = {
 	wireframeIntro: string;
 	deskPhotoImage: string;
 	deskPhotoCaption: string;
+	deskPhotoImage2: string;
+	deskPhotoCaption2: string;
 	fullTableWidthLabel: string;
 	halfTableWidthLabel: string;
 	tableDepthLabel: string;
