@@ -80,7 +80,7 @@ const getRegUiState = (reg: typeof circleReg, formUrlOverride: string) => {
 		isOpen,
 		description:
 			reg?.description ||
-			"Formulir pendaftaran resmi terhubung dengan halaman utama event.",
+			"Link form pendaftaran nyambung langsung ke halaman utama event.",
 	};
 };
 
@@ -453,7 +453,7 @@ const desktopNavItems = navItems.filter(
 											<ul class="bg-map-legend-grid" role="list">
 												<li class="bg-map-legend-item">
 													<span class="bg-swatch bg-swatch-rain" aria-hidden="true"></span>
-													<span>Arsir merah: area rawan tampias pas hujan deras</span>
+													<span>Arsir merah: area rawan kena hujan pas hujan deras</span>
 												</li>
 												<li class="bg-map-legend-item">
 													<span class="bg-swatch bg-swatch-pillar" aria-hidden="true"></span>
@@ -617,7 +617,7 @@ const desktopNavItems = navItems.filter(
 												)}
 												{group.allRainRisk && (
 													<span class="bg-slot-flag bg-slot-flag--rain">
-														Rawan Tampias
+														Rawan Kena Hujan
 													</span>
 												)}
 											</div>
@@ -705,7 +705,7 @@ const desktopNavItems = navItems.filter(
 																	)}
 																	{showRain && (
 																		<span class="bg-slot-flag bg-slot-flag--rain">
-																			Rawan Tampias
+																			Rawan Kena Hujan
 																		</span>
 																	)}
 																	{slot.note && (
@@ -724,7 +724,7 @@ const desktopNavItems = navItems.filter(
 								</div>
 
 								<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-(--ep-border) text-[0.72rem] text-(--ep-muted)">
-									<span>Semua bay bisa dipakai Circle atau Komunitas kecuali ditandai khusus.</span>
+									<span>Semua slot bisa dipakai Circle atau Komunitas kecuali ada tanda khusus.</span>
 									{guide.slotStatusUpdatedLabel && (
 										<span>{guide.slotStatusUpdatedLabel}</span>
 									)}
@@ -755,7 +755,7 @@ const desktopNavItems = navItems.filter(
 										<th scope="col">DP 50%</th>
 										<th scope="col">Ukuran Meja &amp; Kursi</th>
 										<th scope="col">Jatah Freepass</th>
-										<th scope="col">Kelengkapan</th>
+										<th scope="col">Catatan</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -813,7 +813,7 @@ const desktopNavItems = navItems.filter(
 											<dd class="m-0 text-right text-(--ep-ink)">{pkg.freepass}</dd>
 										</div>
 										<div class="flex items-start justify-between gap-3">
-											<dt class="text-(--ep-muted) font-semibold shrink-0">Kelengkapan</dt>
+											<dt class="text-(--ep-muted) font-semibold shrink-0">Catatan</dt>
 											<dd class="m-0 text-right text-(--ep-ink)">{pkg.extras}</dd>
 										</div>
 									</dl>
@@ -1220,7 +1220,7 @@ const desktopNavItems = navItems.filter(
 				</div>
 				<div class="flex flex-wrap items-center justify-between gap-3 mt-3">
 					<p class="text-xs sm:text-sm text-(--ep-muted) m-0">
-						Arsir merah = area rawan tampias hujan deras. Booth A1-A4 ada di atas elevated deck.
+						Arsir merah = area rawan kena hujan pas hujan deras. Booth A1-A4 ada di atas elevated deck.
 					</p>
 					<a
 						href={saungMapSrc}

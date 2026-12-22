@@ -10,16 +10,16 @@
 	"mapsIntro": "Buka dropdown di bawah buat lihat denah Saung B atau denah venue Bhumi Kiwari. Klik gambarnya buat zoom.",
 	"boothMapTitle": "Denah Area Booth (Saung B)",
 	"boothMapImage": "/assets/images/booth/2.5d-fanstage/denah-saung-b.webp",
-	"rainWarningTitle": "Area Rawan Tampias Hujan (Arsir Merah)",
-	"rainWarningText": "Bagian yang diarsir merah di denah Saung B rawan kena tampias kalau hujan deras, terutama belakang A1-A4 (paling dekat A4), sisi kiri/kanan, dan sudut bawah B1. Siapkan plastik penutup buat jaga merch kamu.",
+	"rainWarningTitle": "Area Rawan Kena Hujan (Arsir Merah)",
+	"rainWarningText": "Bagian yang diarsir merah di denah Saung B rawan kena hujan kalau hujan deras, terutama belakang A1-A4 (paling dekat A4), pinggir kiri/kanan, dan sudut bawah B1. Siapkan plastik penutup buat jaga merch kamu.",
 	"boothAreaNotes": [
 		{
 			"title": "Booth A1-A4 (Elevated Deck)",
-			"description": "Posisinya di dek yang lebih tinggi dari lantai utama. Pengunjung agak kurang leluasa pas mendekat, dan bagian belakangnya (apalagi A4) dekat area arsir merah."
+			"description": "Posisinya di dek yang lebih tinggi dari lantai utama. Pengunjung agak kurang nyaman pas mendekat, dan bagian belakangnya (apalagi A4) dekat area arsir merah."
 		},
 		{
 			"title": "Booth B1-B5",
-			"description": "Di lantai datar sejajar jalur pengunjung. Cuma sudut bawah B1 yang berbatasan dengan arsir merah."
+			"description": "Di lantai datar sejajar jalur pengunjung. Cuma sudut bawah B1 yang dekat sama area arsir merah."
 		},
 		{
 			"title": "Booth X",
@@ -27,12 +27,12 @@
 		}
 	],
 	"fullVenueMapTitle": "Denah Keseluruhan Venue Bhumi Kiwari",
-	"fullVenueMapDescription": "Tata letak area Bhumi Kiwari dari Jl. Dr. Djunjunan, lengkap dengan posisi kolam, mushola, toilet, panggung utama, dan area booth.",
+	"fullVenueMapDescription": "Denah lengkap area Bhumi Kiwari dari Jl. Dr. Djunjunan, lengkap dengan posisi kolam, mushola, toilet, panggung utama, dan area booth.",
 	"fullVenueMapImage": "/assets/images/booth/2.5d-fanstage/denah-venue-bhumi-kiwari.webp",
 	"fullVenueMapPdfUrl": "/assets/images/booth/2.5d-fanstage/denah-venue-bhumi-kiwari.pdf",
 	"slotStatusTitle": "Status Slot Saung B",
 	"slotStatusIntro": "Tiap kode area = 1 meja panjang. Kalau meja dipakai buat Half Table, otomatis terbagi jadi -A (kiri) dan -B (kanan).",
-	"slotStatusUpdatedLabel": "Diupdate berkala oleh panitia",
+	"slotStatusUpdatedLabel": "Rutin diupdate panitia",
 	"boothSlots": [
 		{
 			"code": "A1",
@@ -218,7 +218,7 @@
 	"communityDonationTitle": "Donasi Sukarela Community Booth",
 	"communityDonationText": "Community Booth gratis, boleh ikut 1 hari atau 2 hari (kita prioritaskan yang hadir penuh 2 hari). Kalau mau bantu operasional lewat donasi sukarela, patokannya dari jatah freepass: untuk 2 hari, 3 freepass x Rp 35.000 = Rp 105.000.",
 	"tableElectricityTitle": "Taplak Meja & Listrik",
-	"tableElectricityText": "Meja disediakan polos tanpa taplak, jadi bawa taplak dan rak display sendiri ya. Listrik tersedia di area booth, tapi tetap bawa terminal listrik (colokan ekstensi) sendiri.",
+	"tableElectricityText": "Meja disediakan polos tanpa taplak, jadi bawa taplak dan rak display sendiri ya. Listrik tersedia di area booth, tapi tetap bawa colokan cabang / roll kabel sendiri.",
 	"wireframeIntro": "Beda ruang meja dan posisi kursi antara Full Table dan Half Table.",
 	"deskPhotoImage": "",
 	"deskPhotoCaption": "Foto meja asli di Saung B Bhumi Kiwari.",
@@ -234,7 +234,7 @@
 		},
 		{
 			"title": "Kurasi tiap 7 hari",
-			"description": "Panitia ngecek dan mengkurasi pendaftaran yang masuk secara berkala setiap 7 hari."
+			"description": "Panitia bakal cek dan seleksi pendaftaran yang masuk tiap 7 hari."
 		},
 		{
 			"title": "Kurasi final (11-16 Januari) & pengumuman (17 Januari 2027)",
@@ -249,13 +249,13 @@
 			"description": "Peserta Circle Booth bayar DP 50% buat ngunci slot pilihan. Jadwal pelunasan sisa 50% (atau info donasi sukarela Community Booth) dikasih langsung lewat WhatsApp."
 		}
 	],
-	"logisticsTitle": "Logistik & Operasional Hari-H",
+	"logisticsTitle": "Info Teknis Hari-H",
 	"logisticsIntro": "Catatan soal loading barang, titip barang semalam, parkir, dan aturan penjaga booth di Bhumi Kiwari.",
 	"logisticsItems": [
 		{
 			"title": "Load-in, Setup & Check-in Freepass",
 			"summary": "Dikonfirmasi H-7 via WhatsApp",
-			"detail": "Jam buka loading barang, titik registrasi ulang, dan pembagian freepass bakal dikirim lewat WhatsApp paling lambat H-7 acara.",
+			"detail": "Jam buka loading barang, tempat daftar ulang, dan pembagian freepass bakal dikirim lewat WhatsApp paling lambat H-7 acara.",
 			"icon": "material-symbols:schedule-outline-rounded"
 		},
 		{
@@ -273,7 +273,7 @@
 		{
 			"title": "Parkir & Drop-off",
 			"summary": "Parkir flat Rp 2.000/hari",
-			"detail": "Parkir motor dan mobil ada di dalam area Bhumi Kiwari, tarif flat Rp 2.000 seharian. Arah drop-off barang dari Jl. Dr. Djunjunan bakal dipandu petugas di lokasi.",
+			"detail": "Parkir motor dan mobil ada di dalam area Bhumi Kiwari, tarif flat Rp 2.000 seharian. Buat turunin barang dari arah Jl. Dr. Djunjunan, nanti dibantu arahin petugas di lokasi.",
 			"icon": "material-symbols:local-parking-rounded"
 		},
 		{
@@ -290,19 +290,19 @@
 			"items": [
 				"Barang yang dijual atau dipajang wajib karya orisinal atau fanmade buatan sendiri.",
 				"Dilarang jual bootleg, jiplakan, barang reseller/dropship merch resmi pabrik, dan AI-generated art.",
-				"Konten R-18/NSFW nggak boleh dipajang terbuka. Simpan di balik meja dalam kemasan tertutup & buram, kasih label 18+, dan wajib cek umur pembeli (minimal 18 tahun).",
-				"Jangan bawa materi yang mengandung ujaran kebencian, SARA, atau melanggar hukum.",
+				"Konten R-18/NSFW nggak boleh dipajang terbuka. Simpan di balik meja dalam kemasan tertutup yang nggak tembus pandang, kasih label 18+, dan wajib cek umur pembeli (minimal 18 tahun).",
+				"Jangan bawa konten SARA, hate speech, atau hal yang melanggar hukum.",
 				"Community Booth fokus ke aktivitas komunitas, pameran koleksi, atau kegiatan fandom. Boleh jual merch, tapi khusus merch milik sendiri yang nyambung dengan komunitasnya dan aturannya sama kayak Circle Booth (wajib orisinal/fanmade sendiri, tanpa AI art, bootleg, atau reseller)."
 			]
 		},
 		{
 			"title": "Display, Meja & Listrik",
 			"items": [
-				"Panitia nggak nyediain taplak meja. Bawa taplak, rak display, dan alat transaksi sendiri.",
+				"Panitia nggak nyediain taplak meja. Bawa taplak, rak display, dan keperluan transaksi sendiri.",
 				"Barang dagangan dan display tetap di area meja masing-masing. Peserta Half Table jangan melewati garis tengah meja.",
 				"Jangan taruh barang, standing banner, atau kursi tambahan di jalur jalan pengunjung atau depan pintu darurat.",
-				"Dilarang memaku, mengebor, atau pakai perekat yang ninggalin bekas dan merusak meja/kayu Saung B.",
-				"Listrik tersedia di area booth, tapi bawa colokan ekstensi sendiri dan lapor panitia kalau pakai alat berdaya besar."
+				"Dilarang pakai paku, bor, atau lakban/lem yang ninggalin bekas dan merusak meja/kayu Saung B.",
+				"Listrik tersedia di area booth, tapi bawa colokan cabang / roll kabel sendiri dan lapor panitia kalau pakai alat yang makan listrik besar."
 			]
 		},
 		{
@@ -318,8 +318,8 @@
 		{
 			"title": "Freepass, Pembatalan & Sanksi",
 			"items": [
-				"Freepass cuma buat penjaga booth yang terdaftar (2 buat Half Table, 4 buat Full Table, 3 buat Community Booth) dan nggak boleh diperjualbelikan.",
-				"DP 50% yang sudah masuk nggak bisa dikembalikan kalau kamu batal sepihak, kecuali acara dibatalkan oleh panitia.",
+				"Freepass cuma buat penjaga booth yang terdaftar (2 buat Half Table, 4 buat Full Table, 3 buat Community Booth) dan nggak boleh dijual lagi.",
+				"DP 50% yang sudah masuk nggak bisa dikembalikan kalau kamu batal ikut, kecuali acara dibatalkan oleh panitia.",
 				"Semua penjaga booth wajib ikut tata tertib pengunjung 2.5D Fan Stage dan arahan panitia atau petugas keamanan.",
 				"Kalau ada pelanggaran aturan, panitia berhak menegur, minta display terkait diturunkan, sampai membatalkan slot tanpa refund."
 			]
@@ -338,7 +338,7 @@
 		},
 		{
 			"question": "Apa maksud kode slot -A dan -B?",
-			"answer": "Satu bay di Saung B (A1-A4, B1-B5, X) isinya 1 meja panjang. Kalau meja itu dipakai bareng sama dua peserta Half Table, kodenya pecah jadi -A (sisi kiri) dan -B (sisi kanan)."
+			"answer": "Satu kode di Saung B (A1-A4, B1-B5, X) isinya 1 meja panjang. Kalau meja itu dipakai bareng sama dua peserta Half Table, kodenya pecah jadi -A (sisi kiri) dan -B (sisi kanan)."
 		},
 		{
 			"question": "Kapan bayar DP 50% dan pelunasannya?",
@@ -346,15 +346,15 @@
 		},
 		{
 			"question": "Kalau hujan deras gimana buat area arsir merah?",
-			"answer": "Bagian arsir merah (belakang A1-A4 terutama A4, tepi kiri/kanan, dan sudut bawah B1) rawan kena tampias. Bawa plastik penutup tahan air buat nutup merch dan elektronik."
+			"answer": "Bagian arsir merah (belakang A1-A4 terutama A4, tepi kiri/kanan, dan sudut bawah B1) rawan kena hujan. Bawa plastik penutup tahan air buat nutup merch dan elektronik."
 		},
 		{
 			"question": "Kalau penjaga booth lebih dari jatah freepass?",
 			"answer": "Penjaga tambahan tetap bisa masuk dengan beli tiket pengunjung biasa (Presale atau OTS)."
 		},
 		{
-			"question": "Sudah dapat taplak meja dan colokan ekstensi?",
-			"answer": "Belum. Meja disediakan polos tanpa taplak, jadi bawa taplak dan display sendiri. Colokan listrik ada di area booth, tapi disarankan bawa terminal listrik sendiri."
+			"question": "Sudah dapat taplak meja dan colokan cabang?",
+			"answer": "Belum. Meja disediakan polos tanpa taplak, jadi bawa taplak dan display sendiri. Colokan listrik ada di area booth, tapi disarankan bawa colokan cabang / roll kabel sendiri."
 		}
 	],
 	"registrationIntro": "Link form di bawah nyambung langsung sama halaman utama 2.5D Fan Stage. Tutup tanggal 11 Januari 2027.",
@@ -366,7 +366,7 @@
 	"contactWhatsappUrl": "",
 	"contactWhatsappLabel": "WhatsApp Panitia Booth",
 	"recommendedFandomTitle": "Fandom yang Direkomendasikan",
-	"recommendedFandomIntro": "Fandom-fandom ini bakal tampil dan disorot di panggung 2.5D Fan Stage. Kalau circle atau komunitas kamu punya karya/aktivitas bertema ini, cocok banget buat audiens acara.",
+	"recommendedFandomIntro": "Fandom-fandom ini bakal tampil dan rame di panggung 2.5D Fan Stage. Kalau circle atau komunitas kamu punya karya/aktivitas bertema ini, cocok banget buat pengunjung acara.",
 	"recommendedFandomNote": "Karya orisinal atau fandom 2.5D/ACG lainnya tetap boleh daftar selama lolos kurasi dan ikut aturan booth.",
 	"recommendedFandomsOverride": []
 }

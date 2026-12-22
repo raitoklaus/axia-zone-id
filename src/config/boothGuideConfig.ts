@@ -119,14 +119,14 @@ const defaultBoothSlots: BoothSlotItem[] = [
 	makeDefaultSlot(
 		"A4",
 		"Deretan A",
-		"Elevated deck, tepi belakang rawan tampias",
+		"Elevated deck, tepi belakang rawan kena hujan",
 		true,
 		true,
 	),
 	makeDefaultSlot(
 		"B1",
 		"Deretan B",
-		"Lantai datar, sudut bawah rawan tampias",
+		"Lantai datar, sudut bawah rawan kena hujan",
 		true,
 		false,
 	),
@@ -365,10 +365,10 @@ export const boothGuideConfig: BoothGuideConfig = {
 		"/assets/images/booth/2.5d-fanstage/denah-saung-b.webp",
 	rainWarningTitle:
 		(raw?.rainWarningTitle || "").trim() ||
-		"Peringatan Area Rawan Basah (Arsir Merah)",
+		"Area Rawan Kena Hujan (Arsir Merah)",
 	rainWarningText:
 		(raw?.rainWarningText || "").trim() ||
-		"Penanda garis arsir merah menunjukkan area yang berpotensi basah saat hujan deras.",
+		"Bagian arsir merah rawan kena hujan kalau hujan deras.",
 	boothAreaNotes: normalizeAreaNotes(raw?.boothAreaNotes),
 	fullVenueMapTitle:
 		(raw?.fullVenueMapTitle || "").trim() ||
@@ -387,8 +387,7 @@ export const boothGuideConfig: BoothGuideConfig = {
 		(raw?.slotStatusIntro || "").trim() ||
 		"Tiap kode area = 1 meja panjang. Kalau meja dipakai buat Half Table, otomatis terbagi jadi -A (kiri) dan -B (kanan).",
 	slotStatusUpdatedLabel:
-		(raw?.slotStatusUpdatedLabel || "").trim() ||
-		"Diupdate berkala oleh panitia",
+		(raw?.slotStatusUpdatedLabel || "").trim() || "Rutin diupdate panitia",
 	boothSlots: normalizeBoothSlots(raw?.boothSlots),
 	packagesIntro:
 		(raw?.packagesIntro || "").trim() ||
@@ -404,7 +403,7 @@ export const boothGuideConfig: BoothGuideConfig = {
 		(raw?.tableElectricityTitle || "").trim() || "Kondisi Meja & Akses Listrik",
 	tableElectricityText:
 		(raw?.tableElectricityText || "").trim() ||
-		"Meja tanpa taplak, akses listrik tersedia dengan terminal listrik pribadi.",
+		"Meja tanpa taplak. Listrik tersedia, tapi bawa colokan cabang / roll kabel sendiri.",
 	wireframeIntro:
 		(raw?.wireframeIntro || "").trim() ||
 		"Perbandingan ruang meja dan posisi kursi Full Table dan Half Table.",
@@ -422,8 +421,7 @@ export const boothGuideConfig: BoothGuideConfig = {
 		(raw?.curationIntro || "").trim() ||
 		"Alur daftar sampai kunci slot jalan bertahap.",
 	curationSteps: normalizeCurationSteps(raw?.curationSteps),
-	logisticsTitle:
-		(raw?.logisticsTitle || "").trim() || "Logistik & Operasional Hari-H",
+	logisticsTitle: (raw?.logisticsTitle || "").trim() || "Info Teknis Hari-H",
 	logisticsIntro:
 		(raw?.logisticsIntro || "").trim() ||
 		"Catatan soal loading barang, titip barang semalam, parkir, dan aturan penjaga booth.",
