@@ -1218,12 +1218,11 @@ const desktopNavItems = navItems.filter(
 
 		<PortalFooter
 			brandTitle={d.title}
-			footerNote={d.organizer ? `Presented by ${d.organizer}. ${eventPortalConfig.footerNote}` : eventPortalConfig.footerNote}
-			extraLinks={[
-				{ label: `Halaman Utama ${d.title}`, href: editionHref, external: false },
-				...(d.officialUrl
-					? [{ label: "Official Info", href: d.officialUrl, external: true }]
-					: []),
+			footerNote={d.organizer ? `Presented by ${d.organizer}` : eventPortalConfig.footerNote}
+			links={[
+				{ label: `Halaman Utama ${d.title}`, href: editionHref },
+				{ label: "RPD Request", href: url(`/${slug}/rpd/`) },
+				{ label: "Media Partner", href: url(`/${slug}/media-partner/`) },
 			]}
 		/>
 	</div>

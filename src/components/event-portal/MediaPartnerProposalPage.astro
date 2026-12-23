@@ -814,9 +814,11 @@ const factSheetText =
 
 		<PortalFooter
 			brandTitle={d.title}
-			footerNote={d.organizer ? `Presented by ${d.organizer}. ${eventPortalConfig.footerNote}` : eventPortalConfig.footerNote}
-			extraLinks={[
-				{ label: "Halaman Utama Event", href: editionHref, external: false },
+			footerNote={d.organizer ? `Presented by ${d.organizer}` : eventPortalConfig.footerNote}
+			links={[
+				{ label: `Halaman Utama ${d.title}`, href: editionHref },
+				{ label: "Panduan Booth", href: url(`/${slug}/booth/`) },
+				{ label: "RPD Request", href: url(`/${slug}/rpd/`) },
 			]}
 		/>
 	</div>

@@ -1077,19 +1077,14 @@ const secondaryHeroCtas: HeroActionLink[] = [
 
 		<PortalFooter
 			brandTitle={d.title}
-			footerNote={d.organizer ? `Presented by ${d.organizer}. ${eventPortalConfig.footerNote}` : eventPortalConfig.footerNote}
-			extraLinks={[
+			footerNote={d.organizer ? `Presented by ${d.organizer}` : eventPortalConfig.footerNote}
+			links={[
 				...(boothGuideHref
-					? [{ label: "Panduan Booth", href: boothGuideHref, external: false }]
+					? [{ label: "Panduan Booth", href: boothGuideHref }]
 					: []),
-				...(rpdPageHref
-					? [{ label: "RPD Request", href: rpdPageHref, external: false }]
-					: []),
+				...(rpdPageHref ? [{ label: "RPD Request", href: rpdPageHref }] : []),
 				...(mediaPartnerHref
-					? [{ label: "Media Partner", href: mediaPartnerHref, external: false }]
-					: []),
-				...(d.officialUrl
-					? [{ label: "Official Info", href: d.officialUrl, external: true }]
+					? [{ label: "Media Partner", href: mediaPartnerHref }]
 					: []),
 			]}
 		/>

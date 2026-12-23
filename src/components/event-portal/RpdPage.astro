@@ -509,13 +509,11 @@ const navItems = [
 
 		<PortalFooter
 			brandTitle={d.title}
-			footerNote={d.organizer ? `Presented by ${d.organizer}. ${eventPortalConfig.footerNote}` : eventPortalConfig.footerNote}
-			extraLinks={[
-				{ label: `Halaman Utama ${d.title}`, href: editionHref, external: false },
-				{ label: "Panduan Booth", href: boothHref, external: false },
-				...(d.officialUrl
-					? [{ label: "Official Info", href: d.officialUrl, external: true }]
-					: []),
+			footerNote={d.organizer ? `Presented by ${d.organizer}` : eventPortalConfig.footerNote}
+			links={[
+				{ label: `Halaman Utama ${d.title}`, href: editionHref },
+				{ label: "Panduan Booth", href: boothHref },
+				{ label: "Media Partner", href: url(`/${slug}/media-partner/`) },
 			]}
 		/>
 	</div>
