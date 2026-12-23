@@ -23,6 +23,7 @@ for (const entry of editions) {
 	if (canUseShortRootUrl(entry)) {
 		editionRedirects[`/${slugLower}`] = target;
 		editionRedirects[`/${slugLower}/booth`] = url(`/${canonicalSlug}/booth/`);
+		editionRedirects[`/${slugLower}/rpd`] = url(`/${canonicalSlug}/rpd/`);
 		editionRedirects[`/${slugLower}/media-partner`] = url(
 			`/${canonicalSlug}/media-partner/`,
 		);

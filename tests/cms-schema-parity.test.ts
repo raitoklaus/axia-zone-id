@@ -953,3 +953,50 @@ test("boothGuide is configured with matching fields in Sveltia CMS, Pages CMS, a
 	assert.equal(Array.isArray(rawJson.faq), true);
 	assert.equal((rawJson.faq as unknown[]).length, 7);
 });
+
+test("rpdPage is configured with matching fields in Sveltia CMS, Pages CMS, and JSON data", () => {
+	const { configDoc, pagesDoc } = loadCmsConfigs();
+
+	const sveltiaEntry = getSveltiaFileEntry(configDoc, "settings", "rpdPage");
+	assert.equal(sveltiaEntry.file, "src/data/settings/rpd-page.json");
+
+	const pagesEntry = getPagesEntry(pagesDoc, "rpdPage");
+	assert.equal(pagesEntry.type, "file");
+	assert.equal(pagesEntry.path, "src/data/settings/rpd-page.json");
+
+	const requiredFields = [
+		"editionSlug",
+		"pageTitle",
+		"sessionDateLabel",
+		"hostName",
+		"hostInstagram",
+		"guidelinesTitle",
+		"guidelines",
+		"showPadletEmbed",
+		"padletEmbedUrl",
+		"padletDirectUrl",
+		"padletHeightPx",
+		"setlistTitle",
+		"setlist",
+		"contactPrompt",
+	];
+	for (const fieldName of requiredFields) {
+		getField(sveltiaEntry, fieldName);
+		getField(pagesEntry, fieldName);
+	}
+
+	const rawJson = JSON.parse(
+		fs.readFileSync(
+			path.join(ROOT, "src/data/settings/rpd-page.json"),
+			"utf8",
+		),
+	) as Record<string, unknown>;
+	assert.equal(rawJson.editionSlug, "2.5D-Fanstage");
+	assert.equal(rawJson.showPadletEmbed, true);
+	assert.equal(
+		rawJson.padletEmbedUrl,
+		"https://padlet.com/embed/s026nhqdc9ip1ve7i7do",
+	);
+	assert.equal(Array.isArray(rawJson.guidelines), true);
+	assert.equal(Array.isArray(rawJson.setlist), true);
+});

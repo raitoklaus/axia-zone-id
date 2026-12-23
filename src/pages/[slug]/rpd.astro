@@ -1,0 +1,65 @@
+---
+import EditionRedirectPage from "@/components/event-portal/EditionRedirectPage.astro";
+import RpdPage from "@/components/event-portal/RpdPage.astro";
+import { rpdPageConfig } from "@/config/rpdPageConfig";
+import {
+	canUseShortRootUrl,
+	getAllEditions,
+	getEditionSlug,
+	isReservedRootSlug,
+} from "@/utils/event-portal-utils";
+import { removeFileExtension, url } from "@/utils/url-utils";
+
+export async function getStaticPaths() {
+	const editions = (await getAllEditions()).filter((entry) =>
+		canUseShortRootUrl(entry),
+	);
+	const targetSlug = rpdPageConfig.editionSlug.trim();
+	const matched =
+		editions.find(
+			(entry) =>
+				getEditionSlug(entry) === targetSlug ||
+				removeFileExtension(entry.id) === targetSlug,
+		) ?? editions[0];
+
+	if (!matched) return [];
+
+	const canonicalSlug = getEditionSlug(matched);
+	const paths: Array<{
+		params: { slug: string };
+		props: { entry: typeof matched; isLowercaseAlias: boolean };
+	}> = [
+		{
+			params: { slug: canonicalSlug },
+			props: { entry: matched, isLowercaseAlias: false },
+		},
+	];
+
+	const lowerSlug = canonicalSlug.toLowerCase();
+	if (
+		process.platform === "linux" &&
+		lowerSlug !== canonicalSlug &&
+		!isReservedRootSlug(lowerSlug)
+	) {
+		paths.push({
+			params: { slug: lowerSlug },
+			props: { entry: matched, isLowercaseAlias: true },
+		});
+	}
+
+	return paths;
+}
+
+const { entry, isLowercaseAlias } = Astro.props;
+const canonicalSlug = getEditionSlug(entry);
+const canonicalTarget = url(`/${canonicalSlug}/rpd/`);
+---
+
+{isLowercaseAlias ? (
+	<EditionRedirectPage
+		target={canonicalTarget}
+		title={`${rpdPageConfig.pageTitle} | ${entry.data.title}`}
+	/>
+) : (
+	<RpdPage entry={entry} rpd={rpdPageConfig} />
+)}

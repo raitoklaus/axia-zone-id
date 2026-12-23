@@ -7,6 +7,7 @@ import { boothGuideConfig } from "@/config/boothGuideConfig";
 import { eventPortalConfig } from "@/config/eventPortalConfig";
 import { galleryConfig } from "@/config/galleryConfig";
 import { profileConfig } from "@/config/profileConfig";
+import { rpdPageConfig } from "@/config/rpdPageConfig";
 import { siteConfig } from "@/config/siteConfig";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
 import { getAllEditions, getEditionSlug } from "@/utils/event-portal-utils";
@@ -170,6 +171,35 @@ export const getStaticPaths: GetStaticPaths = async () => {
 							accentColor: boothEdition.data.primaryColor || "#0c6fc4",
 							coverImage: resolveCoverCandidate(
 								boothEdition.data.heroImage,
+								DEFAULT_COVERS.event,
+							),
+						} satisfies OgPayload,
+					},
+				},
+			]
+		: [];
+
+	const rpdTargetSlug = rpdPageConfig.editionSlug.trim();
+	const rpdEdition =
+		editions.find(
+			(edition) =>
+				getEditionSlug(edition) === rpdTargetSlug ||
+				removeFileExtension(edition.id) === rpdTargetSlug,
+		) ?? editions[0];
+	const rpdOgPaths = rpdEdition
+		? [
+				{
+					params: { slug: `events/${getEditionSlug(rpdEdition)}-rpd.jpg` },
+					props: {
+						payload: {
+							kind: "event" as const,
+							badge: `${rpdEdition.data.title} · RPD Request`,
+							title: rpdPageConfig.pageTitle,
+							description: `${rpdPageConfig.sessionDateLabel} | ${rpdEdition.data.venue}, ${rpdEdition.data.city}`,
+							metaRight: rpdPageConfig.requestStatusLabel,
+							accentColor: rpdEdition.data.primaryColor || "#0c6fc4",
+							coverImage: resolveCoverCandidate(
+								rpdEdition.data.heroImage,
 								DEFAULT_COVERS.event,
 							),
 						} satisfies OgPayload,
@@ -365,6 +395,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
 		...eventPaths,
 		...editionPaths,
 		...boothOgPaths,
+		...rpdOgPaths,
 		...wikiPaths,
 		...performerPaths,
 		...galleryPaths,

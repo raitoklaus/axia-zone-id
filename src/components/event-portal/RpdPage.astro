@@ -1,0 +1,452 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { Icon } from "astro-icon/components";
+import PortalFooter from "@/components/event-portal/PortalFooter.astro";
+import { eventPortalConfig } from "@/config/eventPortalConfig";
+import EventPortalLayout from "@/layouts/EventPortalLayout.astro";
+import type { RpdPageConfig } from "@/types/rpdPage";
+import { getEditionHref, getEditionSlug } from "@/utils/event-portal-utils";
+import { url } from "@/utils/url-utils";
+import { normalizeInstagramLink } from "@/utils/wiki-utils";
+
+import "@/styles/booth-guide.css";
+
+interface Props {
+	entry: CollectionEntry<"editions">;
+	rpd: RpdPageConfig;
+}
+
+const { entry, rpd } = Astro.props;
+const d = entry.data;
+const slug = getEditionSlug(entry);
+const editionHref = getEditionHref(entry);
+const boothHref = url(`/${slug}/booth/`);
+const ogRpdImagePath = `/og/events/${slug}-rpd.jpg`;
+
+const resolveAsset = (pathOrUrl: string): string => {
+	const clean = (pathOrUrl || "").trim();
+	if (!clean) return "";
+	return clean.startsWith("/") ? url(clean) : clean;
+};
+
+const logoSrc = resolveAsset(d.logoImage || eventPortalConfig.logoImage);
+const instagramLink = normalizeInstagramLink(d.instagram);
+const hostInstagramLink = normalizeInstagramLink(rpd.hostInstagram);
+const hasPadlet = rpd.showPadletEmbed && Boolean(rpd.padletEmbedUrl);
+const directPadletUrl = rpd.padletDirectUrl || rpd.padletEmbedUrl;
+const hasSetlist = rpd.setlist.length > 0;
+
+const navItems = [
+	...(rpd.guidelines.length > 0
+		? [{ id: "panduan", label: "Panduan", mobileLabel: "Panduan" }]
+		: []),
+	...(hasPadlet
+		? [{ id: "request", label: "Request Lagu", mobileLabel: "Request" }]
+		: []),
+	...(hasSetlist
+		? [{ id: "setlist", label: "Setlist", mobileLabel: "Setlist" }]
+		: []),
+];
+---
+
+<EventPortalLayout
+	title={`${rpd.pageTitle} | ${d.title}`}
+	description={`Kirim request lagu Random Play Dance (RPD) Day 2 bersama ${rpd.hostName} untuk ${d.title} di ${d.venue}, ${d.city}.`}
+	ogImagePath={ogRpdImagePath}
+	themeMode={d.themeMode}
+	accentColor={d.primaryColor}
+	secondaryColor={d.secondaryColor}
+	surfaceTint={d.surfaceTint}
+	favicon={d.favicon}
+	bypassPasswordGate={d.bypassPasswordGate}
+>
+	<meta slot="head" name="robots" content="index, follow" />
+
+	<div id="top" class="flex flex-col min-h-dvh bg-parallax-calm">
+		<!-- Minimal Sticky Document Header -->
+		<header id="rpd-sticky-header" class="ep-header bg-doc-header bg-no-print">
+			<div class="ep-container flex items-center justify-between gap-3 h-16 md:h-20">
+				<a
+					href={editionHref}
+					class="ep-header-brand flex items-center gap-2.5 min-h-[44px] min-w-0 no-underline"
+					aria-label={`Kembali ke halaman utama ${d.title}`}
+				>
+					{logoSrc ? (
+						<img
+							src={logoSrc}
+							alt={d.title}
+							width="160"
+							height="40"
+							class="h-8 sm:h-9 w-auto max-w-[150px] sm:max-w-[190px] object-contain block shrink-0"
+						/>
+					) : (
+						<span class="ep-heading-font font-extrabold text-sm md:text-base tracking-wider uppercase truncate">
+							{d.editionCode || d.title}
+						</span>
+					)}
+				</a>
+
+				{navItems.length > 0 && (
+					<nav aria-label="Navigasi halaman RPD" class="hidden md:flex items-center gap-5">
+						{navItems.map((item) => (
+							<a href={`#${item.id}`} data-rpd-nav-link={item.id} class="ep-nav-link bg-desktop-nav-link">
+								{item.label}
+							</a>
+						))}
+					</nav>
+				)}
+
+				<div class="flex items-center gap-2 shrink-0">
+					<button
+						type="button"
+						id="rpd-theme-toggle"
+						aria-label="Ubah tema terang atau gelap"
+						class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-2.5 rounded-full border border-(--ep-border) bg-(--ep-surface) text-(--ep-ink) hover:border-(--ep-accent) transition-colors"
+					>
+						<Icon name="material-symbols:dark-mode-outline-rounded" class="text-lg dark:hidden" aria-hidden="true" />
+						<Icon name="material-symbols:light-mode-outline-rounded" class="text-lg hidden dark:block" aria-hidden="true" />
+					</button>
+
+					{hasPadlet && (
+						<a href="#request" class="ep-btn-primary bg-header-cta text-xs py-2 px-4 min-h-[44px]">
+							<span>Request Lagu</span>
+						</a>
+					)}
+				</div>
+			</div>
+		</header>
+
+		<!-- Mobile Horizontal Quick-Nav Pill Bar -->
+		{navItems.length > 0 && (
+			<nav
+				aria-label="Navigasi cepat bagian RPD"
+				class="md:hidden bg-mobile-subnav bg-no-print"
+			>
+				<div class="ep-container bg-mobile-subnav-track">
+					{navItems.map((item) => (
+						<a href={`#${item.id}`} data-rpd-nav-link={item.id} class="bg-subnav-pill">
+							{item.mobileLabel}
+						</a>
+					))}
+				</div>
+			</nav>
+		)}
+
+		<main
+			id="main-content"
+			class={`flex-1 ${navItems.length > 0 ? "pt-[7.5rem]" : "pt-24"} md:pt-28 pb-14`}
+			data-pagefind-body
+		>
+			<div class="ep-container">
+				<div class="bg-doc-shell flex flex-col gap-10">
+					<!-- Hero Summary Card -->
+					<section id="ringkasan" class="pt-2">
+						<div class="axia-sekai-card p-5 sm:p-7 md:p-8 flex flex-col gap-5">
+							<div>
+								<a
+									href={editionHref}
+									class="inline-flex items-center gap-1.5 text-xs font-bold text-(--ep-accent-text) hover:underline no-underline mb-3 min-h-[32px]"
+								>
+									<Icon name="material-symbols:arrow-back-rounded" class="text-base" aria-hidden="true" />
+									<span>Kembali ke {d.title}</span>
+								</a>
+
+								<h1
+									class="ep-heading-font text-2xl sm:text-3xl font-extrabold tracking-tight text-(--ep-ink) m-0 leading-tight"
+									data-pagefind-meta="title"
+								>
+									{rpd.pageTitle}
+								</h1>
+								<p class="text-sm sm:text-base text-(--ep-muted) mt-2.5 mb-0 leading-relaxed max-w-3xl">
+									{rpd.heroDescription}
+								</p>
+							</div>
+
+							<dl class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 m-0">
+								<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3.5">
+									<dt class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-accent-text) ep-heading-font">
+										Jadwal RPD
+									</dt>
+									<dd class="text-sm font-bold text-(--ep-ink) m-0 mt-1">
+										{rpd.sessionDateLabel}
+									</dd>
+									<dd class="text-xs text-(--ep-muted) m-0 mt-0.5">
+										{rpd.sessionTimeLabel}
+									</dd>
+								</div>
+								<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3.5">
+									<dt class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-accent-text) ep-heading-font">
+										Lokasi Acara
+									</dt>
+									<dd class="text-sm font-bold text-(--ep-ink) m-0 mt-1">
+										{d.venue}
+									</dd>
+									<dd class="text-xs text-(--ep-muted) m-0 mt-0.5 leading-snug">
+										{d.access.address || d.city}
+									</dd>
+								</div>
+								<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3.5">
+									<dt class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-accent-text) ep-heading-font">
+										Host Sesi
+									</dt>
+									<dd class="text-sm font-bold text-(--ep-ink) m-0 mt-1">
+										{rpd.hostName}
+									</dd>
+									{rpd.hostInstagram && (
+										<dd class="text-xs text-(--ep-muted) m-0 mt-0.5">
+											{rpd.hostInstagram}
+										</dd>
+									)}
+								</div>
+								<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3.5">
+									<dt class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-accent-text) ep-heading-font">
+										Status Request
+									</dt>
+									<dd class="text-sm font-bold text-(--ep-ink) m-0 mt-1">
+										{rpd.requestStatusLabel}
+									</dd>
+									<dd class="text-xs text-(--ep-muted) m-0 mt-0.5">
+										{rpd.requestStatusSubLabel}
+									</dd>
+								</div>
+							</dl>
+						</div>
+					</section>
+
+					<!-- Section 1: Panduan Request Lagu -->
+					{rpd.guidelines.length > 0 && (
+						<section id="panduan" class="bg-section-anchor flex flex-col gap-4">
+							<div class="pb-2 border-b border-(--ep-border)">
+								<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+									1. {rpd.guidelinesTitle}
+								</h2>
+								{rpd.guidelinesIntro && (
+									<p class="text-sm text-(--ep-muted) mt-1 mb-0">
+										{rpd.guidelinesIntro}
+									</p>
+								)}
+							</div>
+
+							<div class="axia-sekai-card p-5 sm:p-6">
+								<ul class="list-disc marker:text-(--ep-accent-text) m-0 pl-5 space-y-2.5 text-sm text-(--ep-muted) leading-relaxed">
+									{rpd.guidelines.map((item) => (
+										<li>{item}</li>
+									))}
+								</ul>
+							</div>
+						</section>
+					)}
+
+					<!-- Section 2: Padlet Embed -->
+					{hasPadlet && (
+						<section id="request" class="bg-section-anchor flex flex-col gap-4">
+							<div class="pb-2 border-b border-(--ep-border) flex flex-wrap items-end justify-between gap-3">
+								<div>
+									<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+										2. {rpd.padletTitle}
+									</h2>
+									{rpd.padletIntro && (
+										<p class="text-sm text-(--ep-muted) mt-1 mb-0">
+											{rpd.padletIntro}
+										</p>
+									)}
+								</div>
+								{directPadletUrl && (
+									<a
+										href={directPadletUrl}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="ep-btn-outline text-xs py-2 px-4 min-h-[42px] shrink-0"
+									>
+										<Icon name="material-symbols:open-in-new-rounded" class="text-base" aria-hidden="true" />
+										<span>Buka di Tab Baru</span>
+									</a>
+								)}
+							</div>
+
+							<div class="axia-sekai-card p-2 sm:p-3">
+								<div
+									class="padlet-embed"
+									style="border:1px solid rgba(0,0,0,0.1);border-radius:0.75rem;box-sizing:border-box;overflow:hidden;position:relative;width:100%;background:#F4F4F4"
+								>
+									<p style="padding:0;margin:0">
+										<iframe
+											src={rpd.padletEmbedUrl}
+											title={rpd.padletTitle}
+											loading="lazy"
+											allow="camera;microphone;geolocation;display-capture;clipboard-write"
+											style={`width:100%;height:${rpd.padletHeightPx}px;display:block;border:0;padding:0;margin:0;`}
+										></iframe>
+									</p>
+								</div>
+							</div>
+						</section>
+					)}
+
+					<!-- Optional Section 3: Setlist Resmi RPD (rendered once populated in CMS) -->
+					{hasSetlist && (
+						<section id="setlist" class="bg-section-anchor flex flex-col gap-4">
+							<div class="pb-2 border-b border-(--ep-border)">
+								<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+									{hasPadlet ? "3." : "2."} {rpd.setlistTitle}
+								</h2>
+								{rpd.setlistIntro && (
+									<p class="text-sm text-(--ep-muted) mt-1 mb-0">
+										{rpd.setlistIntro}
+									</p>
+								)}
+							</div>
+
+							<ol class="axia-sekai-card p-4 sm:p-6 m-0 list-none grid gap-3 sm:grid-cols-2">
+								{rpd.setlist.map((song, idx) => (
+									<li class="flex items-start gap-3 p-3 rounded-xl border border-(--ep-border) bg-(--ep-surface-alt)">
+										<span class="w-7 h-7 rounded-full bg-(--ep-accent) text-(--ep-on-accent) inline-flex items-center justify-center text-xs font-extrabold shrink-0 ep-heading-font mt-0.5">
+											{idx + 1}
+										</span>
+										<div class="min-w-0 flex-1">
+											<div class="font-bold text-sm text-(--ep-ink) leading-snug">
+												{song.title}
+											</div>
+											{(song.artist || song.fandom) && (
+												<div class="flex flex-wrap items-center gap-1.5 mt-1">
+													{song.artist && (
+														<span class="text-xs text-(--ep-muted)">{song.artist}</span>
+													)}
+													{song.fandom && (
+														<span class="px-2 py-0.5 rounded-md text-[0.68rem] font-bold bg-(--ep-surface) border border-(--ep-border) text-(--ep-accent-text)">
+															{song.fandom}
+														</span>
+													)}
+												</div>
+											)}
+											{song.note && (
+												<p class="text-xs text-(--ep-muted) m-0 mt-1 leading-snug">
+													{song.note}
+												</p>
+											)}
+										</div>
+									</li>
+								))}
+							</ol>
+						</section>
+					)}
+
+					<!-- Contact Card -->
+					{(hostInstagramLink || instagramLink) && (
+						<section class="axia-sekai-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+							<p class="text-sm text-(--ep-muted) m-0">
+								{rpd.contactPrompt}
+							</p>
+							<div class="flex flex-wrap items-center gap-2.5 shrink-0">
+								{hostInstagramLink && (
+									<a
+										href={hostInstagramLink.url}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="ep-btn-primary text-xs min-h-[42px]"
+									>
+										<Icon name="fa7-brands:instagram" class="text-base" aria-hidden="true" />
+										<span>{hostInstagramLink.handle}</span>
+									</a>
+								)}
+								{instagramLink && instagramLink.handle !== hostInstagramLink?.handle && (
+									<a
+										href={instagramLink.url}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="ep-btn-outline text-xs min-h-[42px]"
+									>
+										<Icon name="fa7-brands:instagram" class="text-base" aria-hidden="true" />
+										<span>{instagramLink.handle}</span>
+									</a>
+								)}
+							</div>
+						</section>
+					)}
+				</div>
+			</div>
+		</main>
+
+		<PortalFooter
+			brandTitle={d.title}
+			footerNote={d.organizer ? `Presented by ${d.organizer}. ${eventPortalConfig.footerNote}` : eventPortalConfig.footerNote}
+			extraLinks={[
+				{ label: `Halaman Utama ${d.title}`, href: editionHref, external: false },
+				{ label: "Panduan Booth", href: boothHref, external: false },
+				...(d.officialUrl
+					? [{ label: "Official Info", href: d.officialUrl, external: true }]
+					: []),
+			]}
+		/>
+	</div>
+
+	<script is:inline>
+		(function () {
+			var header = document.getElementById("rpd-sticky-header");
+			if (header) {
+				var syncScroll = function () {
+					header.classList.toggle("is-scrolled", window.scrollY > 24);
+				};
+				window.addEventListener("scroll", syncScroll, { passive: true });
+				syncScroll();
+			}
+
+			var themeBtn = document.getElementById("rpd-theme-toggle");
+			if (themeBtn) {
+				themeBtn.addEventListener("click", function () {
+					var nextDark = !document.documentElement.classList.contains("dark");
+					document.documentElement.classList.toggle("dark", nextDark);
+					document.documentElement.setAttribute(
+						"data-ep-theme",
+						nextDark ? "dark" : "light",
+					);
+					try {
+						localStorage.setItem("theme", nextDark ? "dark" : "light");
+					} catch (_err) {}
+				});
+			}
+
+			var navLinks = Array.from(document.querySelectorAll("[data-rpd-nav-link]"));
+			if (navLinks.length > 0 && "IntersectionObserver" in window) {
+				var sectionIds = Array.from(
+					new Set(
+						navLinks
+							.map(function (el) { return el.getAttribute("data-rpd-nav-link"); })
+							.filter(Boolean),
+					),
+				);
+				var setActiveNav = function (id) {
+					navLinks.forEach(function (link) {
+						var isMatch = link.getAttribute("data-rpd-nav-link") === id;
+						link.classList.toggle("is-active", isMatch);
+						if (isMatch) {
+							link.setAttribute("aria-current", "location");
+						} else {
+							link.removeAttribute("aria-current");
+						}
+					});
+				};
+				var observer = new IntersectionObserver(
+					function (entries) {
+						var visible = entries
+							.filter(function (entry) { return entry.isIntersecting; })
+							.sort(function (a, b) {
+								return a.boundingClientRect.top - b.boundingClientRect.top;
+							});
+						if (visible.length > 0 && visible[0].target.id) {
+							setActiveNav(visible[0].target.id);
+						}
+					},
+					{
+						rootMargin: "-22% 0px -65% 0px",
+						threshold: [0, 0.25],
+					},
+				);
+				sectionIds.forEach(function (id) {
+					var section = document.getElementById(id);
+					if (section) observer.observe(section);
+				});
+			}
+		})();
+	</script>
+</EventPortalLayout>

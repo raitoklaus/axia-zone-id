@@ -316,6 +316,32 @@
 				firstField: "registrationIntro",
 			},
 		],
+		rpdPage: [
+			{
+				id: "summary",
+				label: "Summary & Host",
+				sub: "Title, schedule, host & request status",
+				firstField: "editionSlug",
+			},
+			{
+				id: "guidelines",
+				label: "Guidelines",
+				sub: "Short rules before adding songs",
+				firstField: "guidelinesTitle",
+			},
+			{
+				id: "padlet",
+				label: "Padlet Embed",
+				sub: "Toggle, embed URL & iframe height",
+				firstField: "showPadletEmbed",
+			},
+			{
+				id: "setlist",
+				label: "Official Setlist",
+				sub: "Final curated songs (shown once filled)",
+				firstField: "setlistTitle",
+			},
+		],
 		settings_music: [
 			{
 				id: "player",
@@ -795,6 +821,10 @@
 		{
 			label: "Settings: Booth Guide",
 			hash: "#/collections/settings/entries/boothGuide",
+		},
+		{
+			label: "Settings: RPD Request Page",
+			hash: "#/collections/settings/entries/rpdPage",
 		},
 		{
 			label: "Settings: Music Player",

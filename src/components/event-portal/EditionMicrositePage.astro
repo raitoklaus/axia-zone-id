@@ -19,6 +19,7 @@ import PortalHeader, {
 import { siteConfig } from "@/config";
 import { eventPortalConfig } from "@/config/eventPortalConfig";
 import { mediaPartnerProposalConfig } from "@/config/mediaPartnerProposalConfig";
+import { rpdPageConfig } from "@/config/rpdPageConfig";
 import EventPortalLayout from "@/layouts/EventPortalLayout.astro";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
 import {
@@ -60,6 +61,11 @@ const hasBoothGuide = d.registrations.some((reg) =>
 	(reg.rulesUrl || "").trim().includes("/booth"),
 );
 const boothGuideHref = hasBoothGuide ? url(`/${slug}/booth/`) : "";
+const hasRpdPage =
+	Boolean(rpdPageConfig.editionSlug) &&
+	(slug === rpdPageConfig.editionSlug ||
+		removeFileExtension(entry.id) === rpdPageConfig.editionSlug);
+const rpdPageHref = hasRpdPage ? url(`/${slug}/rpd/`) : "";
 
 const drawerNavLinks: PortalNavLink[] = [
 	...allJumpLinks.map((item) => ({
@@ -67,6 +73,7 @@ const drawerNavLinks: PortalNavLink[] = [
 		href: `#${item.id}`,
 	})),
 	...(boothGuideHref ? [{ label: "Panduan Booth", href: boothGuideHref }] : []),
+	...(rpdPageHref ? [{ label: "RPD Request", href: rpdPageHref }] : []),
 	...(mediaPartnerHref
 		? [{ label: "Media Partner Proposal", href: mediaPartnerHref }]
 		: []),
@@ -1074,6 +1081,9 @@ const secondaryHeroCtas: HeroActionLink[] = [
 			extraLinks={[
 				...(boothGuideHref
 					? [{ label: "Panduan Booth", href: boothGuideHref, external: false }]
+					: []),
+				...(rpdPageHref
+					? [{ label: "RPD Request", href: rpdPageHref, external: false }]
 					: []),
 				...(mediaPartnerHref
 					? [{ label: "Media Partner", href: mediaPartnerHref, external: false }]

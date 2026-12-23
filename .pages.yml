@@ -1715,6 +1715,52 @@ content:
       - { name: recommendedFandomNote, label: Recommended Fandoms Note, type: text }
       - { name: recommendedFandomsOverride, label: Recommended Fandoms Override (Optional), type: string, list: true, description: "Leave empty to sync automatically from the edition's Highlights list." }
 
+  - name: rpdPage
+    label: "Settings: RPD Request Page (/2.5D-Fanstage/rpd/)"
+    type: file
+    path: src/data/settings/rpd-page.json
+    format: json
+    fields:
+      - name: editionSlug
+        label: Target Event Edition
+        type: reference
+        required: true
+        description: Edition whose venue, logo, colors, and Instagram handle sync into the RPD request page.
+        options:
+          collection: editions
+          search: title
+          label: "{title}"
+          value: "{filename}"
+      - { name: pageTitle, label: Page Title, type: string, required: true }
+      - { name: heroDescription, label: Hero Description, type: text }
+      - { name: sessionDateLabel, label: Session Date Label, type: string }
+      - { name: sessionTimeLabel, label: Session Time Label, type: string }
+      - { name: hostName, label: Session Host Name, type: string }
+      - { name: hostInstagram, label: Session Host Instagram, type: string }
+      - { name: requestStatusLabel, label: Request Status Label, type: string }
+      - { name: requestStatusSubLabel, label: Request Status Sub-Label, type: string }
+      - { name: guidelinesTitle, label: Guidelines Section Title, type: string }
+      - { name: guidelinesIntro, label: Guidelines Intro, type: text }
+      - { name: guidelines, label: Request Guidelines, type: string, list: true }
+      - { name: showPadletEmbed, label: Show Padlet Embed, type: boolean }
+      - { name: padletTitle, label: Padlet Section Title, type: string }
+      - { name: padletIntro, label: Padlet Section Intro, type: text }
+      - { name: padletEmbedUrl, label: Padlet Embed URL, type: string }
+      - { name: padletDirectUrl, label: Padlet Direct URL, type: string }
+      - { name: padletHeightPx, label: Padlet Embed Height (px), type: number }
+      - { name: setlistTitle, label: Setlist Section Title, type: string }
+      - { name: setlistIntro, label: Setlist Intro, type: text }
+      - name: setlist
+        label: Official RPD Setlist (optional; hidden while empty)
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Song Title, type: string, required: true }
+          - { name: artist, label: Artist / Unit, type: string }
+          - { name: fandom, label: Fandom / Series, type: string }
+          - { name: note, label: Note (Optional), type: string }
+      - { name: contactPrompt, label: Contact Prompt, type: text }
+
   - name: settings_music
     label: "Settings: Music Player"
     type: file
