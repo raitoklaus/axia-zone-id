@@ -29,6 +29,7 @@ const normalizeSetlist = (items: unknown): RpdSetlistItem[] => {
 				title,
 				artist: (row.artist || "").trim(),
 				fandom: (row.fandom || "").trim(),
+				youtubeUrl: (row.youtubeUrl || "").trim(),
 				note: (row.note || "").trim(),
 			};
 		})
@@ -75,7 +76,7 @@ export const rpdPageConfig: RpdPageConfig = {
 		(raw?.padletDirectUrl || "").trim() ||
 		"https://padlet.com/embed/s026nhqdc9ip1ve7i7do",
 	padletHeightPx: clampedHeight,
-	setlistTitle: (raw?.setlistTitle || "").trim() || "Setlist Resmi RPD",
+	setlistTitle: (raw?.setlistTitle || "").trim() || "Setlist RPD",
 	setlistIntro:
 		(raw?.setlistIntro || "").trim() ||
 		"Daftar lagu final hasil kurasi panitia dan UtaOdo untuk sesi Random Play Dance Day 2.",

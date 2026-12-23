@@ -2,6 +2,7 @@ export type RpdSetlistItem = {
 	title: string;
 	artist: string;
 	fandom: string;
+	youtubeUrl: string;
 	note: string;
 };
 

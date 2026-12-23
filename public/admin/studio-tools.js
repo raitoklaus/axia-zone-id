@@ -337,8 +337,8 @@
 			},
 			{
 				id: "setlist",
-				label: "Official Setlist",
-				sub: "Final curated songs (shown once filled)",
+				label: "RPD Setlist",
+				sub: "Curated songs & YouTube links (shown once filled)",
 				firstField: "setlistTitle",
 			},
 		],

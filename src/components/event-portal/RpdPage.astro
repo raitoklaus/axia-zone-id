@@ -5,7 +5,11 @@ import PortalFooter from "@/components/event-portal/PortalFooter.astro";
 import { eventPortalConfig } from "@/config/eventPortalConfig";
 import EventPortalLayout from "@/layouts/EventPortalLayout.astro";
 import type { RpdPageConfig } from "@/types/rpdPage";
-import { getEditionHref, getEditionSlug } from "@/utils/event-portal-utils";
+import {
+	extractYouTubeEmbedUrl,
+	getEditionHref,
+	getEditionSlug,
+} from "@/utils/event-portal-utils";
 import { url } from "@/utils/url-utils";
 import { normalizeInstagramLink } from "@/utils/wiki-utils";
 
@@ -301,35 +305,88 @@ const navItems = [
 							</div>
 
 							<ol class="axia-sekai-card p-4 sm:p-6 m-0 list-none grid gap-3 sm:grid-cols-2">
-								{rpd.setlist.map((song, idx) => (
-									<li class="flex items-start gap-3 p-3 rounded-xl border border-(--ep-border) bg-(--ep-surface-alt)">
-										<span class="w-7 h-7 rounded-full bg-(--ep-accent) text-(--ep-on-accent) inline-flex items-center justify-center text-xs font-extrabold shrink-0 ep-heading-font mt-0.5">
-											{idx + 1}
-										</span>
-										<div class="min-w-0 flex-1">
-											<div class="font-bold text-sm text-(--ep-ink) leading-snug">
-												{song.title}
-											</div>
-											{(song.artist || song.fandom) && (
-												<div class="flex flex-wrap items-center gap-1.5 mt-1">
-													{song.artist && (
-														<span class="text-xs text-(--ep-muted)">{song.artist}</span>
-													)}
-													{song.fandom && (
-														<span class="px-2 py-0.5 rounded-md text-[0.68rem] font-bold bg-(--ep-surface) border border-(--ep-border) text-(--ep-accent-text)">
-															{song.fandom}
-														</span>
-													)}
+								{rpd.setlist.map((song, idx) => {
+									const ytEmbedUrl = song.youtubeUrl
+										? extractYouTubeEmbedUrl(song.youtubeUrl)
+										: "";
+									const ytDirectUrl = /^https?:\/\//i.test(song.youtubeUrl)
+										? song.youtubeUrl
+										: "";
+									return (
+										<li class="flex items-start gap-3 p-3 rounded-xl border border-(--ep-border) bg-(--ep-surface-alt)">
+											<span class="w-7 h-7 rounded-full bg-(--ep-accent) text-(--ep-on-accent) inline-flex items-center justify-center text-xs font-extrabold shrink-0 ep-heading-font mt-0.5">
+												{idx + 1}
+											</span>
+											<div class="min-w-0 flex-1 flex flex-col gap-1.5">
+												<div class="font-bold text-sm text-(--ep-ink) leading-snug">
+													{song.title}
 												</div>
-											)}
-											{song.note && (
-												<p class="text-xs text-(--ep-muted) m-0 mt-1 leading-snug">
-													{song.note}
-												</p>
-											)}
-										</div>
-									</li>
-								))}
+												{(song.artist || song.fandom) && (
+													<div class="flex flex-wrap items-center gap-1.5">
+														{song.artist && (
+															<span class="text-xs text-(--ep-muted)">{song.artist}</span>
+														)}
+														{song.fandom && (
+															<span class="px-2 py-0.5 rounded-md text-[0.68rem] font-bold bg-(--ep-surface) border border-(--ep-border) text-(--ep-accent-text)">
+																{song.fandom}
+															</span>
+														)}
+													</div>
+												)}
+												{song.note && (
+													<p class="text-xs text-(--ep-muted) m-0 leading-snug">
+														{song.note}
+													</p>
+												)}
+												{(ytEmbedUrl || ytDirectUrl) && (
+													<div class="flex flex-col gap-2 mt-0.5">
+														{ytEmbedUrl ? (
+															<details class="rounded-lg border border-(--ep-border) bg-(--ep-surface) overflow-hidden">
+																<summary class="flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs font-bold text-(--ep-accent-text) cursor-pointer select-none">
+																	<span class="inline-flex items-center gap-1.5">
+																		<Icon name="fa7-brands:youtube" class="text-sm shrink-0" aria-hidden="true" />
+																		<span>Putar Referensi YouTube</span>
+																	</span>
+																</summary>
+																<div class="p-2 pt-0 flex flex-col gap-2">
+																	<iframe
+																		src={ytEmbedUrl}
+																		title={`Referensi YouTube: ${song.title}`}
+																		loading="lazy"
+																		allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+																		allowfullscreen
+																		class="w-full aspect-video rounded-md border border-(--ep-border) block"
+																	></iframe>
+																	{ytDirectUrl && (
+																		<a
+																			href={ytDirectUrl}
+																			target="_blank"
+																			rel="noopener noreferrer"
+																			class="inline-flex items-center gap-1 text-[0.72rem] font-bold text-(--ep-accent-text) hover:underline no-underline"
+																		>
+																			<Icon name="material-symbols:open-in-new-rounded" class="text-sm" aria-hidden="true" />
+																			<span>Buka di YouTube</span>
+																		</a>
+																	)}
+																</div>
+															</details>
+														) : (
+															<a
+																href={ytDirectUrl}
+																target="_blank"
+																rel="noopener noreferrer"
+																class="inline-flex items-center gap-1.5 text-xs font-bold text-(--ep-accent-text) hover:underline no-underline"
+															>
+																<Icon name="fa7-brands:youtube" class="text-sm shrink-0" aria-hidden="true" />
+																<span>Buka Referensi YouTube</span>
+															</a>
+														)}
+													</div>
+												)}
+											</div>
+										</li>
+									);
+								})}
 							</ol>
 						</section>
 					)}

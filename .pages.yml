@@ -1751,13 +1751,14 @@ content:
       - { name: setlistTitle, label: Setlist Section Title, type: string }
       - { name: setlistIntro, label: Setlist Intro, type: text }
       - name: setlist
-        label: Official RPD Setlist (optional; hidden while empty)
+        label: RPD Setlist (optional; hidden while empty)
         type: object
         list: true
         fields:
           - { name: title, label: Song Title, type: string, required: true }
           - { name: artist, label: Artist / Unit, type: string }
           - { name: fandom, label: Fandom / Series, type: string }
+          - { name: youtubeUrl, label: YouTube URL (Optional), type: string }
           - { name: note, label: Note (Optional), type: string }
       - { name: contactPrompt, label: Contact Prompt, type: text }
 

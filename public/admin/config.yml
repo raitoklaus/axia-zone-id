@@ -1641,16 +1641,17 @@ collections:
           - { label: "Padlet Embed Height (px)", name: "padletHeightPx", widget: "number", value_type: "int", min: 360, max: 1400, default: 608, required: false }
           - { label: "Setlist Section Title", name: "setlistTitle", widget: "string", required: false }
           - { label: "Setlist Intro", name: "setlistIntro", widget: "text", required: false }
-          - label: "Official RPD Setlist"
+          - label: "RPD Setlist"
             name: "setlist"
             widget: "list"
             required: false
             summary: "{{fields.title}} - {{fields.artist}}"
-            hint: "Optional final songlist. Hidden on the page while empty."
+            hint: "Optional songlist. Hidden on the page while empty."
             fields:
               - { label: "Song Title", name: "title", widget: "string", required: true }
               - { label: "Artist / Unit", name: "artist", widget: "string", required: false }
               - { label: "Fandom / Series", name: "fandom", widget: "string", required: false }
+              - { label: "YouTube URL (Optional)", name: "youtubeUrl", widget: "string", required: false, hint: "Paste a youtube.com/watch?v=... or youtu.be/... link to show a collapsible video preview." }
               - { label: "Note (Optional)", name: "note", widget: "string", required: false }
           - { label: "Contact Prompt", name: "contactPrompt", widget: "text", required: false }
 
