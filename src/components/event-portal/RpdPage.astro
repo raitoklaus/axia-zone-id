@@ -409,27 +409,43 @@ const navItems = [
 																	</span>
 																</summary>
 																<div class="p-2 pt-0 flex flex-col gap-2">
-																	<iframe
-																		src={ytEmbedUrl}
-																		title={`YouTube Video: ${song.title}`}
-																		loading="lazy"
-																		allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-																		allowfullscreen
-																		class="w-full aspect-video rounded-md border border-(--ep-border) block"
-																	></iframe>
-																	{ytDirectUrl && (
-																		<a
-																			href={ytDirectUrl}
-																			target="_blank"
-																			rel="noopener noreferrer"
-																			class={`inline-flex items-center gap-1 text-[0.72rem] font-bold hover:underline no-underline ${
-																				hasBg ? "text-sky-300" : "text-(--ep-accent-text)"
+																	<div class="rpd-yt-wrap">
+																		<iframe
+																			src={ytEmbedUrl}
+																			title={`YouTube Video: ${song.title}`}
+																			loading="lazy"
+																			allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+																			allowfullscreen
+																			class="w-full aspect-video rounded-md border border-(--ep-border) block"
+																		></iframe>
+																	</div>
+																	<div class="flex flex-wrap items-center justify-between gap-2">
+																		{ytDirectUrl && (
+																			<a
+																				href={ytDirectUrl}
+																				target="_blank"
+																				rel="noopener noreferrer"
+																				class={`inline-flex items-center gap-1 text-[0.72rem] font-bold hover:underline no-underline ${
+																					hasBg ? "text-sky-300" : "text-(--ep-accent-text)"
+																				}`}
+																			>
+																				<Icon name="material-symbols:open-in-new-rounded" class="text-sm" aria-hidden="true" />
+																				<span>Buka di YouTube</span>
+																			</a>
+																		)}
+																		<button
+																			type="button"
+																			data-rpd-yt-toggle
+																			aria-expanded="false"
+																			class={`text-[0.72rem] font-bold px-2 py-0.5 rounded border cursor-pointer ${
+																				hasBg
+																					? "bg-white/10 border-white/25 text-white hover:bg-white/20"
+																					: "bg-(--ep-surface-alt) border-(--ep-border) text-(--ep-ink) hover:border-(--ep-accent)"
 																			}`}
 																		>
-																			<Icon name="material-symbols:open-in-new-rounded" class="text-sm" aria-hidden="true" />
-																			<span>Buka di YouTube</span>
-																		</a>
-																	)}
+																			Perbesar
+																		</button>
+																	</div>
 																</div>
 															</details>
 														) : (
@@ -539,6 +555,16 @@ const navItems = [
 			pointer-events: none;
 		}
 
+		.rpd-yt-wrap {
+			width: 100%;
+			max-width: 280px;
+			transition: max-width 0.18s ease;
+		}
+
+		.rpd-yt-wrap.is-expanded {
+			max-width: 100%;
+		}
+
 		.rpd-padlet-iframe {
 			width: 100%;
 			height: clamp(72dvh, var(--rpd-embed-h, 780px), 920px);
@@ -590,6 +616,16 @@ const navItems = [
 					} catch (_err) {}
 				});
 			}
+
+			document.querySelectorAll("[data-rpd-yt-toggle]").forEach(function (btn) {
+				btn.addEventListener("click", function () {
+					var wrap = btn.closest("details")?.querySelector(".rpd-yt-wrap");
+					if (!wrap) return;
+					var expanded = wrap.classList.toggle("is-expanded");
+					btn.setAttribute("aria-expanded", String(expanded));
+					btn.textContent = expanded ? "Perkecil" : "Perbesar";
+				});
+			});
 
 			var navLinks = Array.from(document.querySelectorAll("[data-rpd-nav-link]"));
 			if (navLinks.length > 0 && "IntersectionObserver" in window) {
