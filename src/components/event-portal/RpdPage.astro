@@ -137,8 +137,8 @@ const navItems = [
 			class={`flex-1 ${navItems.length > 0 ? "pt-[7.5rem]" : "pt-24"} md:pt-28 pb-14`}
 			data-pagefind-body
 		>
-			<div class="ep-container">
-				<div class="bg-doc-shell flex flex-col gap-10">
+			<div class="ep-container flex flex-col gap-10">
+				<div class="bg-doc-shell w-full flex flex-col gap-10">
 					<!-- Hero Summary Card -->
 					<section id="ringkasan" class="pt-2">
 						<div class="axia-sekai-card p-5 sm:p-7 md:p-8 flex flex-col gap-5">
@@ -236,53 +236,56 @@ const navItems = [
 							</div>
 						</section>
 					)}
+				</div>
 
-					<!-- Section 2: Padlet Embed -->
-					{hasPadlet && (
-						<section id="request" class="bg-section-anchor flex flex-col gap-4">
-							<div class="pb-2 border-b border-(--ep-border) flex flex-wrap items-end justify-between gap-3">
-								<div>
-									<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
-										2. {rpd.padletTitle}
-									</h2>
-									{rpd.padletIntro && (
-										<p class="text-sm text-(--ep-muted) mt-1 mb-0">
-											{rpd.padletIntro}
-										</p>
-									)}
-								</div>
-								{directPadletUrl && (
-									<a
-										href={directPadletUrl}
-										target="_blank"
-										rel="noopener noreferrer"
-										class="ep-btn-outline text-xs py-2 px-4 min-h-[42px] shrink-0"
-									>
-										<Icon name="material-symbols:open-in-new-rounded" class="text-base" aria-hidden="true" />
-										<span>Buka di Tab Baru</span>
-									</a>
+				<!-- Section 2: Padlet Embed (full-width breakout on desktop & tight margins on mobile) -->
+				{hasPadlet && (
+					<section id="request" class="bg-section-anchor rpd-embed-section flex flex-col gap-4">
+						<div class="bg-doc-shell w-full pb-2 border-b border-(--ep-border) flex flex-wrap items-end justify-between gap-3">
+							<div>
+								<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+									2. {rpd.padletTitle}
+								</h2>
+								{rpd.padletIntro && (
+									<p class="text-sm text-(--ep-muted) mt-1 mb-0">
+										{rpd.padletIntro}
+									</p>
 								)}
 							</div>
-
-							<div class="axia-sekai-card p-2 sm:p-3">
-								<div
-									class="padlet-embed"
-									style="border:1px solid rgba(0,0,0,0.1);border-radius:0.75rem;box-sizing:border-box;overflow:hidden;position:relative;width:100%;background:#F4F4F4"
+							{directPadletUrl && (
+								<a
+									href={directPadletUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="ep-btn-outline text-xs py-2 px-4 min-h-[42px] shrink-0"
 								>
-									<p style="padding:0;margin:0">
-										<iframe
-											src={rpd.padletEmbedUrl}
-											title={rpd.padletTitle}
-											loading="lazy"
-											allow="camera;microphone;geolocation;display-capture;clipboard-write"
-											style={`width:100%;height:${rpd.padletHeightPx}px;display:block;border:0;padding:0;margin:0;`}
-										></iframe>
-									</p>
-								</div>
-							</div>
-						</section>
-					)}
+									<Icon name="material-symbols:open-in-new-rounded" class="text-base" aria-hidden="true" />
+									<span>Buka di Tab Baru</span>
+								</a>
+							)}
+						</div>
 
+						<div class="axia-sekai-card p-1 sm:p-2 -mx-2 sm:mx-0">
+							<div
+								class="padlet-embed"
+								style="border:1px solid rgba(0,0,0,0.1);border-radius:0.75rem;box-sizing:border-box;overflow:hidden;position:relative;width:100%;background:#F4F4F4"
+							>
+								<p style="padding:0;margin:0">
+									<iframe
+										src={rpd.padletEmbedUrl}
+										title={rpd.padletTitle}
+										loading="lazy"
+										allow="camera;microphone;geolocation;display-capture;clipboard-write"
+										class="rpd-padlet-iframe"
+										style={`--rpd-embed-h:${rpd.padletHeightPx}px;`}
+									></iframe>
+								</p>
+							</div>
+						</div>
+					</section>
+				)}
+
+				<div class="bg-doc-shell w-full flex flex-col gap-10">
 					<!-- Optional Section 3: Setlist Resmi RPD (rendered once populated in CMS) -->
 					{hasSetlist && (
 						<section id="setlist" class="bg-section-anchor flex flex-col gap-4">
@@ -379,6 +382,37 @@ const navItems = [
 			]}
 		/>
 	</div>
+
+	<style>
+		.rpd-embed-section {
+			width: 100%;
+		}
+
+		.rpd-padlet-iframe {
+			width: 100%;
+			height: clamp(72dvh, var(--rpd-embed-h, 780px), 920px);
+			min-height: 640px;
+			display: block;
+			border: 0;
+			padding: 0;
+			margin: 0;
+		}
+
+		@media (min-width: 1024px) {
+			.rpd-embed-section {
+				width: min(94dvw, 90rem);
+				margin-inline: auto;
+				position: relative;
+				left: 50%;
+				transform: translateX(-50%);
+			}
+
+			.rpd-padlet-iframe {
+				height: clamp(var(--rpd-embed-h, 780px), 80dvh, 960px);
+				min-height: 760px;
+			}
+		}
+	</style>
 
 	<script is:inline>
 		(function () {
