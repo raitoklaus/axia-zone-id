@@ -186,6 +186,22 @@ const navItems = [
 const desktopNavItems = navItems.filter(
 	(item) => item.id !== "spesifikasi-meja",
 );
+
+const boothFaqJsonLd =
+	guide.faq.length > 0
+		? {
+				"@context": "https://schema.org",
+				"@type": "FAQPage",
+				mainEntity: guide.faq.map((item) => ({
+					"@type": "Question",
+					name: item.question,
+					acceptedAnswer: {
+						"@type": "Answer",
+						text: item.answer,
+					},
+				})),
+			}
+		: null;
 ---
 
 <EventPortalLayout
@@ -200,6 +216,14 @@ const desktopNavItems = navItems.filter(
 	bypassPasswordGate={d.bypassPasswordGate}
 >
 	<meta slot="head" name="robots" content="index, follow" />
+	{boothFaqJsonLd && (
+		<script
+			slot="head"
+			is:inline
+			type="application/ld+json"
+			set:html={JSON.stringify(boothFaqJsonLd).replace(/</g, "\\u003c")}
+		/>
+	)}
 
 	<div id="top" class="flex flex-col min-h-dvh bg-parallax-calm">
 		<!-- Minimal Sticky Document Header -->

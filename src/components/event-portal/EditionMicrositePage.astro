@@ -135,14 +135,64 @@ const schemaStatusMap: Record<string, string> = {
 	postponed: "https://schema.org/EventPostponed",
 };
 
+const tzOffsetMap: Record<string, string> = {
+	WIB: "+07:00",
+	WITA: "+08:00",
+	WIT: "+09:00",
+};
+const tzOffset = tzOffsetMap[d.timezone] ?? "+07:00";
+const timeRangeMatch = /(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})/.exec(
+	d.time || "",
+);
+const normalizeTime = (t: string): string => {
+	const [h, m] = t.split(":");
+	return `${h.padStart(2, "0")}:${m.padStart(2, "0")}:00`;
+};
+const schemaStartDate = timeRangeMatch
+	? `${startYmd}T${normalizeTime(timeRangeMatch[1])}${tzOffset}`
+	: `${startYmd}T00:00:00${tzOffset}`;
+const schemaEndDate = timeRangeMatch
+	? `${endYmd}T${normalizeTime(timeRangeMatch[2])}${tzOffset}`
+	: `${endYmd}T23:59:59${tzOffset}`;
+
+const parseTicketPrice = (priceText: string): string | null => {
+	const lower = (priceText || "").toLowerCase();
+	if (/\b(free|gratis)\b/.test(lower)) return "0";
+	const digits = priceText.replace(/[^\d]/g, "");
+	return digits.length > 0 ? digits : null;
+};
+
+const schemaOffers = d.tickets
+	.map((ticket) => {
+		const price = parseTicketPrice(ticket.price);
+		if (price === null) return null;
+		const offerUrl = ticket.buyUrl || d.ticketUrl || absoluteEditionUrl;
+		return {
+			"@type": "Offer",
+			name: ticket.name,
+			price,
+			priceCurrency: "IDR",
+			availability:
+				ticket.status === "sold-out"
+					? "https://schema.org/SoldOut"
+					: ticket.status === "limited"
+						? "https://schema.org/LimitedAvailability"
+						: ticket.status === "tba"
+							? "https://schema.org/PreOrder"
+							: "https://schema.org/InStock",
+			url: offerUrl,
+		};
+	})
+	.filter((offer) => offer !== null);
+
 const eventJsonLd = {
 	"@context": "https://schema.org",
 	"@type": "Event",
 	name: d.title,
 	description:
 		d.description || d.subtitle || `${d.title} at ${d.venue}, ${d.city}`,
-	startDate: d.startDate.toISOString(),
-	endDate: (d.endDate ?? d.startDate).toISOString(),
+	startDate: schemaStartDate,
+	endDate: schemaEndDate,
 	url: absoluteEditionUrl,
 	image: [absoluteOgUrl],
 	eventStatus: schemaStatusMap[d.status] ?? "https://schema.org/EventScheduled",
@@ -161,12 +211,14 @@ const eventJsonLd = {
 					name: d.venue,
 					address: {
 						"@type": "PostalAddress",
+						...(d.access.address ? { streetAddress: d.access.address } : {}),
 						addressLocality: d.city,
 						...(d.region ? { addressRegion: d.region } : {}),
 						addressCountry: "ID",
 					},
 					...(d.access.mapsUrl ? { hasMap: d.access.mapsUrl } : {}),
 				},
+	...(schemaOffers.length > 0 ? { offers: schemaOffers } : {}),
 	...(d.organizer
 		? {
 				organizer: {
@@ -185,6 +237,28 @@ const eventJsonLd = {
 			}
 		: {}),
 };
+
+const editionFaqJsonLd =
+	d.faq.length > 0
+		? {
+				"@context": "https://schema.org",
+				"@type": "FAQPage",
+				mainEntity: d.faq.map((item) => ({
+					"@type": "Question",
+					name: item.question,
+					acceptedAnswer: {
+						"@type": "Answer",
+						text: item.answer,
+					},
+				})),
+			}
+		: null;
+
+const baseDescription =
+	d.description || d.subtitle || `${d.title} di ${d.venue}, ${d.city}`;
+const seoDescription = baseDescription.includes(d.venue)
+	? baseDescription
+	: `${baseDescription} (${dateRange} di ${d.venue}, ${d.city}).`;
 
 const ticketGridClass =
 	d.tickets.length === 1
@@ -277,7 +351,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 
 <EventPortalLayout
 	title={d.title}
-	description={d.description || d.subtitle || `${d.title} at ${d.venue}, ${d.city}`}
+	description={seoDescription}
 	ogImagePath={ogEditionImagePath}
 	themeMode={d.themeMode}
 	accentColor={d.primaryColor}
@@ -292,6 +366,14 @@ const secondaryHeroCtas: HeroActionLink[] = [
 		slot="head"
 		set:html={JSON.stringify(eventJsonLd).replace(/</g, "\\u003c")}
 	/>
+	{editionFaqJsonLd && (
+		<script
+			is:inline
+			type="application/ld+json"
+			slot="head"
+			set:html={JSON.stringify(editionFaqJsonLd).replace(/</g, "\\u003c")}
+		/>
+	)}
 
 	<div id="top" class="flex flex-col min-h-dvh">
 		<PortalHeader

@@ -1,4 +1,6 @@
 import { setMaxListeners } from "node:events";
+import fs from "node:fs";
+import path from "node:path";
 import cloudflare from "@astrojs/cloudflare";
 import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
@@ -88,6 +90,33 @@ const adapter = process.env.CF_WORKERS
 const BASE_PATH = "/";
 
 // https://astro.build/config
+const shortUrlEditionRedirectPaths = new Set();
+try {
+	const editionsDir = path.resolve("src/content/editions");
+	if (fs.existsSync(editionsDir)) {
+		for (const file of fs.readdirSync(editionsDir)) {
+			if (!/\.(md|mdx)$/i.test(file)) continue;
+			const raw = fs.readFileSync(path.join(editionsDir, file), "utf8");
+			const fmMatch = /^---\r?\n([\s\S]*?)\r?\n---/.exec(raw);
+			if (!fmMatch) continue;
+			const fm = fmMatch[1];
+			if (!/^shortUrl:\s*true\s*$/m.test(fm)) continue;
+			const slugMatch = /^urlSlug:\s*['"]?([^'"\r\n]+)['"]?\s*$/m.exec(fm);
+			const rawSlug = (
+				slugMatch?.[1] ?? file.replace(/\.(md|mdx)$/i, "")
+			).trim();
+			if (rawSlug) {
+				shortUrlEditionRedirectPaths.add(`/events/${rawSlug}/`.toLowerCase());
+				shortUrlEditionRedirectPaths.add(
+					`/events/${file.replace(/\.(md|mdx)$/i, "")}/`.toLowerCase(),
+				);
+			}
+		}
+	}
+} catch {
+	// Skip dynamic redirect exclusions if editions directory is unavailable.
+}
+
 export default defineConfig({
 	site: siteConfig.site_url,
 
@@ -271,7 +300,10 @@ export default defineConfig({
 						: url.pathname;
 				if (
 					pathname === "/admin-preview" ||
-					pathname.startsWith("/admin-preview/")
+					pathname.startsWith("/admin-preview/") ||
+					pathname === "/transporttest" ||
+					pathname.startsWith("/transporttest/") ||
+					shortUrlEditionRedirectPaths.has(pathname.toLowerCase())
 				) {
 					return false;
 				}

@@ -30,9 +30,45 @@ const heading =
 	page.currentPage === 1
 		? siteConfig.title
 		: `${i18n(I18nKey.home)} · ${page.currentPage}`;
+
+const siteOrigin = siteConfig.site_url.replace(/\/+$/, "");
+const homeJsonLd =
+	page.currentPage === 1
+		? {
+				"@context": "https://schema.org",
+				"@graph": [
+					{
+						"@type": "WebSite",
+						name: siteConfig.title,
+						alternateName: "Axia Zone",
+						url: `${siteOrigin}/`,
+						description: siteConfig.description || siteConfig.subtitle,
+						inLanguage: "id-ID",
+					},
+					{
+						"@type": "Organization",
+						name: siteConfig.title,
+						url: `${siteOrigin}/`,
+						logo: `${siteOrigin}/favicon/axia-192.png`,
+						sameAs: [
+							"https://www.instagram.com/wibu_baleendah/",
+							"https://www.instagram.com/hayu.utaodo/",
+						],
+					},
+				],
+			}
+		: null;
 ---
 
 <MainGridLayout heading={heading} ogImagePath="/og/pages/home.jpg">
+  {homeJsonLd && (
+    <script
+      slot="head"
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(homeJsonLd).replace(/</g, "\\u003c")}
+    />
+  )}
   {page.currentPage === 1 && showHomeSchedule && <UpcomingEventSchedule />}
   {page.currentPage === 1 && showHomeWikiSpotlight && <WikiSpotlightSection />}
   <PostPage page={page} />
