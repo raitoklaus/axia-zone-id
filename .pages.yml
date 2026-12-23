@@ -1759,6 +1759,7 @@ content:
           - { name: artist, label: Artist / Unit, type: string }
           - { name: fandom, label: Fandom / Series, type: string }
           - { name: youtubeUrl, label: YouTube URL (Optional), type: string }
+          - { name: thumbnail, label: Card Background Image / URL (Optional), type: image }
           - { name: note, label: Note (Optional), type: string }
       - { name: contactPrompt, label: Contact Prompt, type: text }
 

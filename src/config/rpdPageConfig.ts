@@ -30,6 +30,7 @@ const normalizeSetlist = (items: unknown): RpdSetlistItem[] => {
 				artist: (row.artist || "").trim(),
 				fandom: (row.fandom || "").trim(),
 				youtubeUrl: (row.youtubeUrl || "").trim(),
+				thumbnail: (row.thumbnail || "").trim(),
 				note: (row.note || "").trim(),
 			};
 		})

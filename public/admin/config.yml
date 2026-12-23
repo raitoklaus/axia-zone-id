@@ -1652,6 +1652,7 @@ collections:
               - { label: "Artist / Unit", name: "artist", widget: "string", required: false }
               - { label: "Fandom / Series", name: "fandom", widget: "string", required: false }
               - { label: "YouTube URL (Optional)", name: "youtubeUrl", widget: "string", required: false, hint: "Paste a youtube.com/watch?v=... or youtu.be/... link to show a collapsible video preview." }
+              - { label: "Card Background Image / URL (Optional)", name: "thumbnail", widget: "image", required: false, hint: "Upload an image or paste a URL. Leave blank to auto-use the YouTube video thumbnail." }
               - { label: "Note (Optional)", name: "note", widget: "string", required: false }
           - { label: "Contact Prompt", name: "contactPrompt", widget: "text", required: false }
 

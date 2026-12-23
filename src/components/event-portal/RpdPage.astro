@@ -33,6 +33,12 @@ const resolveAsset = (pathOrUrl: string): string => {
 	return clean.startsWith("/") ? url(clean) : clean;
 };
 
+const getYouTubeThumbUrl = (embedUrl: string | null): string => {
+	if (!embedUrl) return "";
+	const match = /\/embed\/([a-zA-Z0-9_-]{6,})/.exec(embedUrl);
+	return match ? `https://i.ytimg.com/vi/${match[1]}/hqdefault.jpg` : "";
+};
+
 const logoSrc = resolveAsset(d.logoImage || eventPortalConfig.logoImage);
 const instagramLink = normalizeInstagramLink(d.instagram);
 const hostInstagramLink = normalizeInstagramLink(rpd.hostInstagram);
@@ -312,46 +318,100 @@ const navItems = [
 									const ytDirectUrl = /^https?:\/\//i.test(song.youtubeUrl)
 										? song.youtubeUrl
 										: "";
+									const customThumb = song.thumbnail
+										? resolveAsset(song.thumbnail)
+										: "";
+									const bgImage = customThumb || getYouTubeThumbUrl(ytEmbedUrl);
+									const hasBg = Boolean(bgImage);
 									return (
-										<li class="flex items-start gap-3 p-3 rounded-xl border border-(--ep-border) bg-(--ep-surface-alt)">
-											<span class="w-7 h-7 rounded-full bg-(--ep-accent) text-(--ep-on-accent) inline-flex items-center justify-center text-xs font-extrabold shrink-0 ep-heading-font mt-0.5">
+										<li
+											class={`rpd-song-card flex items-start gap-3 p-3.5 rounded-xl border ${
+												hasBg
+													? "rpd-song-card--has-bg border-white/20"
+													: "border-(--ep-border) bg-(--ep-surface-alt)"
+											}`}
+										>
+											{hasBg && (
+												<>
+													<img
+														src={bgImage}
+														alt=""
+														aria-hidden="true"
+														loading="lazy"
+														decoding="async"
+														class="rpd-song-card-bg"
+													/>
+													<div class="rpd-song-card-scrim" aria-hidden="true"></div>
+												</>
+											)}
+											<span class="relative z-10 w-7 h-7 rounded-full bg-(--ep-accent) text-(--ep-on-accent) inline-flex items-center justify-center text-xs font-extrabold shrink-0 ep-heading-font mt-0.5">
 												{idx + 1}
 											</span>
-											<div class="min-w-0 flex-1 flex flex-col gap-1.5">
-												<div class="font-bold text-sm text-(--ep-ink) leading-snug">
+											<div class="relative z-10 min-w-0 flex-1 flex flex-col gap-1.5">
+												<div
+													class={`font-bold text-sm leading-snug ${
+														hasBg ? "text-white" : "text-(--ep-ink)"
+													}`}
+												>
 													{song.title}
 												</div>
 												{(song.artist || song.fandom) && (
 													<div class="flex flex-wrap items-center gap-1.5">
 														{song.artist && (
-															<span class="text-xs text-(--ep-muted)">{song.artist}</span>
+															<span
+																class={`text-xs ${
+																	hasBg ? "text-slate-200" : "text-(--ep-muted)"
+																}`}
+															>
+																{song.artist}
+															</span>
 														)}
 														{song.fandom && (
-															<span class="px-2 py-0.5 rounded-md text-[0.68rem] font-bold bg-(--ep-surface) border border-(--ep-border) text-(--ep-accent-text)">
+															<span
+																class={`px-2 py-0.5 rounded-md text-[0.68rem] font-bold border ${
+																	hasBg
+																		? "bg-white/15 border-white/25 text-white"
+																		: "bg-(--ep-surface) border-(--ep-border) text-(--ep-accent-text)"
+																}`}
+															>
 																{song.fandom}
 															</span>
 														)}
 													</div>
 												)}
 												{song.note && (
-													<p class="text-xs text-(--ep-muted) m-0 leading-snug">
+													<p
+														class={`text-xs m-0 leading-snug ${
+															hasBg ? "text-slate-200" : "text-(--ep-muted)"
+														}`}
+													>
 														{song.note}
 													</p>
 												)}
 												{(ytEmbedUrl || ytDirectUrl) && (
 													<div class="flex flex-col gap-2 mt-0.5">
 														{ytEmbedUrl ? (
-															<details class="rounded-lg border border-(--ep-border) bg-(--ep-surface) overflow-hidden">
-																<summary class="flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs font-bold text-(--ep-accent-text) cursor-pointer select-none">
+															<details
+																class={`rounded-lg border overflow-hidden ${
+																	hasBg
+																		? "border-white/25 bg-slate-950/75"
+																		: "border-(--ep-border) bg-(--ep-surface)"
+																}`}
+															>
+																<summary
+																	class={`flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs font-bold cursor-pointer select-none ${
+																		hasBg ? "text-white" : "text-(--ep-accent-text)"
+																	}`}
+																>
 																	<span class="inline-flex items-center gap-1.5">
 																		<Icon name="fa7-brands:youtube" class="text-sm shrink-0" aria-hidden="true" />
-																		<span>Putar Referensi YouTube</span>
+																		<span>YouTube Video</span>
 																	</span>
 																</summary>
 																<div class="p-2 pt-0 flex flex-col gap-2">
 																	<iframe
 																		src={ytEmbedUrl}
-																		title={`Referensi YouTube: ${song.title}`}
+																		title={`YouTube Video: ${song.title}`}
 																		loading="lazy"
 																		allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
 																		allowfullscreen
@@ -362,7 +422,9 @@ const navItems = [
 																			href={ytDirectUrl}
 																			target="_blank"
 																			rel="noopener noreferrer"
-																			class="inline-flex items-center gap-1 text-[0.72rem] font-bold text-(--ep-accent-text) hover:underline no-underline"
+																			class={`inline-flex items-center gap-1 text-[0.72rem] font-bold hover:underline no-underline ${
+																				hasBg ? "text-sky-300" : "text-(--ep-accent-text)"
+																			}`}
 																		>
 																			<Icon name="material-symbols:open-in-new-rounded" class="text-sm" aria-hidden="true" />
 																			<span>Buka di YouTube</span>
@@ -375,10 +437,12 @@ const navItems = [
 																href={ytDirectUrl}
 																target="_blank"
 																rel="noopener noreferrer"
-																class="inline-flex items-center gap-1.5 text-xs font-bold text-(--ep-accent-text) hover:underline no-underline"
+																class={`inline-flex items-center gap-1.5 text-xs font-bold hover:underline no-underline ${
+																	hasBg ? "text-sky-300" : "text-(--ep-accent-text)"
+																}`}
 															>
 																<Icon name="fa7-brands:youtube" class="text-sm shrink-0" aria-hidden="true" />
-																<span>Buka Referensi YouTube</span>
+																<span>YouTube Video</span>
 															</a>
 														)}
 													</div>
@@ -443,6 +507,36 @@ const navItems = [
 	<style>
 		.rpd-embed-section {
 			width: 100%;
+		}
+
+		.rpd-song-card {
+			position: relative;
+			overflow: hidden;
+		}
+
+		.rpd-song-card--has-bg {
+			background-color: #090d1a;
+		}
+
+		.rpd-song-card-bg {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			pointer-events: none;
+		}
+
+		.rpd-song-card-scrim {
+			position: absolute;
+			inset: 0;
+			background: linear-gradient(
+				125deg,
+				rgba(9, 13, 26, 0.88) 0%,
+				rgba(9, 13, 26, 0.7) 55%,
+				rgba(9, 13, 26, 0.84) 100%
+			);
+			pointer-events: none;
 		}
 
 		.rpd-padlet-iframe {
