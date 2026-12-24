@@ -147,8 +147,8 @@ const navItems = [
 			class={`flex-1 ${navItems.length > 0 ? "pt-[7.5rem]" : "pt-24"} md:pt-28 pb-14`}
 			data-pagefind-body
 		>
-			<div class="ep-container flex flex-col gap-10">
-				<div class="bg-doc-shell w-full flex flex-col gap-10">
+			<div class="ep-container flex flex-col gap-7">
+				<div class="bg-doc-shell w-full flex flex-col gap-5">
 					<!-- Hero Summary Card -->
 					<section id="ringkasan" class="pt-2">
 						<div class="axia-sekai-card p-5 sm:p-7 md:p-8 flex flex-col gap-5">
@@ -223,27 +223,36 @@ const navItems = [
 						</div>
 					</section>
 
-					<!-- Section 1: Panduan Request Lagu -->
+					<!-- Section 1: Panduan Request Lagu (collapsed dropdown by default) -->
 					{rpd.guidelines.length > 0 && (
-						<section id="panduan" class="bg-section-anchor flex flex-col gap-4">
-							<div class="pb-2 border-b border-(--ep-border)">
-								<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
-									1. {rpd.guidelinesTitle}
-								</h2>
-								{rpd.guidelinesIntro && (
-									<p class="text-sm text-(--ep-muted) mt-1 mb-0">
-										{rpd.guidelinesIntro}
-									</p>
-								)}
-							</div>
+						<section id="panduan" class="bg-section-anchor">
+							<details class="bg-map-disclosure">
+								<summary class="bg-map-summary">
+									<span class="flex items-center gap-2.5 min-w-0">
+										<Icon name="material-symbols:info-outline-rounded" class="text-xl text-(--ep-accent-text) shrink-0" aria-hidden="true" />
+										<span class="truncate">1. {rpd.guidelinesTitle}</span>
+									</span>
+									<span class="flex items-center gap-2.5 shrink-0">
+										<span class="hidden sm:inline text-xs font-semibold text-(--ep-muted)">
+											{rpd.guidelines.length} poin
+										</span>
+										<span class="bg-map-chevron" aria-hidden="true"></span>
+									</span>
+								</summary>
 
-							<div class="axia-sekai-card p-5 sm:p-6">
-								<ul class="list-disc marker:text-(--ep-accent-text) m-0 pl-5 space-y-2.5 text-sm text-(--ep-muted) leading-relaxed">
-									{rpd.guidelines.map((item) => (
-										<li>{item}</li>
-									))}
-								</ul>
-							</div>
+								<div class="bg-map-panel">
+									{rpd.guidelinesIntro && (
+										<p class="text-xs sm:text-sm text-(--ep-muted) m-0">
+											{rpd.guidelinesIntro}
+										</p>
+									)}
+									<ul class="list-disc marker:text-(--ep-accent-text) m-0 pl-5 space-y-2 text-sm text-(--ep-muted) leading-relaxed">
+										{rpd.guidelines.map((item) => (
+											<li>{item}</li>
+										))}
+									</ul>
+								</div>
+							</details>
 						</section>
 					)}
 				</div>
