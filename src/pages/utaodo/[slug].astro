@@ -1,0 +1,48 @@
+---
+import EditionRedirectPage from "@/components/event-portal/EditionRedirectPage.astro";
+import RpdPage from "@/components/event-portal/RpdPage.astro";
+import {
+	getAllResolvedRpdPages,
+	type ResolvedRpdPage,
+} from "@/utils/rpd-utils";
+import { url } from "@/utils/url-utils";
+
+export async function getStaticPaths() {
+	const pages = (await getAllResolvedRpdPages()).filter(
+		(item) => item.isStandalone,
+	);
+	const paths: Array<{
+		params: { slug: string };
+		props: { resolved: ResolvedRpdPage; isLowercaseAlias: boolean };
+	}> = [];
+
+	for (const resolved of pages) {
+		paths.push({
+			params: { slug: resolved.slug },
+			props: { resolved, isLowercaseAlias: false },
+		});
+
+		const lowerSlug = resolved.slug.toLowerCase();
+		if (process.platform === "linux" && lowerSlug !== resolved.slug) {
+			paths.push({
+				params: { slug: lowerSlug },
+				props: { resolved, isLowercaseAlias: true },
+			});
+		}
+	}
+
+	return paths;
+}
+
+const { resolved, isLowercaseAlias } = Astro.props;
+const canonicalTarget = url(`/utaodo/${resolved.slug}/`);
+---
+
+{isLowercaseAlias ? (
+	<EditionRedirectPage
+		target={canonicalTarget}
+		title={`${resolved.rpd.pageTitle} | ${resolved.eventTitle}`}
+	/>
+) : (
+	<RpdPage resolved={resolved} />
+)}

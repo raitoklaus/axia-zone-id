@@ -809,6 +809,115 @@ content:
         options:
           language: markdown
 
+  - name: rpd
+    label: RPD Pages (/utaodo/)
+    type: collection
+    path: src/content/rpd
+    format: json
+    filename: "{primary}.json"
+    view:
+      fields: [pageTitle, pageMode, editionSlug, eventDate, draft]
+      primary: pageTitle
+      sort: [eventDate, pageTitle]
+      default:
+        sort: eventDate
+        order: desc
+    fields:
+      - name: pageMode
+        label: Page Mode
+        type: select
+        required: true
+        default: request-open
+        options:
+          values:
+            - { value: request-open, label: "Request Dibuka (Padlet di atas)" }
+            - { value: setlist-final, label: "Setlist Final (Setlist di atas)" }
+            - { value: post-event, label: "Dokumentasi Pasca-Event (Video & Foto di atas)" }
+      - name: editionSlug
+        label: Linked Event Edition (Optional)
+        type: reference
+        required: false
+        description: When linked, mounts at /<editionSlug>/rpd/. Leave blank for standalone /utaodo/<slug>/.
+        options:
+          collection: editions
+          search: title
+          label: "{title}"
+          value: "{filename}"
+      - { name: slug, label: Custom URL Slug (Optional), type: string }
+      - { name: eventName, label: Event Name (Standalone / Override), type: string }
+      - { name: eventDate, label: Event Date (YYYY-MM-DD), type: date, options: { format: yyyy-MM-dd } }
+      - { name: venue, label: Venue (Standalone / Override), type: string }
+      - { name: address, label: Address (Standalone / Override), type: string }
+      - { name: city, label: City (Standalone / Override), type: string }
+      - { name: eventInstagram, label: Event Instagram (Optional), type: string }
+      - { name: eventUrl, label: Event Official URL (Optional), type: string }
+      - { name: coverImage, label: Cover / OG Image (Optional), type: image }
+      - { name: accentColor, label: Accent Color (Optional Hex), type: string }
+      - { name: draft, label: Draft, type: boolean, default: false }
+      - { name: pageTitle, label: Page Title, type: string, required: true }
+      - { name: heroDescription, label: Hero Description, type: text }
+      - { name: sessionDateLabel, label: Session Date Label, type: string }
+      - { name: sessionTimeLabel, label: Session Time Label, type: string }
+      - { name: hostName, label: Session Host Name, type: string, default: UtaOdo }
+      - { name: hostInstagram, label: Session Host Instagram, type: string, default: "@hayu.utaodo" }
+      - { name: requestStatusLabel, label: Request Status Label, type: string }
+      - { name: requestStatusSubLabel, label: Request Status Sub-Label, type: string }
+      - { name: guidelinesTitle, label: Guidelines Section Title, type: string }
+      - { name: guidelinesIntro, label: Guidelines Intro, type: text }
+      - { name: guidelines, label: Request Guidelines, type: string, list: true }
+      - { name: showPadletEmbed, label: Show Padlet Embed, type: boolean, default: true }
+      - { name: padletTitle, label: Padlet Section Title, type: string }
+      - { name: padletIntro, label: Padlet Section Intro, type: text }
+      - { name: padletEmbedUrl, label: Padlet Embed URL, type: string }
+      - { name: padletDirectUrl, label: Padlet Direct URL, type: string }
+      - { name: padletHeightPx, label: Padlet Embed Height (px), type: number }
+      - { name: setlistTitle, label: Setlist Section Title, type: string }
+      - { name: setlistIntro, label: Setlist Intro, type: text }
+      - name: setlist
+        label: RPD Setlist (optional; hidden while empty)
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Song Title, type: string, required: true }
+          - { name: artist, label: Artist / Unit, type: string }
+          - { name: fandom, label: Fandom / Series, type: string }
+          - { name: youtubeUrl, label: YouTube URL (Optional), type: string }
+          - { name: thumbnail, label: Card Background Image / URL (Optional), type: image }
+          - { name: note, label: Note (Optional), type: string }
+      - { name: recapSectionTitle, label: Documentation Section Title, type: string }
+      - { name: recapSectionIntro, label: Documentation Section Intro, type: text }
+      - name: recapVideos
+        label: Recap Videos
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Video Title, type: string, required: true }
+          - { name: url, label: Video URL, type: string, required: true }
+          - { name: label, label: Label (e.g. Full Cam, Highlight), type: string }
+          - { name: credit, label: Credit / Videographer, type: string }
+          - { name: thumbnail, label: Custom Thumbnail (Optional), type: image }
+          - { name: featured, label: Featured Full-Width, type: boolean, default: false }
+      - name: photoAlbums
+        label: Google Photos Albums
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Album Title, type: string, required: true }
+          - { name: url, label: Google Photos Album URL, type: string, required: true }
+          - { name: photographer, label: Photographer / Credit, type: string }
+          - { name: photoCountLabel, label: Photo Count Label (e.g. 120+ foto), type: string }
+          - { name: note, label: Note (Optional), type: string }
+          - { name: coverImage, label: Album Cover Image (Optional), type: image }
+      - name: highlightPhotos
+        label: Highlight Photos
+        type: object
+        list: true
+        fields:
+          - { name: image, label: Photo, type: image, required: true }
+          - { name: caption, label: Caption (Optional), type: string }
+          - { name: credit, label: Credit (Optional), type: string }
+      - { name: contactPrompt, label: Contact Prompt, type: text }
+
   - name: performers
     label: Performer Wiki
     type: collection
@@ -1714,54 +1823,6 @@ content:
       - { name: recommendedFandomIntro, label: Recommended Fandoms Intro, type: text }
       - { name: recommendedFandomNote, label: Recommended Fandoms Note, type: text }
       - { name: recommendedFandomsOverride, label: Recommended Fandoms Override (Optional), type: string, list: true, description: "Leave empty to sync automatically from the edition's Highlights list." }
-
-  - name: rpdPage
-    label: "Settings: RPD Request Page (/2.5D-Fanstage/rpd/)"
-    type: file
-    path: src/data/settings/rpd-page.json
-    format: json
-    fields:
-      - name: editionSlug
-        label: Target Event Edition
-        type: reference
-        required: true
-        description: Edition whose venue, logo, colors, and Instagram handle sync into the RPD request page.
-        options:
-          collection: editions
-          search: title
-          label: "{title}"
-          value: "{filename}"
-      - { name: pageTitle, label: Page Title, type: string, required: true }
-      - { name: heroDescription, label: Hero Description, type: text }
-      - { name: sessionDateLabel, label: Session Date Label, type: string }
-      - { name: sessionTimeLabel, label: Session Time Label, type: string }
-      - { name: hostName, label: Session Host Name, type: string }
-      - { name: hostInstagram, label: Session Host Instagram, type: string }
-      - { name: requestStatusLabel, label: Request Status Label, type: string }
-      - { name: requestStatusSubLabel, label: Request Status Sub-Label, type: string }
-      - { name: guidelinesTitle, label: Guidelines Section Title, type: string }
-      - { name: guidelinesIntro, label: Guidelines Intro, type: text }
-      - { name: guidelines, label: Request Guidelines, type: string, list: true }
-      - { name: showPadletEmbed, label: Show Padlet Embed, type: boolean }
-      - { name: padletTitle, label: Padlet Section Title, type: string }
-      - { name: padletIntro, label: Padlet Section Intro, type: text }
-      - { name: padletEmbedUrl, label: Padlet Embed URL, type: string }
-      - { name: padletDirectUrl, label: Padlet Direct URL, type: string }
-      - { name: padletHeightPx, label: Padlet Embed Height (px), type: number }
-      - { name: setlistTitle, label: Setlist Section Title, type: string }
-      - { name: setlistIntro, label: Setlist Intro, type: text }
-      - name: setlist
-        label: RPD Setlist (optional; hidden while empty)
-        type: object
-        list: true
-        fields:
-          - { name: title, label: Song Title, type: string, required: true }
-          - { name: artist, label: Artist / Unit, type: string }
-          - { name: fandom, label: Fandom / Series, type: string }
-          - { name: youtubeUrl, label: YouTube URL (Optional), type: string }
-          - { name: thumbnail, label: Card Background Image / URL (Optional), type: image }
-          - { name: note, label: Note (Optional), type: string }
-      - { name: contactPrompt, label: Contact Prompt, type: text }
 
   - name: settings_music
     label: "Settings: Music Player"

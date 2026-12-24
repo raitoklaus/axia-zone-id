@@ -7,11 +7,11 @@ import { boothGuideConfig } from "@/config/boothGuideConfig";
 import { eventPortalConfig } from "@/config/eventPortalConfig";
 import { galleryConfig } from "@/config/galleryConfig";
 import { profileConfig } from "@/config/profileConfig";
-import { rpdPageConfig } from "@/config/rpdPageConfig";
 import { siteConfig } from "@/config/siteConfig";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
 import { getAllEditions, getEditionSlug } from "@/utils/event-portal-utils";
 import { getAlbumCover, scanAlbumPhotos } from "@/utils/gallery-utils";
+import { getAllResolvedRpdPages, getRpdPageModeLabel } from "@/utils/rpd-utils";
 import { removeFileExtension } from "@/utils/url-utils";
 import {
 	formatEventDateRange,
@@ -179,34 +179,29 @@ export const getStaticPaths: GetStaticPaths = async () => {
 			]
 		: [];
 
-	const rpdTargetSlug = rpdPageConfig.editionSlug.trim();
-	const rpdEdition =
-		editions.find(
-			(edition) =>
-				getEditionSlug(edition) === rpdTargetSlug ||
-				removeFileExtension(edition.id) === rpdTargetSlug,
-		) ?? editions[0];
-	const rpdOgPaths = rpdEdition
-		? [
-				{
-					params: { slug: `events/${getEditionSlug(rpdEdition)}-rpd.jpg` },
-					props: {
-						payload: {
-							kind: "event" as const,
-							badge: `${rpdEdition.data.title} · RPD Request`,
-							title: rpdPageConfig.pageTitle,
-							description: `${rpdPageConfig.sessionDateLabel} | ${rpdEdition.data.venue}, ${rpdEdition.data.city}`,
-							metaRight: rpdPageConfig.requestStatusLabel,
-							accentColor: rpdEdition.data.primaryColor || "#0c6fc4",
-							coverImage: resolveCoverCandidate(
-								rpdEdition.data.heroImage,
-								DEFAULT_COVERS.event,
-							),
-						} satisfies OgPayload,
-					},
-				},
-			]
-		: [];
+	const resolvedRpdPages = await getAllResolvedRpdPages(editions);
+	const rpdOgPaths = resolvedRpdPages.map((item) => ({
+		params: { slug: item.ogSlug },
+		props: {
+			payload: {
+				kind: "event" as const,
+				badge: `${item.eventTitle} · RPD`,
+				title: item.rpd.pageTitle,
+				description: [
+					item.rpd.sessionDateLabel,
+					`${item.venue}${item.city ? `, ${item.city}` : ""}`,
+				]
+					.filter(Boolean)
+					.join(" | "),
+				metaRight: getRpdPageModeLabel(item.rpd.pageMode),
+				accentColor: item.primaryColor || "#0c6fc4",
+				coverImage: resolveCoverCandidate(
+					item.coverImage,
+					DEFAULT_COVERS.event,
+				),
+			} satisfies OgPayload,
+		},
+	}));
 
 	const wikiPaths = wikiEntries.map((entry) => {
 		const slug = removeFileExtension(entry.id);
@@ -381,6 +376,19 @@ export const getStaticPaths: GetStaticPaths = async () => {
 				metaRight: "Community Board",
 				accentColor: "#22d3ee",
 				coverImage: DEFAULT_COVERS.guestbook,
+			},
+		},
+		{
+			slug: "pages/utaodo.jpg",
+			payload: {
+				kind: "page",
+				badge: "UtaOdo · RPD Hub",
+				title: "Random Play Dance (RPD)",
+				description:
+					"Daftar event, papan request lagu, setlist, dan arsip dokumentasi Random Play Dance bersama Hayu UtaOdo.",
+				metaRight: `${resolvedRpdPages.length} Events`,
+				accentColor: "#0c6fc4",
+				coverImage: DEFAULT_COVERS.event,
 			},
 		},
 	];

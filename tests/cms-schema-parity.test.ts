@@ -954,18 +954,26 @@ test("boothGuide is configured with matching fields in Sveltia CMS, Pages CMS, a
 	assert.equal((rawJson.faq as unknown[]).length, 7);
 });
 
-test("rpdPage is configured with matching fields in Sveltia CMS, Pages CMS, and JSON data", () => {
+test("rpd collection is configured with matching fields in Sveltia CMS, Pages CMS, and JSON data", () => {
 	const { configDoc, pagesDoc } = loadCmsConfigs();
 
-	const sveltiaEntry = getSveltiaFileEntry(configDoc, "settings", "rpdPage");
-	assert.equal(sveltiaEntry.file, "src/data/settings/rpd-page.json");
+	const sveltiaEntry = (
+		configDoc.collections as Array<Record<string, unknown>>
+	).find((c) => c.name === "rpd");
+	assert.ok(sveltiaEntry, "Missing rpd collection in public/admin/config.yml");
+	assert.equal(sveltiaEntry.folder, "src/content/rpd");
 
-	const pagesEntry = getPagesEntry(pagesDoc, "rpdPage");
-	assert.equal(pagesEntry.type, "file");
-	assert.equal(pagesEntry.path, "src/data/settings/rpd-page.json");
+	const pagesEntry = getPagesEntry(pagesDoc, "rpd");
+	assert.equal(pagesEntry.type, "collection");
+	assert.equal(pagesEntry.path, "src/content/rpd");
 
 	const requiredFields = [
+		"pageMode",
 		"editionSlug",
+		"slug",
+		"eventName",
+		"eventDate",
+		"venue",
 		"pageTitle",
 		"sessionDateLabel",
 		"hostName",
@@ -978,6 +986,10 @@ test("rpdPage is configured with matching fields in Sveltia CMS, Pages CMS, and 
 		"padletHeightPx",
 		"setlistTitle",
 		"setlist",
+		"recapSectionTitle",
+		"recapVideos",
+		"photoAlbums",
+		"highlightPhotos",
 		"contactPrompt",
 	];
 	for (const fieldName of requiredFields) {
@@ -987,11 +999,12 @@ test("rpdPage is configured with matching fields in Sveltia CMS, Pages CMS, and 
 
 	const rawJson = JSON.parse(
 		fs.readFileSync(
-			path.join(ROOT, "src/data/settings/rpd-page.json"),
+			path.join(ROOT, "src/content/rpd/2.5D-Fanstage.json"),
 			"utf8",
 		),
 	) as Record<string, unknown>;
 	assert.equal(rawJson.editionSlug, "2.5D-Fanstage");
+	assert.equal(rawJson.pageMode, "request-open");
 	assert.equal(rawJson.showPadletEmbed, true);
 	assert.equal(
 		rawJson.padletEmbedUrl,
@@ -999,4 +1012,7 @@ test("rpdPage is configured with matching fields in Sveltia CMS, Pages CMS, and 
 	);
 	assert.equal(Array.isArray(rawJson.guidelines), true);
 	assert.equal(Array.isArray(rawJson.setlist), true);
+	assert.equal(Array.isArray(rawJson.recapVideos), true);
+	assert.equal(Array.isArray(rawJson.photoAlbums), true);
+	assert.equal(Array.isArray(rawJson.highlightPhotos), true);
 });

@@ -627,6 +627,137 @@ collections:
           hint: "Highlight major conventions or concerts on the homepage schedule (used for big Jabodetabek events).",
         }
 
+  - name: rpd
+    label: RPD Pages (/utaodo/)
+    label_singular: RPD Page
+    description: "Per-event Random Play Dance (RPD) request, setlist, and post-event documentation pages. Link an Event Edition for /<slug>/rpd/, or leave blank for /utaodo/<slug>/."
+    icon: queue_music
+    folder: src/content/rpd
+    extension: json
+    format: json
+    create: true
+    delete: true
+    slug: "{{slug}}"
+    summary: "{{pageTitle}} ({{pageMode}})"
+    view_filters:
+      - label: Request Dibuka
+        field: pageMode
+        pattern: "^request-open$"
+      - label: Setlist Final
+        field: pageMode
+        pattern: "^setlist-final$"
+      - label: Dokumentasi
+        field: pageMode
+        pattern: "^post-event$"
+      - label: Drafts
+        field: draft
+        pattern: true
+    view_groups:
+      - label: Page Mode
+        field: pageMode
+    fields:
+      - label: "Page Mode"
+        name: "pageMode"
+        widget: "select"
+        default: "request-open"
+        required: true
+        hint: "Controls section ordering and header button CTA automatically."
+        options:
+          - { label: "Request Dibuka (Padlet di atas)", value: "request-open" }
+          - { label: "Setlist Final (Setlist di atas)", value: "setlist-final" }
+          - { label: "Dokumentasi Pasca-Event (Video & Foto di atas)", value: "post-event" }
+      - label: "Linked Event Edition (Optional)"
+        name: "editionSlug"
+        widget: "relation"
+        collection: "editions"
+        search_fields: ["title", "editionCode", "urlSlug"]
+        value_field: "{{slug}}"
+        display_fields: ["{{title}} ({{editionCode}})"]
+        required: false
+        hint: "When linked, page mounts at /<editionSlug>/rpd/ and syncs venue, logo, and colors. Leave blank to mount at /utaodo/<slug>/."
+      - { label: "Custom URL Slug (Optional)", name: "slug", widget: "string", required: false, hint: "Used for standalone /utaodo/<slug>/ URLs. Leave blank to use filename." }
+      - { label: "Event Name (Standalone / Override)", name: "eventName", widget: "string", required: false, hint: "Required for standalone events not linked to an Edition." }
+      - { label: "Event Date (YYYY-MM-DD)", name: "eventDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, default: "", required: false }
+      - { label: "Venue (Standalone / Override)", name: "venue", widget: "string", required: false }
+      - { label: "Address (Standalone / Override)", name: "address", widget: "string", required: false }
+      - { label: "City (Standalone / Override)", name: "city", widget: "string", required: false }
+      - { label: "Event Instagram (Optional)", name: "eventInstagram", widget: "string", required: false }
+      - { label: "Event Official URL (Optional)", name: "eventUrl", widget: "string", required: false }
+      - { label: "Cover / OG Image (Optional)", name: "coverImage", widget: "image", required: false }
+      - { label: "Accent Color (Optional Hex)", name: "accentColor", widget: "string", required: false, hint: "e.g. #0c6fc4" }
+      - { label: "Draft", name: "draft", widget: "boolean", default: false, required: false }
+      - { label: "Page Title", name: "pageTitle", widget: "string", required: true }
+      - { label: "Hero Description", name: "heroDescription", widget: "text", required: false }
+      - { label: "Session Date Label", name: "sessionDateLabel", widget: "string", required: false }
+      - { label: "Session Time Label", name: "sessionTimeLabel", widget: "string", required: false }
+      - { label: "Session Host Name", name: "hostName", widget: "string", default: "UtaOdo", required: false }
+      - { label: "Session Host Instagram", name: "hostInstagram", widget: "string", default: "@hayu.utaodo", required: false }
+      - { label: "Request Status Label", name: "requestStatusLabel", widget: "string", required: false }
+      - { label: "Request Status Sub-Label", name: "requestStatusSubLabel", widget: "string", required: false }
+      - { label: "Guidelines Section Title", name: "guidelinesTitle", widget: "string", required: false }
+      - { label: "Guidelines Intro", name: "guidelinesIntro", widget: "text", required: false }
+      - { label: "Request Guidelines", name: "guidelines", widget: "list", required: false }
+      - { label: "Show Padlet Embed", name: "showPadletEmbed", widget: "boolean", default: true, required: false }
+      - { label: "Padlet Section Title", name: "padletTitle", widget: "string", required: false }
+      - { label: "Padlet Section Intro", name: "padletIntro", widget: "text", required: false }
+      - { label: "Padlet Embed URL", name: "padletEmbedUrl", widget: "string", required: false }
+      - { label: "Padlet Direct URL", name: "padletDirectUrl", widget: "string", required: false }
+      - { label: "Padlet Embed Height (px)", name: "padletHeightPx", widget: "number", value_type: "int", min: 360, max: 1400, default: 780, required: false }
+      - { label: "Setlist Section Title", name: "setlistTitle", widget: "string", required: false }
+      - { label: "Setlist Intro", name: "setlistIntro", widget: "text", required: false }
+      - label: "RPD Setlist"
+        name: "setlist"
+        widget: "list"
+        required: false
+        summary: "{{fields.title}} - {{fields.artist}}"
+        hint: "Optional songlist. Hidden on the page while empty."
+        fields:
+          - { label: "Song Title", name: "title", widget: "string", required: true }
+          - { label: "Artist / Unit", name: "artist", widget: "string", required: false }
+          - { label: "Fandom / Series", name: "fandom", widget: "string", required: false }
+          - { label: "YouTube URL (Optional)", name: "youtubeUrl", widget: "string", required: false, hint: "Paste a youtube.com/watch?v=... or youtu.be/... link to show a collapsible lazy-load video preview." }
+          - { label: "Card Background Image / URL (Optional)", name: "thumbnail", widget: "image", required: false, hint: "Upload an image or paste a URL. Leave blank to auto-use the YouTube video thumbnail." }
+          - { label: "Note (Optional)", name: "note", widget: "string", required: false }
+      - { label: "Documentation Section Title", name: "recapSectionTitle", widget: "string", default: "Dokumentasi RPD", required: false }
+      - { label: "Documentation Section Intro", name: "recapSectionIntro", widget: "text", required: false }
+      - label: "Recap Videos"
+        name: "recapVideos"
+        widget: "list"
+        required: false
+        summary: "{{fields.title}} ({{fields.label}})"
+        hint: "YouTube links render a click-to-play facade; IG Reels, TikTok, or Drive links render external cards."
+        fields:
+          - { label: "Video Title", name: "title", widget: "string", required: true }
+          - { label: "Video URL", name: "url", widget: "string", required: true }
+          - { label: "Label (e.g. Full Cam, Highlight)", name: "label", widget: "string", required: false }
+          - { label: "Credit / Videographer", name: "credit", widget: "string", required: false }
+          - { label: "Custom Thumbnail (Optional)", name: "thumbnail", widget: "image", required: false }
+          - { label: "Featured Full-Width", name: "featured", widget: "boolean", default: false, required: false }
+      - label: "Google Photos Albums"
+        name: "photoAlbums"
+        widget: "list"
+        required: false
+        summary: "{{fields.title}} - {{fields.photographer}}"
+        hint: "Add one or more Google Photos album links with photographer credit."
+        fields:
+          - { label: "Album Title", name: "title", widget: "string", required: true }
+          - { label: "Google Photos Album URL", name: "url", widget: "string", required: true }
+          - { label: "Photographer / Credit", name: "photographer", widget: "string", required: false }
+          - { label: "Photo Count Label (e.g. 120+ foto)", name: "photoCountLabel", widget: "string", required: false }
+          - { label: "Note (Optional)", name: "note", widget: "string", required: false }
+          - { label: "Album Cover Image (Optional)", name: "coverImage", widget: "image", required: false }
+      - label: "Highlight Photos"
+        name: "highlightPhotos"
+        widget: "list"
+        required: false
+        summary: "{{fields.caption}}"
+        hint: "Optional best photos displayed in a lightbox preview grid above/below the album links."
+        fields:
+          - { label: "Photo", name: "image", widget: "image", required: true }
+          - { label: "Caption (Optional)", name: "caption", widget: "string", required: false }
+          - { label: "Credit (Optional)", name: "credit", widget: "string", required: false }
+      - { label: "Contact Prompt", name: "contactPrompt", widget: "text", required: false }
+
   - divider: true
 
   - name: posts
@@ -1604,57 +1735,6 @@ collections:
           - { label: "Recommended Fandoms Intro", name: "recommendedFandomIntro", widget: "text", required: false }
           - { label: "Recommended Fandoms Note", name: "recommendedFandomNote", widget: "text", required: false }
           - { label: "Recommended Fandoms Override (Optional)", name: "recommendedFandomsOverride", widget: "list", required: false, hint: "Leave empty to sync automatically from the edition's Highlights list." }
-
-      - name: rpdPage
-        label: RPD Request Page (/2.5D-Fanstage/rpd/)
-        file: src/data/settings/rpd-page.json
-        format: json
-        fields:
-          - {
-              label: "Target Event Edition",
-              name: "editionSlug",
-              widget: "relation",
-              collection: "editions",
-              search_fields: ["title", "editionCode", "urlSlug"],
-              value_field: "{{slug}}",
-              display_fields: ["{{title}} ({{editionCode}})"],
-              default: "2.5D-Fanstage",
-              required: true,
-              hint: "Edition whose venue, logo, colors, and Instagram handle sync into the RPD request page.",
-            }
-          - { label: "Page Title", name: "pageTitle", widget: "string", required: true }
-          - { label: "Hero Description", name: "heroDescription", widget: "text", required: false }
-          - { label: "Session Date Label", name: "sessionDateLabel", widget: "string", required: false }
-          - { label: "Session Time Label", name: "sessionTimeLabel", widget: "string", required: false }
-          - { label: "Session Host Name", name: "hostName", widget: "string", required: false }
-          - { label: "Session Host Instagram", name: "hostInstagram", widget: "string", required: false }
-          - { label: "Request Status Label", name: "requestStatusLabel", widget: "string", required: false }
-          - { label: "Request Status Sub-Label", name: "requestStatusSubLabel", widget: "string", required: false }
-          - { label: "Guidelines Section Title", name: "guidelinesTitle", widget: "string", required: false }
-          - { label: "Guidelines Intro", name: "guidelinesIntro", widget: "text", required: false }
-          - { label: "Request Guidelines", name: "guidelines", widget: "list", required: false }
-          - { label: "Show Padlet Embed", name: "showPadletEmbed", widget: "boolean", default: true, required: false }
-          - { label: "Padlet Section Title", name: "padletTitle", widget: "string", required: false }
-          - { label: "Padlet Section Intro", name: "padletIntro", widget: "text", required: false }
-          - { label: "Padlet Embed URL", name: "padletEmbedUrl", widget: "string", required: false }
-          - { label: "Padlet Direct URL", name: "padletDirectUrl", widget: "string", required: false }
-          - { label: "Padlet Embed Height (px)", name: "padletHeightPx", widget: "number", value_type: "int", min: 360, max: 1400, default: 608, required: false }
-          - { label: "Setlist Section Title", name: "setlistTitle", widget: "string", required: false }
-          - { label: "Setlist Intro", name: "setlistIntro", widget: "text", required: false }
-          - label: "RPD Setlist"
-            name: "setlist"
-            widget: "list"
-            required: false
-            summary: "{{fields.title}} - {{fields.artist}}"
-            hint: "Optional songlist. Hidden on the page while empty."
-            fields:
-              - { label: "Song Title", name: "title", widget: "string", required: true }
-              - { label: "Artist / Unit", name: "artist", widget: "string", required: false }
-              - { label: "Fandom / Series", name: "fandom", widget: "string", required: false }
-              - { label: "YouTube URL (Optional)", name: "youtubeUrl", widget: "string", required: false, hint: "Paste a youtube.com/watch?v=... or youtu.be/... link to show a collapsible video preview." }
-              - { label: "Card Background Image / URL (Optional)", name: "thumbnail", widget: "image", required: false, hint: "Upload an image or paste a URL. Leave blank to auto-use the YouTube video thumbnail." }
-              - { label: "Note (Optional)", name: "note", widget: "string", required: false }
-          - { label: "Contact Prompt", name: "contactPrompt", widget: "text", required: false }
 
       - name: settings_music
         label: Music Player

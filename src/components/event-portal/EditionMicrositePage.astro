@@ -19,7 +19,6 @@ import PortalHeader, {
 import { siteConfig } from "@/config";
 import { eventPortalConfig } from "@/config/eventPortalConfig";
 import { mediaPartnerProposalConfig } from "@/config/mediaPartnerProposalConfig";
-import { rpdPageConfig } from "@/config/rpdPageConfig";
 import EventPortalLayout from "@/layouts/EventPortalLayout.astro";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
 import {
@@ -30,6 +29,11 @@ import {
 	getEditionSlug,
 	resolveEditionLineup,
 } from "@/utils/event-portal-utils";
+import {
+	getAllResolvedRpdPages,
+	getRpdEditionLinkLabel,
+	getRpdForEdition,
+} from "@/utils/rpd-utils";
 import { toAbsoluteUrl } from "@/utils/schema-utils";
 import { removeFileExtension, url } from "@/utils/url-utils";
 import {
@@ -61,11 +65,12 @@ const hasBoothGuide = d.registrations.some((reg) =>
 	(reg.rulesUrl || "").trim().includes("/booth"),
 );
 const boothGuideHref = hasBoothGuide ? url(`/${slug}/booth/`) : "";
-const hasRpdPage =
-	Boolean(rpdPageConfig.editionSlug) &&
-	(slug === rpdPageConfig.editionSlug ||
-		removeFileExtension(entry.id) === rpdPageConfig.editionSlug);
-const rpdPageHref = hasRpdPage ? url(`/${slug}/rpd/`) : "";
+const resolvedRpdPages = await getAllResolvedRpdPages();
+const matchedRpd = getRpdForEdition(entry, resolvedRpdPages);
+const rpdPageHref = matchedRpd ? matchedRpd.href : "";
+const rpdPageLabel = matchedRpd
+	? getRpdEditionLinkLabel(matchedRpd.rpd.pageMode)
+	: "RPD Request";
 
 const drawerNavLinks: PortalNavLink[] = [
 	...allJumpLinks.map((item) => ({
@@ -73,7 +78,7 @@ const drawerNavLinks: PortalNavLink[] = [
 		href: `#${item.id}`,
 	})),
 	...(boothGuideHref ? [{ label: "Panduan Booth", href: boothGuideHref }] : []),
-	...(rpdPageHref ? [{ label: "RPD Request", href: rpdPageHref }] : []),
+	...(rpdPageHref ? [{ label: rpdPageLabel, href: rpdPageHref }] : []),
 	...(mediaPartnerHref
 		? [{ label: "Media Partner Proposal", href: mediaPartnerHref }]
 		: []),
@@ -1164,7 +1169,7 @@ const secondaryHeroCtas: HeroActionLink[] = [
 				...(boothGuideHref
 					? [{ label: "Panduan Booth", href: boothGuideHref }]
 					: []),
-				...(rpdPageHref ? [{ label: "RPD Request", href: rpdPageHref }] : []),
+				...(rpdPageHref ? [{ label: rpdPageLabel, href: rpdPageHref }] : []),
 				...(mediaPartnerHref
 					? [{ label: "Media Partner", href: mediaPartnerHref }]
 					: []),

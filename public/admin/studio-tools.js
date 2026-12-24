@@ -316,12 +316,18 @@
 				firstField: "registrationIntro",
 			},
 		],
-		rpdPage: [
+		rpd: [
+			{
+				id: "mode-event",
+				label: "Mode & Event",
+				sub: "Page mode, linked edition, or standalone /utaodo/ metadata",
+				firstField: "pageMode",
+			},
 			{
 				id: "summary",
 				label: "Summary & Host",
-				sub: "Title, schedule, host & request status",
-				firstField: "editionSlug",
+				sub: "Title, schedule, host & status",
+				firstField: "pageTitle",
 			},
 			{
 				id: "guidelines",
@@ -338,8 +344,14 @@
 			{
 				id: "setlist",
 				label: "RPD Setlist",
-				sub: "Curated songs & YouTube links (shown once filled)",
+				sub: "Curated songs & lazy YouTube links",
 				firstField: "setlistTitle",
+			},
+			{
+				id: "recap",
+				label: "Post-Event Video & Photos",
+				sub: "Recap videos, Google Photos albums & highlights",
+				firstField: "recapSectionTitle",
 			},
 		],
 		settings_music: [
@@ -823,8 +835,8 @@
 			hash: "#/collections/settings/entries/boothGuide",
 		},
 		{
-			label: "Settings: RPD Request Page",
-			hash: "#/collections/settings/entries/rpdPage",
+			label: "RPD Pages (/utaodo/)",
+			hash: "#/collections/rpd",
 		},
 		{
 			label: "Settings: Music Player",

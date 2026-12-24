@@ -11,9 +11,11 @@ import {
 	getEditionHref,
 	getEditionSlug,
 } from "@/utils/event-portal-utils";
+import { getAllResolvedRpdPages } from "@/utils/rpd-utils";
 import { removeFileExtension, url } from "@/utils/url-utils";
 
 const editions = await getAllEditions();
+const resolvedRpdPages = await getAllResolvedRpdPages(editions);
 const editionRedirects: Record<string, string> = {};
 for (const entry of editions) {
 	const target = getEditionHref(entry);
@@ -30,6 +32,11 @@ for (const entry of editions) {
 	}
 	editionRedirects[`/events/${slugLower}`] = target;
 	editionRedirects[`/events/${idLower}`] = target;
+}
+for (const item of resolvedRpdPages) {
+	if (item.isStandalone) {
+		editionRedirects[`/utaodo/${item.slug.toLowerCase()}`] = item.href;
+	}
 }
 ---
 

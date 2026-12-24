@@ -3,6 +3,7 @@ import type { CollectionConfig } from "astro/content/config";
 import { glob } from "astro/loaders";
 import { type ZodType, z } from "astro/zod";
 import type { EventEditionData } from "@/types/eventPortal";
+import type { RpdPageConfig } from "@/types/rpdPage";
 
 type PostData = {
 	title: string;
@@ -864,6 +865,119 @@ const editionsCollection: ContentCollection<EventEditionData> =
 		}),
 	});
 
+const rpdCollection: ContentCollection<RpdPageConfig> = defineCollection({
+	loader: glob({ pattern: "**/*.json", base: "./src/content/rpd" }),
+	schema: z.object({
+		slug: z.string().optional().default(""),
+		editionSlug: z.string().optional().default(""),
+		pageMode: z
+			.enum(["request-open", "setlist-final", "post-event"])
+			.optional()
+			.default("request-open"),
+		eventName: z.string().optional().default(""),
+		eventDate: z
+			.union([z.string(), z.date()])
+			.optional()
+			.default("")
+			.transform((val) => {
+				if (val instanceof Date) {
+					return Number.isNaN(val.getTime())
+						? ""
+						: val.toISOString().slice(0, 10);
+				}
+				return val.trim();
+			}),
+		venue: z.string().optional().default(""),
+		address: z.string().optional().default(""),
+		city: z.string().optional().default(""),
+		eventInstagram: z.string().optional().default(""),
+		eventUrl: z.string().optional().default(""),
+		coverImage: z.string().optional().default(""),
+		accentColor: z.string().optional().default(""),
+		draft: z.boolean().optional().default(false),
+		pageTitle: z.string().optional().default("Random Play Dance (RPD)"),
+		heroDescription: z.string().optional().default(""),
+		sessionDateLabel: z.string().optional().default(""),
+		sessionTimeLabel: z.string().optional().default(""),
+		hostName: z.string().optional().default("UtaOdo"),
+		hostInstagram: z.string().optional().default("@hayu.utaodo"),
+		requestStatusLabel: z.string().optional().default("Request Dibuka"),
+		requestStatusSubLabel: z.string().optional().default(""),
+		guidelinesTitle: z.string().optional().default("Panduan Request Lagu RPD"),
+		guidelinesIntro: z.string().optional().default(""),
+		guidelines: z.array(z.string()).optional().default([]),
+		showPadletEmbed: z.boolean().optional().default(true),
+		padletTitle: z.string().optional().default("Papan Request Lagu (Padlet)"),
+		padletIntro: z.string().optional().default(""),
+		padletEmbedUrl: z.string().optional().default(""),
+		padletDirectUrl: z.string().optional().default(""),
+		padletHeightPx: z.coerce
+			.number()
+			.optional()
+			.default(780)
+			.transform((n) =>
+				Number.isFinite(n) ? Math.min(1400, Math.max(360, Math.round(n))) : 780,
+			),
+		setlistTitle: z.string().optional().default("Setlist RPD"),
+		setlistIntro: z.string().optional().default(""),
+		setlist: z
+			.array(
+				z.object({
+					title: z.string(),
+					artist: z.string().optional().default(""),
+					fandom: z.string().optional().default(""),
+					youtubeUrl: z.string().optional().default(""),
+					thumbnail: z.string().optional().default(""),
+					note: z.string().optional().default(""),
+				}),
+			)
+			.optional()
+			.default([]),
+		recapSectionTitle: z.string().optional().default("Dokumentasi RPD"),
+		recapSectionIntro: z
+			.string()
+			.optional()
+			.default("Rekaman video dan foto dokumentasi sesi Random Play Dance."),
+		recapVideos: z
+			.array(
+				z.object({
+					title: z.string(),
+					url: z.string(),
+					label: z.string().optional().default(""),
+					credit: z.string().optional().default(""),
+					thumbnail: z.string().optional().default(""),
+					featured: z.boolean().optional().default(false),
+				}),
+			)
+			.optional()
+			.default([]),
+		photoAlbums: z
+			.array(
+				z.object({
+					title: z.string(),
+					url: z.string(),
+					photographer: z.string().optional().default(""),
+					photoCountLabel: z.string().optional().default(""),
+					note: z.string().optional().default(""),
+					coverImage: z.string().optional().default(""),
+				}),
+			)
+			.optional()
+			.default([]),
+		highlightPhotos: z
+			.array(
+				z.object({
+					image: z.string(),
+					caption: z.string().optional().default(""),
+					credit: z.string().optional().default(""),
+				}),
+			)
+			.optional()
+			.default([]),
+		contactPrompt: z.string().optional().default(""),
+	}),
+});
+
 export const collections: {
 	dynamic: typeof dynamicCollection;
 	posts: typeof postsCollection;
@@ -873,6 +987,7 @@ export const collections: {
 	wiki: typeof wikiCollection;
 	events: typeof eventsCollection;
 	editions: typeof editionsCollection;
+	rpd: typeof rpdCollection;
 } = {
 	dynamic: dynamicCollection,
 	posts: postsCollection,
@@ -882,4 +997,5 @@ export const collections: {
 	wiki: wikiCollection,
 	events: eventsCollection,
 	editions: editionsCollection,
+	rpd: rpdCollection,
 };

@@ -219,6 +219,7 @@ const RESERVED_ROOT_SLUGS = new Set([
 	"series",
 	"sponsor",
 	"tags",
+	"utaodo",
 	"vndb",
 	"wiki",
 ]);

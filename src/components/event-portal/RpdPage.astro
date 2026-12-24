@@ -1,31 +1,21 @@
 ---
-import type { CollectionEntry } from "astro:content";
 import { Icon } from "astro-icon/components";
 import PortalFooter from "@/components/event-portal/PortalFooter.astro";
 import { eventPortalConfig } from "@/config/eventPortalConfig";
 import EventPortalLayout from "@/layouts/EventPortalLayout.astro";
-import type { RpdPageConfig } from "@/types/rpdPage";
-import {
-	extractYouTubeEmbedUrl,
-	getEditionHref,
-	getEditionSlug,
-} from "@/utils/event-portal-utils";
+import { extractYouTubeEmbedUrl } from "@/utils/event-portal-utils";
+import type { ResolvedRpdPage } from "@/utils/rpd-utils";
 import { url } from "@/utils/url-utils";
 import { normalizeInstagramLink } from "@/utils/wiki-utils";
 
 import "@/styles/booth-guide.css";
 
 interface Props {
-	entry: CollectionEntry<"editions">;
-	rpd: RpdPageConfig;
+	resolved: ResolvedRpdPage;
 }
 
-const { entry, rpd } = Astro.props;
-const d = entry.data;
-const slug = getEditionSlug(entry);
-const editionHref = getEditionHref(entry);
-const boothHref = url(`/${slug}/booth/`);
-const ogRpdImagePath = `/og/events/${slug}-rpd.jpg`;
+const { resolved } = Astro.props;
+const { rpd } = resolved;
 
 const resolveAsset = (pathOrUrl: string): string => {
 	const clean = (pathOrUrl || "").trim();
@@ -39,36 +29,130 @@ const getYouTubeThumbUrl = (embedUrl: string | null): string => {
 	return match ? `https://i.ytimg.com/vi/${match[1]}/hqdefault.jpg` : "";
 };
 
-const logoSrc = resolveAsset(d.logoImage || eventPortalConfig.logoImage);
-const instagramLink = normalizeInstagramLink(d.instagram);
+const getExternalVideoMeta = (
+	videoUrl: string,
+): { icon: string; platform: string } => {
+	const lower = videoUrl.toLowerCase();
+	if (lower.includes("instagram.com")) {
+		return { icon: "fa7-brands:instagram", platform: "Instagram Reels" };
+	}
+	if (lower.includes("tiktok.com")) {
+		return { icon: "fa7-brands:tiktok", platform: "TikTok" };
+	}
+	if (lower.includes("drive.google.com")) {
+		return { icon: "fa7-brands:google-drive", platform: "Google Drive" };
+	}
+	if (lower.includes("youtu.be") || lower.includes("youtube.com")) {
+		return { icon: "fa7-brands:youtube", platform: "YouTube" };
+	}
+	return {
+		icon: "material-symbols:play-circle-outline-rounded",
+		platform: "Video Eksternal",
+	};
+};
+
+const instagramLink = normalizeInstagramLink(resolved.eventInstagram);
 const hostInstagramLink = normalizeInstagramLink(rpd.hostInstagram);
+const hasGuidelines = rpd.guidelines.length > 0;
 const hasPadlet = rpd.showPadletEmbed && Boolean(rpd.padletEmbedUrl);
 const directPadletUrl = rpd.padletDirectUrl || rpd.padletEmbedUrl;
 const hasSetlist = rpd.setlist.length > 0;
+const hasVideos = rpd.recapVideos.length > 0;
+const hasAlbums = rpd.photoAlbums.length > 0;
+const hasHighlights = rpd.highlightPhotos.length > 0;
+const hasRecap = hasVideos || hasAlbums || hasHighlights;
 
-const navItems = [
-	...(rpd.guidelines.length > 0
-		? [{ id: "panduan", label: "Panduan", mobileLabel: "Panduan" }]
-		: []),
-	...(hasPadlet
-		? [{ id: "request", label: "Request Lagu", mobileLabel: "Request" }]
-		: []),
-	...(hasSetlist
-		? [{ id: "setlist", label: "Setlist", mobileLabel: "Setlist" }]
-		: []),
-];
+type SectionId = "panduan" | "request" | "setlist" | "dokumentasi";
+
+const modeSectionOrder: Record<typeof rpd.pageMode, SectionId[]> = {
+	"request-open": ["panduan", "request", "setlist", "dokumentasi"],
+	"setlist-final": ["setlist", "panduan", "request", "dokumentasi"],
+	"post-event": ["dokumentasi", "setlist", "panduan", "request"],
+};
+
+const sectionEnabled: Record<SectionId, boolean> = {
+	panduan: hasGuidelines,
+	request: hasPadlet,
+	setlist: hasSetlist,
+	dokumentasi: hasRecap,
+};
+
+const activeSections: SectionId[] = modeSectionOrder[rpd.pageMode].filter(
+	(id) => sectionEnabled[id],
+);
+
+const sectionNumberMap = new Map<SectionId, number>();
+activeSections.forEach((id, idx) => {
+	sectionNumberMap.set(id, idx + 1);
+});
+
+const sectionMeta: Record<SectionId, { label: string; mobileLabel: string }> = {
+	panduan: { label: "Panduan", mobileLabel: "Panduan" },
+	request: { label: "Request Lagu", mobileLabel: "Request" },
+	setlist: { label: "Setlist", mobileLabel: "Setlist" },
+	dokumentasi: { label: "Dokumentasi", mobileLabel: "Dokumentasi" },
+};
+
+const navItems = activeSections.map((id) => ({
+	id,
+	label: sectionMeta[id].label,
+	mobileLabel: sectionMeta[id].mobileLabel,
+}));
+
+const headerCta = (() => {
+	if (rpd.pageMode === "post-event" && hasRecap) {
+		return { href: "#dokumentasi", label: "Dokumentasi" };
+	}
+	if (rpd.pageMode === "setlist-final" && hasSetlist) {
+		return { href: "#setlist", label: "Lihat Setlist" };
+	}
+	if (hasPadlet) {
+		return { href: "#request", label: "Request Lagu" };
+	}
+	if (hasRecap) {
+		return { href: "#dokumentasi", label: "Dokumentasi" };
+	}
+	if (hasSetlist) {
+		return { href: "#setlist", label: "Lihat Setlist" };
+	}
+	return null;
+})();
+
+const fandomCounts = new Map<string, number>();
+for (const song of rpd.setlist) {
+	const fandom = song.fandom.trim();
+	if (!fandom) continue;
+	fandomCounts.set(fandom, (fandomCounts.get(fandom) || 0) + 1);
+}
+const sortedFandoms = Array.from(fandomCounts.entries()).sort((a, b) => {
+	if (b[1] !== a[1]) return b[1] - a[1];
+	return a[0].localeCompare(b[0]);
+});
+
+const pageDescription =
+	rpd.heroDescription ||
+	`Halaman Random Play Dance (RPD) bersama ${rpd.hostName} untuk ${resolved.eventTitle} di ${resolved.venue}${resolved.city ? `, ${resolved.city}` : ""}.`;
+
+const featuredVideoIndex = (() => {
+	if (!hasVideos) return -1;
+	const explicit = rpd.recapVideos.findIndex((v) => v.featured);
+	if (explicit >= 0) return explicit;
+	return rpd.recapVideos.length === 1 ? 0 : -1;
+})();
+
+const utaodoHubHref = url("/utaodo/");
 ---
 
 <EventPortalLayout
-	title={`${rpd.pageTitle} | ${d.title}`}
-	description={`Kirim request lagu Random Play Dance (RPD) Day 2 bersama ${rpd.hostName} untuk ${d.title} di ${d.venue}, ${d.city}.`}
-	ogImagePath={ogRpdImagePath}
-	themeMode={d.themeMode}
-	accentColor={d.primaryColor}
-	secondaryColor={d.secondaryColor}
-	surfaceTint={d.surfaceTint}
-	favicon={d.favicon}
-	bypassPasswordGate={d.bypassPasswordGate}
+	title={`${rpd.pageTitle} | ${resolved.eventTitle}`}
+	description={pageDescription}
+	ogImagePath={resolved.ogImagePath}
+	themeMode={resolved.themeMode}
+	accentColor={resolved.primaryColor}
+	secondaryColor={resolved.secondaryColor}
+	surfaceTint={resolved.surfaceTint}
+	favicon={resolved.favicon}
+	bypassPasswordGate={resolved.bypassPasswordGate}
 >
 	<meta slot="head" name="robots" content="index, follow" />
 
@@ -77,21 +161,21 @@ const navItems = [
 		<header id="rpd-sticky-header" class="ep-header bg-doc-header bg-no-print">
 			<div class="ep-container flex items-center justify-between gap-3 h-16 md:h-20">
 				<a
-					href={editionHref}
+					href={resolved.backHref}
 					class="ep-header-brand flex items-center gap-2.5 min-h-[44px] min-w-0 no-underline"
-					aria-label={`Kembali ke halaman utama ${d.title}`}
+					aria-label={resolved.backLabel}
 				>
-					{logoSrc ? (
+					{resolved.logoSrc ? (
 						<img
-							src={logoSrc}
-							alt={d.title}
+							src={resolved.logoSrc}
+							alt={resolved.eventTitle}
 							width="160"
 							height="40"
 							class="h-8 sm:h-9 w-auto max-w-[150px] sm:max-w-[190px] object-contain block shrink-0"
 						/>
 					) : (
-						<span class="ep-heading-font font-extrabold text-sm md:text-base tracking-wider uppercase truncate">
-							{d.editionCode || d.title}
+						<span class="ep-heading-font font-extrabold text-sm md:text-base tracking-wider uppercase truncate text-(--ep-ink)">
+							UtaOdo · RPD
 						</span>
 					)}
 				</a>
@@ -117,9 +201,9 @@ const navItems = [
 						<Icon name="material-symbols:light-mode-outline-rounded" class="text-lg hidden dark:block" aria-hidden="true" />
 					</button>
 
-					{hasPadlet && (
-						<a href="#request" class="ep-btn-primary bg-header-cta text-xs py-2 px-4 min-h-[44px]">
-							<span>Request Lagu</span>
+					{headerCta && (
+						<a href={headerCta.href} class="ep-btn-primary bg-header-cta text-xs py-2 px-4 min-h-[44px]">
+							<span>{headerCta.label}</span>
 						</a>
 					)}
 				</div>
@@ -148,18 +232,29 @@ const navItems = [
 			data-pagefind-body
 		>
 			<div class="ep-container flex flex-col gap-7">
-				<div class="bg-doc-shell w-full flex flex-col gap-5">
-					<!-- Hero Summary Card -->
+				<!-- Hero Summary Card -->
+				<div class="bg-doc-shell w-full">
 					<section id="ringkasan" class="pt-2">
 						<div class="axia-sekai-card p-5 sm:p-7 md:p-8 flex flex-col gap-5">
 							<div>
-								<a
-									href={editionHref}
-									class="inline-flex items-center gap-1.5 text-xs font-bold text-(--ep-accent-text) hover:underline no-underline mb-3 min-h-[32px]"
-								>
-									<Icon name="material-symbols:arrow-back-rounded" class="text-base" aria-hidden="true" />
-									<span>Kembali ke {d.title}</span>
-								</a>
+								<div class="flex flex-wrap items-center gap-x-4 gap-y-1 mb-3">
+									<a
+										href={resolved.backHref}
+										class="inline-flex items-center gap-1.5 text-xs font-bold text-(--ep-accent-text) hover:underline no-underline min-h-[32px]"
+									>
+										<Icon name="material-symbols:arrow-back-rounded" class="text-base" aria-hidden="true" />
+										<span>{resolved.backLabel}</span>
+									</a>
+									{!resolved.isStandalone && (
+										<a
+											href={utaodoHubHref}
+											class="inline-flex items-center gap-1 text-xs font-semibold text-(--ep-muted) hover:text-(--ep-accent-text) hover:underline no-underline min-h-[32px]"
+										>
+											<Icon name="material-symbols:queue-music-rounded" class="text-sm" aria-hidden="true" />
+											<span>Semua Event UtaOdo</span>
+										</a>
+									)}
+								</div>
 
 								<h1
 									class="ep-heading-font text-2xl sm:text-3xl font-extrabold tracking-tight text-(--ep-ink) m-0 leading-tight"
@@ -167,9 +262,11 @@ const navItems = [
 								>
 									{rpd.pageTitle}
 								</h1>
-								<p class="text-sm sm:text-base text-(--ep-muted) mt-2.5 mb-0 leading-relaxed max-w-3xl">
-									{rpd.heroDescription}
-								</p>
+								{rpd.heroDescription && (
+									<p class="text-sm sm:text-base text-(--ep-muted) mt-2.5 mb-0 leading-relaxed max-w-3xl">
+										{rpd.heroDescription}
+									</p>
+								)}
 							</div>
 
 							<dl class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 m-0">
@@ -178,22 +275,26 @@ const navItems = [
 										Jadwal RPD
 									</dt>
 									<dd class="text-sm font-bold text-(--ep-ink) m-0 mt-1">
-										{rpd.sessionDateLabel}
+										{rpd.sessionDateLabel || "TBA"}
 									</dd>
-									<dd class="text-xs text-(--ep-muted) m-0 mt-0.5">
-										{rpd.sessionTimeLabel}
-									</dd>
+									{rpd.sessionTimeLabel && (
+										<dd class="text-xs text-(--ep-muted) m-0 mt-0.5">
+											{rpd.sessionTimeLabel}
+										</dd>
+									)}
 								</div>
 								<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3.5">
 									<dt class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-accent-text) ep-heading-font">
 										Lokasi Acara
 									</dt>
 									<dd class="text-sm font-bold text-(--ep-ink) m-0 mt-1">
-										{d.venue}
+										{resolved.venue}
 									</dd>
-									<dd class="text-xs text-(--ep-muted) m-0 mt-0.5 leading-snug">
-										{d.access.address || d.city}
-									</dd>
+									{resolved.address && (
+										<dd class="text-xs text-(--ep-muted) m-0 mt-0.5 leading-snug">
+											{resolved.address}
+										</dd>
+									)}
 								</div>
 								<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3.5">
 									<dt class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-accent-text) ep-heading-font">
@@ -210,281 +311,630 @@ const navItems = [
 								</div>
 								<div class="rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) p-3.5">
 									<dt class="text-[0.6875rem] font-extrabold uppercase tracking-wider text-(--ep-accent-text) ep-heading-font">
-										Status Request
+										Status RPD
 									</dt>
 									<dd class="text-sm font-bold text-(--ep-ink) m-0 mt-1">
 										{rpd.requestStatusLabel}
 									</dd>
-									<dd class="text-xs text-(--ep-muted) m-0 mt-0.5">
-										{rpd.requestStatusSubLabel}
-									</dd>
+									{rpd.requestStatusSubLabel && (
+										<dd class="text-xs text-(--ep-muted) m-0 mt-0.5">
+											{rpd.requestStatusSubLabel}
+										</dd>
+									)}
 								</div>
 							</dl>
 						</div>
 					</section>
-
-					<!-- Section 1: Panduan Request Lagu (collapsed dropdown by default) -->
-					{rpd.guidelines.length > 0 && (
-						<section id="panduan" class="bg-section-anchor">
-							<details class="bg-map-disclosure">
-								<summary class="bg-map-summary">
-									<span class="flex items-center gap-2.5 min-w-0">
-										<Icon name="material-symbols:info-outline-rounded" class="text-xl text-(--ep-accent-text) shrink-0" aria-hidden="true" />
-										<span class="truncate">1. {rpd.guidelinesTitle}</span>
-									</span>
-									<span class="flex items-center gap-2.5 shrink-0">
-										<span class="hidden sm:inline text-xs font-semibold text-(--ep-muted)">
-											{rpd.guidelines.length} poin
-										</span>
-										<span class="bg-map-chevron" aria-hidden="true"></span>
-									</span>
-								</summary>
-
-								<div class="bg-map-panel">
-									{rpd.guidelinesIntro && (
-										<p class="text-xs sm:text-sm text-(--ep-muted) m-0">
-											{rpd.guidelinesIntro}
-										</p>
-									)}
-									<ul class="list-disc marker:text-(--ep-accent-text) m-0 pl-5 space-y-2 text-sm text-(--ep-muted) leading-relaxed">
-										{rpd.guidelines.map((item) => (
-											<li>{item}</li>
-										))}
-									</ul>
-								</div>
-							</details>
-						</section>
-					)}
 				</div>
 
-				<!-- Section 2: Padlet Embed (full-width breakout on desktop & tight margins on mobile) -->
-				{hasPadlet && (
-					<section id="request" class="bg-section-anchor rpd-embed-section flex flex-col gap-4">
-						<div class="bg-doc-shell w-full pb-2 border-b border-(--ep-border) flex flex-wrap items-end justify-between gap-3">
-							<div>
-								<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
-									2. {rpd.padletTitle}
-								</h2>
-								{rpd.padletIntro && (
-									<p class="text-sm text-(--ep-muted) mt-1 mb-0">
-										{rpd.padletIntro}
-									</p>
-								)}
-							</div>
-							{directPadletUrl && (
-								<a
-									href={directPadletUrl}
-									target="_blank"
-									rel="noopener noreferrer"
-									class="ep-btn-outline text-xs py-2 px-4 min-h-[42px] shrink-0"
-								>
-									<Icon name="material-symbols:open-in-new-rounded" class="text-base" aria-hidden="true" />
-									<span>Buka di Tab Baru</span>
-								</a>
-							)}
-						</div>
+				<!-- Ordered Content Sections (driven by rpd.pageMode) -->
+				{activeSections.map((sectionId) => {
+					const sectionNum = sectionNumberMap.get(sectionId) ?? 1;
 
-						<div class="axia-sekai-card p-1 sm:p-2 -mx-2 sm:mx-0">
-							<div
-								class="padlet-embed"
-								style="border:1px solid rgba(0,0,0,0.1);border-radius:0.75rem;box-sizing:border-box;overflow:hidden;position:relative;width:100%;background:#F4F4F4"
-							>
-								<p style="padding:0;margin:0">
-									<iframe
-										src={rpd.padletEmbedUrl}
-										title={rpd.padletTitle}
-										loading="lazy"
-										allow="camera;microphone;geolocation;display-capture;clipboard-write"
-										class="rpd-padlet-iframe"
-										style={`--rpd-embed-h:${rpd.padletHeightPx}px;`}
-									></iframe>
-								</p>
-							</div>
-						</div>
-					</section>
-				)}
-
-				<div class="bg-doc-shell w-full flex flex-col gap-10">
-					<!-- Optional Section 3: Setlist Resmi RPD (rendered once populated in CMS) -->
-					{hasSetlist && (
-						<section id="setlist" class="bg-section-anchor flex flex-col gap-4">
-							<div class="pb-2 border-b border-(--ep-border)">
-								<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
-									{hasPadlet ? "3." : "2."} {rpd.setlistTitle}
-								</h2>
-								{rpd.setlistIntro && (
-									<p class="text-sm text-(--ep-muted) mt-1 mb-0">
-										{rpd.setlistIntro}
-									</p>
-								)}
-							</div>
-
-							<ol class="axia-sekai-card p-4 sm:p-6 m-0 list-none grid gap-3 sm:grid-cols-2">
-								{rpd.setlist.map((song, idx) => {
-									const ytEmbedUrl = song.youtubeUrl
-										? extractYouTubeEmbedUrl(song.youtubeUrl)
-										: "";
-									const ytDirectUrl = /^https?:\/\//i.test(song.youtubeUrl)
-										? song.youtubeUrl
-										: "";
-									const customThumb = song.thumbnail
-										? resolveAsset(song.thumbnail)
-										: "";
-									const bgImage = customThumb || getYouTubeThumbUrl(ytEmbedUrl);
-									const hasBg = Boolean(bgImage);
-									return (
-										<li
-											class={`rpd-song-card flex items-start gap-3 p-3.5 rounded-xl border ${
-												hasBg
-													? "rpd-song-card--has-bg border-white/20"
-													: "border-(--ep-border) bg-(--ep-surface-alt)"
-											}`}
-										>
-											{hasBg && (
-												<>
-													<img
-														src={bgImage}
-														alt=""
-														aria-hidden="true"
-														loading="lazy"
-														decoding="async"
-														class="rpd-song-card-bg"
-													/>
-													<div class="rpd-song-card-scrim" aria-hidden="true"></div>
-												</>
-											)}
-											<span class="relative z-10 w-7 h-7 rounded-full bg-(--ep-accent) text-(--ep-on-accent) inline-flex items-center justify-center text-xs font-extrabold shrink-0 ep-heading-font mt-0.5">
-												{idx + 1}
+					if (sectionId === "panduan") {
+						return (
+							<div class="bg-doc-shell w-full">
+								<section id="panduan" class="bg-section-anchor">
+									<details class="bg-map-disclosure">
+										<summary class="bg-map-summary">
+											<span class="flex items-center gap-2.5 min-w-0">
+												<Icon name="material-symbols:info-outline-rounded" class="text-xl text-(--ep-accent-text) shrink-0" aria-hidden="true" />
+												<span class="truncate">{sectionNum}. {rpd.guidelinesTitle}</span>
 											</span>
-											<div class="relative z-10 min-w-0 flex-1 flex flex-col gap-1.5">
-												<div
-													class={`font-bold text-sm leading-snug ${
-														hasBg ? "text-white" : "text-(--ep-ink)"
-													}`}
-												>
-													{song.title}
+											<span class="flex items-center gap-2.5 shrink-0">
+												<span class="hidden sm:inline text-xs font-semibold text-(--ep-muted)">
+													{rpd.guidelines.length} poin
+												</span>
+												<span class="bg-map-chevron" aria-hidden="true"></span>
+											</span>
+										</summary>
+
+										<div class="bg-map-panel">
+											{rpd.guidelinesIntro && (
+												<p class="text-xs sm:text-sm text-(--ep-muted) m-0">
+													{rpd.guidelinesIntro}
+												</p>
+											)}
+											<ul class="list-disc marker:text-(--ep-accent-text) m-0 pl-5 space-y-2 text-sm text-(--ep-muted) leading-relaxed">
+												{rpd.guidelines.map((item) => (
+													<li>{item}</li>
+												))}
+											</ul>
+										</div>
+									</details>
+								</section>
+							</div>
+						);
+					}
+
+					if (sectionId === "request") {
+						return (
+							<section id="request" class="bg-section-anchor rpd-embed-section flex flex-col gap-4">
+								<div class="bg-doc-shell w-full pb-2 border-b border-(--ep-border) flex flex-wrap items-end justify-between gap-3">
+									<div>
+										<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+											{sectionNum}. {rpd.padletTitle}
+										</h2>
+										{rpd.padletIntro && (
+											<p class="text-sm text-(--ep-muted) mt-1 mb-0">
+												{rpd.padletIntro}
+											</p>
+										)}
+									</div>
+									{directPadletUrl && (
+										<a
+											href={directPadletUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="ep-btn-outline text-xs py-2 px-4 min-h-[42px] shrink-0"
+										>
+											<Icon name="material-symbols:open-in-new-rounded" class="text-base" aria-hidden="true" />
+											<span>Buka di Tab Baru</span>
+										</a>
+									)}
+								</div>
+
+								<div class="axia-sekai-card p-1 sm:p-2 -mx-2 sm:mx-0">
+									<div
+										class="padlet-embed"
+										style="border:1px solid rgba(0,0,0,0.1);border-radius:0.75rem;box-sizing:border-box;overflow:hidden;position:relative;width:100%;background:#F4F4F4"
+									>
+										<p style="padding:0;margin:0">
+											<iframe
+												src={rpd.padletEmbedUrl}
+												title={rpd.padletTitle}
+												loading="lazy"
+												allow="camera;microphone;geolocation;display-capture;clipboard-write"
+												class="rpd-padlet-iframe"
+												style={`--rpd-embed-h:${rpd.padletHeightPx}px;`}
+											></iframe>
+										</p>
+									</div>
+								</div>
+							</section>
+						);
+					}
+
+					if (sectionId === "setlist") {
+						return (
+							<div class="bg-doc-shell w-full">
+								<section id="setlist" class="bg-section-anchor flex flex-col gap-4">
+									<div class="pb-2 border-b border-(--ep-border) flex flex-wrap items-end justify-between gap-2">
+										<div>
+											<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+												{sectionNum}. {rpd.setlistTitle}
+											</h2>
+											{rpd.setlistIntro && (
+												<p class="text-sm text-(--ep-muted) mt-1 mb-0">
+													{rpd.setlistIntro}
+												</p>
+											)}
+										</div>
+										<span
+											data-rpd-setlist-count
+											class="text-xs font-bold px-2.5 py-1 rounded-full bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-accent-text)"
+										>
+											{rpd.setlist.length} lagu
+										</span>
+									</div>
+
+									<div class="axia-sekai-card p-4 sm:p-6 flex flex-col gap-4">
+										{rpd.setlist.length >= 2 && (
+											<div class="flex flex-col gap-3">
+												<div class="relative">
+													<Icon
+														name="material-symbols:search-rounded"
+														class="absolute left-3 top-1/2 -translate-y-1/2 text-lg text-(--ep-muted) pointer-events-none"
+														aria-hidden="true"
+													/>
+													<input
+														type="search"
+														data-rpd-setlist-search
+														placeholder="Cari judul lagu, artis, atau fandom..."
+														aria-label="Cari lagu di setlist RPD"
+														class="w-full min-h-[42px] pl-10 pr-4 rounded-xl border border-(--ep-border) bg-(--ep-surface-alt) text-sm text-(--ep-ink) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)"
+													/>
 												</div>
-												{(song.artist || song.fandom) && (
-													<div class="flex flex-wrap items-center gap-1.5">
-														{song.artist && (
-															<span
-																class={`text-xs ${
-																	hasBg ? "text-slate-200" : "text-(--ep-muted)"
-																}`}
-															>
-																{song.artist}
-															</span>
-														)}
-														{song.fandom && (
-															<span
-																class={`px-2 py-0.5 rounded-md text-[0.68rem] font-bold border ${
-																	hasBg
-																		? "bg-white/15 border-white/25 text-white"
-																		: "bg-(--ep-surface) border-(--ep-border) text-(--ep-accent-text)"
-																}`}
-															>
-																{song.fandom}
-															</span>
-														)}
-													</div>
-												)}
-												{song.note && (
-													<p
-														class={`text-xs m-0 leading-snug ${
-															hasBg ? "text-slate-200" : "text-(--ep-muted)"
-														}`}
+
+												{sortedFandoms.length >= 2 && (
+													<div
+														class="flex flex-wrap items-center gap-1.5"
+														role="group"
+														aria-label="Filter setlist berdasarkan fandom"
 													>
-														{song.note}
-													</p>
-												)}
-												{(ytEmbedUrl || ytDirectUrl) && (
-													<div class="flex flex-col gap-2 mt-0.5">
-														{ytEmbedUrl ? (
-															<details
-																class={`rounded-lg border overflow-hidden ${
-																	hasBg
-																		? "border-white/25 bg-slate-950/75"
-																		: "border-(--ep-border) bg-(--ep-surface)"
-																}`}
+														<button
+															type="button"
+															data-rpd-fandom-filter=""
+															aria-pressed="true"
+															class="rpd-filter-pill is-active"
+														>
+															<span>Semua</span>
+															<span class="opacity-75">({rpd.setlist.length})</span>
+														</button>
+														{sortedFandoms.map(([fandom, count]) => (
+															<button
+																type="button"
+																data-rpd-fandom-filter={fandom.toLowerCase()}
+																aria-pressed="false"
+																class="rpd-filter-pill"
 															>
-																<summary
-																	class={`flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs font-bold cursor-pointer select-none ${
-																		hasBg ? "text-white" : "text-(--ep-accent-text)"
-																	}`}
-																>
-																	<span class="inline-flex items-center gap-1.5">
-																		<Icon name="fa7-brands:youtube" class="text-sm shrink-0" aria-hidden="true" />
-																		<span>YouTube Video</span>
-																	</span>
-																</summary>
-																<div class="p-2 pt-0 flex flex-col gap-2">
-																	<div class="rpd-yt-wrap">
-																		<iframe
-																			src={ytEmbedUrl}
-																			title={`YouTube Video: ${song.title}`}
-																			loading="lazy"
-																			allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-																			allowfullscreen
-																			class="w-full aspect-video rounded-md border border-(--ep-border) block"
-																		></iframe>
-																	</div>
-																	<div class="flex flex-wrap items-center justify-between gap-2">
-																		{ytDirectUrl && (
-																			<a
-																				href={ytDirectUrl}
-																				target="_blank"
-																				rel="noopener noreferrer"
-																				class={`inline-flex items-center gap-1 text-[0.72rem] font-bold hover:underline no-underline ${
-																					hasBg ? "text-sky-300" : "text-(--ep-accent-text)"
-																				}`}
-																			>
-																				<Icon name="material-symbols:open-in-new-rounded" class="text-sm" aria-hidden="true" />
-																				<span>Buka di YouTube</span>
-																			</a>
-																		)}
-																		<button
-																			type="button"
-																			data-rpd-yt-toggle
-																			aria-expanded="false"
-																			class={`text-[0.72rem] font-bold px-2 py-0.5 rounded border cursor-pointer ${
-																				hasBg
-																					? "bg-white/10 border-white/25 text-white hover:bg-white/20"
-																					: "bg-(--ep-surface-alt) border-(--ep-border) text-(--ep-ink) hover:border-(--ep-accent)"
-																			}`}
-																		>
-																			Perbesar
-																		</button>
-																	</div>
-																</div>
-															</details>
-														) : (
-															<a
-																href={ytDirectUrl}
-																target="_blank"
-																rel="noopener noreferrer"
-																class={`inline-flex items-center gap-1.5 text-xs font-bold hover:underline no-underline ${
-																	hasBg ? "text-sky-300" : "text-(--ep-accent-text)"
-																}`}
-															>
-																<Icon name="fa7-brands:youtube" class="text-sm shrink-0" aria-hidden="true" />
-																<span>YouTube Video</span>
-															</a>
-														)}
+																<span>{fandom}</span>
+																<span class="opacity-75">({count})</span>
+															</button>
+														))}
 													</div>
 												)}
 											</div>
-										</li>
-									);
-								})}
-							</ol>
-						</section>
-					)}
+										)}
 
-					<!-- Contact Card -->
-					{(hostInstagramLink || instagramLink) && (
+										<ol class="m-0 p-0 list-none grid gap-3 sm:grid-cols-2">
+											{rpd.setlist.map((song, idx) => {
+												const ytEmbedUrl = song.youtubeUrl
+													? extractYouTubeEmbedUrl(song.youtubeUrl)
+													: "";
+												const ytDirectUrl = /^https?:\/\//i.test(song.youtubeUrl)
+													? song.youtubeUrl
+													: "";
+												const customThumb = song.thumbnail
+													? resolveAsset(song.thumbnail)
+													: "";
+												const bgImage = customThumb || getYouTubeThumbUrl(ytEmbedUrl);
+												const hasBg = Boolean(bgImage);
+												return (
+													<li
+														data-rpd-song-item
+														data-title={song.title.toLowerCase()}
+														data-artist={song.artist.toLowerCase()}
+														data-fandom={song.fandom.trim().toLowerCase()}
+														class={`rpd-song-card flex items-start gap-3 p-3.5 rounded-xl border ${
+															hasBg
+																? "rpd-song-card--has-bg border-white/20"
+																: "border-(--ep-border) bg-(--ep-surface-alt)"
+														}`}
+													>
+														{hasBg && (
+															<>
+																<img
+																	src={bgImage}
+																	alt=""
+																	aria-hidden="true"
+																	loading="lazy"
+																	decoding="async"
+																	class="rpd-song-card-bg"
+																/>
+																<div class="rpd-song-card-scrim" aria-hidden="true"></div>
+															</>
+														)}
+														<span class="relative z-10 w-7 h-7 rounded-full bg-(--ep-accent) text-(--ep-on-accent) inline-flex items-center justify-center text-xs font-extrabold shrink-0 ep-heading-font mt-0.5">
+															{idx + 1}
+														</span>
+														<div class="relative z-10 min-w-0 flex-1 flex flex-col gap-1.5">
+															<div
+																class={`font-bold text-sm leading-snug ${
+																	hasBg ? "text-white" : "text-(--ep-ink)"
+																}`}
+															>
+																{song.title}
+															</div>
+															{(song.artist || song.fandom) && (
+																<div class="flex flex-wrap items-center gap-1.5">
+																	{song.artist && (
+																		<span
+																			class={`text-xs ${
+																				hasBg ? "text-slate-200" : "text-(--ep-muted)"
+																			}`}
+																		>
+																			{song.artist}
+																		</span>
+																	)}
+																	{song.fandom && (
+																		<span
+																			class={`px-2 py-0.5 rounded-md text-[0.68rem] font-bold border ${
+																				hasBg
+																					? "bg-white/15 border-white/25 text-white"
+																					: "bg-(--ep-surface) border-(--ep-border) text-(--ep-accent-text)"
+																			}`}
+																		>
+																			{song.fandom}
+																		</span>
+																	)}
+																</div>
+															)}
+															{song.note && (
+																<p
+																	class={`text-xs m-0 leading-snug ${
+																		hasBg ? "text-slate-200" : "text-(--ep-muted)"
+																	}`}
+																>
+																	{song.note}
+																</p>
+															)}
+															{(ytEmbedUrl || ytDirectUrl) && (
+																<div class="flex flex-col gap-2 mt-0.5">
+																	{ytEmbedUrl ? (
+																		<details
+																			data-rpd-yt-details
+																			class={`rounded-lg border overflow-hidden ${
+																				hasBg
+																					? "border-white/25 bg-slate-950/75"
+																					: "border-(--ep-border) bg-(--ep-surface)"
+																			}`}
+																		>
+																			<summary
+																				class={`flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs font-bold cursor-pointer select-none ${
+																					hasBg ? "text-white" : "text-(--ep-accent-text)"
+																				}`}
+																			>
+																				<span class="inline-flex items-center gap-1.5">
+																					<Icon name="fa7-brands:youtube" class="text-sm shrink-0" aria-hidden="true" />
+																					<span>YouTube Video</span>
+																				</span>
+																			</summary>
+																			<div class="p-2 pt-0 flex flex-col gap-2">
+																				<div class="rpd-yt-wrap">
+																					<iframe
+																						data-src={ytEmbedUrl}
+																						title={`YouTube Video: ${song.title}`}
+																						loading="lazy"
+																						allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+																						allowfullscreen
+																						class="w-full aspect-video rounded-md border border-(--ep-border) block bg-slate-950"
+																					></iframe>
+																				</div>
+																				<div class="flex flex-wrap items-center justify-between gap-2">
+																					{ytDirectUrl && (
+																						<a
+																							href={ytDirectUrl}
+																							target="_blank"
+																							rel="noopener noreferrer"
+																							class={`inline-flex items-center gap-1 text-[0.72rem] font-bold hover:underline no-underline ${
+																								hasBg ? "text-sky-300" : "text-(--ep-accent-text)"
+																							}`}
+																						>
+																							<Icon name="material-symbols:open-in-new-rounded" class="text-sm" aria-hidden="true" />
+																							<span>Buka di YouTube</span>
+																						</a>
+																					)}
+																					<button
+																						type="button"
+																						data-rpd-yt-toggle
+																						aria-expanded="false"
+																						class={`text-[0.72rem] font-bold px-2 py-0.5 rounded border cursor-pointer ${
+																							hasBg
+																								? "bg-white/10 border-white/25 text-white hover:bg-white/20"
+																								: "bg-(--ep-surface-alt) border-(--ep-border) text-(--ep-ink) hover:border-(--ep-accent)"
+																						}`}
+																					>
+																						Perbesar
+																					</button>
+																				</div>
+																			</div>
+																		</details>
+																	) : (
+																		<a
+																			href={ytDirectUrl}
+																			target="_blank"
+																			rel="noopener noreferrer"
+																			class={`inline-flex items-center gap-1.5 text-xs font-bold hover:underline no-underline ${
+																				hasBg ? "text-sky-300" : "text-(--ep-accent-text)"
+																			}`}
+																		>
+																			<Icon name="fa7-brands:youtube" class="text-sm shrink-0" aria-hidden="true" />
+																			<span>YouTube Video</span>
+																		</a>
+																	)}
+																</div>
+															)}
+														</div>
+													</li>
+												);
+											})}
+										</ol>
+
+										<p
+											data-rpd-setlist-empty
+											hidden
+											class="text-sm text-(--ep-muted) text-center py-6 m-0 rounded-xl border border-dashed border-(--ep-border)"
+										>
+											Tidak ada lagu yang cocok dengan pencarian atau filter fandom saat ini.
+										</p>
+									</div>
+								</section>
+							</div>
+						);
+					}
+
+					if (sectionId === "dokumentasi") {
+						return (
+							<div class="bg-doc-shell w-full">
+								<section id="dokumentasi" class="bg-section-anchor flex flex-col gap-5">
+									<div class="pb-2 border-b border-(--ep-border)">
+										<h2 class="ep-heading-font text-xl md:text-2xl font-extrabold uppercase tracking-wide m-0 text-(--ep-ink)">
+											{sectionNum}. {rpd.recapSectionTitle}
+										</h2>
+										{rpd.recapSectionIntro && (
+											<p class="text-sm text-(--ep-muted) mt-1 mb-0">
+												{rpd.recapSectionIntro}
+											</p>
+										)}
+									</div>
+
+									{hasVideos && (
+										<div class="flex flex-col gap-3">
+											<h3 class="ep-heading-font text-sm font-extrabold uppercase tracking-wider text-(--ep-accent-text) m-0">
+												Video Rekaman RPD
+											</h3>
+											<div class="grid gap-4 sm:grid-cols-2">
+												{rpd.recapVideos.map((video, idx) => {
+													const ytEmbedUrl = extractYouTubeEmbedUrl(video.url);
+													const isFeatured = idx === featuredVideoIndex;
+													const customThumb = resolveAsset(video.thumbnail);
+													const thumbSrc = customThumb || getYouTubeThumbUrl(ytEmbedUrl);
+													const extMeta = getExternalVideoMeta(video.url);
+
+													if (ytEmbedUrl) {
+														const autoplayUrl = ytEmbedUrl.includes("?")
+															? `${ytEmbedUrl}&autoplay=1&rel=0`
+															: `${ytEmbedUrl}?autoplay=1&rel=0`;
+														return (
+															<article
+																class={`axia-sekai-card p-3 flex flex-col gap-3 ${
+																	isFeatured ? "sm:col-span-2" : ""
+																}`}
+															>
+																<button
+																	type="button"
+																	data-rpd-video-facade
+																	data-embed-src={autoplayUrl}
+																	data-video-title={video.title}
+																	aria-label={`Putar video ${video.title}`}
+																	class="rpd-video-facade group relative w-full aspect-video rounded-xl overflow-hidden border border-(--ep-border) bg-slate-950 p-0 cursor-pointer block"
+																>
+																	{thumbSrc && (
+																		<img
+																			src={thumbSrc}
+																			alt={video.title}
+																			loading="lazy"
+																			decoding="async"
+																			class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+																		/>
+																	)}
+																	<span class="rpd-video-scrim" aria-hidden="true"></span>
+																	{video.label && (
+																		<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-950/80 border border-white/25 text-white text-[0.68rem] font-bold">
+																			{video.label}
+																		</span>
+																	)}
+																	<span class="rpd-video-play" aria-hidden="true">
+																		<Icon name="material-symbols:play-arrow-rounded" class="text-3xl text-white" />
+																	</span>
+																</button>
+
+																<div class="flex flex-wrap items-start justify-between gap-2 px-1">
+																	<div class="min-w-0">
+																		<div class="font-bold text-sm text-(--ep-ink) leading-snug">
+																			{video.title}
+																		</div>
+																		{video.credit && (
+																			<div class="text-xs text-(--ep-muted) mt-0.5">
+																				{video.credit}
+																			</div>
+																		)}
+																	</div>
+																	<a
+																		href={video.url}
+																		target="_blank"
+																		rel="noopener noreferrer"
+																		class="inline-flex items-center gap-1 text-xs font-bold text-(--ep-accent-text) hover:underline no-underline shrink-0"
+																	>
+																		<Icon name="material-symbols:open-in-new-rounded" class="text-sm" aria-hidden="true" />
+																		<span>YouTube</span>
+																	</a>
+																</div>
+															</article>
+														);
+													}
+
+													return (
+														<article
+															class={`axia-sekai-card p-4 flex flex-col justify-between gap-3 ${
+																isFeatured ? "sm:col-span-2" : ""
+															}`}
+														>
+															<div class="flex items-start gap-3">
+																<span class="w-10 h-10 rounded-xl bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-accent-text) inline-flex items-center justify-center shrink-0">
+																	<Icon name={extMeta.icon} class="text-xl" aria-hidden="true" />
+																</span>
+																<div class="min-w-0 flex-1">
+																	<div class="flex flex-wrap items-center gap-1.5 mb-1">
+																		{video.label && (
+																			<span class="px-2 py-0.5 rounded-md bg-(--ep-surface-alt) border border-(--ep-border) text-[0.68rem] font-bold text-(--ep-accent-text)">
+																				{video.label}
+																			</span>
+																		)}
+																		<span class="text-[0.68rem] font-semibold text-(--ep-muted)">
+																			{extMeta.platform}
+																		</span>
+																	</div>
+																	<div class="font-bold text-sm text-(--ep-ink) leading-snug">
+																		{video.title}
+																	</div>
+																	{video.credit && (
+																		<div class="text-xs text-(--ep-muted) mt-0.5">
+																			{video.credit}
+																		</div>
+																	)}
+																</div>
+															</div>
+															<div>
+																<a
+																	href={video.url}
+																	target="_blank"
+																	rel="noopener noreferrer"
+																	class="ep-btn-outline text-xs py-2 px-4 min-h-[40px]"
+																>
+																	<Icon name="material-symbols:open-in-new-rounded" class="text-base" aria-hidden="true" />
+																	<span>Tonton Video</span>
+																</a>
+															</div>
+														</article>
+													);
+												})}
+											</div>
+										</div>
+									)}
+
+									{hasAlbums && (
+										<div class="flex flex-col gap-3">
+											<h3 class="ep-heading-font text-sm font-extrabold uppercase tracking-wider text-(--ep-accent-text) m-0">
+												Album Foto (Google Photos)
+											</h3>
+											<div class="grid gap-3 sm:grid-cols-2">
+												{rpd.photoAlbums.map((album) => {
+													const coverSrc = resolveAsset(album.coverImage);
+													return (
+														<article class="axia-sekai-card overflow-hidden flex flex-col">
+															{coverSrc && (
+																<div class="aspect-[16/9] w-full overflow-hidden border-b border-(--ep-border) bg-(--ep-surface-alt)">
+																	<img
+																		src={coverSrc}
+																		alt={album.title}
+																		loading="lazy"
+																		decoding="async"
+																		class="w-full h-full object-cover block"
+																	/>
+																</div>
+															)}
+															<div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+																<div class="flex items-start gap-3">
+																	{!coverSrc && (
+																		<span class="w-10 h-10 rounded-xl bg-(--ep-surface-alt) border border-(--ep-border) text-(--ep-accent-text) inline-flex items-center justify-center shrink-0">
+																			<Icon name="material-symbols:photo-library-outline-rounded" class="text-xl" aria-hidden="true" />
+																		</span>
+																	)}
+																	<div class="min-w-0 flex-1">
+																		<div class="font-bold text-sm text-(--ep-ink) leading-snug">
+																			{album.title}
+																		</div>
+																		{(album.photographer || album.photoCountLabel) && (
+																			<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-(--ep-muted) mt-1">
+																				{album.photographer && (
+																					<span>Foto: {album.photographer}</span>
+																				)}
+																				{album.photoCountLabel && (
+																					<span class="px-2 py-0.5 rounded-md bg-(--ep-surface-alt) border border-(--ep-border) text-[0.68rem] font-semibold">
+																						{album.photoCountLabel}
+																					</span>
+																				)}
+																			</div>
+																		)}
+																		{album.note && (
+																			<p class="text-xs text-(--ep-muted) m-0 mt-1.5 leading-snug">
+																				{album.note}
+																			</p>
+																		)}
+																	</div>
+																</div>
+																<div>
+																	<a
+																		href={album.url}
+																		target="_blank"
+																		rel="noopener noreferrer"
+																		class="ep-btn-primary text-xs py-2 px-4 min-h-[40px]"
+																	>
+																		<Icon name="material-symbols:open-in-new-rounded" class="text-base" aria-hidden="true" />
+																		<span>Buka Album Google Photos</span>
+																	</a>
+																</div>
+															</div>
+														</article>
+													);
+												})}
+											</div>
+										</div>
+									)}
+
+									{hasHighlights && (
+										<div class="flex flex-col gap-3">
+											<h3 class="ep-heading-font text-sm font-extrabold uppercase tracking-wider text-(--ep-accent-text) m-0">
+												Highlight Foto
+											</h3>
+											<div class="grid gap-3 grid-cols-2 sm:grid-cols-3">
+												{rpd.highlightPhotos.map((photo) => {
+													const imgSrc = resolveAsset(photo.image);
+													return (
+														<button
+															type="button"
+															data-rpd-photo-trigger
+															data-photo-src={imgSrc}
+															data-photo-caption={photo.caption}
+															data-photo-credit={photo.credit}
+															aria-label={photo.caption || "Perbesar foto highlight RPD"}
+															class="group axia-sekai-card p-0 overflow-hidden cursor-pointer text-left border border-(--ep-border) flex flex-col"
+														>
+															<div class="aspect-[4/3] w-full overflow-hidden bg-(--ep-surface-alt)">
+																<img
+																	src={imgSrc}
+																	alt={photo.caption || `Highlight ${resolved.eventTitle}`}
+																	loading="lazy"
+																	decoding="async"
+																	class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04] block"
+																/>
+															</div>
+															{(photo.caption || photo.credit) && (
+																<div class="p-2.5 flex flex-col gap-0.5">
+																	{photo.caption && (
+																		<span class="text-xs font-semibold text-(--ep-ink) line-clamp-2 leading-snug">
+																			{photo.caption}
+																		</span>
+																	)}
+																	{photo.credit && (
+																		<span class="text-[0.68rem] text-(--ep-muted) truncate">
+																			{photo.credit}
+																		</span>
+																	)}
+																</div>
+															)}
+														</button>
+													);
+												})}
+											</div>
+										</div>
+									)}
+								</section>
+							</div>
+						);
+					}
+
+					return null;
+				})}
+
+				<!-- Contact Card -->
+				{(hostInstagramLink || instagramLink) && (
+					<div class="bg-doc-shell w-full">
 						<section class="axia-sekai-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
 							<p class="text-sm text-(--ep-muted) m-0">
-								{rpd.contactPrompt}
+								{rpd.contactPrompt || "Ada pertanyaan seputar sesi Random Play Dance? Hubungi UtaOdo melalui Instagram resmi."}
 							</p>
 							<div class="flex flex-wrap items-center gap-2.5 shrink-0">
 								{hostInstagramLink && (
@@ -511,19 +961,51 @@ const navItems = [
 								)}
 							</div>
 						</section>
-					)}
-				</div>
+					</div>
+				)}
 			</div>
 		</main>
 
+		<!-- Highlight Photo Lightbox -->
+		{hasHighlights && (
+			<dialog
+				id="rpd-photo-lightbox"
+				aria-label="Preview foto highlight RPD"
+				class="rpd-lightbox p-0 border-0 bg-transparent max-w-4xl w-[94vw]"
+			>
+				<div class="rounded-2xl overflow-hidden bg-slate-950 border border-white/20 shadow-2xl">
+					<div class="relative flex items-center justify-center bg-black">
+						<img
+							id="rpd-lightbox-img"
+							src=""
+							alt=""
+							class="max-h-[78dvh] w-auto max-w-full object-contain block"
+						/>
+						<button
+							type="button"
+							id="rpd-lightbox-close"
+							aria-label="Tutup preview foto"
+							class="absolute top-3 right-3 w-10 h-10 rounded-full bg-slate-950/80 border border-white/30 text-white inline-flex items-center justify-center cursor-pointer hover:bg-slate-900"
+						>
+							<Icon name="material-symbols:close-rounded" class="text-xl" aria-hidden="true" />
+						</button>
+					</div>
+					<div id="rpd-lightbox-meta" class="px-4 py-3 text-white flex flex-col gap-0.5">
+						<p id="rpd-lightbox-caption" class="text-sm font-semibold m-0"></p>
+						<p id="rpd-lightbox-credit" class="text-xs text-slate-300 m-0"></p>
+					</div>
+				</div>
+			</dialog>
+		)}
+
 		<PortalFooter
-			brandTitle={d.title}
-			footerNote={d.organizer ? `Presented by ${d.organizer}` : eventPortalConfig.footerNote}
-			links={[
-				{ label: `Halaman Utama ${d.title}`, href: editionHref },
-				{ label: "Panduan Booth", href: boothHref },
-				{ label: "Media Partner", href: url(`/${slug}/media-partner/`) },
-			]}
+			brandTitle={resolved.isStandalone ? "UtaOdo · RPD Hub" : resolved.eventTitle}
+			footerNote={
+				resolved.organizer
+					? `Presented by ${resolved.organizer}`
+					: eventPortalConfig.footerNote
+			}
+			links={resolved.footerLinks}
 		/>
 	</div>
 
@@ -570,6 +1052,68 @@ const navItems = [
 
 		.rpd-yt-wrap.is-expanded {
 			max-width: 100%;
+		}
+
+		.rpd-filter-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.25rem;
+			padding: 0.35rem 0.75rem;
+			border-radius: 9999px;
+			border: 1px solid var(--ep-border);
+			background: var(--ep-surface-alt);
+			color: var(--ep-ink);
+			font-size: 0.75rem;
+			font-weight: 700;
+			cursor: pointer;
+			transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+		}
+
+		.rpd-filter-pill:hover {
+			border-color: var(--ep-accent);
+		}
+
+		.rpd-filter-pill.is-active {
+			background: var(--ep-accent);
+			border-color: var(--ep-accent);
+			color: var(--ep-on-accent);
+		}
+
+		.rpd-video-scrim {
+			position: absolute;
+			inset: 0;
+			background: linear-gradient(
+				180deg,
+				rgba(9, 13, 26, 0.22) 0%,
+				rgba(9, 13, 26, 0.45) 100%
+			);
+			pointer-events: none;
+		}
+
+		.rpd-video-play {
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%, -50%);
+			width: 3.75rem;
+			height: 3.75rem;
+			border-radius: 9999px;
+			background: rgba(12, 111, 196, 0.92);
+			border: 2px solid rgba(255, 255, 255, 0.85);
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+			transition: transform 0.18s ease, background-color 0.18s ease;
+		}
+
+		.rpd-video-facade:hover .rpd-video-play {
+			transform: translate(-50%, -50%) scale(1.08);
+		}
+
+		.rpd-lightbox::backdrop {
+			background: rgba(2, 6, 23, 0.82);
+			backdrop-filter: blur(4px);
 		}
 
 		.rpd-padlet-iframe {
@@ -624,6 +1168,18 @@ const navItems = [
 				});
 			}
 
+			// True lazy-load YouTube iframe inside setlist dropdowns
+			document.querySelectorAll("[data-rpd-yt-details]").forEach(function (details) {
+				details.addEventListener("toggle", function () {
+					if (!details.open) return;
+					var iframe = details.querySelector("iframe[data-src]");
+					if (iframe && !iframe.getAttribute("src")) {
+						var targetSrc = iframe.getAttribute("data-src");
+						if (targetSrc) iframe.setAttribute("src", targetSrc);
+					}
+				});
+			});
+
 			document.querySelectorAll("[data-rpd-yt-toggle]").forEach(function (btn) {
 				btn.addEventListener("click", function () {
 					var wrap = btn.closest("details")?.querySelector(".rpd-yt-wrap");
@@ -634,6 +1190,118 @@ const navItems = [
 				});
 			});
 
+			// Setlist search & fandom filter
+			var searchInput = document.querySelector("[data-rpd-setlist-search]");
+			var filterButtons = Array.from(document.querySelectorAll("[data-rpd-fandom-filter]"));
+			var songItems = Array.from(document.querySelectorAll("[data-rpd-song-item]"));
+			var countBadge = document.querySelector("[data-rpd-setlist-count]");
+			var emptyMsg = document.querySelector("[data-rpd-setlist-empty]");
+			var activeFandom = "";
+
+			var applySetlistFilter = function () {
+				if (songItems.length === 0) return;
+				var query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+				var visible = 0;
+				songItems.forEach(function (item) {
+					var title = item.getAttribute("data-title") || "";
+					var artist = item.getAttribute("data-artist") || "";
+					var fandom = item.getAttribute("data-fandom") || "";
+					var matchFandom = !activeFandom || fandom === activeFandom;
+					var matchQuery =
+						!query ||
+						title.indexOf(query) !== -1 ||
+						artist.indexOf(query) !== -1 ||
+						fandom.indexOf(query) !== -1;
+					var show = matchFandom && matchQuery;
+					item.hidden = !show;
+					if (show) visible += 1;
+				});
+				if (countBadge) {
+					countBadge.textContent =
+						visible === songItems.length
+							? songItems.length + " lagu"
+							: visible + " / " + songItems.length + " lagu";
+				}
+				if (emptyMsg) {
+					emptyMsg.hidden = visible > 0;
+				}
+			};
+
+			if (searchInput) {
+				searchInput.addEventListener("input", applySetlistFilter);
+			}
+			filterButtons.forEach(function (btn) {
+				btn.addEventListener("click", function () {
+					activeFandom = btn.getAttribute("data-rpd-fandom-filter") || "";
+					filterButtons.forEach(function (b) {
+						var selected = b === btn;
+						b.classList.toggle("is-active", selected);
+						b.setAttribute("aria-pressed", String(selected));
+					});
+					applySetlistFilter();
+				});
+			});
+
+			// Click-to-play YouTube facade for recap videos
+			document.querySelectorAll("[data-rpd-video-facade]").forEach(function (facade) {
+				facade.addEventListener("click", function () {
+					var embedSrc = facade.getAttribute("data-embed-src");
+					if (!embedSrc) return;
+					var title = facade.getAttribute("data-video-title") || "Video RPD";
+					var iframe = document.createElement("iframe");
+					iframe.src = embedSrc;
+					iframe.title = title;
+					iframe.allow =
+						"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+					iframe.allowFullscreen = true;
+					iframe.className =
+						"w-full aspect-video rounded-xl border border-(--ep-border) block bg-slate-950";
+					facade.replaceWith(iframe);
+				});
+			});
+
+			// Highlight photo lightbox dialog
+			var dialog = document.getElementById("rpd-photo-lightbox");
+			var lightboxImg = document.getElementById("rpd-lightbox-img");
+			var lightboxCap = document.getElementById("rpd-lightbox-caption");
+			var lightboxCred = document.getElementById("rpd-lightbox-credit");
+			var lightboxMeta = document.getElementById("rpd-lightbox-meta");
+			var lightboxClose = document.getElementById("rpd-lightbox-close");
+
+			if (dialog && lightboxImg && typeof dialog.showModal === "function") {
+				document.querySelectorAll("[data-rpd-photo-trigger]").forEach(function (btn) {
+					btn.addEventListener("click", function () {
+						var src = btn.getAttribute("data-photo-src") || "";
+						var caption = btn.getAttribute("data-photo-caption") || "";
+						var credit = btn.getAttribute("data-photo-credit") || "";
+						lightboxImg.src = src;
+						lightboxImg.alt = caption || "Foto highlight RPD";
+						if (lightboxCap) {
+							lightboxCap.textContent = caption;
+							lightboxCap.hidden = !caption;
+						}
+						if (lightboxCred) {
+							lightboxCred.textContent = credit;
+							lightboxCred.hidden = !credit;
+						}
+						if (lightboxMeta) {
+							lightboxMeta.hidden = !caption && !credit;
+						}
+						dialog.showModal();
+					});
+				});
+
+				if (lightboxClose) {
+					lightboxClose.addEventListener("click", function () {
+						dialog.close();
+					});
+				}
+				dialog.addEventListener("click", function (event) {
+					if (event.target === dialog) dialog.close();
+				});
+			}
+
+			// Scroll spy for sticky/mobile section nav
 			var navLinks = Array.from(document.querySelectorAll("[data-rpd-nav-link]"));
 			if (navLinks.length > 0 && "IntersectionObserver" in window) {
 				var sectionIds = Array.from(
